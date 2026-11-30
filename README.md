@@ -127,10 +127,10 @@ For source-based development setup, see the [Backend Setup Guide](https://commun
 
 ## Other open-source projects from Qiantong Tech
 
-- [qOntology](https://github.com/qiantongtech/qOntology) - An open-source ontology engineering platform for business semantic modeling
-- [qModel](https://github.com/qiantongtech/qModel) - An open-source model management platform for exposing existing algorithms as APIs
 - [qData](https://github.com/qiantongtech/qData) - A lightweight, easy-to-use, AI-native open-source data platform
 - [qData-mdm](https://github.com/qiantongtech/qData-mdm) - An open-source master data management platform for unified coding and cross-system data sharing
+- [qOntology](https://github.com/qiantongtech/qOntology) - An open-source ontology engineering platform for business semantic modeling
+- [qModel](https://github.com/qiantongtech/qModel) - An open-source model management platform for exposing existing algorithms as APIs
 
 ## QQ Community
 
