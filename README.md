@@ -125,6 +125,13 @@ qKnow uses a decoupled frontend and backend with a modular design, making it eas
 
 For source-based development setup, see the [Backend Setup Guide](https://community.qknow.ai/docs/deploy/manual-deployment/system.html) and [Frontend Setup Guide](https://community.qknow.ai/docs/deploy/manual-deployment/vue.html).
 
+## Other open-source projects from Qiantong Tech
+
+- [qData](https://github.com/qiantongtech/qData) - A lightweight, easy-to-use, AI-native open-source data platform
+- [qData-mdm](https://github.com/qiantongtech/qData-mdm) - An open-source master data management platform for unified coding and cross-system data sharing
+- [qOntology](https://github.com/qiantongtech/qOntology) - An open-source ontology engineering platform for business semantic modeling
+- [qModel](https://github.com/qiantongtech/qModel) - An open-source model management platform for exposing existing algorithms as APIs
+
 ## QQ Community
 
 Join the official qKnow QQ group for the latest updates, technical support, and community discussions. **👉 <a href="https://community.qknow.ai/discuss.html">Join the QQ Group</a>**

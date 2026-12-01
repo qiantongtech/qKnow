@@ -127,6 +127,13 @@ qKnow 采用前后端分离与模块化设计，便于开发者理解代码、�
 
 源码开发环境的配置步骤见[后端运行指南](https://community.qknow.ai/docs/deploy/manual-deployment/system.html)和[前端运行指南](https://community.qknow.ai/docs/deploy/manual-deployment/vue.html)。
 
+## 千桐科技的其他开源项目
+
+- [qData](https://gitee.com/qiantongtech/qData) - 轻量易用、AI 原生的开源数据中台
+- [qData-mdm](https://gitee.com/qiantongtech/qData-mdm) - 统一编码、跨系统共享的开源主数据管理平台
+- [qOntology](https://gitee.com/qiantongtech/qOntology) - 面向业务语义建模的开源本体工程平台
+- [qModel](https://gitee.com/qiantongtech/qModel) - 让已有算法变成 API 的开源模型管理平台
+
 ## QQ交流群
 欢迎加入 qKnow 官方 QQ 交流群，获取最新动态、技术支持与使用交流。 **👉 <a href="https://community.qknow.ai/discuss.html">点击加入 QQ 交流群</a>**
 
