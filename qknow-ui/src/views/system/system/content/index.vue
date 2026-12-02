@@ -23,334 +23,263 @@
 -->
 
 <template>
-    <div class="dataBody">
-        <el-row class="form-container" :gutter="20">
-            <!-- Logo 上传 -->
-            <el-col :span="24">
-                <div class="form-item">
-                    <div class="form-label">登录页logo</div>
-                    <div class="form-input">
-                        <ImageUpload
-                            v-model="loginLogoModelValue"
-                            :limit="1"
-                            :fileSize="10"
-                            :isShowTip="true"
-                            @update:modelValue="loginLogoUpdate"
-                            :platForm="platForm"
-                        />
-                        <!-- 使用组件 -->
+    <main class="system-config app-container">
+        <el-form ref="formRef" :model="form" :rules="rules" label-width="110px" class="settings-card">
+            <section class="settings-section">
+                <header class="section-heading">
+                    <span class="section-heading__mark" aria-hidden="true"></span>
+                    <div>
+                        <h3>网站基础信息</h3>
+                        <p>配置浏览器标题、版权展示和备案信息。</p>
                     </div>
-                </div>
-            </el-col>
-
-            <el-col :span="24">
-                <div class="form-item">
-                    <div class="form-label">系统Logo</div>
-                    <div class="form-input">
-                        <ImageUpload
-                            v-model="logoModelValue"
-                            :limit="1"
-                            :fileSize="10"
-                            :isShowTip="true"
-                            @update:modelValue="logoUpdate"
-                            :platForm="platForm"
-                        />
-                        <!-- 使用组件 -->
+                </header>
+                <el-row :gutter="24" class="settings-fields">
+                    <el-col :xs="24" :md="12"><el-form-item label="浏览器title" prop="sysName"><el-input v-model="form.sysName" maxlength="255" placeholder="请输入浏览器title" /></el-form-item></el-col>
+                    <el-col :xs="24" :md="12"><el-form-item label="版权方" prop="copyright"><el-input v-model="form.copyright" maxlength="255" placeholder="请输入版权方" /></el-form-item></el-col>
+                    <el-col :xs="24" :md="12"><el-form-item label="版权方网址" prop="copyrightHttp"><el-input v-model="form.copyrightHttp" maxlength="500" placeholder="请输入版权方网址" /></el-form-item></el-col>
+                    <el-col :xs="24" :md="12"><el-form-item label="备案号" prop="recordNumber"><el-input v-model="form.recordNumber" maxlength="255" placeholder="请输入备案号" /></el-form-item></el-col>
+                </el-row>
+            </section>
+            <section class="settings-section">
+                <header class="section-heading">
+                    <span class="section-heading__mark" aria-hidden="true"></span>
+                    <div>
+                        <h3>品牌与登录页</h3>
+                        <p>上传用于登录页、导航栏和浏览器的品牌图像。</p>
                     </div>
-                </div>
-            </el-col>
-
-            <el-col :span="24">
-                <div class="form-item">
-                    <div class="form-label">登录页轮播图</div>
-                    <div class="form-input">
-                        <ImageUpload
-                            v-model="carouselImageModelValue"
-                            :limit="3"
-                            :fileSize="10"
-                            :isShowTip="true"
-                            @update:modelValue="carouselImageUpdate"
-                            :platForm="platForm"
-                        />
-                        <!-- 使用组件 -->
-                    </div>
-                </div>
-            </el-col>
-
-            <!-- 联系电话 -->
-            <el-col :span="24" :xs="24">
-                <div class="form-item">
-                    <div class="form-label">联系电话</div>
-                    <div class="form-input">
-                        <div class="form-input-i">
-                            <el-input
-                                v-model="contentDetail.contactNumber"
-                                placeholder="请输入联系电话"
-                            ></el-input>
+                </header>
+                <el-row :gutter="16" class="upload-grid">
+                    <el-col v-for="item in uploadItems" :key="item.key" :xs="24" :sm="12" :xl="8">
+                        <div class="upload-field">
+                            <div class="upload-field__label">{{ item.label }}</div>
+                            <div class="upload-field__hint">建议尺寸：{{ item.size }}</div>
+                            <div class="upload-field__uploader">
+                                <ImageUpload
+                                    v-model="form[item.key]"
+                                    :limit="item.limit"
+                                    :file-size="10"
+                                    :file-type="item.fileTypes || imageFileTypes"
+                                    :plat-form="STORAGE_PLATFORM"
+                                />
+                            </div>
                         </div>
-                    </div>
-                </div>
-            </el-col>
-
-            <!-- 电子邮箱 -->
-            <el-col :span="24" :xs="24">
-                <div class="form-item">
-                    <div class="form-label">电子邮箱</div>
-                    <div class="form-input">
-                        <div class="form-input-i">
-                            <el-input
-                                v-model="contentDetail.email"
-                                placeholder="请输入电子邮箱"
-                            ></el-input>
-                        </div>
-                    </div>
-                </div>
-            </el-col>
-
-            <!-- 版权方 -->
-            <el-col :span="24" :xs="24">
-                <div class="form-item">
-                    <div class="form-label">版权方</div>
-                    <div class="form-input">
-                        <div class="form-input-i">
-                            <el-input
-                                v-model="contentDetail.copyright"
-                                placeholder="请输入版权方"
-                            ></el-input>
-                        </div>
-                    </div>
-                </div>
-            </el-col>
-
-            <!-- 备案号 -->
-            <el-col :span="24" :xs="24">
-                <div class="form-item">
-                    <div class="form-label">备案号</div>
-                    <div class="form-input">
-                        <div class="form-input-i">
-                            <el-input
-                                v-model="contentDetail.recordNumber"
-                                placeholder="请输入备案号"
-                            ></el-input>
-                        </div>
-                    </div>
-                </div>
-            </el-col>
-
-            <!--            {{contentDetail}}-->
-            <div style="margin-top: 20px">
-                <!--                <el-button @click="update" v-show="status">修改</el-button>-->
-                <!--                <el-button @click="confirm" v-show="!status">保存</el-button>-->
-                <el-button type="primary" @click="confirm">保存</el-button>
-            </div>
-        </el-row>
-    </div>
+                    </el-col>
+                </el-row>
+            </section>
+            <footer class="settings-actions"><el-button v-hasPermi="['system:system:content:edit']" type="primary" :loading="saveLoading" @click="save">保存</el-button></footer>
+        </el-form>
+    </main>
 </template>
 
 <script setup>
-    import { ref } from 'vue';
-    import { getContent, listContent, updateContent } from '@/api/system/system/content';
+    import { getCurrentInstance, onMounted, ref } from 'vue';
+    import { getContent, updateContent } from '@/api/system/system/content';
     import ImageUpload from '@/components/ImageUpload/index.vue';
+    import { normalizeResourceUrl } from '@/utils/resource';
+
     const { proxy } = getCurrentInstance();
-
-    const loginLogoModelValue = ref([]);
-    const logoModelValue = ref([]);
-    const carouselImageModelValue = ref([]);
-
-    //存储平台名称
-    const platForm = ref('aliyun-oss-qt');
-    //存储到服务器本地
-    // const platForm = ref('')
-
-    const status = ref(true);
-    // 初始化 contentDetail 数据
-    const contentDetail = ref({
-        sysName: '',
-        loginLogo: '',
-        carouselImage: '',
-        logo: '',
-        contactNumber: '',
-        email: '',
-        copyright: '',
-        recordNumber: ''
-    });
-
-    const loginLogoUpdate = (updatedFileList) => {
-        contentDetail.value.loginLogo = updatedFileList;
+    const formRef = ref(null);
+    const saveLoading = ref(false);
+    const STORAGE_PLATFORM = 'local';
+    const imageFileTypes = ['png', 'jpg', 'jpeg'];
+    const uploadItems = [
+        { key: 'loginBanner', label: '登录页banner', size: '2112 × 1952', limit: 3 },
+        { key: 'loginLogo', label: '登录页logo', size: '206 × 36', limit: 1 },
+        { key: 'systemMenuFullLogo', label: '系统Logo(展开)', size: '274 × 48', limit: 1 },
+        { key: 'systemMenuLogo', label: '系统Logo(未展开)', size: '55 × 42', limit: 1 },
+        { key: 'logo', label: '浏览器ico', size: '128 × 128', limit: 1, fileTypes: ['png', 'jpg', 'jpeg', 'ico'] }
+    ];
+    const form = ref({ id: 1, sysName: '', copyright: '', copyrightHttp: '', recordNumber: '', loginBanner: '', loginLogo: '', systemMenuFullLogo: '', systemMenuLogo: '', logo: '' });
+    const rules = {
+        sysName: [{ required: true, whitespace: true, message: '请输入浏览器title', trigger: 'blur' }],
+        copyright: [{ required: true, whitespace: true, message: '请输入版权方', trigger: 'blur' }],
+        copyrightHttp: [{ type: 'url', message: '请输入以 http:// 或 https:// 开头的网址', trigger: 'blur' }]
     };
 
-    const logoUpdate = (updatedFileList) => {
-        contentDetail.value.logo = updatedFileList;
-    };
+    function parseConfig(value) {
+        try { return value ? JSON.parse(value) : {}; } catch { return {}; }
+    }
 
-    const carouselImageUpdate = (updatedFileList) => {
-        contentDetail.value.carouselImage = updatedFileList;
-    };
+    function applyBrowserInfo(data) {
+        const title = data.sysName || 'qKnow智能体构建平台';
+        const iconUrl = normalizeResourceUrl(data.logo) || '/favicon.ico';
+        localStorage.setItem('icoTitle', title);
+        localStorage.setItem('icoUrl', iconUrl);
+        document.title = title;
+        const icon = document.querySelector("link[rel*='icon']") || document.createElement('link');
+        icon.rel = 'shortcut icon';
+        icon.href = iconUrl;
+        document.head.appendChild(icon);
+    }
 
-    // 使用 getContent 来获取数据，而不是重新定义一个 getContent 函数
-    const fetchContent = async () => {
+    async function fetchContent() {
         try {
-            contentDetail.value = {};
-            // 调用你从 API 导入的 getContent 方法
-            const res = await getContent(1); // 假设请求的是 id 为 1 的数据
-            if (res.code == 200) {
-                const data = res.data;
-                if (data.loginLogo) {
-                    const loginLogoList = data.loginLogo.split(',');
-                    const arr = [];
-                    loginLogoList.forEach((e) => {
-                        arr.push({ url: e });
-                    });
-                    loginLogoModelValue.value = arr;
-                }
-                if (data.logo) {
-                    const logoList = data.logo.split(',');
-                    const arr = [];
-                    logoList.forEach((e) => {
-                        arr.push({ url: e });
-                    });
-                    logoModelValue.value = arr;
-                }
-                if (data.carouselImage) {
-                    const carouselImageList = data.carouselImage.split(',');
-                    const arr = [];
-                    carouselImageList.forEach((e) => {
-                        arr.push({ url: e });
-                    });
-                    carouselImageModelValue.value = arr;
-                }
-                contentDetail.value = {
-                    id: data.id,
-                    sysName: data.sysName,
-                    loginLogo: data.loginLogo,
-                    logo: data.logo,
-                    carouselImage: data.carouselImage,
-                    contactNumber: data.contactNumber,
-                    email: data.email,
-                    copyright: data.copyright,
-                    recordNumber: data.recordNumber
-                };
-                // console.log('------contentDetail.value-------',contentDetail.value)
-            }
-
-            // this.$message.success('内容加载成功');
+            const res = await getContent(1);
+            if (res.code !== 200 || !res.data) throw new Error('系统配置加载失败');
+            form.value = { ...form.value, ...res.data, ...parseConfig(res.data.configJson) };
+            form.value.loginBanner ||= res.data.carouselImage || '';
+            applyBrowserInfo(form.value);
         } catch (error) {
-            // 错误处理
-            // this.$message.error('内容加载失败');
-            console.error('数据加载失败', error);
+            proxy.$modal.msgError(error.message || '系统配置加载失败');
         }
-    };
+    }
 
-    // 在页面加载时自动调用 fetchContent
-    onMounted(() => {
-        fetchContent();
-    });
+    async function save() {
+        if (!await formRef.value.validate().catch(() => false)) return;
+        try { await proxy.$modal.confirm('是否确认保存？'); } catch { return; }
+        saveLoading.value = true;
+        try {
+            const data = { ...form.value,
+                carouselImage: form.value.loginBanner,
+                configJson: JSON.stringify({ copyrightHttp: form.value.copyrightHttp, loginBanner: form.value.loginBanner, systemMenuFullLogo: form.value.systemMenuFullLogo, systemMenuLogo: form.value.systemMenuLogo })
+            };
+            const res = await updateContent(data);
+            if (res.code !== 200) throw new Error(res.msg || '保存失败');
+            applyBrowserInfo(data);
+            window.dispatchEvent(new Event('system-content-updated'));
+            proxy.$modal.msgSuccess('保存成功');
+            await fetchContent();
+        } catch (error) {
+            proxy.$modal.msgError(error.message || '保存失败，请重试');
+        } finally { saveLoading.value = false; }
+    }
 
-    // 更新按钮点击事件
-    const update = () => {
-        status.value = !status.value;
-    };
-
-    // 确认按钮点击事件
-    const confirm = () => {
-        proxy.$modal
-            .confirm('是否确认保存？')
-            .then(function () {})
-            .then(async () => {
-                status.value = !status.value;
-                try {
-                    const item = contentDetail.value;
-                    const res = await updateContent(item);
-                    if (res.code == 200) {
-                        fetchContent();
-                        proxy.$modal.msgSuccess('保存成功');
-                    } else {
-                        // 如果响应 code 不是 200，表示请求失败
-                        proxy.$modal.msgError('保存失败，请重试！');
-                    }
-                } catch (error) {
-                    // 捕获网络错误或请求失败的情况
-                    console.error('请求失败:', error);
-                    proxy.$modal.msgError('保存异常:' + error.message);
-                }
-            })
-            .catch(() => {});
-    };
+    onMounted(fetchContent);
 </script>
 
-<style scoped>
-    .dataBody {
-        min-height: calc(100vh - 115px);
-        margin: 15px 25px;
+<style scoped lang="scss">
+    .system-config {
+        display: block;
+        width: calc(100% - 30px);
+        min-height: calc(100% - 30px);
+        margin: 15px;
+        padding: 0;
+        overflow: visible;
+        background: #f0f2f5;
     }
 
-    .form-container {
-        padding: 20px;
-        /*background-color: #f9f9f9;*/
-        background-color: #ffffff;
+    .settings-card {
+        min-height: calc(100vh - 250px);
+        margin-top: 0 !important;
+        padding: 22px 24px 24px;
         border-radius: 2px;
-        box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        background: #fff;
+        box-shadow: 0 5px 8px rgba(128, 145, 165, 0.1);
     }
 
-    .form-item {
-        margin-bottom: 20px;
-        display: flex; /* 使用 Flexbox 布局 */
-        align-items: center; /* 垂直居中对齐 */
+    .settings-section {
+        padding: 20px 0 22px;
+        border-top: 1px solid #ebeef5;
     }
 
-    .form-label {
-        font-size: 14px;
-        font-weight: 200;
-        color: #333;
-        width: 120px; /* 标签的宽度 */
-        margin-right: 10px; /* 标签和输入框之间的间距 */
-        text-align: right; /* 标签文本右对齐 */
+    .settings-section:first-child {
+        padding-top: 0;
+        border-top: 0;
     }
 
-    .form-input {
+    .section-heading {
         display: flex;
-        align-items: center; /* 输入框垂直居中对齐 */
-        width: 100%; /* 使输入框占满剩余宽度 */
-    }
-    .form-input-i {
-        display: flex;
-        align-items: center; /* 输入框垂直居中对齐 */
-        width: 30%; /* 使输入框占满剩余宽度 */
+        align-items: flex-start;
     }
 
-    .el-input {
-        flex-grow: 1; /* 使输入框占满剩余的空间 */
-        width: 30%; /* 确保输入框占据100%宽度 */
-    }
-
-    .upload-demo {
+    .section-heading__mark {
         display: inline-block;
-        margin-top: 10px;
+        content: "";
+        width: 6px;
+        height: 16px;
+        margin: 3px 10px 0 0;
+        border-radius: 3px;
+        background: var(--el-color-primary);
+        margin-right: 8px;
     }
 
-    .uploaded-img img {
-        margin-top: 10px;
-        border-radius: 8px;
+    .section-heading h3,
+    .section-heading p {
+        margin: 0;
     }
 
-    .el-button {
-        /*background-color: #409eff;*/
-        color: white;
+    .section-heading h3 {
+        color: #303133;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 22px;
     }
 
-    .el-button:hover {
-        background-color: #66b1ff;
+    .section-heading p {
+        margin-top: 4px;
+        color: #909399;
+        font-size: 13px;
+    }
+
+    .settings-fields,
+    .upload-grid {
+        margin-top: 18px;
+    }
+
+    .upload-grid :deep(.el-col) {
+        margin-bottom: 16px;
+    }
+
+    .upload-field {
+        min-height: 162px;
+        padding: 16px;
+        border: 1px solid #e8edf5;
+        border-radius: 2px;
+        background: #fafcff;
+        box-sizing: border-box;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .upload-field:hover {
+        border-color: #bfd0fb;
+        box-shadow: 0 4px 10px rgba(38, 102, 251, 0.08);
+    }
+
+    .upload-field__label {
+        color: #303133;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+    }
+
+    .upload-field__hint {
+        margin-top: 4px;
+        color: #909399;
+        font-size: 12px;
+        line-height: 18px;
+    }
+
+    .upload-field__uploader {
+        margin-top: 12px;
+    }
+
+    .upload-field__uploader :deep(.el-upload--picture-card) {
+        border-color: #cfd8e8;
+        background-color: #fff !important;
+    }
+
+    .settings-actions {
+        display: flex;
+        justify-content: flex-end;
+        padding-top: 4px;
+        border-top: 1px solid #ebeef5;
+    }
+
+    .settings-actions :deep(.el-button) {
+        border-radius: 2px !important;
     }
 
     @media (max-width: 768px) {
-        .form-item {
-            flex-direction: column; /* 屏幕较小时，标签和输入框竖排 */
-            align-items: flex-start; /* 左对齐 */
+        .settings-section {
+            padding: 18px 0;
         }
 
-        .form-label {
-            margin-right: 0;
-            margin-bottom: 10px; /* 标签与输入框的垂直间距 */
+        .settings-actions {
+            padding-top: 12px;
+        }
+
+        .settings-actions .el-button {
+            width: 100%;
         }
     }
 </style>

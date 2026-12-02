@@ -61,7 +61,7 @@ public class SystemContentSaveReqVO extends BaseEntity {
     private String logo;
 
     @Schema(description = "轮播图", example = "")
-    @Size(max = 256, message = "轮播图长度不能超过256个字符")
+    @Size(max = 512, message = "轮播图长度不能超过512个字符")
     private String carouselImage;
 
     @Schema(description = "联系电话", example = "")
@@ -79,6 +79,10 @@ public class SystemContentSaveReqVO extends BaseEntity {
     @Schema(description = "备案号", example = "")
     @Size(max = 256, message = "备案号长度不能超过256个字符")
     private String recordNumber;
+
+    @Schema(description = "版权网址及品牌图片扩展配置")
+    @Size(max = 4096, message = "扩展配置长度不能超过4096个字符")
+    private String configJson;
 
     @Schema(description = "状态", example = "")
     private Integer status;

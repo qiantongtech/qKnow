@@ -70,9 +70,13 @@
 
 <script setup>
     import { getToken } from '@/utils/auth';
+    import { normalizeResourceUrl, normalizeStoredResourceUrl } from '@/utils/resource';
 
     const props = defineProps({
-        modelValue: [String, Object, Array],
+        modelValue: {
+            type: [String, Object, Array],
+            default: ''
+        },
         // 图片数量限制
         limit: {
             type: Number,
@@ -101,7 +105,7 @@
     });
 
     const { proxy } = getCurrentInstance();
-    const emit = defineEmits();
+    const emit = defineEmits(['update:modelValue']);
     const number = ref(0);
     const uploadList = ref([]);
     const dialogImageUrl = ref('');
@@ -113,7 +117,6 @@
     const uploadData = ref({
         platForm: props.platForm
     });
-    const showTip = computed(() => props.isShowTip && (props.fileType || props.fileSize));
 
     watch(
         () => props.modelValue,
@@ -125,6 +128,10 @@
                 fileList.value = list.map((item) => {
                     // 如果 item 是字符串，统一处理成对象
                     if (typeof item === 'string') {
+                        if (props.platForm === 'local') {
+                            const rawUrl = normalizeStoredResourceUrl(item);
+                            return { name: item, rawUrl, url: normalizeResourceUrl(rawUrl) };
+                        }
                         const url =
                             item.indexOf(baseUrl) === -1 && props.platForm === ''
                                 ? baseUrl + item
@@ -195,9 +202,11 @@
     // 上传成功回调
     function handleUploadSuccess(res, file) {
         if (res.url) {
+            const rawUrl = props.platForm === 'local' ? normalizeStoredResourceUrl(res.url) : res.url;
             uploadList.value.push({
                 name: '/profile/' + res.path + res.filename,
-                url: res.url
+                rawUrl,
+                url: props.platForm === 'local' ? normalizeResourceUrl(rawUrl) : res.url
             });
             uploadedSuccessfully();
         } else {
@@ -240,17 +249,20 @@
 
     // 预览
     function handlePictureCardPreview(file) {
-        dialogImageUrl.value = file.url.replace(baseUrl, '');
+        dialogImageUrl.value = props.platForm === 'local' ? file.url : file.url.replace(baseUrl, '');
         dialogVisible.value = true;
     }
 
     // 对象转成指定字符串分隔
     function listToString(list, separator) {
+        if (props.platForm === 'local') {
+            return list.map((file) => file.rawUrl || file.url).filter(Boolean).join(separator || ',');
+        }
         let strs = '';
-        separator = separator || ',';
+        const joinSeparator = separator || ',';
         for (let i in list) {
             if (undefined !== list[i].url && list[i].url.indexOf('blob:') !== 0) {
-                strs += list[i].url.replace(baseUrl, '') + separator;
+                strs += list[i].url.replace(baseUrl, '') + joinSeparator;
             }
         }
         return strs != '' ? strs.substr(0, strs.length - 1) : '';

@@ -77,6 +77,9 @@ public class SystemContentDO extends BaseEntity {
     /** 备案号 */
     private String recordNumber;
 
+    /** 版权网址及品牌图片等扩展配置 */
+    private String configJson;
+
     /** 删除标记 */
     @TableLogic
     private Boolean delFlag;

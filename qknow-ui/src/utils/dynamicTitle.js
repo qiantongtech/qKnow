@@ -32,8 +32,8 @@ import useSettingsStore from '@/store/system/settings';
 export function useDynamicTitle() {
     const settingsStore = useSettingsStore();
     if (settingsStore.dynamicTitle) {
-        document.title = settingsStore.title + ' - ' + defaultSettings.title;
+        document.title = settingsStore.title + ' - ' + (localStorage.getItem('icoTitle') || defaultSettings.title);
     } else {
-        document.title = defaultSettings.title;
+        document.title = localStorage.getItem('icoTitle') || defaultSettings.title;
     }
 }

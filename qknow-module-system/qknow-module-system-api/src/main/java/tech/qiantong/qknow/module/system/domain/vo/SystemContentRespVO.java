@@ -79,6 +79,9 @@ public class SystemContentRespVO implements Serializable {
     @Schema(description = "备案号", example = "")
     private String recordNumber;
 
+    @Schema(description = "版权网址及品牌图片扩展配置")
+    private String configJson;
+
     @Excel(name = "删除标记")
     @Schema(description = "删除标记", example = "")
     private Boolean delFlag;

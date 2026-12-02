@@ -320,10 +320,9 @@
                 </div>
                 <div class="bottom-info">
                     <div class="copy-right">
-                        Copyright© 2026
-                        <a href="https://qiantong.tech" target="_blank">江苏千桐科技有限公司</a>
-                        版权所有
-                        <!-- {{ contentDetail && contentDetail.copyright ? contentDetail.copyright : `Copyright© ${parseTime(new Date(), "{y}")} 江苏千桐科技有限公司 版权所有` }}-->
+                        <a :href="contentDetail?.copyrightHttp || 'https://qiantong.tech'" target="_blank" rel="noopener noreferrer">
+                            {{ contentDetail?.copyright || 'Copyright© 2026 江苏千桐科技有限公司 版权所有' }}
+                        </a>
                     </div>
                     <div class="record" @click="goKtPage()">
                         <img src="https://www.asktempo.com/statics/images/an.png" alt="" />
@@ -401,6 +400,7 @@
     import 'swiper/swiper-bundle.min.css';
     import useUserStore from '@/store/system/user.js';
     import { getContent } from '@/api/system/system/content';
+    import { normalizeResourceUrl } from '@/utils/resource';
     import defaultLogo from '@/assets/system/images/login/logo.png';
     // 使用 import 直接引入图片路径
     import banner1 from '@/assets/system/images/login/banner.png';
@@ -525,10 +525,11 @@
             const res = await getContent(1); // 假设请求的是 id 为 1 的数据
             if (res.code == 200) {
                 const data = res.data;
-                contentDetail.value = data;
-                const sysLogo = data.loginLogo;
-                logo.value = sysLogo ? sysLogo : defaultLogo;
-                const carouselImageList = data.carouselImage.split(',');
+                let config = {};
+                try { config = data.configJson ? JSON.parse(data.configJson) : {}; } catch { config = {}; }
+                contentDetail.value = { ...data, ...config };
+                logo.value = normalizeResourceUrl(data.loginLogo) || defaultLogo;
+                const carouselImageList = (config.loginBanner || data.carouselImage || '').split(',');
                 // console.log('-----contentDetail',contentDetail.value)
                 // console.log('-----login-----0----0--0--------0-',carouselImageList)
                 const carouselImgList = [];
@@ -537,7 +538,7 @@
                     if (item) {
                         carouselImgList.push({
                             id: i + 1,
-                            image: item
+                            image: normalizeResourceUrl(item)
                         });
                     }
                 }
@@ -547,6 +548,13 @@
                 } else {
                     loginimglist.value = defaltImglist.value;
                 }
+                localStorage.setItem('icoTitle', data.sysName || 'qKnow智能体构建平台');
+                localStorage.setItem('icoUrl', normalizeResourceUrl(data.logo) || '/favicon.ico');
+                document.title = data.sysName || document.title;
+                const icon = document.querySelector("link[rel*='icon']") || document.createElement('link');
+                icon.rel = 'shortcut icon';
+                icon.href = localStorage.getItem('icoUrl');
+                document.head.appendChild(icon);
             } else {
                 loginimglist.value = defaltImglist.value;
             }

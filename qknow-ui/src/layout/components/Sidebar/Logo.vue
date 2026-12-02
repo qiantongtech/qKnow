@@ -68,8 +68,9 @@
     import useSettingsStore from '@/store/system/settings';
     import defaultSettings from '@/settings';
     import { getContent } from '@/api/system/system/content';
+    import { normalizeResourceUrl } from '@/utils/resource';
 
-    import { computed } from 'vue';
+    import { computed, onBeforeUnmount } from 'vue';
     const route = useRoute();
     // 使用 ref 来创建响应式的 logo
     const refLogo = ref(null); // 初始化 logo 为 simpLogo.png
@@ -77,7 +78,7 @@
 
     const logoIntroActive = ref(false);
 
-    const props = defineProps({
+    defineProps({
         collapse: {
             type: Boolean,
             required: true
@@ -112,20 +113,23 @@
             logoIntroActive.value = false;
         }, 2200);
         fetchContent();
+        window.addEventListener('system-content-updated', fetchContent);
     });
+    onBeforeUnmount(() => window.removeEventListener('system-content-updated', fetchContent));
     // 使用 getContent 来获取数据，而不是重新定义一个 getContent 函数
     const fetchContent = async () => {
         try {
             const res = await getContent(1);
             if (res.code == 200) {
                 const data = res.data;
-                const sysLogo = data.logo;
-                refLogo.value = sysLogo ? sysLogo : logo;
-                refSimpLogo.value = sysLogo ? sysLogo : simpLogo;
+                let config = {};
+                try { config = data.configJson ? JSON.parse(data.configJson) : {}; } catch { config = {}; }
+                refLogo.value = normalizeResourceUrl(config.systemMenuFullLogo) || logo;
+                refSimpLogo.value = normalizeResourceUrl(config.systemMenuLogo) || simpLogo;
             }
 
             // this.$message.success('内容加载成功');
-        } catch (error) {
+        } catch {
             refLogo.value = logo;
             refSimpLogo.value = simpLogo;
         }
