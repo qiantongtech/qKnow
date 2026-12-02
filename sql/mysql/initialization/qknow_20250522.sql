@@ -1,19 +1,25 @@
 /*
- * Copyright © 2025-present Jiangsu Qiantong Technology Co., Ltd.
+ * This file is part of qKnow.
  *
- * This file is part of qKnow Intelligent Agent Building Platform (Open Source Edition).
+ * Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
  *
- * qKnow is licensed under Apache License 2.0 with additional qKnow terms.
- * You may use qKnow for commercial purposes, but you may not remove, hide,
- * modify, or replace the qKnow logo, copyright notices, license notices,
- * or attribution information without a separate commercial license.
+ * Use, reproduction, modification, and distribution of this file are
+ * subject to the terms of the LICENSE file in the project root directory.
  *
- * White-label use, OEM distribution, rebranding, or presenting qKnow as
- * another product requires separate commercial authorization from
+ * For both commercial and non-commercial use, you must comply with the
+ * requirements in LICENSE to retain the qKnow logo, copyright notices,
+ * license notices, and attribution information. Any removal, concealment,
+ * obscuring, replacement, or modification of such marks or notices requires
+ * a separate commercial license obtained in advance from
  * Jiangsu Qiantong Technology Co., Ltd.
  *
- * Business License: https://community.qknow.ai/business/policy.html
- * See the LICENSE file in the project root for full license information.
+ * When reproducing, modifying, or distributing this file or derivative
+ * source code, you must retain this file header notice in its entirety.
+ *
+ * This notice is a summary of the license terms. The LICENSE file governs
+ * the specific rights and obligations.
+ *
+ * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
 -- ----------------------------
@@ -657,7 +663,7 @@ create table system_notice (
                             primary key (notice_id)
 ) engine=innodb auto_increment=100 comment = '通知公告表';
 
-insert into system_notice values('1', 'qKnow千知平台正式开源！', '2', '知识中心、知识抽取、知识图谱核心三大功能已发布', '0', '小桐', '2025-05-28 18:00:00', '', null, null);
+insert into system_notice values('1', 'qKnow智能体构建平台正式开源！', '2', '知识中心、知识抽取、知识图谱核心三大功能已发布', '0', '小桐', '2025-05-28 18:00:00', '', null, null);
 insert into system_notice values('2', 'qKnow期待与您携手共建知识体系！', '1', '期待您的加入',   '0', '小桐', sysdate(), '2025-05-28 18:00:00', null, null);
 
 
