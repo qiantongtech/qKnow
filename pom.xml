@@ -30,14 +30,14 @@
 
     <groupId>tech.qiantong</groupId>
     <artifactId>qKnow</artifactId>
-    <version>2.4.4</version>
+    <version>2.4.5</version>
 
     <name>qknow</name>
     <url>https://qiantong.tech</url>
     <description>智能体构建平台</description>
 
     <properties>
-        <qknow.version>2.4.4</qknow.version>
+        <qknow.version>2.4.5</qknow.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>17</java.version>

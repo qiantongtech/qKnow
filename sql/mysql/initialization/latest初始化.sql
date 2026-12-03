@@ -2801,12 +2801,12 @@ CREATE TABLE `system_content`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '修改时间',
   `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 100 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of system_content
 -- ----------------------------
-INSERT INTO `system_content` VALUES (1, NULL, '', '', '', '400-660-8208', 'support@qiantong.tech', 'Copyright© 2025 江苏千桐科技有限公司 版权所有', '苏ICP备2022008519号-3', 0, NULL, NULL, NULL, NULL, '吴同', 2, '2025-01-13 13:18:06', NULL);
+INSERT INTO `system_content` VALUES (1, 'qKnow智能体构建平台', '', '', '', '400-660-8208', 'support@qiantong.tech', 'Copyright© 2025 江苏千桐科技有限公司 版权所有', '苏ICP备2022008519号-3', '{\"copyrightHttp\":\"https://qiantong.tech\",\"loginBanner\":\"\",\"systemMenuFullLogo\":\"\",\"systemMenuLogo\":\"\"}', 0, NULL, NULL, NULL, NULL, '超级管理员', 1, '2026-12-02 16:19:14', NULL);
 
 -- ----------------------------
 -- Table structure for system_dept
@@ -3151,7 +3151,7 @@ CREATE TABLE `system_menu`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '' COMMENT '备注',
   PRIMARY KEY (`menu_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2487 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '菜单权限表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 2489 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '菜单权限表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of system_menu
@@ -3383,6 +3383,8 @@ INSERT INTO `system_menu` VALUES (2483, '文件分段修改', 2480, 3, '', NULL,
 INSERT INTO `system_menu` VALUES (2484, '文件分段删除', 2480, 4, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'kmc:knowledgeSegment:knowledgesegment:remove', '#', '超级管理员', '2026-08-19 10:22:24', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2485, '文件分段导出', 2480, 5, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'kmc:knowledgeSegment:knowledgesegment:export', '#', '超级管理员', '2026-08-19 10:22:46', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2486, '文件分段导入', 2480, 6, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'kmc:knowledgeSegment:knowledgesegment:import', '#', '超级管理员', '2026-08-19 10:23:07', '', NULL, '');
+INSERT INTO `system_menu` VALUES (2487, '系统配置', 1, 12, 'content', 'system/system/content/index', NULL, '', 1, 0, 'C', '0', '0', '', '系统设置', 'system', '2026-12-02 16:11:19', '', NULL, '系统配置菜单');
+INSERT INTO `system_menu` VALUES (2488, '系统配置修改', 2487, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'system:system:content:edit', '#', 'system', '2026-12-02 16:11:19', '', NULL, '系统配置保存权限');
 
 -- ----------------------------
 -- Table structure for system_notice
