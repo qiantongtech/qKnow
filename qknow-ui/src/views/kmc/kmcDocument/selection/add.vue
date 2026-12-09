@@ -26,7 +26,7 @@
     <div class="app-container">
         <div class="pagecont-bottom">
             <div class="infotop-title mb15">
-                <div class="title-left"><span class="titleIcon"></span> {{ title }}</div>
+                <div class="title-left"><span class="title-icon"></span> {{ title }}</div>
             </div>
             <el-form
                 ref="documentRef"
@@ -175,7 +175,7 @@
                 :class="form.mode == 'custom' ? 'segmentation act' : 'segmentation'"
                 @click="handleMode('custom')"
             >
-                <div :class="form.mode == 'custom' ? 'titleBox xz' : 'titleBox'">
+                <div :class="form.mode == 'custom' ? 'title-box xz' : 'title-box'">
                     <div class="segmentation-title">
                         <img src="../../../../assets/app/universal.png" alt="" />
                         <div>
@@ -254,7 +254,7 @@
                     <el-checkbox v-model="form.removeUrlsEmails"
                         >删除所有 URL 和电子邮件地址</el-checkbox
                     >
-                    <div class="bottomCheck">
+                    <div class="bottom-check">
                         <el-checkbox
                             v-model="checkedyy"
                             @change="checkboxChange"
@@ -266,7 +266,7 @@
             </div>
             </div>
             <div class="underline3"></div>
-            <div class="btnBox">
+            <div class="btn-box">
                 <el-button @click="cancel">取消</el-button>
                 <el-button type="primary" @click="submitForm">确定</el-button>
             </div>
@@ -592,7 +592,7 @@
             align-items: center;
             justify-content: space-between;
         }
-        .titleIcon {
+        .title-icon {
             display: inline-block;
             width: 5px;
             height: 20px;
@@ -606,7 +606,7 @@
         width: 98.3%;
         position: absolute;
         margin-top: 0;
-        .formFlex {
+        .form-flex {
             display: flex;
         }
         .json-style-wrap {
@@ -633,7 +633,7 @@
             border-bottom: 2px solid #f4f4f4;
             margin: 158px 0px 15px 0px;
         }
-        .btnBox {
+        .btn-box {
             position: absolute;
             right: 15px;
             bottom: 15px;
@@ -646,7 +646,7 @@
             &.act {
                 border: 1px solid #92b3fc;
             }
-            .titleBox {
+            .title-box {
                 width: 100%;
                 // height: 50px;
                 padding: 10px 20px;
@@ -690,7 +690,7 @@
                         font-size: 14px;
                     }
                 }
-                .bottomCheck {
+                .bottom-check {
                     margin-top: 10px;
                     display: flex;
                     align-items: center;

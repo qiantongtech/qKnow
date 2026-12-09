@@ -261,7 +261,7 @@
                     }
 
                     .card-title-status {
-                        ::v-deep .el-tag {
+                        :deep(.el-tag) {
                             border-radius: 12px !important;
                             font-family: PingFang SC;
                             font-weight: bold;

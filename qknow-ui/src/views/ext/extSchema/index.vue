@@ -245,7 +245,7 @@
                 </el-table-column>
 
                 <template #empty>
-                    <div class="emptyBg">
+                    <div class="empty-bg">
                         <img src="@/assets/system/images/noData/noData.png" alt="" />
                         <p>暂无记录</p>
                     </div>
@@ -809,13 +809,13 @@
         margin: 0 auto; /* Center horizontally */
         border-radius: 50%; /* 使其成为圆形 */
     }
-    ::v-deep .el-color-picker .el-color-picker__trigger {
+    :deep(.el-color-picker .el-color-picker__trigger) {
         width: 30px; /* 设置宽度 */
         height: 30px; /* 设置高度 */
         border-radius: 50%; /* 设置为圆形 */
         overflow: hidden; /* 确保内容不会超出圆形 */
     }
-    ::v-deep .el-color-picker__color {
+    :deep(.el-color-picker__color) {
         border-radius: 50%; /* 设置为圆形 */
         overflow: hidden; /* 确保内容不会超出圆形 */
     }

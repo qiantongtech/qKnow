@@ -639,11 +639,11 @@
     /*    text-align: right;*/
     /*}*/
 
-    ::v-deep .custom-import .el-dialog__body {
+    :deep(.custom-import .el-dialog__body) {
         height: 630px !important;
     }
 
-    ::v-deep .custom-mapping .el-dialog__body {
+    :deep(.custom-mapping .el-dialog__body) {
         height: 700px !important;
     }
 </style>

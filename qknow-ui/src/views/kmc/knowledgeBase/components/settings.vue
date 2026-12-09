@@ -34,7 +34,7 @@
                     </div>
                 </div>
                 <!--        <el-button type="primary" size="small" plain @click="back">-->
-                <!--          <img class="currImg" src="@/assets/kg/back.svg" alt="">-->
+                <!--          <img class="current-image" src="@/assets/kg/back.svg" alt="">-->
                 <!--          <img class="act" src="@/assets/kg/back-act.svg" alt="">返回-->
                 <!--        </el-button>-->
             </div>
@@ -1107,10 +1107,10 @@
     :deep(.space-between .el-form-item__content) {
         justify-content: space-between;
     }
-    ::v-deep .el-tag {
+    :deep(.el-tag) {
         margin-right: 7px;
     }
-    ::v-deep .el-divider__text.is-left {
+    :deep(.el-divider__text.is-left) {
         color: #4b7eed;
     }
 
@@ -1144,7 +1144,7 @@
                         }
                     }
                 }
-                .currImg {
+                .current-image {
                     display: inline-block;
                 }
                 .act {
@@ -1165,7 +1165,7 @@
                         .act {
                             display: inline-block;
                         }
-                        .currImg {
+                        .current-image {
                             display: none;
                         }
                     }
@@ -1526,11 +1526,11 @@
             gap: 5px;
             font-size: 13px;
 
-            :deep(.el-radio__input.is-checked .el-radio__inner) {
+            .el-radio__input.is-checked .el-radio__inner {
                 border-color: #2666fb;
                 background-color: #2666fb;
             }
-            :deep(.el-radio__input.is-checked + .el-radio__label) {
+            .el-radio__input.is-checked + .el-radio__label {
                 color: #2666fb;
             }
         }
@@ -1539,7 +1539,7 @@
     // 下拉选择框样式统一
     :deep(.el-select) {
         width: 100%;
-        :deep(.el-input__inner) {
+        .el-input__inner {
             height: 32px;
             line-height: 32px;
             font-size: 13px;

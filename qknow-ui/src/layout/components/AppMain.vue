@@ -63,7 +63,7 @@
         padding-top: 60px;
     }
 
-    .hasTagsView {
+    .has-tags-view {
         .app-main {
             /* 84 = navbar + tags-view = 60 + 34 */
             min-height: calc(100% - 94px);

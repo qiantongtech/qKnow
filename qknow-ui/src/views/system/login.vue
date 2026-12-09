@@ -24,9 +24,9 @@
 
 <template>
     <!-- 上次登录用户登录页面登录页面样式二 -->
-    <div class="login-two sysInfo sysInfo-wrap" ref="app-container">
+    <div class="login-two sys-info sys-info-wrap" ref="app-container">
         <div class="left-content">
-            <div class="swiper leftSwiper" ref="bannerStageRef">
+            <div class="swiper left-swiper" ref="bannerStageRef">
                 <div class="swiper-wrapper">
                     <!--          <el-carousel  style="width:100%;heght:100%;" arrow="never" autoplay>-->
                     <!--            <el-carousel-item v-for="(item,index) in loginimglist" :key="index">-->
@@ -148,8 +148,8 @@
             </div>
             <div>
                 <div class="greeting">
-                    <div class="entry_period">亲爱的朋友，{{ greetingsTitle }}！</div>
-                    <div class="entry_greeting">
+                    <div class="entry-period">亲爱的朋友，{{ greetingsTitle }}！</div>
+                    <div class="entry-greeting">
                         🌟 qKnow 智能体构建平台，让企业知识沉淀为智能能力。
                     </div>
                 </div>
@@ -191,7 +191,7 @@
                                 auto-complete="off"
                                 placeholder="验证码"
                                 class="code-class"
-                                @keyup.enter.native="handleLogin"
+                                @keyup.enter="handleLogin"
                             >
                                 <template #prefix>
                                     <i class="iconfont">&#xeb4a;</i>
@@ -207,7 +207,7 @@
                                 :loading="loading"
                                 type="primary"
                                 style="width: 100%"
-                                @click.native.prevent="handleLogin"
+                                @click.prevent="handleLogin"
                             >
                                 <span v-if="!loading">登 录</span>
                                 <span v-else>登 录 中...</span>
@@ -699,7 +699,7 @@
         overflow: auto;
         display: flex;
 
-        ::v-deep {
+        :deep(){
             .el-carousel__container {
                 height: 100%;
             }
@@ -731,11 +731,11 @@
             cursor: pointer;
         }
 
-        ::v-deep .el-form-item__content {
+        :deep(.el-form-item__content) {
             justify-content: space-between;
         }
 
-        ::v-deep .el-input--medium .el-input__inner {
+        :deep(.el-input--medium .el-input__inner) {
             height: 40px;
             line-height: 40px;
             padding-left: 35px;
@@ -743,13 +743,13 @@
             border: 1px solid #e6e6e6;
         }
 
-        ::v-deep .el-input__icon.input-icon.svg-icon {
+        :deep(.el-input__icon.input-icon.svg-icon) {
             height: 45px;
             width: 14px;
             margin-left: 5px;
         }
 
-        ::v-deep .el-form-item__error {
+        :deep(.el-form-item__error) {
             color: #ff4949;
             font-size: 12px;
             line-height: 1;
@@ -759,7 +759,7 @@
             left: 0;
         }
 
-        ::v-deep .el-checkbox {
+        :deep(.el-checkbox) {
             padding: 0 !important;
         }
 
@@ -774,11 +774,11 @@
             float: right;
         }
 
-        ::v-deep .el-form-item {
+        :deep(.el-form-item) {
             margin-bottom: 24px;
         }
 
-        ::v-deep .el-input__prefix {
+        :deep(.el-input__prefix) {
             top: 1px !important;
             left: 15px !important;
         }
@@ -799,7 +799,7 @@
                     color: #000000;
                 }
 
-                .enTitle {
+                .en-title {
                     font-size: 19px;
                     margin-bottom: 70px;
                     color: #000000;
@@ -818,7 +818,7 @@
                 }
             }
 
-            .leftSwiper {
+            .left-swiper {
                 --login-banner-render-width: 100%;
                 --login-banner-render-height: 100%;
                 width: 100%;
@@ -837,7 +837,7 @@
                     // object-fit: cover;
                 }
 
-                ::v-deep .swiper-pagination-bullets .swiper-pagination-bullet {
+                :deep(.swiper-pagination-bullets .swiper-pagination-bullet) {
                     width: 36px;
                     height: 4px;
                     background: rgba(0, 0, 0, 0.5);
@@ -877,14 +877,14 @@
             .greeting {
                 margin-left: 20%;
 
-                .entry_period {
+                .entry-period {
                     font-size: 25px;
                     font-weight: 400;
                     margin-bottom: 6px;
                     color: rgba(57, 63, 79, 1);
                 }
 
-                .entry_greeting {
+                .entry-greeting {
                     font-size: 12px;
                     font-weight: 400;
                     color: #888;
@@ -905,7 +905,7 @@
                 position: relative;
                 overflow: hidden;
 
-                ::v-deep .el-form-item {
+                :deep(.el-form-item) {
                     margin-bottom: 20px;
                 }
 
@@ -933,7 +933,7 @@
                 }
             }
 
-            ::v-deep .el-button--medium {
+            :deep(.el-button--medium) {
                 padding: 12px 20px;
                 // margin-top: 10px;
             }
@@ -1050,7 +1050,7 @@
                     margin-top: 20px;
                     text-align: center;
 
-                    .entry_period {
+                    .entry-period {
                         font-size: 16px;
                     }
                 }

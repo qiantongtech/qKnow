@@ -31,8 +31,8 @@
             v-for="(item, index) in stepsList"
             :key="item.id"
             :class="{
-              statusEnd: activeStep === index,
-              prevStep: index < activeStep,
+              'status-end': activeStep === index,
+              'prev-step': index < activeStep,
               cur: index > activeStep,
             }"
           >
@@ -436,12 +436,12 @@ async function handleConfirm() {
           }
         }
 
-        &.statusEnd {
+        &.status-end {
           color: #2666fb !important;
           background: linear-gradient(270deg, #e9effe 0%, #5589fa 100%);
         }
 
-        &.prevStep {
+        &.prev-step {
           color: #2666fb !important;
           background: #e9effe !important;
           font-size: 16px !important;

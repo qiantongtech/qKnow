@@ -210,7 +210,7 @@
                 </el-table-column>
 
                 <template #empty>
-                    <div class="emptyBg">
+                    <div class="empty-bg">
                         <img src="@/assets/system/images/noData/noData.png" alt="" />
                         <p>暂无记录</p>
                     </div>
@@ -567,7 +567,7 @@
 </script>
 <style scoped lang="scss">
     /* 表格单元格悬浮提示样式 - 多行显示 */
-    ::v-deep .el-table .cell.el-tooltip {
+    :deep(.el-table .cell.el-tooltip) {
         display: -webkit-box !important;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -577,7 +577,7 @@
         white-space: normal;
     }
 
-    ::v-deep .el-popper.is-light {
+    :deep(.el-popper.is-light) {
         box-shadow: 0px 2px 8px 1px rgba(0, 0, 0, 0.15);
         max-width: 600px;
         font-size: 14px;

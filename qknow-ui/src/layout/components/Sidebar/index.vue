@@ -163,14 +163,14 @@
 <style lang="scss" scoped>
     /* 子菜单颜色 */
     .theme-dark {
-        ::v-deep .nest-menu li {
+        :deep(.nest-menu li) {
             // background-color: #0c2135 !important;
         }
     }
 
     /* 选中子菜单颜色 */
     .theme-dark {
-        ::v-deep div .nest-menu li.is-active {
+        :deep(div .nest-menu li.is-active) {
             background-color: var(--bgColor) !important;
         }
     }
@@ -180,7 +180,7 @@
         // box-shadow: 2px 0 6px rgb(255 255 255 / 35%) !important;
     }
 
-    ::v-deep(.el-scrollbar) {
+    :deep(.el-scrollbar) {
         height: calc(100% - 220px) !important;
         background: transparent;
         padding: 20px 0;

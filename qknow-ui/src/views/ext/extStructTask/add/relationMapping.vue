@@ -620,7 +620,7 @@
         z-index: 1;
     }
 
-    ::v-deep .el-form-item__content {
+    :deep(.el-form-item__content) {
         margin-left: 0px !important;
     }
     .no-required-star :deep(.el-form-item__label::before) {

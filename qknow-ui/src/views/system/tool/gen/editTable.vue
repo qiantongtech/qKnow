@@ -23,7 +23,7 @@
 -->
 
 <template>
-    <div class="dataBody">
+    <div class="data-body">
         <el-card class="app-container">
             <el-tabs v-model="activeName">
                 <el-tab-pane label="基本信息" name="basic">
@@ -263,7 +263,7 @@
     /*  background: #ffffff;*/
     /*  padding: 15px;*/
     /*}*/
-    .dataBody {
+    .data-body {
         min-height: calc(100vh - 115px);
     }
     .app-container {

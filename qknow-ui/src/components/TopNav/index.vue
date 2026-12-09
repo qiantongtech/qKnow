@@ -548,7 +548,7 @@
         margin-top: 0px;
     }
 
-    .hideSidebar .topmenu-container .el-sub-menu .el-sub-menu__icon-arrow {
+    .hide-sidebar .topmenu-container .el-sub-menu .el-sub-menu__icon-arrow {
         margin-right: 20px;
     }
 

@@ -258,7 +258,7 @@
                 </el-table-column>
 
                 <template #empty>
-                    <div class="emptyBg">
+                    <div class="empty-bg">
                         <img src="@/assets/system/images/noData/noData.png" alt="" />
                         <p>暂无记录</p>
                     </div>
@@ -364,7 +364,7 @@
                 </el-table-column>
 
                 <template #empty>
-                    <div class="emptyBg">
+                    <div class="empty-bg">
                         <img src="@/assets/system/images/noData/noData.png" alt="" />
                         <p>暂无记录</p>
                     </div>

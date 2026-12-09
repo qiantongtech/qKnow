@@ -38,7 +38,7 @@
             >
                 <el-menu-item
                     :index="resolvePath(onlyOneChild.path)"
-                    :class="{ 'submenu-title-noDropdown': !isNest, 'nest-menu': props.isNest }"
+                    :class="{ 'submenu-title-no-dropdown': !isNest, 'nest-menu': props.isNest }"
                 >
                     <svg-icon
                         :style="getTitleStyle(onlyOneChild.meta.title)"

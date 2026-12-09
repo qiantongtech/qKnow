@@ -72,10 +72,10 @@ export const useHtmlNode = () => {
         html(cell) {
             const { name: nodeName, createPerson, icon, length } = cell.getData();
             const htmlContainer = document.createElement('div');
-            htmlContainer.setAttribute('class', 'cu_html_container');
+            htmlContainer.setAttribute('class', 'cu-html-container');
             // 左侧的图片
             const htmlTop = document.createElement('img');
-            htmlTop.setAttribute('class', 'cu_html_top');
+            htmlTop.setAttribute('class', 'cu-html-top');
             // const imgUrl = 'https://lf3-cdn-tos.bytescm.com/obj/static/xitu_juejin_web/24127194d5b158d7eaf8f09a256c5d01.svg';
             htmlTop.setAttribute('src', icon);
             DataUri.imageToDataUri(icon, function (nu, url) {
@@ -84,16 +84,16 @@ export const useHtmlNode = () => {
 
             // 右侧的文本区域
             const htmlText = document.createElement('div');
-            htmlText.setAttribute('class', 'cu_html_text');
+            htmlText.setAttribute('class', 'cu-html-text');
 
             // 标题
             const htmlTitle = document.createElement('div');
-            htmlTitle.setAttribute('class', 'cu_html_title');
+            htmlTitle.setAttribute('class', 'cu-html-title');
             htmlTitle.innerText = nodeName;
 
             // 添加 zIndex 到文本区域
             const htmlZIndex = document.createElement('div');
-            htmlZIndex.setAttribute('class', 'cu_html_zIndex');
+            htmlZIndex.setAttribute('class', 'cu-html-z-index');
             htmlZIndex.innerText = `${String(length).padStart(3, '0')}`;
 
             // 组合文字内容

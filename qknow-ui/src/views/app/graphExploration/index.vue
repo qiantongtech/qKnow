@@ -129,7 +129,7 @@
                     </div>
                 </div>
                 <div
-                    :class="['gragh-container', { detailShow: detailShow }]"
+                    :class="['gragh-container', { 'detail-show': detailShow }]"
                     id="gragh-container"
                 ></div>
                 <transition name="el-zoom-in-right">
@@ -375,10 +375,10 @@
                                             <div v-for="(doc, index) in docList" :key="index">
                                                 <div
                                                     v-if="currentNodeData.docId == doc.id"
-                                                    class="docItem"
+                                                    class="doc-item"
                                                 >
                                                     <td
-                                                        class="docTd"
+                                                        class="doc-td"
                                                         :title="doc.name"
                                                         @click="previewRefactoring(doc)"
                                                     >
@@ -447,7 +447,7 @@
             </div>
         </el-container>
         <!-- 预览文件弹窗 -->
-        <el-dialog class="fileDialog" v-model="dialogVisible" :title="'预览'">
+        <el-dialog class="file-dialog" v-model="dialogVisible" :title="'预览'">
             <div class="filecont" style="height: 100%">
                 <vue-office-pdf
                     v-if="fileType === 'pdf'"
@@ -1440,7 +1440,7 @@
 </script>
 
 <style lang="scss">
-    .fileDialog {
+    .file-dialog {
         height: 90%;
         width: 85%;
         .el-dialog__body {
@@ -1689,7 +1689,7 @@
                 background: #fff url('@/assets/ke/images/bg1.png') no-repeat;
                 background-size: 100% 100%;
                 transition: width 0.3s;
-                &.detailShow {
+                &.detail-show {
                     width: calc(100% - 400px);
                 }
                 :deep(.g6-toolbar) {
@@ -1800,14 +1800,12 @@
                             width: 100px;
                         }
 
-                        ::v-deep {
-                            border-color: #f5ecec !important;
-                            border: 0.0001rem solid;
-                        }
-                        .docItem {
+                        border-color: #f5ecec !important;
+                        border: 0.0001rem solid;
+                        .doc-item {
                             display: flex;
                             justify-content: space-between;
-                            .docTd {
+                            .doc-td {
                                 text-align: left;
                                 width: 80%;
                                 white-space: nowrap;

@@ -27,7 +27,7 @@
         <div id="loader"></div>
         <div class="loader-section section-left"></div>
         <div class="loader-section section-right"></div>
-        <div class="load_title">正在登录统一身份认证中心，请耐心等待~~</div>
+        <div class="load-title">正在登录统一身份认证中心，请耐心等待~~</div>
     </div>
 </template>
 
@@ -245,7 +245,7 @@
         color: #222222;
     }
 
-    #loader-wrapper .load_title {
+    #loader-wrapper .load-title {
         font-family: 'Open Sans';
         color: #fff;
         font-size: 19px;
@@ -258,7 +258,7 @@
         line-height: 30px;
     }
 
-    #loader-wrapper .load_title span {
+    #loader-wrapper .load-title span {
         font-weight: normal;
         font-style: italic;
         font-size: 13px;

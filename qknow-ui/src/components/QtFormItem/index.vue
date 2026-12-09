@@ -95,7 +95,7 @@
         }
     }
 
-    ::v-deep(.el-form-item__error) {
+    :deep(.el-form-item__error) {
         padding-top: 6px;
     }
 

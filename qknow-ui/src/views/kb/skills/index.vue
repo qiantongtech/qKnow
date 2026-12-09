@@ -170,7 +170,7 @@
         </el-table-column>
 
         <template #empty>
-          <div class="emptyBg">
+          <div class="empty-bg">
             <img src="@/assets/system/images/noData/noData.png" alt=""/>
             <p>暂无记录</p>
           </div>
@@ -233,7 +233,7 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
-          <el-col class="cu_html_text" :span="24">
+          <el-col class="cu-html-text" :span="24">
             <el-form-item label="指令" prop="prompt">
               <el-input
                   v-model="form.prompt"
@@ -765,7 +765,7 @@ getList();
     margin-left: 0;
   }
 }
-:deep(.cu_html_text .el-textarea__inner) {
+:deep(.cu-html-text .el-textarea__inner) {
   height: 35vh;
   resize: vertical;
 }

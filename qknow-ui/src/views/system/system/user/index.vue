@@ -986,7 +986,7 @@
         box-shadow: 0 5px 8px rgba(128, 145, 165, 0.1);
     }
 
-    ::v-deep {
+    :deep(){
         .selectlist .el-tag.el-tag--info {
             background: #f3f8ff !important;
             border: 0px solid #6ba7ff !important;
@@ -999,16 +999,14 @@
     }
 
     //上传附件样式调整
-    :deep {
-        .el-upload-list__item {
-            width: 100%;
-            height: 25px;
-        }
+    :deep(.el-upload-list__item) {
+        width: 100%;
+        height: 25px;
+    }
 
-        .el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content {
-            background-color: var(--el-color-primary-light-9) !important;
-            border-right: 2px solid var(--el-color-primary);
-            color: var(--el-color-primary);
-        }
+    :deep(.el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content) {
+        background-color: var(--el-color-primary-light-9) !important;
+        border-right: 2px solid var(--el-color-primary);
+        color: var(--el-color-primary);
     }
 </style>

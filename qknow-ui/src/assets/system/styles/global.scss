@@ -84,7 +84,7 @@ button:focus-visible {
   }
 }
 
-.cu_html_container {
+.cu-html-container {
   display: flex; /* 水平排列 */
   flex-direction: row; /* 图片在左，文字在右 */
   align-items: center; /* 垂直居中对齐 */
@@ -101,7 +101,7 @@ button:focus-visible {
 }
 
 /* 左侧图片 */
-.cu_html_top {
+.cu-html-top {
   width: 40px; /* 图片大小 */
   height: 40px;
   border-radius: 50%;
@@ -109,7 +109,7 @@ button:focus-visible {
 }
 
 /* 右侧文字区域 */
-.cu_html_text {
+.cu-html-text {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -120,7 +120,7 @@ button:focus-visible {
 }
 
 /* 标题 */
-.cu_html_title {
+.cu-html-title {
   font-size: 14px;
   font-weight: 500;
   color: #333;
@@ -130,7 +130,7 @@ button:focus-visible {
 }
 
 /* 自增编号 */
-.cu_html_index {
+.cu-html-index {
   font-size: 14px;
   font-weight: 400;
   color: #666;

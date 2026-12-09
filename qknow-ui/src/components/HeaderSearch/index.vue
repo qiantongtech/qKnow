@@ -218,7 +218,7 @@
                 margin-left: 10px;
             }
         }
-        ::v-deep {
+        :deep(){
             .el-select__wrapper {
                 border-radius: 2px;
             }

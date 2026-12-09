@@ -61,7 +61,7 @@
     box-shadow: 0 5px 8px rgba(128, 145, 165, 0.1);
   }
   //-----------------页面筛选条件和列表分离  结束-----------------------
-  .emptyBg {
+  .empty-bg {
     display: flex;
     align-content: center;
     flex-direction: column;
@@ -141,7 +141,7 @@
       align-items: center;
       justify-content: start;
     }
-    .app_icon {
+    .app-icon {
       width: 41px;
       height: 41px;
       margin-right: 2px;

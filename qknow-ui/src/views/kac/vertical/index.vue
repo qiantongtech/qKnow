@@ -389,7 +389,7 @@
         }
     }
     .pagecont-top {
-        ::v-deep .el-form-item:first-child .el-form-item__label {
+        :deep(.el-form-item:first-child .el-form-item__label) {
             width: 41px !important;
         }
     }

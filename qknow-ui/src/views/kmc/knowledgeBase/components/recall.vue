@@ -333,7 +333,7 @@
                 </el-form-item>
 
                 <el-form-item
-                  class="form-item-inline topk-rule-posi-"
+                  class="form-item-inline topk-rule-position"
                   prop="topK"
                 >
                   <div class="label-input-icon" style="margin-left: 37px">
@@ -422,7 +422,7 @@
                   </div>
                 </el-form-item>
                 <el-form-item
-                  class="form-item-inline topk-rule-posi-"
+                  class="form-item-inline topk-rule-position"
                   prop="topK"
                 >
                   <div class="label-input-icon" style="margin-left: 37px">
@@ -1535,7 +1535,7 @@ init();
       @media (min-width: 2560px) {
         width: 400px;
       }
-      ::v-deep {
+      :deep(){
         .el-select__wrapper {
           width: 100% !important;
           height: 100% !important;
@@ -1560,7 +1560,7 @@ init();
 }
 
 .radio-label-hidden {
-  ::v-deep .el-radio__label {
+  :deep(.el-radio__label) {
     display: none !important;
   }
 
@@ -1744,7 +1744,7 @@ init();
 //  font-size: 16px;
 //  font-weight: 500;
 //}
-:deep(.topk-rule-posi- .el-form-item__error) {
+:deep(.topk-rule-position .el-form-item__error) {
   margin-left: 37px !important; // 距离输入框底部的距离
 }
 

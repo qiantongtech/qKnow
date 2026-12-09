@@ -31,7 +31,7 @@
         />
         <sidebar v-if="!sidebarHide" class="sidebar-container" />
         <div
-            :class="{ hasTagsView: needTagsView, sidebarHide: sidebarHide }"
+            :class="{ 'has-tags-view': needTagsView, 'sidebar-hidden': sidebarHide }"
             class="main-container"
         >
             <div :class="{ 'fixed-header': fixedHeader }">
@@ -91,9 +91,9 @@
     });
 
     const classObj = computed(() => ({
-        hideSidebar: !sidebar.value.opened,
-        openSidebar: sidebar.value.opened,
-        withoutAnimation: sidebar.value.withoutAnimation,
+        'hide-sidebar': !sidebar.value.opened,
+        'open-sidebar': sidebar.value.opened,
+        'without-animation': sidebar.value.withoutAnimation,
         mobile: device.value === 'mobile',
         'big-logo': isSpecialPath.value
     }));
@@ -171,7 +171,7 @@
         height: 100%;
         width: 100%;
 
-        &.mobile.openSidebar {
+        &.mobile.open-sidebar {
             position: fixed;
             top: 0;
         }
@@ -196,11 +196,11 @@
         transition: width 0.28s;
     }
 
-    .hideSidebar .fixed-header {
+    .hide-sidebar .fixed-header {
         width: calc(100% - 60px);
     }
 
-    .sidebarHide .fixed-header {
+    .sidebar-hidden .fixed-header {
         width: 100%;
     }
 

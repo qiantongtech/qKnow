@@ -23,7 +23,7 @@
 -->
 <template>
     <div class="app-container">
-        <div class="emptyBg">
+        <div class="empty-bg">
             <div class="empty-content">
                 <img
                     src="@/assets/system/images/noData/noData.png"
@@ -41,7 +41,7 @@
 </script>
 
 <style scoped>
-    .emptyBg {
+    .empty-bg {
         display: flex;
         justify-content: center;
         align-items: center;

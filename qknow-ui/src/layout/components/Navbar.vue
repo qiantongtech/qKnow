@@ -222,7 +222,7 @@
         >
           <div class="avatar-wrapper">
             <img :src="userStore.avatar" class="user-avatar" />
-            <span class="nickName">{{ userStore.nickName }}</span>
+            <span class="nick-name">{{ userStore.nickName }}</span>
           </div>
           <template #dropdown>
             <el-dropdown-menu>
@@ -654,7 +654,7 @@ function clearNotification() {
   background-size: 100% 100%;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
 
-  ::v-deep(.el-menu) {
+  :deep(.el-menu) {
     background-color: transparent;
     padding-top: 0;
     padding-bottom: 0;
@@ -670,11 +670,11 @@ function clearNotification() {
     height: 100% !important;
     background-color: transparent !important;
 
-    ::v-deep.sidebar-logo-link {
+    :deep(.sidebar-logo-link) {
       background-color: transparent !important;
     }
 
-    ::v-deep.sidebar-logo {
+    :deep(.sidebar-logo) {
       height: 48px !important;
       margin-top: 6px !important;
       transform: none !important;
@@ -762,7 +762,7 @@ function clearNotification() {
           border-radius: 20px;
         }
 
-        .nickName {
+        .nick-name {
           font-size: 15px;
           /*font-weight: bold;*/
           // color: rgba(0, 0, 0, 0.65);
@@ -782,7 +782,7 @@ function clearNotification() {
     }
   }
 
-  .flash ::v-deep .el-badge__content.is-fixed {
+  .flash :deep(.el-badge__content.is-fixed) {
     animation: twinkle 1s infinite;
     /*margin-top: 16px;*/
     margin-right: 6px;
@@ -810,16 +810,16 @@ function clearNotification() {
 .mag-tabs {
   height: calc(100% - 50px);
 
-  ::v-deep .el-tabs__item {
+  :deep(.el-tabs__item) {
     height: 50px;
     line-height: 50px;
   }
 
-  ::v-deep .el-tabs__header {
+  :deep(.el-tabs__header) {
     margin-bottom: 6px;
   }
 
-  ::v-deep .el-tabs__content {
+  :deep(.el-tabs__content) {
     height: calc(100% - 56px);
 
     .el-tab-pane {

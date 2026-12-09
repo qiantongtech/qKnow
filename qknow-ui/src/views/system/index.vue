@@ -23,12 +23,12 @@
 -->
 
 <template>
-  <div class="app-container stagingIndex">
+  <div class="app-container staging-index">
     <!-- 演示环境重要提醒 -->
     <GuideTip v-if="isDemo" tip-id="index" />
     <el-row :gutter="15">
       <el-col :xs="24" :sm="24" :md="18" :lg="18" class="home-gutter">
-        <div class="userInfo module-1">
+        <div class="user-info module-1">
           <div class="info-main">
             <img :src="userStore.avatar" alt="" class="avatar" />
             <div class="info-con">
@@ -1207,12 +1207,12 @@ onMounted(() => {
   transform: scale(1);
 }
 
-.stagingIndex {
+.staging-index {
   min-width: 1290px;
   max-width: 100%;
   background: #f0f2f5;
 
-  ::v-deep .el-carousel {
+  :deep(.el-carousel) {
     height: 100%;
     .el-carousel__container {
       height: 100%;
@@ -1254,7 +1254,7 @@ onMounted(() => {
   margin-bottom: 15px;
 }
 
-.userInfo {
+.user-info {
   height: 150px;
   padding: 35px 60px 0 32px;
   border-radius: 2px;
@@ -1265,11 +1265,11 @@ onMounted(() => {
   //   box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
 }
 
-.userInfo .menu {
+.user-info .menu {
   margin-bottom: 16px;
 }
 
-.userInfo .menu .el-breadcrumb__inner.is-link {
+.user-info .menu .el-breadcrumb__inner.is-link {
   font-family: PingFang SC;
   font-size: 14px;
   color: #888888;
@@ -1277,7 +1277,7 @@ onMounted(() => {
   font-weight: 400;
 }
 
-.userInfo .menu .el-breadcrumb__inner {
+.user-info .menu .el-breadcrumb__inner {
   font-family: PingFang SC;
   font-size: 14px;
   color: rgba(0, 0, 0, 0.65);
@@ -1286,12 +1286,12 @@ onMounted(() => {
   font-weight: 400;
 }
 
-.userInfo .menu .el-breadcrumb__separator {
+.user-info .menu .el-breadcrumb__separator {
   font-size: 14px;
   color: #888888;
 }
 
-.userInfo .info-main {
+.user-info .info-main {
   min-width: 100%;
   display: flex;
   position: relative;
@@ -1299,21 +1299,21 @@ onMounted(() => {
   align-items: center;
 }
 
-.userInfo .info-main .avatar {
+.user-info .info-main .avatar {
   width: 72px;
   height: 72px;
   margin-right: 24px;
   border-radius: 50%;
 }
 
-.userInfo .info-main .info-con {
+.user-info .info-main .info-con {
   height: 72px;
   display: flex;
   flex-direction: column;
   justify-content: space-around;
 }
 
-.userInfo .info-main .info-con .info-con-name {
+.user-info .info-main .info-con .info-con-name {
   font-family: PingFang SC;
   font-size: 20px;
   color: rgba(0, 0, 0, 0.85);
@@ -1321,7 +1321,7 @@ onMounted(() => {
   font-weight: 600;
 }
 
-.userInfo .info-main .info-con .info-con-desc {
+.user-info .info-main .info-con .info-con-desc {
   font-family: PingFang SC;
   font-size: 14px;
   color: #888888;
@@ -1653,7 +1653,7 @@ onMounted(() => {
       align-items: center;
     }
 
-    .toAll {
+    .to-all {
       font-family: PingFangSC-Regular;
       font-size: 14px;
       color: #262626;
@@ -1746,7 +1746,7 @@ onMounted(() => {
 }
 
 .module-9 {
-  // ::v-deep .el-table {
+  // :deep(.el-table) {
   //     thead .el-table__cell.is-leaf {
   //         background-color: #fff !important;
   //     }
@@ -1880,10 +1880,10 @@ onMounted(() => {
 @media screen and (max-width: 1280px) {
 }
 @media screen and (max-width: 992px) {
-  .stagingIndex {
+  .staging-index {
     min-width: 100%;
     padding: 12px;
-    .userInfo {
+    .user-info {
       height: 100px;
       padding: 15px 15px;
       .info-main {
@@ -1919,10 +1919,10 @@ onMounted(() => {
   }
 }
 @media screen and (max-width: 768px) {
-  .stagingIndex {
+  .staging-index {
     min-width: 100%;
     padding: 12px;
-    .userInfo {
+    .user-info {
       height: 100px;
       padding: 15px 15px;
       .info-main {
@@ -1958,10 +1958,10 @@ onMounted(() => {
   }
 }
 @media screen and (max-width: 576px) {
-  .stagingIndex {
+  .staging-index {
     min-width: 100%;
     padding: 12px;
-    .userInfo {
+    .user-info {
       height: 100px;
       padding: 15px 15px;
       .info-main {

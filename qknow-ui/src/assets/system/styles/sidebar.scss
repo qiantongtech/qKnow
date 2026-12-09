@@ -9,7 +9,7 @@
     overflow: hidden;
   }
 
-  .sidebarHide {
+  .sidebar-hidden {
     padding-left: 0!important;
     .app-main{
         width: 100%;
@@ -103,8 +103,8 @@
     }
 
     // menu hover
-    .sub-menu-title-noDropdown,
-    .el-sub-menu__title ,.submenu-title-noDropdown {
+    .submenu-title-no-dropdown,
+    .el-sub-menu__title {
       &:hover {
         background-color: rgba(0, 0, 0, 0.00) !important;
         color: #ffffff;
@@ -150,14 +150,14 @@
     min-width: $base-sidebar-width !important;
   }
 
-  .sidebarHide{
+  .sidebar-hidden{
      .hamburger-container{
         display: none;
     }
   }
 
   // desktop sidebar collapsed
-  .hideSidebar {
+  .hide-sidebar {
     .sidebar-container {
       width: 60px !important;
     }
@@ -182,7 +182,7 @@
       width: $base-sidebar-width !important;
     }
 
-    &.hideSidebar {
+    &.hide-sidebar {
       .sidebar-container {
         pointer-events: none;
         transition-duration: 0.3s;
@@ -190,16 +190,16 @@
       }
     }
 
-    //  .sidebarHide .fixed-header .navbar{
+    //  .sidebar-hidden .fixed-header .navbar{
     //   margin-left: 0;
     // }
 
-    // &.big-logo .sidebarHide .fixed-header .navbar{
+    // &.big-logo .sidebar-hidden .fixed-header .navbar{
     //   margin-left: 210px !important;
     // }
   }
 
-  .withoutAnimation {
+  .without-animation {
 
     .main-container,
     .sidebar-container {

@@ -1456,7 +1456,7 @@
                     width: 400px;
                 }
 
-                ::v-deep .el-select__wrapper {
+                :deep(.el-select__wrapper) {
                     height: 100% !important;
                     min-height: unset !important;
                     align-items: center;
@@ -1600,7 +1600,7 @@
     .radio-label-hidden {
         margin-right: 15px;
 
-        ::v-deep .el-radio__label {
+        :deep(.el-radio__label) {
             display: none !important;
         }
     }

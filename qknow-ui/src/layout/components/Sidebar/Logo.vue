@@ -24,7 +24,7 @@
 
 <template>
     <div class="sidebar-logo-container" :class="{ collapse: collapse }">
-        <transition name="sidebarLogoFade">
+        <transition name="sidebar-logo-fade">
             <router-link v-if="collapse" key="collapse" class="sidebar-logo-link" to="/">
                 <!--        <img v-if="logo" :src="simpLogo" class="sidebar-logo" />-->
                 <img v-if="logo" :src="displaySimpLogo" class="sidebar-logo" />
@@ -141,12 +141,12 @@
 </script>
 
 <style lang="scss" scoped>
-    .sidebarLogoFade-enter-active {
+    .sidebar-logo-fade-enter-active {
         transition: opacity 1.5s;
     }
 
-    .sidebarLogoFade-enter,
-    .sidebarLogoFade-leave-to {
+    .sidebar-logo-fade-enter-from,
+    .sidebar-logo-fade-leave-to {
         opacity: 0;
     }
 

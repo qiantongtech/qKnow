@@ -37,8 +37,8 @@
                         v-for="(item, index) in stepsList"
                         :key="index"
                         :class="{
-                            statusEnd: activeReult === index,
-                            prevStep: index < activeReult,
+                            'status-end': activeReult === index,
+                            'prev-step': index < activeReult,
                             cur: index > activeReult
                         }"
                     >
@@ -1128,7 +1128,7 @@
 </script>
 
 <style lang="scss" scoped>
-    .el-card ::v-deep .el-card__body {
+    .el-card :deep(.el-card__body) {
         overflow-y: auto;
     }
 
@@ -1252,12 +1252,12 @@
                         }
                     }
 
-                    &.statusEnd {
+                    &.status-end {
                         background: linear-gradient(270deg, #e9effe 0%, #5589fa 100%);
                         color: #2666fb !important;
                     }
 
-                    &.prevStep {
+                    &.prev-step {
                         background: #e9effe !important;
                         font-weight: normal;
                         font-size: 16px !important;

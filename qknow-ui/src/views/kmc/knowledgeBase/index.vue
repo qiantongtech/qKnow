@@ -645,7 +645,7 @@
         }
     }
     // 基础样式
-    ::v-deep .el-tag {
+    :deep(.el-tag) {
         margin-right: 7px;
     }
 

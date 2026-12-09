@@ -32,7 +32,7 @@
                 <img src="@/assets/system/images/dark.svg" alt="dark" />
                 <div
                     v-if="sideTheme === 'theme-dark'"
-                    class="setting-drawer-block-checbox-selectIcon"
+                    class="setting-drawer-block-checkbox-select-icon"
                     style="display: block"
                 >
                     <i aria-label="图标: check" class="anticon anticon-check">
@@ -57,7 +57,7 @@
                 <img src="@/assets/system/images/light.svg" alt="light" />
                 <div
                     v-if="sideTheme === 'theme-light'"
-                    class="setting-drawer-block-checbox-selectIcon"
+                    class="setting-drawer-block-checkbox-select-icon"
                     style="display: block"
                 >
                     <i aria-label="图标: check" class="anticon anticon-check">
@@ -247,7 +247,7 @@
                 box-shadow: 1px 1px 2px #898484;
             }
 
-            .setting-drawer-block-checbox-selectIcon {
+            .setting-drawer-block-checkbox-select-icon {
                 position: absolute;
                 top: 0;
                 right: 0;

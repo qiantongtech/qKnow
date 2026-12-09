@@ -129,24 +129,20 @@
         right: 10px;
     }
 
-    :deep {
-        .el-tabs__item.is-active {
-            color: var(--el-color-primary);
-        }
+    :deep(.el-tabs__item.is-active) {
+        color: var(--el-color-primary);
+    }
 
-        .el-tabs__item:hover {
-            background-color: transparent !important; /* 去掉背景色变化 */
-            color: var(--el-color-primary); /* 字体颜色不变 */
-        }
+    :deep(.el-tabs__item:hover) {
+        background-color: transparent !important; /* 去掉背景色变化 */
+        color: var(--el-color-primary); /* 字体颜色不变 */
+    }
 
-        .el-tabs__active-bar {
-            background-color: var(--el-color-primary);
-        }
-        .el-card {
-            .el-card__header {
-                padding: 14px !important;
-            }
-        }
+    :deep(.el-tabs__active-bar) {
+        background-color: var(--el-color-primary);
+    }
+    :deep(.el-card .el-card__header) {
+        padding: 14px !important;
     }
 
     .box-card {

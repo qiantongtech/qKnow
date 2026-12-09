@@ -23,7 +23,7 @@
 -->
 
 <template>
-    <div class="errPage-container">
+    <div class="err-page-container">
         <el-button icon="arrow-left" class="pan-back-btn" @click="back"> 返回 </el-button>
         <el-row>
             <el-col :span="12">
@@ -60,7 +60,7 @@
 </script>
 
 <style lang="scss" scoped>
-    .errPage-container {
+    .err-page-container {
         width: 800px;
         max-width: 100%;
         margin: 100px auto;

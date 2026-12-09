@@ -324,7 +324,7 @@
         </el-table-column>
 
         <template #empty>
-          <div class="emptyBg">
+          <div class="empty-bg">
             <img src="@/assets/system/images/noData/noData.png" alt="" />
             <p>暂无记录</p>
           </div>
@@ -725,7 +725,7 @@ getList();
   }
 }
 
-::v-deep(.el-form-item__error) {
+:deep(.el-form-item__error) {
   padding-top: 6px;
 }
 
