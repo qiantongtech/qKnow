@@ -34,14 +34,13 @@
             <div class="warn-container">
                 <div class="warn-content">
                     <div class="warn-icon">
-                        <img class="circle-img" src="@/assets/kg/danger.svg" alt="" />
+                        <img src="@/assets/kg/danger.svg" alt="" class="circle-img" />
                     </div>
                     <div class="warn-text">此操作无法恢复！</div>
                 </div>
 
                 <div class="warn-detail">
-                    <span>危险操作：</span
-                    >删除知识库将会连同相关的知识文件、切片、检索配置、召回测试记录等所有数据一起彻底删除。如有应用正在调用，将导致关联应用直接报错，请极其慎重地选择!
+                    <span>危险操作：</span>删除知识库将会连同相关的知识文件、切片、检索配置、召回测试记录等所有数据一起彻底删除。如有应用正在调用，将导致关联应用直接报错，请极其慎重地选择!
                 </div>
             </div>
         </div>
@@ -59,8 +58,8 @@
                         <div class="stat-card-h" style="animation-delay: 0s">
                             <div class="stat-icon-h doc-icon">
                                 <img
-                                    src="@/assets/system/images/index/knowledge-document-count.png"
-                                    class="module-item-t-r"
+                                  src="@/assets/system/images/index/knowledge-document-count.png"
+                                  class="module-item-t-r"
                                 />
                             </div>
                             <div class="stat-info-h">
@@ -75,8 +74,8 @@
                         <div class="stat-card-h" style="animation-delay: 0.1s">
                             <div class="stat-icon-h category-icon">
                                 <img
-                                    src="@/assets/system/images/index/knowledge-category-count.png"
-                                    class="module-item-t-r"
+                                  src="@/assets/system/images/index/knowledge-category-count.png"
+                                  class="module-item-t-r"
                                 />
                             </div>
                             <div class="stat-info-h">
@@ -91,8 +90,8 @@
                         <div class="stat-card-h" style="animation-delay: 0.2s">
                             <div class="stat-icon-h test-icon">
                                 <img
-                                    src="@/assets/system/images/index/recall-test-record.png"
-                                    class="module-item-t-r"
+                                  src="@/assets/system/images/index/recall-test-record.png"
+                                  class="module-item-t-r"
                                 />
                             </div>
                             <div class="stat-info-h">
@@ -105,8 +104,8 @@
                         <div class="stat-card-h" style="animation-delay: 0.3s">
                             <div class="stat-icon-h index-icon">
                                 <img
-                                    src="@/assets/system/images/index/knowledge-segment-count.png"
-                                    class="module-item-t-r"
+                                  src="@/assets/system/images/index/knowledge-segment-count.png"
+                                  class="module-item-t-r"
                                 />
                             </div>
                             <div class="stat-info-h">
@@ -128,11 +127,11 @@
                     </div>
                     <div class="precheck-list">
                         <div
-                            v-for="(item, index) in precheckItems"
-                            :key="index"
-                            class="precheck-item"
+                          v-for="item in precheckItems"
+                          :key="item"
+                          class="precheck-item"
                         >
-                            <el-icon class="precheck-icon"><CircleCheckFilled /></el-icon>
+                            <el-icon class="precheck-icon"><circle-check-filled /></el-icon>
                             <span class="precheck-text">{{ item }}</span>
                         </div>
                     </div>
@@ -161,10 +160,10 @@
                             </el-table-column>
                             <el-table-column label="数量" prop="count" width="140" />
                             <el-table-column
-                                label="最近更新时间"
-                                prop="updatedAt"
-                                min-width="180"
-                                align="center"
+                              label="最近更新时间"
+                              prop="updatedAt"
+                              min-width="180"
+                              align="center"
                             />
                             <el-table-column label="删除影响" prop="impact" min-width="280" />
                         </el-table>
@@ -185,9 +184,9 @@
                                 请输入知识库名称以确认删除
                             </div>
                             <el-input
-                                v-model="confirmName"
-                                placeholder="请输入：基础医学知识库"
-                                class="check-input"
+                              v-model="confirmName"
+                              placeholder="请输入：基础医学知识库"
+                              class="check-input"
                             />
                         </div>
 
@@ -197,9 +196,9 @@
                                 删除原因
                             </div>
                             <el-select
-                                v-model="deleteReason"
-                                placeholder="请选择"
-                                class="check-input"
+                              v-model="deleteReason"
+                              placeholder="请选择"
+                              class="check-input"
                             >
                                 <el-option label="业务下线" value="business_offline" />
                                 <el-option label="数据迁移" value="data_migration" />
@@ -211,13 +210,13 @@
                         <div class="check-item-sc">
                             <div class="check-label-sc">备注说明（选填）</div>
                             <el-input
-                                v-model="remark"
-                                type="textarea"
-                                :rows="3"
-                                placeholder="请输入备注说明..."
-                                maxlength="200"
-                                show-word-limit
-                                class="check-input"
+                              v-model="remark"
+                              type="textarea"
+                              :rows="3"
+                              placeholder="请输入备注说明..."
+                              maxlength="200"
+                              show-word-limit
+                              class="check-input"
                             />
                         </div>
 
@@ -232,7 +231,7 @@
 
             <!-- 底部按钮 -->
             <div class="btn-group">
-                <el-button class="btn-cancel" @click="back">取消</el-button>
+                <el-button @click="back" class="btn-cancel">取消</el-button>
                 <!-- <el-button
           type="primary"
           class="btn-export"
@@ -242,10 +241,10 @@
           >导出备份</el-button
         > -->
                 <el-button
-                    type="danger"
-                    class="btn-delete"
-                    icon="Delete"
-                    @click.stop="handleDelete()"
+                  type="danger"
+                  icon="Delete"
+                  @click.stop="handleDelete()"
+                  class="btn-delete"
                 >
                     删除知识库
                 </el-button>

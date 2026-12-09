@@ -25,9 +25,15 @@
 <template>
   <div class="app-container staging-index">
     <!-- 演示环境重要提醒 -->
-    <GuideTip v-if="isDemo" tip-id="index" />
+    <guide-tip v-if="isDemo" tip-id="index" />
     <el-row :gutter="15">
-      <el-col :xs="24" :sm="24" :md="18" :lg="18" class="home-gutter">
+      <el-col
+        :xs="24"
+        :sm="24"
+        :md="18"
+        :lg="18"
+        class="home-gutter"
+      >
         <div class="user-info module-1">
           <div class="info-main">
             <img :src="userStore.avatar" alt="" class="avatar" />
@@ -43,11 +49,11 @@
               </div>
             </div>
             <div class="info-btns">
-              <div class="info-btn" @click="goprofile">
+              <div @click="goprofile" class="info-btn">
                 <div class="icon"></div>
                 <span>个人中心</span>
               </div>
-              <div class="info-btn btn-dft" @click="logout">
+              <div @click="logout" class="info-btn btn-dft">
                 <div class="icon"></div>
                 <span>退出登录</span>
               </div>
@@ -55,7 +61,13 @@
           </div>
         </div>
       </el-col>
-      <el-col :xs="24" :sm="24" :md="6" :lg="6" class="home-gutter">
+      <el-col
+        :xs="24"
+        :sm="24"
+        :md="6"
+        :lg="6"
+        class="home-gutter"
+      >
         <!-- 模块2 -->
         <!-- <div class="module-2">
                     <img src="@/assets/system/images/index/weather.png" alt="" srcset="" />
@@ -69,17 +81,23 @@
             allowtransparency="true"
             src="https://i.tianqi.com?c=code&id=21&icon=1&site=12"
           ></iframe> -->
-          <Weather />
+          <weather />
         </div>
       </el-col>
 
-      <el-col :xs="24" :sm="24" :md="18" :lg="18" class="home-gutter">
+      <el-col
+        :xs="24"
+        :sm="24"
+        :md="18"
+        :lg="18"
+        class="home-gutter"
+      >
         <!-- 模块3 -->
         <div class="module-3">
           <div
+            v-for="item in module1"
+            :key="item.name"
             class="module-item"
-            v-for="(item, index) in module1"
-            :key="index"
           >
             <!-- <router-link to="/sy/index"> -->
             <div class="module-item-t">
@@ -94,56 +112,76 @@
             <div class="module-item-border"></div>
             <div class="module-item-data">
               <span>周同比：</span>
-              <span :class="[item.up ? 'data-up' : 'data-down']"
-                >{{ item.speed }}%
+              <span
+                :class="[item.up ? 'data-up' : 'data-down']"
+              >{{ item.speed }}%
               </span>
             </div>
           </div>
         </div>
 
         <el-row :gutter="15">
-          <el-col :xs="24" :sm="24" :md="12" :lg="12">
+          <el-col
+            :xs="24"
+            :sm="24"
+            :md="12"
+            :lg="12"
+          >
             <!-- 模块4 饼图 -->
             <div class="module-4 border-item">
               <div class="border-item-head">
                 <span class="head-title">文件类型统计 </span>
               </div>
               <div class="border-item-body">
-                <div class="chart-container" ref="module4ChartRef"></div>
+                <div ref="module4ChartRef" class="chart-container"></div>
               </div>
             </div>
           </el-col>
-          <el-col :xs="24" :sm="24" :md="12" :lg="12">
+          <el-col
+            :xs="24"
+            :sm="24"
+            :md="12"
+            :lg="12"
+          >
             <!-- 模块3 柱状图 -->
             <div class="module-5 border-item">
               <div class="border-item-head">
                 <span class="head-title">近7日抽取数量统计</span>
               </div>
               <div class="border-item-body">
-                <div class="chart-container" ref="module5ChartRef"></div>
+                <div ref="module5ChartRef" class="chart-container"></div>
               </div>
             </div>
           </el-col>
         </el-row>
       </el-col>
 
-      <el-col :xs="24" :sm="24" :md="6" :lg="6" class="home-gutter">
+      <el-col
+        :xs="24"
+        :sm="24"
+        :md="6"
+        :lg="6"
+        class="home-gutter"
+      >
         <div class="border-item module-6 home-gutter">
           <div class="border-item-head">
             <span class="head-title">新闻公告 </span>
-            <el-link type="primary" :underline="false" @click="goxinwen('list')"
-              >查看更多
+            <el-link
+              type="primary"
+              :underline="false"
+              @click="goxinwen('list')"
+            >查看更多
             </el-link>
           </div>
           <div class="border-item-body">
             <div
-              class="module-item"
-              v-for="(item, index) in module6"
-              :key="index"
+              v-for="item in module6"
+              :key="item.noticeId ?? item.date"
               @click="goxinwen(item)"
+              class="module-item"
             >
               <dict-tag :options="sys_notice_type" :value="item.noticeType" />
-              <div class="value" :title="item.noticeTitle">
+              <div :title="item.noticeTitle" class="value">
                 {{ item.noticeTitle }}
               </div>
               <div class="time">
@@ -174,11 +212,11 @@
                   <!--                                        <div class="name">{{ item.name }}</div>-->
                   <!--                                    </div>-->
                   <div
-                    class="entrance-item"
                     v-for="item in entranceList"
                     :key="item.name"
                     v-hasPermi="item.perm"
                     @click="routeTo(item.path, item.query)"
+                    class="entrance-item"
                   >
                     <div class="image">
                       <img :src="item.iconPath" class="icon" />
@@ -192,26 +230,36 @@
         </div>
       </el-col>
 
-      <el-col :xs="24" :sm="24" :md="9" :lg="9">
+      <el-col
+        :xs="24"
+        :sm="24"
+        :md="9"
+        :lg="9"
+      >
         <div class="module-8 border-item">
           <div class="border-item-head">
             <span class="head-title">近半年实体新增趋势 </span>
             <!-- <el-link type="primary" :underline="false">查看更多 </el-link> -->
           </div>
           <div class="border-item-body">
-            <div class="chart-container" ref="module8ChartRef"></div>
+            <div ref="module8ChartRef" class="chart-container"></div>
           </div>
         </div>
       </el-col>
 
-      <el-col :xs="24" :sm="24" :md="15" :lg="15">
+      <el-col
+        :xs="24"
+        :sm="24"
+        :md="15"
+        :lg="15"
+      >
         <div class="module-9 border-item">
           <div class="border-item-head">
             <span class="head-title">抽取任务 </span>
             <!-- <el-link type="primary" :underline="false">查看更多 </el-link> -->
           </div>
           <div class="border-item-body">
-            <el-table :data="module9" style="width: 100%" height="100%">
+            <el-table :data="module9" height="100%" style="width: 100%">
               <el-table-column
                 fixed
                 prop="id"
@@ -319,9 +367,9 @@
         <el-button @click="toPolicy">商用授权</el-button>
         <el-button
           type="primary"
-          class="license-aware-btn"
           :disabled="licenseCountdown > 0"
           @click="handleLicenseClose"
+          class="license-aware-btn"
         >
           {{
             licenseCountdown > 0
@@ -1876,6 +1924,7 @@ onMounted(() => {
   min-width: 120px;
 }
 </style>
+
 <style lang="scss" scoped>
 @media screen and (max-width: 1280px) {
 }

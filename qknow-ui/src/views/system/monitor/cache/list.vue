@@ -28,53 +28,53 @@
             <el-col :span="8">
                 <el-card style="height: calc(100vh - 125px)">
                     <template #header>
-                        <Collection style="width: 1em; height: 1em; vertical-align: middle" />
+                        <collection style="width: 1em; height: 1em; vertical-align: middle" />
                         <span style="vertical-align: middle">缓存列表</span>
                         <el-button
-                            style="float: right; padding: 3px 0"
-                            link
-                            type="primary"
-                            icon="Refresh"
-                            @click="refreshCacheNames()"
+                          link
+                          type="primary"
+                          icon="Refresh"
+                          @click="refreshCacheNames()"
+                          style="float: right; padding: 3px 0"
                         ></el-button>
                     </template>
                     <el-table
-                        stripe
-                        v-loading="loading"
-                        :data="cacheNames"
-                        :height="tableHeight"
-                        highlight-current-row
-                        @row-click="getCacheKeys"
-                        style="width: 100%"
+                      stripe
+                      v-loading="loading"
+                      :data="cacheNames"
+                      :height="tableHeight"
+                      highlight-current-row
+                      @row-click="getCacheKeys"
+                      style="width: 100%"
                     >
                         <el-table-column label="序号" width="60" type="index"></el-table-column>
 
                         <el-table-column
-                            label="缓存名称"
-                            align="center"
-                            prop="cacheName"
-                            :show-overflow-tooltip="true"
-                            :formatter="nameFormatter"
+                          label="缓存名称"
+                          align="center"
+                          prop="cacheName"
+                          :show-overflow-tooltip="true"
+                          :formatter="nameFormatter"
                         ></el-table-column>
 
                         <el-table-column
-                            label="备注"
-                            align="center"
-                            prop="remark"
-                            :show-overflow-tooltip="true"
+                          label="备注"
+                          align="center"
+                          prop="remark"
+                          :show-overflow-tooltip="true"
                         />
                         <el-table-column
-                            label="操作"
-                            width="60"
-                            align="center"
-                            class-name="small-padding fixed-width"
+                          label="操作"
+                          width="60"
+                          align="center"
+                          class-name="small-padding fixed-width"
                         >
                             <template #default="scope">
                                 <el-button
-                                    link
-                                    type="danger"
-                                    icon="Delete"
-                                    @click="handleClearCacheName(scope.row)"
+                                  link
+                                  type="danger"
+                                  icon="Delete"
+                                  @click="handleClearCacheName(scope.row)"
                                 ></el-button>
                             </template>
                         </el-table-column>
@@ -85,45 +85,45 @@
             <el-col :span="8">
                 <el-card style="height: calc(100vh - 125px)">
                     <template #header>
-                        <Key style="width: 1em; height: 1em; vertical-align: middle" />
+                        <key style="width: 1em; height: 1em; vertical-align: middle" />
                         <span style="vertical-align: middle">键名列表</span>
                         <el-button
-                            style="float: right; padding: 3px 0"
-                            link
-                            type="primary"
-                            icon="Refresh"
-                            @click="refreshCacheKeys()"
+                          link
+                          type="primary"
+                          icon="Refresh"
+                          @click="refreshCacheKeys()"
+                          style="float: right; padding: 3px 0"
                         ></el-button>
                     </template>
                     <el-table
-                        stripe
-                        v-loading="subLoading"
-                        :data="cacheKeys"
-                        :height="tableHeight"
-                        highlight-current-row
-                        @row-click="handleCacheValue"
-                        style="width: 100%"
+                      stripe
+                      v-loading="subLoading"
+                      :data="cacheKeys"
+                      :height="tableHeight"
+                      highlight-current-row
+                      @row-click="handleCacheValue"
+                      style="width: 100%"
                     >
                         <el-table-column label="序号" width="60" type="index"></el-table-column>
                         <el-table-column
-                            label="缓存键名"
-                            align="center"
-                            :show-overflow-tooltip="true"
-                            :formatter="keyFormatter"
+                          label="缓存键名"
+                          align="center"
+                          :show-overflow-tooltip="true"
+                          :formatter="keyFormatter"
                         >
                         </el-table-column>
                         <el-table-column
-                            label="操作"
-                            width="60"
-                            align="center"
-                            class-name="small-padding fixed-width"
+                          label="操作"
+                          width="60"
+                          align="center"
+                          class-name="small-padding fixed-width"
                         >
                             <template #default="scope">
                                 <el-button
-                                    link
-                                    type="danger"
-                                    icon="Delete"
-                                    @click="handleClearCacheKey(scope.row)"
+                                  link
+                                  type="danger"
+                                  icon="Delete"
+                                  @click="handleClearCacheKey(scope.row)"
                                 ></el-button>
                             </template>
                         </el-table-column>
@@ -134,17 +134,16 @@
             <el-col :span="8">
                 <el-card :bordered="false" style="height: calc(100vh - 125px)">
                     <template #header>
-                        <Document style="width: 1em; height: 1em; vertical-align: middle" />
+                        <document style="width: 1em; height: 1em; vertical-align: middle" />
                         <span style="vertical-align: middle">缓存内容</span>
                         <el-button
-                            style="float: right; padding: 3px 0"
-                            link
-                            type="primary"
-                            @click="handleClearCacheAll()"
+                          link
+                          type="primary"
+                          @click="handleClearCacheAll()"
+                          style="float: right; padding: 3px 0"
                         >
                             <i class="iconfont-mini icon-a-shuaxinxianxing mr5"></i>
-                            清理全部</el-button
-                        >
+                            清理全部</el-button>
                     </template>
                     <el-form :model="cacheForm">
                         <el-row :gutter="32">
@@ -161,10 +160,10 @@
                             <el-col :offset="1" :span="22">
                                 <el-form-item label="缓存内容:" prop="cacheValue">
                                     <el-input
-                                        v-model="cacheForm.cacheValue"
-                                        type="textarea"
-                                        :rows="8"
-                                        :readOnly="true"
+                                      v-model="cacheForm.cacheValue"
+                                      type="textarea"
+                                      :rows="8"
+                                      :readOnly="true"
                                     />
                                 </el-form-item>
                             </el-col>

@@ -30,15 +30,15 @@
                     <span class="tool-config-summary-label">工具名称</span>
                     <span class="tool-config-summary-value">{{ toolName || '-' }}</span>
                 </div>
-                <div class="tool-config-summary-row" v-if="toolSource">
+                <div v-if="toolSource" class="tool-config-summary-row">
                     <span class="tool-config-summary-label">来源</span>
                     <span class="tool-config-summary-value">{{ toolSource }}</span>
                 </div>
-                <div class="tool-config-summary-row" v-if="toolId">
+                <div v-if="toolId" class="tool-config-summary-row">
                     <span class="tool-config-summary-label">工具 ID</span>
                     <span class="tool-config-summary-value">{{ toolId }}</span>
                 </div>
-                <div class="tool-config-summary-desc" v-if="toolDescription">
+                <div v-if="toolDescription" class="tool-config-summary-desc">
                     {{ toolDescription }}
                 </div>
             </div>
@@ -47,11 +47,11 @@
         <div class="tool-config-section">
             <div class="tool-config-section-title node-config-section-title">节点描述</div>
             <el-input
-                :model-value="description"
-                type="textarea"
-                :autosize="{ minRows: 3, maxRows: 5 }"
-                placeholder="请输入节点描述"
-                @update:model-value="emitField('description', $event)"
+              :model-value="description"
+              type="textarea"
+              :autosize="{ minRows: 3, maxRows: 5 }"
+              placeholder="请输入节点描述"
+              @update:model-value="emitField('description', $event)"
             />
         </div>
 
@@ -69,25 +69,25 @@
             </div>
 
             <el-table
-                :data="outputs"
-                row-key="id"
-                class="tool-output-table"
-                table-layout="fixed"
-                stripe
-                empty-text="暂无输出变量"
+              :data="outputs"
+              row-key="id"
+              table-layout="fixed"
+              stripe
+              empty-text="暂无输出变量"
+              class="tool-output-table"
             >
                 <el-table-column label="变量名" min-width="120" align="center">
                     <template #default="{ row }">
                         <el-input
-                            :model-value="row.variableKey"
-                            class="tool-output-field"
-                            placeholder="变量名"
-                            @update:model-value="
+                          :model-value="row.variableKey"
+                          placeholder="变量名"
+                          @update:model-value="
                                 updateOutput(row.id, {
                                     variableKey: $event,
                                     path: $event
                                 })
                             "
+                          class="tool-output-field"
                         />
                     </template>
                 </el-table-column>
@@ -95,10 +95,10 @@
                 <el-table-column label="显示名称" min-width="140" align="center">
                     <template #default="{ row }">
                         <el-input
-                            :model-value="row.variableLabel"
-                            class="tool-output-field"
-                            placeholder="显示名称"
-                            @update:model-value="updateOutput(row.id, { variableLabel: $event })"
+                          :model-value="row.variableLabel"
+                          placeholder="显示名称"
+                          @update:model-value="updateOutput(row.id, { variableLabel: $event })"
+                          class="tool-output-field"
                         />
                     </template>
                 </el-table-column>
@@ -106,16 +106,16 @@
                 <el-table-column label="类型" min-width="120" align="center">
                     <template #default="{ row }">
                         <el-select
-                            :model-value="row.valueType || 'string'"
-                            class="tool-output-select"
-                            popper-class="dydome-square-popper"
-                            @update:model-value="updateOutput(row.id, { valueType: $event })"
+                          :model-value="row.valueType || 'string'"
+                          popper-class="dydome-square-popper"
+                          @update:model-value="updateOutput(row.id, { valueType: $event })"
+                          class="tool-output-select"
                         >
                             <el-option
-                                v-for="option in valueTypeOptions"
-                                :key="option.value"
-                                :label="option.label"
-                                :value="option.value"
+                              v-for="option in valueTypeOptions"
+                              :key="option.value"
+                              :label="option.label"
+                              :value="option.value"
                             />
                         </el-select>
                     </template>

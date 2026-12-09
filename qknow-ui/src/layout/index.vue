@@ -25,14 +25,14 @@
 <template>
     <div :class="classObj" class="app-wrapper" :style="{ '--current-color': theme }">
         <div
-            v-if="device === 'mobile' && sidebar.opened && !isSpecialPath"
-            class="drawer-bg"
-            @click="handleClickOutside"
+          v-if="device === 'mobile' && sidebar.opened && !isSpecialPath"
+          @click="handleClickOutside"
+          class="drawer-bg"
         />
         <sidebar v-if="!sidebarHide" class="sidebar-container" />
         <div
-            :class="{ 'has-tags-view': needTagsView, 'sidebar-hidden': sidebarHide }"
-            class="main-container"
+          :class="{ 'has-tags-view': needTagsView, 'sidebar-hidden': sidebarHide }"
+          class="main-container"
         >
             <div :class="{ 'fixed-header': fixedHeader }">
                 <navbar @setLayout="setLayout" />

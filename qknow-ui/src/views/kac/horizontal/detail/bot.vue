@@ -31,98 +31,116 @@
     <!--    </div>-->
     <!--  </div>-->
     <el-table
-        stripe
-        height="58vh"
-        v-loading="loading"
-        :data="botList"
-        @selection-change="handleSelectionChange"
-        :default-sort="defaultSort"
-        @sort-change="handleSortChange"
+      stripe
+      height="58vh"
+      v-loading="loading"
+      :data="botList"
+      :default-sort="defaultSort"
+      @selection-change="handleSelectionChange"
+      @sort-change="handleSortChange"
     >
-        <el-table-column v-if="getColumnVisibility(1)" label="编号" align="center" width="55">
+        <el-table-column
+          v-if="getColumnVisibility(1)"
+          label="编号"
+          align="center"
+          width="55"
+        >
             <template #default="scope">
                 <span>{{ scope.$index + 1 }}</span>
             </template>
         </el-table-column>
         <el-table-column
-            v-if="getColumnVisibility(2)"
-            label="名称"
-            align="center"
-            prop="botId"
-            width="250"
+          v-if="getColumnVisibility(2)"
+          label="名称"
+          align="center"
+          prop="botId"
+          width="250"
         >
             <template #default="scope">
                 {{ getBotInfo(scope.row.botId, 'name') }}
             </template>
         </el-table-column>
         <el-table-column
-            v-if="getColumnVisibility(3)"
-            label="挂载说明"
-            align="left"
-            prop="description"
-            width="350"
+          v-if="getColumnVisibility(3)"
+          label="挂载说明"
+          align="left"
+          prop="description"
+          width="350"
         >
             <template #default="scope">
                 {{ scope.row.description || '-' }}
             </template>
         </el-table-column>
-        <el-table-column v-if="getColumnVisibility(5)" label="类型" align="center" prop="botId">
+        <el-table-column
+          v-if="getColumnVisibility(5)"
+          label="类型"
+          align="center"
+          prop="botId"
+        >
             <template #default="scope">
                 <div>
                     <dict-tag :options="kg_bot_type" :value="getBotInfo(scope.row.botId, 'type')" />
                 </div>
             </template>
         </el-table-column>
-        <el-table-column v-if="getColumnVisibility(6)" label="是否内置" align="center" prop="botId">
+        <el-table-column
+          v-if="getColumnVisibility(6)"
+          label="是否内置"
+          align="center"
+          prop="botId"
+        >
             <template #default="scope">
                 <div>
                     <dict-tag
-                        :options="sys_is_or_not"
-                        :value="getBotInfo(scope.row.botId, 'builtinFlag')"
+                      :options="sys_is_or_not"
+                      :value="getBotInfo(scope.row.botId, 'builtinFlag')"
                     />
                 </div>
             </template>
         </el-table-column>
         <el-table-column
-            v-if="getColumnVisibility(7)"
-            label="创建人"
-            align="center"
-            prop="createBy"
+          v-if="getColumnVisibility(7)"
+          label="创建人"
+          align="center"
+          prop="createBy"
         />
         <el-table-column
-            v-if="getColumnVisibility(8)"
-            label="创建时间"
-            align="center"
-            prop="createTime"
-            sortable="custom"
-            :sort-orders="['descending', 'ascending']"
+          v-if="getColumnVisibility(8)"
+          label="创建时间"
+          align="center"
+          prop="createTime"
+          sortable="custom"
+          :sort-orders="['descending', 'ascending']"
         >
             <template #default="scope">
                 <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
             </template>
         </el-table-column>
         <el-table-column
-            v-if="getColumnVisibility(8)"
-            label="最后更新时间"
-            align="center"
-            prop="updateTime"
-            sortable="custom"
-            :sort-orders="['descending', 'ascending']"
+          v-if="getColumnVisibility(8)"
+          label="最后更新时间"
+          align="center"
+          prop="updateTime"
+          sortable="custom"
+          :sort-orders="['descending', 'ascending']"
         >
             <template #default="scope">
                 <span>{{ parseTime(scope.row.updateTime, '{y}-{m}-{d} {h}:{i}') }}</span>
             </template>
         </el-table-column>
         <el-table-column
-            label="操作"
-            align="center"
-            class-name="small-padding fixed-width"
-            v-if="props.source === 'myApp'"
+          v-if="props.source === 'myApp'"
+          label="操作"
+          align="center"
+          class-name="small-padding fixed-width"
         >
             <template #default="scope">
-                <el-button link type="primary" icon="Switch" @click="handleUpdate(scope.row)"
-                    >替换</el-button
-                >
+                <el-button
+                  link
+                  type="primary"
+                  icon="Switch"
+                  @click="handleUpdate(scope.row)"
+                >替换</el-button>
             </template>
         </el-table-column>
 
@@ -135,20 +153,20 @@
     </el-table>
 
     <pagination
-        v-show="total > 0"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        @pagination="getList"
+      v-show="total > 0"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
     />
 
     <!-- 选择BOT对话框 -->
     <el-dialog
-        :title="botDialogTitle"
-        v-model="botDialogOpen"
-        width="1000px"
-        :append-to="$refs['app-container']"
-        draggable
+      :title="botDialogTitle"
+      v-model="botDialogOpen"
+      width="1000px"
+      :append-to="$refs['app-container']"
+      draggable
     >
         <template #header="{ close, titleId, titleClass }">
             <span role="heading" aria-level="2" class="el-dialog__title">
@@ -157,42 +175,42 @@
         </template>
         <!--Bot数据-->
         <el-form
-            class="btn-style"
-            :model="queryParamsBot"
-            ref="queryBotRef"
-            :inline="true"
-            label-width="68px"
+          :model="queryParamsBot"
+          ref="queryBotRef"
+          :inline="true"
+          label-width="68px"
+          class="btn-style"
         >
             <el-form-item label="Bot 名称" prop="name">
                 <el-input
-                    class="el-form-input-width"
-                    v-model="queryParamsBot.name"
-                    placeholder="请输入 Bot 名称"
-                    clearable
-                    @keyup.enter="handleQueryBot"
+                  v-model="queryParamsBot.name"
+                  placeholder="请输入 Bot 名称"
+                  clearable
+                  @keyup.enter="handleQueryBot"
+                  class="el-form-input-width"
                 />
             </el-form-item>
             <el-form-item label="类型" prop="type">
                 <el-select
-                    v-model="queryParamsBot.type"
-                    placeholder="请选择类型"
-                    clearable
-                    class="el-form-input-width"
+                  v-model="queryParamsBot.type"
+                  placeholder="请选择类型"
+                  clearable
+                  class="el-form-input-width"
                 >
                     <el-option
-                        v-for="dict in kg_bot_type"
-                        :key="dict.value"
-                        :label="dict.label"
-                        :value="dict.value"
+                      v-for="dict in kg_bot_type"
+                      :key="dict.value"
+                      :label="dict.label"
+                      :value="dict.value"
                     />
                 </el-select>
             </el-form-item>
             <el-form-item>
                 <el-button
-                    plain
-                    type="primary"
-                    @click="handleQueryBot"
-                    @mousedown="(e) => e.preventDefault()"
+                  plain
+                  type="primary"
+                  @click="handleQueryBot"
+                  @mousedown="(e) => e.preventDefault()"
                 >
                     <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                 </el-button>
@@ -202,36 +220,36 @@
             </el-form-item>
         </el-form>
         <el-table
-            stripe
-            ref="botTableRef"
-            v-loading="botLoading"
-            :data="botSelectList"
-            row-key="id"
-            :row-class-name="getTableRowClassName"
-            highlight-current-row
-            @row-click="handleBotRowClick"
-            style="width: 1000px"
+          stripe
+          ref="botTableRef"
+          v-loading="botLoading"
+          :data="botSelectList"
+          row-key="id"
+          :row-class-name="getTableRowClassName"
+          highlight-current-row
+          @row-click="handleBotRowClick"
+          style="width: 1000px"
         >
             <el-table-column
-                label="Bot 名称"
-                prop="name"
-                align="center"
-                :show-overflow-tooltip="true"
-                width="200"
+              label="Bot 名称"
+              prop="name"
+              align="center"
+              :show-overflow-tooltip="true"
+              width="200"
             />
             <el-table-column
-                label="描述"
-                prop="description"
-                align="left"
-                :show-overflow-tooltip="true"
-                width="280"
+              label="描述"
+              prop="description"
+              align="left"
+              :show-overflow-tooltip="true"
+              width="280"
             />
             <el-table-column
-                label="类型"
-                prop="type"
-                align="center"
-                :show-overflow-tooltip="true"
-                width="100"
+              label="类型"
+              prop="type"
+              align="center"
+              :show-overflow-tooltip="true"
+              width="100"
             >
                 <template #default="scope">
                     <div>
@@ -239,19 +257,34 @@
                     </div>
                 </template>
             </el-table-column>
-            <el-table-column label="是否内置" align="center" prop="type" width="100">
+            <el-table-column
+              label="是否内置"
+              align="center"
+              prop="type"
+              width="100"
+            >
                 <template #default="scope">
                     <div>
                         <dict-tag :options="sys_is_or_not" :value="scope.row.builtinFlag" />
                     </div>
                 </template>
             </el-table-column>
-            <el-table-column label="创建人" align="center" prop="createBy" width="100">
+            <el-table-column
+              label="创建人"
+              align="center"
+              prop="createBy"
+              width="100"
+            >
                 <template #default="scope">
                     {{ scope.row.createBy || '-' }}
                 </template>
             </el-table-column>
-            <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+            <el-table-column
+              label="创建时间"
+              align="center"
+              prop="createTime"
+              width="180"
+            >
                 <template #default="scope">
                     <span>{{
                         scope.row.createTime
@@ -260,7 +293,12 @@
                     }}</span>
                 </template>
             </el-table-column>
-            <el-table-column label="最后更新时间" align="center" prop="updateTime" width="180">
+            <el-table-column
+              label="最后更新时间"
+              align="center"
+              prop="updateTime"
+              width="180"
+            >
                 <template #default="scope">
                     <span>{{
                         scope.row.updateTime
@@ -271,11 +309,11 @@
             </el-table-column>
         </el-table>
         <pagination
-            v-show="botTotal > 0"
-            :total="botTotal"
-            v-model:page="queryParamsBot.pageNum"
-            v-model:limit="queryParamsBot.pageSize"
-            @pagination="getBotSelectList"
+          v-show="botTotal > 0"
+          :total="botTotal"
+          v-model:page="queryParamsBot.pageNum"
+          v-model:limit="queryParamsBot.pageSize"
+          @pagination="getBotSelectList"
         />
         <template #footer>
             <div class="dialog-footer">
@@ -301,14 +339,16 @@
                     </div>
                 </div>
                 <div class="button-wrapper">
-                    <el-button size="mini" @click="handleCancel" :disabled="checking"
-                        >取 消</el-button
-                    >
                     <el-button
-                        type="primary"
-                        size="mini"
-                        :loading="checking"
-                        @click="submitBotForm"
+                      size="mini"
+                      :disabled="checking"
+                      @click="handleCancel"
+                    >取 消</el-button>
+                    <el-button
+                      type="primary"
+                      size="mini"
+                      :loading="checking"
+                      @click="submitBotForm"
                     >
                         确 定
                     </el-button>

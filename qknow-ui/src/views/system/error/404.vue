@@ -26,21 +26,21 @@
     <div class="wscn-http404-container">
         <div class="wscn-http404">
             <div class="pic-404">
-                <img class="pic-404__parent" src="@/assets/system/error404/not-found.png" alt="404" />
+                <img src="@/assets/system/error404/not-found.png" alt="404" class="pic-404__parent" />
                 <img
-                    class="pic-404__child left"
-                    src="@/assets/system/error404/not-found-cloud.png"
-                    alt="404"
+                  src="@/assets/system/error404/not-found-cloud.png"
+                  alt="404"
+                  class="pic-404__child left"
                 />
                 <img
-                    class="pic-404__child mid"
-                    src="@/assets/system/error404/not-found-cloud.png"
-                    alt="404"
+                  src="@/assets/system/error404/not-found-cloud.png"
+                  alt="404"
+                  class="pic-404__child mid"
                 />
                 <img
-                    class="pic-404__child right"
-                    src="@/assets/system/error404/not-found-cloud.png"
-                    alt="404"
+                  src="@/assets/system/error404/not-found-cloud.png"
+                  alt="404"
+                  class="pic-404__child right"
                 />
             </div>
             <div class="bullshit">

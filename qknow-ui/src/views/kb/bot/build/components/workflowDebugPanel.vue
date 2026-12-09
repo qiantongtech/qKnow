@@ -30,21 +30,21 @@
             <el-button type="primary" :loading="running" @click="handleRun"> 执行 </el-button>
         </div>
 
-        <el-form class="workflow-debug-run-panel__form" @submit.prevent label-width="100px">
+        <el-form label-width="100px" @submit.prevent class="workflow-debug-run-panel__form">
             <el-row :gutter="20">
                 <el-col :span="24">
                     <template v-if="fields.length">
                         <el-form-item
-                            v-for="field in fields"
-                            :key="getFieldKey(field)"
-                            :label="getFieldLabel(field)"
+                          v-for="field in fields"
+                          :key="getFieldKey(field)"
+                          :label="getFieldLabel(field)"
                         >
                             <template #label>
-                                <DebugOverflowTooltipLabel :text="getFieldLabel(field)" />
+                                <debug-overflow-tooltip-label :text="getFieldLabel(field)" />
                             </template>
                             <el-input
-                                v-model="formData[getFieldKey(field)]"
-                                :placeholder="`请输入`"
+                              v-model="formData[getFieldKey(field)]"
+                              :placeholder="`请输入`"
                             />
                         </el-form-item>
                     </template>
@@ -59,7 +59,7 @@
             <div class="workflow-debug-run-panel__result-title">
                 <span class="blue-bar"></span>输出结果
             </div>
-            <div class="workflow-debug-run-panel__result-content" v-html="resultTextMd"></div>
+            <div v-html="resultTextMd" class="workflow-debug-run-panel__result-content"></div>
         </div>
     </div>
 </template>

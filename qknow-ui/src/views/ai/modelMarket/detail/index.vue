@@ -22,8 +22,8 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 <template>
-    <div class="app-container" ref="app-container">
-        <div class="pagecont-top" v-show="showSearch" style="padding-bottom: 15px">
+    <div ref="app-container" class="app-container">
+        <div v-show="showSearch" class="pagecont-top" style="padding-bottom: 15px">
             <div class="infotop">
                 <div class="infotop-title mb15">
                     <span style="margin-left: 8px">
@@ -32,16 +32,16 @@
                     <el-row :gutter="15" class="btn-style" style="margin-left: auto">
                         <el-col :span="1.5">
                             <el-button
-                                type="primary"
-                                size="small"
-                                class="fhbtn"
-                                plain
-                                @click="handleReturn"
-                                @mousedown="(e) => e.preventDefault()"
+                              type="primary"
+                              size="small"
+                              plain
+                              @click="handleReturn"
+                              @mousedown="(e) => e.preventDefault()"
+                              class="fhbtn"
                             >
                                 <svg-icon
-                                    style="width: 1em; height: 1em; margin-right: 3px"
-                                    :iconClass="'fhs'"
+                                  :iconClass="'fhs'"
+                                  style="width: 1em; height: 1em; margin-right: 3px"
                                 />
                                 返回
                             </el-button>
@@ -70,8 +70,8 @@
                             <div class="infotop-row-lable">模型提供方</div>
                             <div class="infotop-row-value">
                                 <dict-tag
-                                    :options="ai_model_platform"
-                                    :value="modelDetail.platform"
+                                  :options="ai_model_platform"
+                                  :value="modelDetail.platform"
                                 />
                             </div>
                         </div>
@@ -92,15 +92,15 @@
         </div>
 
         <div class="pagecont-bottom">
-            <el-tabs v-model="activeName" class="demo-tabs" @tab-change="tabChange">
+            <el-tabs v-model="activeName" @tab-change="tabChange" class="demo-tabs">
                 <el-tab-pane
-                    v-for="item in platformKeyList"
-                    :key="item.id"
-                    :label="item.name"
-                    :name="item.id"
+                  v-for="item in platformKeyList"
+                  :key="item.id"
+                  :label="item.name"
+                  :name="item.id"
                 ></el-tab-pane>
             </el-tabs>
-            <ModelTable :keyId="keyId" />
+            <model-table :keyId="keyId" />
         </div>
     </div>
 </template>
@@ -181,6 +181,7 @@
     queryByPlatform(platform);
     queryInfoByPlatform(platform);
 </script>
+
 <style lang="scss" scoped>
     .fhbtn {
         .svg-icon {

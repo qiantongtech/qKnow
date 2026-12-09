@@ -24,44 +24,39 @@
 
 <template>
     <el-aside
-        :style="{ width: `${leftWidth}px`, marginLeft: leftWidth == 0 ? '-15px' : '0px' }"
-        class="left-pane"
+      :style="{ width: `${leftWidth}px`, marginLeft: leftWidth == 0 ? '-15px' : '0px' }"
+      class="left-pane"
     >
         <div class="left-tree">
             <div class="head-container">
                 <el-tree
-                    class="dept-tree"
-                    :data="deptOptions"
-                    :props="{ label: 'name', children: 'children' }"
-                    :filter-node-method="filterNode"
-                    ref="deptTreeRef"
-                    node-key="id"
-                    highlight-current
-                    :default-expanded-keys="expandedKeys"
-                    @node-click="handleNodeClick"
-                    :default-expand-all="defaultExpand"
+                  :data="deptOptions"
+                  :props="{ label: 'name', children: 'children' }"
+                  :filter-node-method="filterNode"
+                  ref="deptTreeRef"
+                  node-key="id"
+                  highlight-current
+                  :default-expanded-keys="expandedKeys"
+                  :default-expand-all="defaultExpand"
+                  @node-click="handleNodeClick"
+                  class="dept-tree"
                 >
                     <template #default="{ node, data }">
                         <span class="custom-tree-node">
                             <img
-                                class="node-icon"
-                                src="@/assets/da/asset/tree-branch-icon.png"
-                                alt=""
-                                v-if="node.childNodes.length"
+                              v-if="node.childNodes.length"
+                              src="@/assets/da/asset/tree-branch-icon.png"
+                              alt=""
+                              class="node-icon"
                             />
                             <el-icon
-                                class="zjiconimg colorwxz"
-                                v-show="!node.isCurrent && node.childNodes.length == 0"
+                              v-if="!node.childNodes.length"
+                              class="zjiconimg"
+                              :class="node.isCurrent ? 'colorxz' : 'colorwxz'"
                             >
-                                <Tickets />
+                                <tickets />
                             </el-icon>
-                            <el-icon
-                                class="zjiconimg colorxz"
-                                v-show="node.isCurrent && node.childNodes.length == 0"
-                            >
-                                <Tickets />
-                            </el-icon>
-                            <span class="treelable" @click="getNode(node)">
+                            <span @click="getNode(node)" class="treelable">
                                 {{ node.label }}
                             </span>
                         </span>

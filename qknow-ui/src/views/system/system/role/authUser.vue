@@ -23,29 +23,29 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
-        <div class="pagecont-top" v-show="showSearch">
+    <div ref="app-container" class="app-container">
+        <div v-show="showSearch" class="pagecont-top">
             <el-form
-                class="btn-style"
-                :model="queryParams"
-                ref="queryRef"
-                v-show="showSearch"
-                :inline="true"
+              v-show="showSearch"
+              :model="queryParams"
+              ref="queryRef"
+              :inline="true"
+              class="btn-style"
             >
                 <el-form-item label="用户名称" prop="userName">
                     <el-input
-                        v-model="queryParams.userName"
-                        placeholder="请输入用户名称"
-                        clearable
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.userName"
+                      placeholder="请输入用户名称"
+                      clearable
+                      @keyup.enter="handleQuery"
                     />
                 </el-form-item>
                 <el-form-item label="手机号码" prop="phonenumber">
                     <el-input
-                        v-model="queryParams.phonenumber"
-                        placeholder="请输入手机号码"
-                        clearable
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.phonenumber"
+                      placeholder="请输入手机号码"
+                      clearable
+                      @keyup.enter="handleQuery"
                     />
                 </el-form-item>
                 <el-form-item>
@@ -60,42 +60,43 @@
                 <el-row :gutter="10" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
-                            type="primary"
-                            plain
-                            icon="Plus"
-                            @click="openSelectUser"
-                            v-hasPermi="['system:role:add']"
-                            >添加用户</el-button
-                        >
+                          type="primary"
+                          plain
+                          icon="Plus"
+                          v-hasPermi="['system:role:add']"
+                          @click="openSelectUser"
+                        >添加用户</el-button>
                     </el-col>
                     <el-col :span="1.5">
                         <el-button
-                            type="danger"
-                            plain
-                            icon="CircleClose"
-                            :disabled="multiple"
-                            @click="cancelAuthUserAll"
-                            v-hasPermi="['system:role:remove']"
-                            >批量取消授权</el-button
-                        >
+                          type="danger"
+                          plain
+                          icon="CircleClose"
+                          :disabled="multiple"
+                          v-hasPermi="['system:role:remove']"
+                          @click="cancelAuthUserAll"
+                        >批量取消授权</el-button>
                     </el-col>
                     <el-col :span="1.5">
-                        <el-button type="warning" plain icon="Close" @click="handleClose"
-                            >关闭</el-button
-                        >
+                        <el-button
+                          type="warning"
+                          plain
+                          icon="Close"
+                          @click="handleClose"
+                        >关闭</el-button>
                     </el-col>
                 </el-row>
                 <right-toolbar
-                    v-model:showSearch="showSearch"
-                    @queryTable="getList"
+                  v-model:showSearch="showSearch"
+                  @queryTable="getList"
                 ></right-toolbar>
             </div>
 
             <el-table
-                stripe
-                v-loading="loading"
-                :data="userList"
-                @selection-change="handleSelectionChange"
+              stripe
+              v-loading="loading"
+              :data="userList"
+              @selection-change="handleSelectionChange"
             >
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column label="用户名称" prop="userName" :show-overflow-tooltip="true" />
@@ -107,7 +108,12 @@
                         <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
                     </template>
                 </el-table-column>
-                <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+                <el-table-column
+                  label="创建时间"
+                  align="center"
+                  prop="createTime"
+                  width="180"
+                >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.createTime) }}</span>
                     </template>
@@ -115,22 +121,21 @@
                 <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
                     <template #default="scope">
                         <el-button
-                            link
-                            type="primary"
-                            icon="CircleClose"
-                            @click="cancelAuthUser(scope.row)"
-                            v-hasPermi="['system:role:remove']"
-                            >取消授权</el-button
-                        >
+                          link
+                          type="primary"
+                          icon="CircleClose"
+                          v-hasPermi="['system:role:remove']"
+                          @click="cancelAuthUser(scope.row)"
+                        >取消授权</el-button>
                     </template>
                 </el-table-column>
             </el-table>
 
             <pagination
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </div>
         <select-user ref="selectRef" :roleId="queryParams.roleId" @ok="handleQuery" />

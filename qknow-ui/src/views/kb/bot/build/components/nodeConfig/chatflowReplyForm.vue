@@ -33,20 +33,20 @@
                     <div class="chatflow-reply-toolbar">
                         <div class="chatflow-reply-toolbar-title">返回结果</div>
                         <el-popover
-                            :visible="variablePopoverVisible"
-                            @update:visible="handleVariablePopoverVisibleChange"
-                            placement="bottom-end"
-                            trigger="click"
-                            :teleported="true"
-                            :width="260"
-                            popper-class="chatflow-reply-context-picker-popper dydome-square-popper"
+                          :visible="variablePopoverVisible"
+                          placement="bottom-end"
+                          trigger="click"
+                          :teleported="true"
+                          :width="260"
+                          popper-class="chatflow-reply-context-picker-popper dydome-square-popper"
+                          @update:visible="handleVariablePopoverVisibleChange"
                         >
                             <template #reference>
                                 <button
-                                    type="button"
-                                    class="chatflow-reply-toolbar-chip chatflow-reply-toolbar-chip-button"
-                                    @mousedown.prevent
-                                    @click.stop
+                                  type="button"
+                                  @mousedown.prevent
+                                  @click.stop
+                                  class="chatflow-reply-toolbar-chip chatflow-reply-toolbar-chip-button"
                                 >
                                     插入
                                 </button>
@@ -55,28 +55,28 @@
                             <div class="chatflow-reply-context-picker">
                                 <template v-if="getContextVariableGroups().length">
                                     <div
-                                        v-for="group in getContextVariableGroups()"
-                                        :key="group.nodeId"
-                                        class="chatflow-reply-context-group"
+                                      v-for="group in getContextVariableGroups()"
+                                      :key="group.nodeId"
+                                      class="chatflow-reply-context-group"
                                     >
                                         <div class="chatflow-reply-context-group-title">
                                             {{ group.nodeLabel || '上游节点' }}
                                         </div>
 
                                         <button
-                                            v-for="option in group.variables"
-                                            :key="`${option.sourceNodeId}-${option.variableKey}`"
-                                            type="button"
-                                            class="chatflow-reply-context-option"
-                                            @mousedown.prevent
-                                            @click="insertVariable(option)"
+                                          v-for="option in group.variables"
+                                          :key="`${option.sourceNodeId}-${option.variableKey}`"
+                                          type="button"
+                                          @mousedown.prevent
+                                          @click="insertVariable(option)"
+                                          class="chatflow-reply-context-option"
                                         >
                                             <el-tag
-                                                disable-transitions
-                                                effect="light"
-                                                size="small"
-                                                class="chatflow-reply-context-option-tag"
-                                                :title="getContextVariableOptionLabel(option)"
+                                              disable-transitions
+                                              effect="light"
+                                              size="small"
+                                              :title="getContextVariableOptionLabel(option)"
+                                              class="chatflow-reply-context-option-tag"
                                             >
                                                 {{ getContextVariableOptionLabel(option) }}
                                             </el-tag>
@@ -92,23 +92,23 @@
                     </div>
 
                     <div
-                        ref="editorRef"
-                        contenteditable="true"
-                        spellcheck="false"
-                        class="chatflow-reply-editor"
-                        :class="{ 'is-empty': !content && !editorComposing }"
-                        data-placeholder="请输入"
-                        @focus="handleEditorFocus"
-                        @blur="handleEditorBlur"
-                        @compositionstart="handleEditorCompositionStart"
-                        @compositionend="handleEditorCompositionEnd"
-                        @click="handleEditorSelectionChange"
-                        @keyup="handleEditorSelectionChange"
-                        @mouseup="handleEditorSelectionChange"
-                        @beforeinput="handleEditorBeforeInput($event)"
-                        @input="handleEditorInput($event)"
-                        @keydown="handleEditorKeydown($event)"
-                        @paste="handleEditorPaste($event)"
+                      ref="editorRef"
+                      contenteditable="true"
+                      spellcheck="false"
+                      data-placeholder="请输入"
+                      @focus="handleEditorFocus"
+                      @blur="handleEditorBlur"
+                      @compositionstart="handleEditorCompositionStart"
+                      @compositionend="handleEditorCompositionEnd"
+                      @click="handleEditorSelectionChange"
+                      @keyup="handleEditorSelectionChange"
+                      @mouseup="handleEditorSelectionChange"
+                      @beforeinput="handleEditorBeforeInput($event)"
+                      @input="handleEditorInput($event)"
+                      @keydown="handleEditorKeydown($event)"
+                      @paste="handleEditorPaste($event)"
+                      class="chatflow-reply-editor"
+                      :class="{ 'is-empty': !content && !editorComposing }"
                     ></div>
                 </div>
             </div>

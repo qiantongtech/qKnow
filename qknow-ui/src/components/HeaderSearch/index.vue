@@ -25,23 +25,23 @@
 <template>
     <div :class="{ show: show }" class="header-search">
         <!--    <svg-icon class-name="search-icon" icon-class="search_new_icon" @click.stop="click" />-->
-        <i class="iconfont icon-a-chaxunxianxing" style="font-size: 20px" @click.stop="click"></i>
+        <i @click.stop="click" class="iconfont icon-a-chaxunxianxing" style="font-size: 20px"></i>
         <el-select
-            ref="headerSearchSelectRef"
-            v-model="search"
-            :remote-method="querySearch"
-            filterable
-            default-first-option
-            remote
-            placeholder="请输入菜单内容"
-            class="header-search-select"
-            @change="change"
+          ref="headerSearchSelectRef"
+          v-model="search"
+          :remote-method="querySearch"
+          filterable
+          default-first-option
+          remote
+          placeholder="请输入菜单内容"
+          @change="change"
+          class="header-search-select"
         >
             <el-option
-                v-for="option in options"
-                :key="option.item.path"
-                :value="option.item"
-                :label="option.item.title.join(' > ')"
+              v-for="option in options"
+              :key="option.item.path"
+              :value="option.item"
+              :label="option.item.title.join(' > ')"
             />
         </el-select>
     </div>

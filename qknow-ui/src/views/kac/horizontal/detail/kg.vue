@@ -24,97 +24,110 @@
 
 <template>
     <el-table
-        stripe
-        height="58vh"
-        v-loading="loading"
-        :data="graphList"
-        @selection-change="handleSelectionChange"
-        :default-sort="defaultSort"
-        @sort-change="handleSortChange"
+      stripe
+      height="58vh"
+      v-loading="loading"
+      :data="graphList"
+      :default-sort="defaultSort"
+      @selection-change="handleSelectionChange"
+      @sort-change="handleSortChange"
     >
-        <el-table-column v-if="getColumnVisibility(1)" label="编号" align="center" width="55">
+        <el-table-column
+          v-if="getColumnVisibility(1)"
+          label="编号"
+          align="center"
+          width="55"
+        >
             <template #default="scope">
                 <span>{{ scope.$index + 1 }}</span>
             </template>
         </el-table-column>
         <el-table-column
-            v-if="getColumnVisibility(2)"
-            label="名称"
-            align="center"
-            prop="graphId"
-            width="250"
+          v-if="getColumnVisibility(2)"
+          label="名称"
+          align="center"
+          prop="graphId"
+          width="250"
         >
             <template #default="scope">
                 {{ getGraphInfo(scope.row.graphId, 'name') }}
             </template>
         </el-table-column>
         <el-table-column
-            v-if="getColumnVisibility(3)"
-            label="挂载说明"
-            align="left"
-            prop="description"
-            width="350"
+          v-if="getColumnVisibility(3)"
+          label="挂载说明"
+          align="left"
+          prop="description"
+          width="350"
         >
             <template #default="scope">
                 {{ scope.row.description || '-' }}
             </template>
         </el-table-column>
-        <el-table-column v-if="getColumnVisibility(4)" label="标签" align="center" prop="graphId">
+        <el-table-column
+          v-if="getColumnVisibility(4)"
+          label="标签"
+          align="center"
+          prop="graphId"
+        >
             <template #default="scope">
                 <div class="multiline-ellipsis">
                     <el-tag
-                        v-for="(tag, tagIndex) in getTags(getGraphInfo(scope.row.graphId, 'tags'))"
-                        :key="tagIndex"
-                        class="card-tag"
+                      v-for="(tag, tagIndex) in getTags(getGraphInfo(scope.row.graphId, 'tags'))"
+                      :key="tagIndex"
+                      class="card-tag"
                     >
                         {{ tag.name }}
                     </el-tag>
-                    <span v-if="getTags(getGraphInfo(scope.row.graphId, 'tags')).length <= 0"
-                        >-</span
-                    >
+                    <span
+                      v-if="getTags(getGraphInfo(scope.row.graphId, 'tags')).length <= 0"
+                    >-</span>
                 </div>
             </template>
         </el-table-column>
         <el-table-column
-            v-if="getColumnVisibility(7)"
-            label="创建人"
-            align="center"
-            prop="createBy"
+          v-if="getColumnVisibility(7)"
+          label="创建人"
+          align="center"
+          prop="createBy"
         />
         <el-table-column
-            v-if="getColumnVisibility(8)"
-            label="创建时间"
-            align="center"
-            prop="createTime"
-            sortable="custom"
-            :sort-orders="['descending', 'ascending']"
+          v-if="getColumnVisibility(8)"
+          label="创建时间"
+          align="center"
+          prop="createTime"
+          sortable="custom"
+          :sort-orders="['descending', 'ascending']"
         >
             <template #default="scope">
                 <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
             </template>
         </el-table-column>
         <el-table-column
-            v-if="getColumnVisibility(8)"
-            label="最后更新时间"
-            align="center"
-            prop="updateTime"
-            sortable="custom"
-            :sort-orders="['descending', 'ascending']"
+          v-if="getColumnVisibility(8)"
+          label="最后更新时间"
+          align="center"
+          prop="updateTime"
+          sortable="custom"
+          :sort-orders="['descending', 'ascending']"
         >
             <template #default="scope">
                 <span>{{ parseTime(scope.row.updateTime, '{y}-{m}-{d} {h}:{i}') }}</span>
             </template>
         </el-table-column>
         <el-table-column
-            label="操作"
-            align="center"
-            class-name="small-padding fixed-width"
-            v-if="props.source === 'myApp'"
+          v-if="props.source === 'myApp'"
+          label="操作"
+          align="center"
+          class-name="small-padding fixed-width"
         >
             <template #default="scope">
-                <el-button link type="primary" icon="Switch" @click="handleUpdate(scope.row)"
-                    >替换</el-button
-                >
+                <el-button
+                  link
+                  type="primary"
+                  icon="Switch"
+                  @click="handleUpdate(scope.row)"
+                >替换</el-button>
             </template>
         </el-table-column>
 
@@ -127,20 +140,20 @@
     </el-table>
 
     <pagination
-        v-show="total > 0"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        @pagination="getList"
+      v-show="total > 0"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
     />
 
     <!-- 选择知识图谱对话框 -->
     <el-dialog
-        :title="graphDialogTitle"
-        v-model="graphDialogOpen"
-        width="1000px"
-        :append-to="$refs['app-container']"
-        draggable
+      :title="graphDialogTitle"
+      v-model="graphDialogOpen"
+      width="1000px"
+      :append-to="$refs['app-container']"
+      draggable
     >
         <template #header="{ close, titleId, titleClass }">
             <span role="heading" aria-level="2" class="el-dialog__title">
@@ -148,22 +161,27 @@
             </span>
         </template>
         <!--知识图谱数据-->
-        <el-form class="btn-style" :model="queryParamsGraph" ref="queryGraphRef" :inline="true">
+        <el-form
+          :model="queryParamsGraph"
+          ref="queryGraphRef"
+          :inline="true"
+          class="btn-style"
+        >
             <el-form-item label="知识图谱名称" prop="name">
                 <el-input
-                    class="el-form-input-width"
-                    v-model="queryParamsGraph.name"
-                    placeholder="请输入知识图谱名称"
-                    clearable
-                    @keyup.enter="handleQueryGraph"
+                  v-model="queryParamsGraph.name"
+                  placeholder="请输入知识图谱名称"
+                  clearable
+                  @keyup.enter="handleQueryGraph"
+                  class="el-form-input-width"
                 />
             </el-form-item>
             <el-form-item>
                 <el-button
-                    plain
-                    type="primary"
-                    @click="handleQueryGraph"
-                    @mousedown="(e) => e.preventDefault()"
+                  plain
+                  type="primary"
+                  @click="handleQueryGraph"
+                  @mousedown="(e) => e.preventDefault()"
                 >
                     <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                 </el-button>
@@ -173,47 +191,52 @@
             </el-form-item>
         </el-form>
         <el-table
-            stripe
-            ref="graphTableRef"
-            v-loading="graphLoading"
-            :data="graphSelectList"
-            row-key="id"
-            :row-class-name="getTableRowClassName"
-            highlight-current-row
-            @row-click="handleGraphRowClick"
+          stripe
+          ref="graphTableRef"
+          v-loading="graphLoading"
+          :data="graphSelectList"
+          row-key="id"
+          :row-class-name="getTableRowClassName"
+          highlight-current-row
+          @row-click="handleGraphRowClick"
         >
             <el-table-column
-                label="知识图谱名称"
-                prop="name"
-                align="center"
-                :show-overflow-tooltip="true"
-                width="200"
+              label="知识图谱名称"
+              prop="name"
+              align="center"
+              :show-overflow-tooltip="true"
+              width="200"
             />
             <el-table-column
-                label="描述"
-                prop="description"
-                align="center"
-                :show-overflow-tooltip="true"
-                width="280"
+              label="描述"
+              prop="description"
+              align="center"
+              :show-overflow-tooltip="true"
+              width="280"
             />
             <el-table-column
-                label="标签"
-                prop="tags"
-                align="center"
-                :show-overflow-tooltip="true"
-                width="180"
+              label="标签"
+              prop="tags"
+              align="center"
+              :show-overflow-tooltip="true"
+              width="180"
             >
                 <template #default="scope">
                     <el-tag
-                        v-for="(tag, index) in getTags(scope.row.tags)"
-                        :key="index"
-                        class="card-tag"
+                      v-for="(tag, index) in getTags(scope.row.tags)"
+                      :key="index"
+                      class="card-tag"
                     >
                         {{ tag.name }}
                     </el-tag>
                 </template>
             </el-table-column>
-            <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+            <el-table-column
+              label="创建时间"
+              align="center"
+              prop="createTime"
+              width="180"
+            >
                 <template #default="scope">
                     <span>{{
                         scope.row.createTime
@@ -222,7 +245,12 @@
                     }}</span>
                 </template>
             </el-table-column>
-            <el-table-column label="最后更新时间" align="center" prop="updateTime" width="180">
+            <el-table-column
+              label="最后更新时间"
+              align="center"
+              prop="updateTime"
+              width="180"
+            >
                 <template #default="scope">
                     <span>{{
                         scope.row.updateTime
@@ -233,11 +261,11 @@
             </el-table-column>
         </el-table>
         <pagination
-            v-show="graphTotal > 0"
-            :total="graphTotal"
-            v-model:page="queryParamsGraph.pageNum"
-            v-model:limit="queryParamsGraph.pageSize"
-            @pagination="getGraphSelectList"
+          v-show="graphTotal > 0"
+          :total="graphTotal"
+          v-model:page="queryParamsGraph.pageNum"
+          v-model:limit="queryParamsGraph.pageSize"
+          @pagination="getGraphSelectList"
         />
         <template #footer>
             <div class="dialog-footer">
@@ -516,6 +544,7 @@
 
     getList();
 </script>
+
 <style lang="scss" scoped>
     .card-tag {
         margin: 2px;

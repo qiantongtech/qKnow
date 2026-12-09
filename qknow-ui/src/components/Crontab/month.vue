@@ -48,17 +48,17 @@
             <el-radio v-model="radioValue" :value="4">
                 指定
                 <el-select
-                    clearable
-                    v-model="checkboxList"
-                    placeholder="可多选"
-                    multiple
-                    :multiple-limit="8"
+                  clearable
+                  v-model="checkboxList"
+                  placeholder="可多选"
+                  multiple
+                  :multiple-limit="8"
                 >
                     <el-option
-                        v-for="item in monthList"
-                        :key="item.key"
-                        :label="item.value"
-                        :value="item.key"
+                      v-for="item in monthList"
+                      :key="item.key"
+                      :label="item.value"
+                      :value="item.key"
                     />
                 </el-select>
             </el-radio>

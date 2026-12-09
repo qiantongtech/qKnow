@@ -29,26 +29,26 @@
                 <div class="title-left"><span class="title-icon"></span> {{ title }}</div>
             </div>
             <el-form
-                ref="documentRef"
-                :model="form"
-                :rules="rules"
-                label-width="96px"
-                @submit.prevent
+              ref="documentRef"
+              :model="form"
+              :rules="rules"
+              label-width="96px"
+              @submit.prevent
             >
                 <el-row :gutter="20">
                     <el-col :span="24">
                         <el-form-item label="所属知识库" prop="knowledgeBaseId">
                             <el-select
-                                disabled
-                                v-model="form.knowledgeBaseId"
-                                placeholder="请选择知识库"
-                                style="width: 755px"
+                              disabled
+                              v-model="form.knowledgeBaseId"
+                              placeholder="请选择知识库"
+                              style="width: 755px"
                             >
                                 <el-option
-                                    v-for="item in knowledgeBaseList"
-                                    :key="item.id"
-                                    :label="item.name"
-                                    :value="item.id"
+                                  v-for="item in knowledgeBaseList"
+                                  :key="item.id"
+                                  :label="item.name"
+                                  :value="item.id"
                                 >
                                 </el-option>
                             </el-select>
@@ -60,14 +60,14 @@
                     <el-col :span="24">
                         <el-form-item label="所属分类" prop="categoryId">
                             <el-tree-select
-                                style="width: 755px"
-                                v-model="form.categoryId"
-                                :data="KcOptions"
-                                :props="{ value: 'id', label: 'label', children: 'children' }"
-                                value-key="id"
-                                placeholder="请选择所属分类"
-                                check-strictly
-                                @change="handleTypeChange"
+                              v-model="form.categoryId"
+                              :data="KcOptions"
+                              :props="{ value: 'id', label: 'label', children: 'children' }"
+                              value-key="id"
+                              placeholder="请选择所属分类"
+                              check-strictly
+                              @change="handleTypeChange"
+                              style="width: 755px"
                             />
                         </el-form-item>
                     </el-col>
@@ -77,9 +77,9 @@
                     <el-col :span="24">
                         <el-form-item label="文件描述" prop="description">
                             <el-input
-                                v-model="form.description"
-                                placeholder="请输入文件描述"
-                                style="width: 755px"
+                              v-model="form.description"
+                              placeholder="请输入文件描述"
+                              style="width: 755px"
                             />
                         </el-form-item>
                     </el-col>
@@ -89,9 +89,11 @@
                       <el-form-item label="文件类型" prop="fileType">
                         <div>
                           <el-radio-group v-model="form.fileType">
-                            <el-radio v-for="item in kmc_file_type"
-                                      :value="item.value"
-                                      :key="item.value">
+                            <el-radio
+                              v-for="item in kmc_file_type"
+                              :key="item.value"
+                              :value="item.value"
+                            >
                               {{ item.label }}
                             </el-radio>
                           </el-radio-group>
@@ -105,20 +107,20 @@
                         <el-form-item label="数据风格" prop="jsonStyle">
                             <div class="json-style-wrap">
                                 <el-select
-                                    v-model="form.jsonStyle"
-                                    clearable
-                                    placeholder="请选择数据风格"
-                                    style="width: 755px"
+                                  v-model="form.jsonStyle"
+                                  clearable
+                                  placeholder="请选择数据风格"
+                                  style="width: 755px"
                                 >
                                     <el-option
-                                        v-for="item in jsonStyleDict"
-                                        :key="item.value"
-                                        :label="item.label"
-                                        :value="item.value"
+                                      v-for="item in jsonStyleDict"
+                                      :key="item.value"
+                                      :label="item.label"
+                                      :value="item.value"
                                     />
                                 </el-select>
                                 <div class="json-style-tip">
-                                    <el-icon><InfoFilled /></el-icon>
+                                    <el-icon><info-filled /></el-icon>
                                     <span>所选择数据风格应和上传文件中数据风格保持一致，否则文件会解析失败。</span>
                                 </div>
                             </div>
@@ -129,10 +131,10 @@
                     <el-col :span="24">
                         <el-form-item label="文件路径" prop="path">
                             <div style="width: 755px">
-                                <BigFileImport
-                                    ref="bigFileImportRef"
-                                    v-model="form.path"
-                                    v-model:fileName="form.name"
+                                <big-file-import
+                                  ref="bigFileImportRef"
+                                  v-model="form.path"
+                                  v-model:fileName="form.name"
                                 />
                             </div>
                         </el-form-item>
@@ -142,12 +144,12 @@
                     <el-col :span="24">
                         <el-form-item label="文件路径" prop="path">
                             <div style="width: 755px">
-                                <FileUpload
-                                    v-model="form.path"
-                                    :fileName="form.name"
-                                    :fileSize="15"
-                                    :platForm="platForm"
-                                    :fileType="[
+                                <file-upload
+                                  v-model="form.path"
+                                  :fileName="form.name"
+                                  :fileSize="15"
+                                  :platForm="platForm"
+                                  :fileType="[
                                         'txt',
                                         'pdf',
                                         'html',
@@ -160,9 +162,9 @@
                                         'htm',
                                         'markdown'
                                     ]"
-                                    @update:fileName="updateFormFileName"
-                                    @delete:index="handleDeleteFile"
-                                ></FileUpload>
+                                  @update:fileName="updateFormFileName"
+                                  @delete:index="handleDeleteFile"
+                                ></file-upload>
                             </div>
                         </el-form-item>
                     </el-col>
@@ -171,9 +173,9 @@
             <div v-if="form.fileType !== 'json'">
             <div class="underline"></div>
             <div
-                v-if="settingBase == null || settingBase.mode === 'custom'"
-                :class="form.mode == 'custom' ? 'segmentation act' : 'segmentation'"
-                @click="handleMode('custom')"
+              v-if="settingBase == null || settingBase.mode === 'custom'"
+              @click="handleMode('custom')"
+              :class="form.mode == 'custom' ? 'segmentation act' : 'segmentation'"
             >
                 <div :class="form.mode == 'custom' ? 'title-box xz' : 'title-box'">
                     <div class="segmentation-title">
@@ -184,27 +186,27 @@
                         </div>
                     </div>
                 </div>
-                <div class="item-box" v-if="form.mode == 'custom'">
+                <div v-if="form.mode == 'custom'" class="item-box">
                     <div class="itema-two" style="border: 0">
                         <div class="two-item">
                             <div class="icontitle">
                                 <span>分段标识符</span>
                                 <el-tooltip
-                                    content="分隔符是用于分隔文本的字符。\n\n和 \n 是常用于分隔段落和行的分隔符。用逗号连接分隔符(\n\n,\n)，当段落超过最大块长度时，会按行进行分割。你也可以使用自定义的特殊分隔符(例如 ***)。"
+                                  content="分隔符是用于分隔文本的字符。\n\n和 \n 是常用于分隔段落和行的分隔符。用逗号连接分隔符(\n\n,\n)，当段落超过最大块长度时，会按行进行分割。你也可以使用自定义的特殊分隔符(例如 ***)。"
                                 >
                                     <!-- <QuestionFilled -->
                                     <img
-                                        class="imgicon"
-                                        src="../../../../assets/kmc/question-filled.png"
-                                        alt=""
+                                      src="../../../../assets/kmc/question-filled.png"
+                                      alt=""
+                                      class="imgicon"
                                     />
                                 </el-tooltip>
                             </div>
                             <div>
                                 <el-input
-                                    v-model="form.separator"
-                                    placeholder="请输入内容"
-                                    style="width: 250px"
+                                  v-model="form.separator"
+                                  placeholder="请输入内容"
+                                  style="width: 250px"
                                 ></el-input>
                             </div>
                         </div>
@@ -214,9 +216,9 @@
                             </div>
                             <div>
                                 <el-input-number
-                                    v-model="form.maxTokens"
-                                    controls-position="right"
-                                    style="width: 250px"
+                                  v-model="form.maxTokens"
+                                  controls-position="right"
+                                  style="width: 250px"
                                 ></el-input-number>
                             </div>
                         </div>
@@ -224,22 +226,22 @@
                             <div class="icontitle">
                                 <span>分段重叠长度</span>
                                 <el-tooltip
-                                    content="设置分段之间的重叠长度可以保留分段之间的语义关系，提升召回效果。建议设置为最大分段长度的10%-25%"
+                                  content="设置分段之间的重叠长度可以保留分段之间的语义关系，提升召回效果。建议设置为最大分段长度的10%-25%"
                                 >
                                     <!-- <QuestionFilled -->
                                     <img
-                                        class="imgicon"
-                                        src="../../../../assets/kmc/question-filled.png"
-                                        alt=""
+                                      src="../../../../assets/kmc/question-filled.png"
+                                      alt=""
+                                      class="imgicon"
                                     />
                                 </el-tooltip>
                             </div>
                             <div>
                                 <el-input-number
-                                    v-model="form.chunkOverlap"
-                                    controls-position="right"
-                                    @change="handleChange"
-                                    style="width: 250px"
+                                  v-model="form.chunkOverlap"
+                                  controls-position="right"
+                                  @change="handleChange"
+                                  style="width: 250px"
                                 ></el-input-number>
                             </div>
                         </div>
@@ -248,16 +250,16 @@
                         <img src="../../../../assets/app/kmcDocumentAdd/icontitle.png" alt="" />
                         <span>文本预处理规则</span>
                     </div>
-                    <el-checkbox v-model="form.removeExtraSpaces"
-                        >替换掉连续的空格、换行符和制表符</el-checkbox
-                    >
-                    <el-checkbox v-model="form.removeUrlsEmails"
-                        >删除所有 URL 和电子邮件地址</el-checkbox
-                    >
+                    <el-checkbox
+                      v-model="form.removeExtraSpaces"
+                    >替换掉连续的空格、换行符和制表符</el-checkbox>
+                    <el-checkbox
+                      v-model="form.removeUrlsEmails"
+                    >删除所有 URL 和电子邮件地址</el-checkbox>
                     <div class="bottom-check">
                         <el-checkbox
-                            v-model="checkedyy"
-                            @change="checkboxChange"
+                          v-model="checkedyy"
+                          @change="checkboxChange"
                         >
                             <span>使用 Q&A 分段</span>
                         </el-checkbox>

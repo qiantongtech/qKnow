@@ -23,23 +23,23 @@
 -->
 
 <template>
-  <div class="app-container" ref="app-container">
-    <div class="pagecont-top" v-show="showSearch">
+  <div ref="app-container" class="app-container">
+    <div v-show="showSearch" class="pagecont-top">
       <el-form
-        class="btn-style"
+        v-show="showSearch"
         :model="queryParams"
         ref="queryRef"
         :inline="true"
-        v-show="showSearch"
         @submit.prevent
+        class="btn-style"
       >
         <el-form-item label="名称" prop="name">
           <el-input
-            class="el-form-input-width"
             v-model="queryParams.name"
             placeholder="请输入名称"
             clearable
             @keyup.enter="handleQuery"
+            class="el-form-input-width"
           />
         </el-form-item>
         <el-form-item label="是否内置" prop="builtinFlag">
@@ -81,8 +81,8 @@
             <el-button
               type="primary"
               plain
-              @click="handleAdd"
               v-hasPermi="['kb:bot:bot:add']"
+              @click="handleAdd"
               @mousedown="(e) => e.preventDefault()"
             >
               <i class="iconfont-mini icon-xinzeng mr5"></i>新增
@@ -93,8 +93,8 @@
               type="danger"
               plain
               :disabled="multiple"
-              @click="handleDelete"
               v-hasPermi="['kb:bot:bot:remove']"
+              @click="handleDelete"
               @mousedown="(e) => e.preventDefault()"
             >
               <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
@@ -102,19 +102,19 @@
           </el-col>
           <div class="hint-style">
             <el-icon class="icon">
-              <InfoFilled />
+              <info-filled />
             </el-icon>
-            <span class="text"
-              >当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
-              Key）来开启使用。</span
-            >
+            <span
+              class="text"
+            >当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
+              Key）来开启使用。</span>
           </div>
         </el-row>
         <div class="justify-end top-right-btn">
           <right-toolbar
             v-model:showSearch="showSearch"
-            @queryTable="getList"
             :columns="columns"
+            @queryTable="getList"
           ></right-toolbar>
         </div>
       </div>
@@ -189,8 +189,8 @@
           </template>
         </el-table-column>
         <el-table-column
-          label="节点数"
           v-if="getColumnVisibility(9) && (botType === 1 || botType === 0)"
+          label="节点数"
           align="center"
           prop="createBy"
           width="80"
@@ -200,8 +200,8 @@
           </template>
         </el-table-column>
         <el-table-column
-          label="工具数"
           v-if="getColumnVisibility(9) && botType === 2"
+          label="工具数"
           align="center"
           prop="createBy"
           width="80"
@@ -211,8 +211,8 @@
           </template>
         </el-table-column>
         <el-table-column
-          label="密钥数"
           v-if="getColumnVisibility(10)"
+          label="密钥数"
           align="center"
           prop="createBy"
           width="80"
@@ -264,9 +264,9 @@
           </template>
         </el-table-column>
         <el-table-column
+          v-if="getColumnVisibility(8)"
           label="操作"
           align="center"
-          v-if="getColumnVisibility(8)"
           class-name="small-padding fixed-width"
           fixed="right"
           width="180"
@@ -276,47 +276,50 @@
               link
               type="primary"
               icon="view"
-              @click="handleDetail(scope.row)"
               v-hasPermi="['kb:bot:bot:query']"
-              >详情
+              @click="handleDetail(scope.row)"
+            >详情
             </el-button>
             <el-button
               link
               type="primary"
               icon="Operation"
-              @click="handleBuild(scope.row)"
               v-hasPermi="['kb:bot:bot:query']"
-              >构建
+              @click="handleBuild(scope.row)"
+            >构建
             </el-button>
 
             <el-popover placement="bottom" :width="100" trigger="click">
               <template #reference>
-                <el-button type="primary" icon="ArrowDown" link @click.stop
-                  >更多</el-button
-                >
+                <el-button
+                  type="primary"
+                  icon="ArrowDown"
+                  link
+                  @click.stop
+                >更多</el-button>
               </template>
               <div class="card-button-group">
                 <el-button
                   link
                   type="primary"
                   icon="Edit"
-                  @click="handleUpdate(scope.row)"
                   :disabled="
                     scope.row.builtinFlag === 1 && !checkRole(['admin'])
                   "
                   v-hasPermi="['kb:bot:bot:edit']"
-                  >修改
+                  @click="handleUpdate(scope.row)"
+                >修改
                 </el-button>
                 <el-button
                   link
                   type="danger"
                   icon="Delete"
-                  @click="handleDelete(scope.row)"
                   :disabled="
                     scope.row.builtinFlag === 1 && !checkRole(['admin'])
                   "
                   v-hasPermi="['kb:bot:bot:remove']"
-                  >删除
+                  @click="handleDelete(scope.row)"
+                >删除
                 </el-button>
               </div>
             </el-popover>
@@ -397,8 +400,11 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button size="mini" @click="cancel">取 消</el-button>
-          <el-button type="primary" size="mini" @click="submitForm"
-            >确 定
+          <el-button
+            type="primary"
+            size="mini"
+            @click="submitForm"
+          >确 定
           </el-button>
         </div>
       </template>

@@ -23,68 +23,68 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
-        <div class="pagecont-top" v-show="showSearch">
+    <div ref="app-container" class="app-container">
+        <div v-show="showSearch" class="pagecont-top">
             <el-form
-                class="btn-style"
-                :model="queryParams"
-                ref="queryRef"
-                :inline="true"
-                label-width="68px"
+              :model="queryParams"
+              ref="queryRef"
+              :inline="true"
+              label-width="68px"
+              class="btn-style"
             >
                 <el-form-item label="登录地址" prop="ipaddr">
                     <el-input
-                        v-model="queryParams.ipaddr"
-                        placeholder="请输入登录地址"
-                        clearable
-                        class="el-form-input-width"
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.ipaddr"
+                      placeholder="请输入登录地址"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
                 <el-form-item label="用户名称" prop="userName">
                     <el-input
-                        v-model="queryParams.userName"
-                        placeholder="请输入用户名称"
-                        clearable
-                        class="el-form-input-width"
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.userName"
+                      placeholder="请输入用户名称"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
                 <el-form-item label="状态" prop="status">
                     <el-select
-                        v-model="queryParams.status"
-                        placeholder="登录状态"
-                        clearable
-                        class="el-form-input-width"
+                      v-model="queryParams.status"
+                      placeholder="登录状态"
+                      clearable
+                      class="el-form-input-width"
                     >
                         <el-option
-                            v-for="dict in sys_common_status"
-                            :key="dict.value"
-                            :label="dict.label"
-                            :value="dict.value"
+                          v-for="dict in sys_common_status"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
                         />
                     </el-select>
                 </el-form-item>
                 <el-form-item label="登录时间">
                     <el-date-picker
-                        class="el-form-input-width"
-                        v-model="dateRange"
-                        value-format="YYYY-MM-DD HH:mm:ss"
-                        type="daterange"
-                        range-separator="-"
-                        start-placeholder="开始日期"
-                        end-placeholder="结束日期"
-                        :default-time="[
+                      v-model="dateRange"
+                      value-format="YYYY-MM-DD HH:mm:ss"
+                      type="daterange"
+                      range-separator="-"
+                      start-placeholder="开始日期"
+                      end-placeholder="结束日期"
+                      :default-time="[
                             new Date(2000, 1, 1, 0, 0, 0),
                             new Date(2000, 1, 1, 23, 59, 59)
                         ]"
+                      class="el-form-input-width"
                     ></el-date-picker>
                 </el-form-item>
                 <el-form-item>
                     <el-button
-                        type="primary"
-                        @click="handleQuery"
-                        @mousedown="(e) => e.preventDefault()"
+                      type="primary"
+                      @click="handleQuery"
+                      @mousedown="(e) => e.preventDefault()"
                     >
                         <i class="iconfont-mini icon-a-chaxunxianxing mr5"></i>查询
                     </el-button>
@@ -99,99 +99,95 @@
                 <el-row :gutter="10" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
-                            type="danger"
-                            plain
-                            :disabled="multiple"
-                            @click="handleDelete"
-                            v-hasPermi="['monitor:logininfor:remove']"
+                          type="danger"
+                          plain
+                          :disabled="multiple"
+                          v-hasPermi="['monitor:logininfor:remove']"
+                          @click="handleDelete"
                         >
                             <i class="iconfont-mini icon-a-shanchuxianxing"></i>
-                            删除</el-button
-                        >
+                            删除</el-button>
                     </el-col>
                     <el-col :span="1.5">
                         <el-button
-                            type="danger"
-                            plain
-                            @click="handleClean"
-                            v-hasPermi="['monitor:logininfor:remove']"
+                          type="danger"
+                          plain
+                          v-hasPermi="['monitor:logininfor:remove']"
+                          @click="handleClean"
                         >
                             <i class="iconfont-mini icon-a-shanchuxianxing"></i>
-                            清空</el-button
-                        >
+                            清空</el-button>
                     </el-col>
                     <el-col :span="1.5">
                         <el-button
-                            type="primary"
-                            plain
-                            icon="Unlock"
-                            :disabled="single"
-                            @click="handleUnlock"
-                            v-hasPermi="['monitor:logininfor:unlock']"
-                            >解锁</el-button
-                        >
+                          type="primary"
+                          plain
+                          icon="Unlock"
+                          :disabled="single"
+                          v-hasPermi="['monitor:logininfor:unlock']"
+                          @click="handleUnlock"
+                        >解锁</el-button>
                     </el-col>
                     <el-col :span="1.5">
                         <el-button
-                            type="warning"
-                            plain
-                            @click="handleExport"
-                            v-hasPermi="['monitor:logininfor:export']"
+                          type="warning"
+                          plain
+                          v-hasPermi="['monitor:logininfor:export']"
+                          @click="handleExport"
                         >
                             <i class="iconfont-mini icon-daochu"></i>
-                            导出</el-button
-                        >
+                            导出</el-button>
                     </el-col>
                 </el-row>
                 <right-toolbar
-                    v-model:showSearch="showSearch"
-                    @queryTable="getList"
+                  v-model:showSearch="showSearch"
+                  @queryTable="getList"
                 ></right-toolbar>
             </div>
 
             <el-table
-                stripe
-                ref="logininforRef"
-                v-loading="loading"
-                :data="logininforList"
-                @selection-change="handleSelectionChange"
-                :default-sort="defaultSort"
-                @sort-change="handleSortChange"
+              stripe
+              ref="logininforRef"
+              v-loading="loading"
+              :data="logininforList"
+              :default-sort="defaultSort"
+              @selection-change="handleSelectionChange"
+              @sort-change="handleSortChange"
             >
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column label="访问编号" align="center" prop="infoId" />
                 <el-table-column
-                    label="用户名称"
-                    width="120"
-                    align="center"
-                    prop="userName"
-                    :show-overflow-tooltip="true"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
+                  label="用户名称"
+                  width="120"
+                  align="center"
+                  prop="userName"
+                  :show-overflow-tooltip="true"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
                 />
                 <el-table-column
-                    label="地址"
-                    align="center"
-                    prop="ipaddr"
-                    :show-overflow-tooltip="true"
+                  label="地址"
+                  align="center"
+                  prop="ipaddr"
+                  :show-overflow-tooltip="true"
                 />
                 <el-table-column
-                    label="登录地点"
-                    align="center"
-                    prop="loginLocation"
-                    :show-overflow-tooltip="true"
+                  label="登录地点"
+                  align="center"
+                  prop="loginLocation"
+                  :show-overflow-tooltip="true"
                 />
                 <el-table-column
-                    label="操作系统"
-                    align="center"
-                    prop="os"
-                    :show-overflow-tooltip="true"
+                  label="操作系统"
+                  align="center"
+                  prop="os"
+                  :show-overflow-tooltip="true"
                 />
                 <el-table-column
-                    label="浏览器"
-                    align="center"
-                    prop="browser"
-                    :show-overflow-tooltip="true"
+                  label="浏览器"
+                  align="center"
+                  prop="browser"
+                  :show-overflow-tooltip="true"
                 />
                 <el-table-column label="登录状态" align="center" prop="status">
                     <template #default="scope">
@@ -199,18 +195,18 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                    label="描述"
-                    align="center"
-                    prop="msg"
-                    :show-overflow-tooltip="true"
+                  label="描述"
+                  align="center"
+                  prop="msg"
+                  :show-overflow-tooltip="true"
                 />
                 <el-table-column
-                    label="访问时间"
-                    align="center"
-                    prop="loginTime"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
-                    width="180"
+                  label="访问时间"
+                  align="center"
+                  prop="loginTime"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
+                  width="180"
                 >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.loginTime) }}</span>
@@ -219,11 +215,11 @@
             </el-table>
 
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </div>
     </div>

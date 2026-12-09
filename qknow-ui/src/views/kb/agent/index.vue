@@ -23,19 +23,19 @@
 -->
 
 <template>
-  <div class="app-container" ref="app-container">
+  <div ref="app-container" class="app-container">
     <el-container>
       <el-aside class="left-aside">
         <div class="border-item-head">
           <div class="head-title">编排</div>
         </div>
         <el-form
-          class="agent-form"
           ref="agentFormRef"
           :model="form"
           :rules="formRules"
           label-width="80px"
           @submit.prevent
+          class="agent-form"
         >
           <el-row :gutter="20">
             <el-col :span="24">
@@ -144,12 +144,10 @@
                 <el-button
                   type="primary"
                   size="small"
-                  @click="handleAddKnowledge"
                   plain
+                  @click="handleAddKnowledge"
                 >
-                  <i class="iconfont-mini icon-upload-cloud-line mr5"></i
-                  >导入知识库</el-button
-                >
+                  <i class="iconfont-mini icon-upload-cloud-line mr5"></i>导入知识库</el-button>
               </el-form-item>
               <div style="margin: 0 0 10px 80px">
                 <el-table :data="form.knowledges" border style="width: 100%">
@@ -164,8 +162,7 @@
                         type="danger"
                         size="small"
                         @click="handleDeleteKnowledge($index)"
-                        >删除</el-button
-                      >
+                      >删除</el-button>
                     </template>
                   </el-table-column>
                 </el-table>
@@ -179,8 +176,8 @@
                 <el-button
                   type="primary"
                   size="small"
-                  @click="handleAddCallableBot"
                   plain
+                  @click="handleAddCallableBot"
                 >
                   <i class="iconfont-mini icon-upload-cloud-line mr5"></i>
                   导入 Agent / 工作流
@@ -221,12 +218,10 @@
                 <el-button
                   type="primary"
                   size="small"
-                  @click="handleAddTool"
                   plain
+                  @click="handleAddTool"
                 >
-                  <i class="iconfont-mini icon-upload-cloud-line mr5"></i
-                  >导入工具</el-button
-                >
+                  <i class="iconfont-mini icon-upload-cloud-line mr5"></i>导入工具</el-button>
               </el-form-item>
               <div style="margin: 0 0 10px 80px">
                 <el-table :data="form.tools" border style="width: 100%">
@@ -241,8 +236,7 @@
                         type="danger"
                         size="small"
                         @click="handleDeleteTool($index)"
-                        >删除</el-button
-                      >
+                      >删除</el-button>
                     </template>
                   </el-table-column>
                 </el-table>
@@ -256,12 +250,10 @@
                 <el-button
                   type="primary"
                   size="small"
-                  @click="handleAddMcp"
                   plain
+                  @click="handleAddMcp"
                 >
-                  <i class="iconfont-mini icon-upload-cloud-line mr5"></i
-                  >导入MCP</el-button
-                >
+                  <i class="iconfont-mini icon-upload-cloud-line mr5"></i>导入MCP</el-button>
               </el-form-item>
               <div style="margin: 0 0 10px 80px">
                 <el-table :data="form.mcp" border style="width: 100%">
@@ -276,8 +268,7 @@
                         type="danger"
                         size="small"
                         @click="handleDeleteMcp($index)"
-                        >删除</el-button
-                      >
+                      >删除</el-button>
                     </template>
                   </el-table-column>
                 </el-table>
@@ -291,12 +282,10 @@
                 <el-button
                   type="primary"
                   size="small"
-                  @click="handleAddSkill"
                   plain
+                  @click="handleAddSkill"
                 >
-                  <i class="iconfont-mini icon-upload-cloud-line mr5"></i
-                  >导入Skills</el-button
-                >
+                  <i class="iconfont-mini icon-upload-cloud-line mr5"></i>导入Skills</el-button>
               </el-form-item>
               <div style="margin: 0 0 10px 80px">
                 <el-table :data="form.skills" border style="width: 100%">
@@ -311,8 +300,7 @@
                         type="danger"
                         size="small"
                         @click="handleDeleteSkill($index)"
-                        >删除</el-button
-                      >
+                      >删除</el-button>
                     </template>
                   </el-table-column>
                 </el-table>
@@ -341,8 +329,7 @@
             link
             type="primary"
             @click="handleClearMessages"
-            >清空对话</el-button
-          >
+          >清空对话</el-button>
         </div>
         <el-container>
           <el-main>

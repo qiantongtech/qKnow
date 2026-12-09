@@ -35,7 +35,7 @@
         <div class="justify-between mb15">
             <el-row :gutter="15">
                 <el-col :span="1.5" class="header-actions">
-                    <el-button type="primary" @click="addRelationItem" plain>
+                    <el-button type="primary" plain @click="addRelationItem">
                         新增关系映射
                     </el-button>
                 </el-col>
@@ -43,18 +43,18 @@
         </div>
 
         <el-form
-            ref="formRef"
-            :model="formData"
-            :rules="rules"
-            :label-width="formLabelWidth"
-            @submit.prevent
-            v-loading="loading"
+          ref="formRef"
+          :model="formData"
+          :rules="rules"
+          :label-width="formLabelWidth"
+          v-loading="loading"
+          @submit.prevent
         >
             <div
-                v-for="(data, index) in formData.dataList"
-                :key="index"
-                class="relation-item"
-                :class="{
+              v-for="(data, index) in formData.dataList"
+              :key="index"
+              class="relation-item"
+              :class="{
                     'duplicate-error': duplicateStates[index]?.isDuplicate
                 }"
             >
@@ -62,18 +62,18 @@
                 <el-row :gutter="20">
                     <el-col :span="23">
                         <el-form-item
-                            label="关系"
-                            :prop="`dataList[${index}].type`"
-                            :rules="rules.type"
+                          label="关系"
+                          :prop="`dataList[${index}].type`"
+                          :rules="rules.type"
                         >
                             <el-radio-group
-                                v-model="data.type"
-                                @change="handleRelationTypeChange(index, data.type)"
+                              v-model="data.type"
+                              @change="handleRelationTypeChange(index, data.type)"
                             >
                                 <el-radio
-                                    v-for="items in relationTypeOptions"
-                                    :key="parseInt(items.value)"
-                                    :label="parseInt(items.value)"
+                                  v-for="items in relationTypeOptions"
+                                  :key="parseInt(items.value)"
+                                  :label="parseInt(items.value)"
                                 >
                                     {{ items.label }}
                                 </el-radio>
@@ -82,11 +82,11 @@
                     </el-col>
                     <el-col :span="1">
                         <el-button
-                            link
-                            icon="Delete"
-                            type="danger"
-                            @click="deleteItem(index, data)"
-                            plain
+                          link
+                          icon="Delete"
+                          type="danger"
+                          plain
+                          @click="deleteItem(index, data)"
                         >
                         </el-button>
                     </el-col>
@@ -96,21 +96,21 @@
                 <el-row :gutter="20">
                     <el-col :span="10">
                         <el-form-item
-                            label="源表"
-                            :prop="`dataList[${index}].source.tableName`"
-                            :rules="rules['source.tableName']"
+                          label="源表"
+                          :prop="`dataList[${index}].source.tableName`"
+                          :rules="rules['source.tableName']"
                         >
                             <el-select
-                                @change="handleTableChange(index, 'source', data.source.tableName)"
-                                v-model="data.source.tableName"
-                                placeholder="请选择源表"
-                                clearable
+                              v-model="data.source.tableName"
+                              placeholder="请选择源表"
+                              clearable
+                              @change="handleTableChange(index, 'source', data.source.tableName)"
                             >
                                 <el-option
-                                    v-for="item in tableData"
-                                    :key="item.tableName"
-                                    :label="item.tableName + '(' + item.tableComment + ')'"
-                                    :value="item.tableName"
+                                  v-for="item in tableData"
+                                  :key="item.tableName"
+                                  :label="item.tableName + '(' + item.tableComment + ')'"
+                                  :value="item.tableName"
                                 >
                                 </el-option>
                             </el-select>
@@ -118,20 +118,20 @@
                     </el-col>
                     <el-col :span="10">
                         <el-form-item
-                            :prop="`dataList[${index}].source.fieldName`"
-                            :rules="rules['source.fieldName']"
+                          :prop="`dataList[${index}].source.fieldName`"
+                          :rules="rules['source.fieldName']"
                         >
                             <el-select
-                                v-model="data.source.fieldName"
-                                placeholder="请选择源表关联字段"
-                                :disabled="!data.source.tableName"
-                                clearable
+                              v-model="data.source.fieldName"
+                              placeholder="请选择源表关联字段"
+                              :disabled="!data.source.tableName"
+                              clearable
                             >
                                 <el-option
-                                    v-for="item in data.source.fields"
-                                    :key="item.field"
-                                    :label="item.field"
-                                    :value="item.field"
+                                  v-for="item in data.source.fields"
+                                  :key="item.field"
+                                  :label="item.field"
+                                  :value="item.field"
                                 >
                                 </el-option>
                             </el-select>
@@ -143,21 +143,21 @@
                 <el-row :gutter="20">
                     <el-col :span="10">
                         <el-form-item
-                            label="关系"
-                            :prop="`dataList[${index}].relation`"
-                            :rules="rules.relation"
+                          label="关系"
+                          :prop="`dataList[${index}].relation`"
+                          :rules="rules.relation"
                         >
                             <el-select
-                                v-model="data.relation"
-                                placeholder="请选择关系"
-                                :disabled="!data.source.tableName"
-                                clearable
+                              v-model="data.relation"
+                              placeholder="请选择关系"
+                              :disabled="!data.source.tableName"
+                              clearable
                             >
                                 <el-option
-                                    v-for="item in data.source.relations"
-                                    :key="item.id"
-                                    :label="item.relation"
-                                    :value="item.relation"
+                                  v-for="item in data.source.relations"
+                                  :key="item.id"
+                                  :label="item.relation"
+                                  :value="item.relation"
                                 >
                                 </el-option>
                             </el-select>
@@ -171,10 +171,10 @@
                     <el-row :gutter="20">
                         <el-col :span="7">
                             <el-form-item
-                                label="中间表"
-                                required
-                                :prop="`dataList[${index}].relationMappingMiddle`"
-                                :rules="[
+                              label="中间表"
+                              required
+                              :prop="`dataList[${index}].relationMappingMiddle`"
+                              :rules="[
                                     {
                                         validator: (rule, value, callback) => {
                                             if (!value || value.length === 0) {
@@ -188,10 +188,10 @@
                                 ]"
                             >
                                 <el-button
-                                    size="small"
-                                    type="primary"
-                                    @click="addIntermediateTable(index)"
-                                    plain
+                                  size="small"
+                                  type="primary"
+                                  plain
+                                  @click="addIntermediateTable(index)"
                                 >
                                     添加中间表
                                 </el-button>
@@ -200,35 +200,35 @@
                     </el-row>
                     <!-- 中间表列表 -->
                     <div
-                        v-for="(intermediate, iIndex) in data.relationMappingMiddle"
-                        :key="iIndex"
-                        class="intermediate-table-item"
+                      v-for="(intermediate, iIndex) in data.relationMappingMiddle"
+                      :key="iIndex"
+                      class="intermediate-table-item"
                     >
                         <el-row :gutter="20">
                             <el-col :span="8">
                                 <el-form-item
-                                    label=" "
-                                    class="no-required-star"
-                                    :prop="`dataList[${index}].relationMappingMiddle[${iIndex}].tableName`"
-                                    :rules="rules['intermediate.tableName']"
+                                  label=" "
+                                  :prop="`dataList[${index}].relationMappingMiddle[${iIndex}].tableName`"
+                                  :rules="rules['intermediate.tableName']"
+                                  class="no-required-star"
                                 >
                                     <el-select
-                                        @change="
+                                      v-model="intermediate.tableName"
+                                      placeholder="请选择中间表"
+                                      clearable
+                                      @change="
                                             handleIntermediateTableChange(
                                                 index,
                                                 iIndex,
                                                 intermediate.tableName
                                             )
                                         "
-                                        v-model="intermediate.tableName"
-                                        placeholder="请选择中间表"
-                                        clearable
                                     >
                                         <el-option
-                                            v-for="item in dbTableList"
-                                            :key="item.tableName"
-                                            :label="item.tableName + '(' + item.tableComment + ')'"
-                                            :value="item.tableName"
+                                          v-for="item in dbTableList"
+                                          :key="item.tableName"
+                                          :label="item.tableName + '(' + item.tableComment + ')'"
+                                          :value="item.tableName"
                                         >
                                         </el-option>
                                     </el-select>
@@ -236,20 +236,20 @@
                             </el-col>
                             <el-col :span="6">
                                 <el-form-item
-                                    :prop="`dataList[${index}].relationMappingMiddle[${iIndex}].tableField`"
-                                    :rules="rules['intermediate.tableField']"
+                                  :prop="`dataList[${index}].relationMappingMiddle[${iIndex}].tableField`"
+                                  :rules="rules['intermediate.tableField']"
                                 >
                                     <el-select
-                                        v-model="intermediate.tableField"
-                                        placeholder="连接源表"
-                                        :disabled="!intermediate.tableName"
-                                        clearable
+                                      v-model="intermediate.tableField"
+                                      placeholder="连接源表"
+                                      :disabled="!intermediate.tableName"
+                                      clearable
                                     >
                                         <el-option
-                                            v-for="item in intermediate.fields"
-                                            :key="item.field"
-                                            :label="item.field"
-                                            :value="item.field"
+                                          v-for="item in intermediate.fields"
+                                          :key="item.field"
+                                          :label="item.field"
+                                          :value="item.field"
                                         >
                                         </el-option>
                                     </el-select>
@@ -257,20 +257,20 @@
                             </el-col>
                             <el-col :span="6">
                                 <el-form-item
-                                    :prop="`dataList[${index}].relationMappingMiddle[${iIndex}].relationField`"
-                                    :rules="rules['intermediate.relationField']"
+                                  :prop="`dataList[${index}].relationMappingMiddle[${iIndex}].relationField`"
+                                  :rules="rules['intermediate.relationField']"
                                 >
                                     <el-select
-                                        v-model="intermediate.relationField"
-                                        placeholder="连接目标表"
-                                        :disabled="!intermediate.tableName"
-                                        clearable
+                                      v-model="intermediate.relationField"
+                                      placeholder="连接目标表"
+                                      :disabled="!intermediate.tableName"
+                                      clearable
                                     >
                                         <el-option
-                                            v-for="item in intermediate.fields"
-                                            :key="item.field"
-                                            :label="item.field"
-                                            :value="item.field"
+                                          v-for="item in intermediate.fields"
+                                          :key="item.field"
+                                          :label="item.field"
+                                          :value="item.field"
                                         >
                                         </el-option>
                                     </el-select>
@@ -278,12 +278,12 @@
                             </el-col>
                             <el-col :span="3">
                                 <el-button
-                                    link
-                                    icon="Delete"
-                                    type="danger"
-                                    @click="removeIntermediateTable(index, iIndex)"
-                                    plain
-                                    :disabled="data.relationMappingMiddle.length <= 1"
+                                  link
+                                  icon="Delete"
+                                  type="danger"
+                                  plain
+                                  :disabled="data.relationMappingMiddle.length <= 1"
+                                  @click="removeIntermediateTable(index, iIndex)"
                                 >
                                 </el-button>
                             </el-col>
@@ -295,22 +295,22 @@
                 <el-row :gutter="20">
                     <el-col :span="10">
                         <el-form-item
-                            label="目标表"
-                            :prop="`dataList[${index}].target.tableName`"
-                            :rules="rules['target.tableName']"
+                          label="目标表"
+                          :prop="`dataList[${index}].target.tableName`"
+                          :rules="rules['target.tableName']"
                         >
                             <el-select
-                                @change="handleTableChange(index, 'target', data.target.tableName)"
-                                v-model="data.target.tableName"
-                                placeholder="请选择目标表"
-                                :disabled="!data.source.tableName"
-                                clearable
+                              v-model="data.target.tableName"
+                              placeholder="请选择目标表"
+                              :disabled="!data.source.tableName"
+                              clearable
+                              @change="handleTableChange(index, 'target', data.target.tableName)"
                             >
                                 <el-option
-                                    v-for="item in tableData"
-                                    :key="item.tableName"
-                                    :label="item.tableName + '(' + item.tableComment + ')'"
-                                    :value="item.tableName"
+                                  v-for="item in tableData"
+                                  :key="item.tableName"
+                                  :label="item.tableName + '(' + item.tableComment + ')'"
+                                  :value="item.tableName"
                                 >
                                 </el-option>
                             </el-select>
@@ -318,20 +318,20 @@
                     </el-col>
                     <el-col :span="10">
                         <el-form-item
-                            :prop="`dataList[${index}].target.fieldName`"
-                            :rules="rules['target.fieldName']"
+                          :prop="`dataList[${index}].target.fieldName`"
+                          :rules="rules['target.fieldName']"
                         >
                             <el-select
-                                v-model="data.target.fieldName"
-                                placeholder="请选择目标表关联字段"
-                                :disabled="!data.target.tableName"
-                                clearable
+                              v-model="data.target.fieldName"
+                              placeholder="请选择目标表关联字段"
+                              :disabled="!data.target.tableName"
+                              clearable
                             >
                                 <el-option
-                                    v-for="item in data.target.fields"
-                                    :key="item.field"
-                                    :label="item.field"
-                                    :value="item.field"
+                                  v-for="item in data.target.fields"
+                                  :key="item.field"
+                                  :label="item.field"
+                                  :value="item.field"
                                 >
                                 </el-option>
                             </el-select>

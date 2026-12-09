@@ -23,31 +23,31 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
-        <div class="pagecont-top" v-show="showSearch">
+    <div ref="app-container" class="app-container">
+        <div v-show="showSearch" class="pagecont-top">
             <el-form
-                class="btn-style"
-                :model="queryParams"
-                ref="queryRef"
-                :inline="true"
-                v-show="showSearch"
-                @submit.prevent
+              v-show="showSearch"
+              :model="queryParams"
+              ref="queryRef"
+              :inline="true"
+              @submit.prevent
+              class="btn-style"
             >
                 <el-form-item label="名称" prop="name">
                     <el-input
-                        class="el-form-input-width"
-                        v-model="queryParams.name"
-                        placeholder="请输入名称"
-                        clearable
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.name"
+                      placeholder="请输入名称"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
                 <el-form-item>
                     <el-button
-                        plain
-                        type="primary"
-                        @click="handleQuery"
-                        @mousedown="(e) => e.preventDefault()"
+                      plain
+                      type="primary"
+                      @click="handleQuery"
+                      @mousedown="(e) => e.preventDefault()"
                     >
                         <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                     </el-button>
@@ -63,23 +63,23 @@
                 <el-row :gutter="15" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
-                            type="primary"
-                            plain
-                            @click="handleAdd"
-                            v-hasPermi="['kac:plugin:plugin:add']"
-                            @mousedown="(e) => e.preventDefault()"
+                          type="primary"
+                          plain
+                          v-hasPermi="['kac:plugin:plugin:add']"
+                          @click="handleAdd"
+                          @mousedown="(e) => e.preventDefault()"
                         >
                             <i class="iconfont-mini icon-xinzeng mr5"></i>新增
                         </el-button>
                     </el-col>
                     <el-col :span="1.5">
                         <el-button
-                            type="danger"
-                            plain
-                            :disabled="multiple"
-                            @click="handleDelete"
-                            v-hasPermi="['kac:plugin:plugin:remove']"
-                            @mousedown="(e) => e.preventDefault()"
+                          type="danger"
+                          plain
+                          :disabled="multiple"
+                          v-hasPermi="['kac:plugin:plugin:remove']"
+                          @click="handleDelete"
+                          @mousedown="(e) => e.preventDefault()"
                         >
                             <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
                         </el-button>
@@ -93,115 +93,135 @@
                 </el-row>
                 <div class="justify-end top-right-btn">
                     <right-toolbar
-                        v-model:showSearch="showSearch"
-                        @queryTable="getList"
-                        :columns="columns"
+                      v-model:showSearch="showSearch"
+                      :columns="columns"
+                      @queryTable="getList"
                     ></right-toolbar>
                 </div>
             </div>
             <el-table
-                stripe
-                height="65vh"
-                v-loading="loading"
-                :data="pluginList"
-                @selection-change="handleSelectionChange"
-                :default-sort="defaultSort"
-                @sort-change="handleSortChange"
+              stripe
+              height="65vh"
+              v-loading="loading"
+              :data="pluginList"
+              :default-sort="defaultSort"
+              @selection-change="handleSelectionChange"
+              @sort-change="handleSortChange"
             >
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column
-                    v-if="getColumnVisibility(1)"
-                    label="编号"
-                    align="center"
-                    width="80"
-                    prop="id"
-                    sortable="custom"
+                  v-if="getColumnVisibility(1)"
+                  label="编号"
+                  align="center"
+                  width="80"
+                  prop="id"
+                  sortable="custom"
                 >
                     <template #default="scope">
                         {{ scope.row.id || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(2)"
-                    label="名称"
-                    align="left"
-                    prop="name"
-                    width="200px"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(2)"
+                  label="名称"
+                  align="left"
+                  prop="name"
+                  width="200px"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.name || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(3)"
-                    label="描述"
-                    align="left"
-                    prop="description"
-                    width="280px"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(3)"
+                  label="描述"
+                  align="left"
+                  prop="description"
+                  width="280px"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.description || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(2)"
-                    label="作者"
-                    align="left"
-                    prop="name"
-                    width="60px"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(2)"
+                  label="作者"
+                  align="left"
+                  prop="name"
+                  width="60px"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope"> 小桐 </template>
                 </el-table-column>
-                <el-table-column label="文件名称" align="center" prop="path" width="250">
+                <el-table-column
+                  label="文件名称"
+                  align="center"
+                  prop="path"
+                  width="250"
+                >
                     <template #default="scope">
                         {{ scope.row.path.replaceAll('/', '') || '-' }}
                     </template>
                 </el-table-column>
-                <el-table-column label="文件大小" align="center" prop="fileSize" width="100">
+                <el-table-column
+                  label="文件大小"
+                  align="center"
+                  prop="fileSize"
+                  width="100"
+                >
                     <template #default="scope"> {{ getFileSize(scope.row) }} </template>
                 </el-table-column>
-                <el-table-column label="图标" align="center" prop="coverImage" width="80">
+                <el-table-column
+                  label="图标"
+                  align="center"
+                  prop="coverImage"
+                  width="80"
+                >
                     <template #default="scope">
-                        <img :src="getImage(scope.row)" alt="应用图标" :width="50" :height="50" />
+                        <img
+                          :src="getImage(scope.row)"
+                          alt="应用图标"
+                          :width="50"
+                          :height="50"
+                        />
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(4)"
-                    label="状态"
-                    align="center"
-                    prop="status"
-                    width="80"
+                  v-if="getColumnVisibility(4)"
+                  label="状态"
+                  align="center"
+                  prop="status"
+                  width="80"
                 >
                     <template #default="scope">
                         <el-switch
-                            v-model="scope.row.status"
-                            :active-value="1"
-                            :inactive-value="0"
-                            @change="handleStatusChange(scope.row)"
+                          v-model="scope.row.status"
+                          :active-value="1"
+                          :inactive-value="0"
+                          @change="handleStatusChange(scope.row)"
                         ></el-switch>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(5)"
-                    label="创建人"
-                    align="center"
-                    prop="createBy"
+                  v-if="getColumnVisibility(5)"
+                  label="创建人"
+                  align="center"
+                  prop="createBy"
                 >
                     <template #default="scope">
                         {{ scope.row.createBy || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(6)"
-                    label="创建时间"
-                    align="center"
-                    prop="createTime"
-                    sortable="custom"
-                    width="180"
-                    :sort-orders="['descending', 'ascending']"
+                  v-if="getColumnVisibility(6)"
+                  label="创建时间"
+                  align="center"
+                  prop="createTime"
+                  sortable="custom"
+                  width="180"
+                  :sort-orders="['descending', 'ascending']"
                 >
                     <template #default="scope">
                         <span>{{
@@ -210,23 +230,22 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                    label="操作"
-                    align="center"
-                    class-name="small-padding fixed-width"
-                    fixed="right"
-                    width="`40"
+                  label="操作"
+                  align="center"
+                  class-name="small-padding fixed-width"
+                  fixed="right"
+                  width="`40"
                 >
                     <template #default="scope">
                         <!--            <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"-->
                         <!--                       v-hasPermi="['kac:plugin:plugin:edit']">修改</el-button>-->
                         <el-button
-                            link
-                            type="danger"
-                            icon="Delete"
-                            @click="handleDelete(scope.row)"
-                            v-hasPermi="['kac:plugin:plugin:remove']"
-                            >删除</el-button
-                        >
+                          link
+                          type="danger"
+                          icon="Delete"
+                          v-hasPermi="['kac:plugin:plugin:remove']"
+                          @click="handleDelete(scope.row)"
+                        >删除</el-button>
                     </template>
                 </el-table-column>
 
@@ -239,21 +258,21 @@
             </el-table>
 
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </div>
 
         <!-- 添加或修改插件管理对话框 -->
         <el-dialog
-            :title="title"
-            v-model="open"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
+          :title="title"
+          v-model="open"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
         >
             <template #header="{ close, titleId, titleClass }">
                 <span role="heading" aria-level="2" class="el-dialog__title">
@@ -261,24 +280,24 @@
                 </span>
             </template>
             <el-form
-                ref="pluginRef"
-                :model="form"
-                :rules="rules"
-                @submit.prevent
-                label-width="87px"
+              ref="pluginRef"
+              :model="form"
+              :rules="rules"
+              label-width="87px"
+              @submit.prevent
             >
                 <el-row :gutter="20">
                     <el-col :span="24">
                         <el-form-item label="插件路径" prop="path">
-                            <FileUpload
-                                v-model="form.path"
-                                :fileName="form.fileName"
-                                :fileSize="10"
-                                :limit="1"
-                                :fileType="['jar']"
-                                :platForm="platForm"
-                                @update:fileName="updateFormFileName"
-                            ></FileUpload>
+                            <file-upload
+                              v-model="form.path"
+                              :fileName="form.fileName"
+                              :fileSize="10"
+                              :limit="1"
+                              :fileType="['jar']"
+                              :platForm="platForm"
+                              @update:fileName="updateFormFileName"
+                            ></file-upload>
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -286,11 +305,11 @@
                     <el-col :span="24">
                         <el-form-item label="图标" prop="coverImage" class="image-form-item">
                             <image-upload
-                                v-model="form.coverImage"
-                                :limit="1"
-                                :fileSize="300"
-                                :isShowTip="true"
-                                :platForm="platImageForm"
+                              v-model="form.coverImage"
+                              :limit="1"
+                              :fileSize="300"
+                              :isShowTip="true"
+                              :platForm="platImageForm"
                             />
                         </el-form-item>
                     </el-col>
@@ -306,24 +325,24 @@
 
         <!-- 用户导入对话框 -->
         <el-dialog
-            :title="upload.title"
-            v-model="upload.open"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
-            destroy-on-close
+          :title="upload.title"
+          v-model="upload.open"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
+          destroy-on-close
         >
             <el-upload
-                ref="uploadRef"
-                :limit="1"
-                accept=".xlsx, .xls"
-                :headers="upload.headers"
-                :action="upload.url + '?updateSupport=' + upload.updateSupport"
-                :disabled="upload.isUploading"
-                :on-progress="handleFileUploadProgress"
-                :on-success="handleFileSuccess"
-                :auto-upload="false"
-                drag
+              ref="uploadRef"
+              :limit="1"
+              accept=".xlsx, .xls"
+              :headers="upload.headers"
+              :action="upload.url + '?updateSupport=' + upload.updateSupport"
+              :disabled="upload.isUploading"
+              :on-progress="handleFileUploadProgress"
+              :on-success="handleFileSuccess"
+              :auto-upload="false"
+              drag
             >
                 <el-icon class="el-icon--upload"><upload-filled /></el-icon>
                 <div class="el-upload__tip">将文件拖到此处，或<em>点击上传</em></div>
@@ -331,17 +350,16 @@
                     <div class="el-upload__tip text-center">
                         <div class="el-upload__tip">
                             <el-checkbox
-                                v-model="upload.updateSupport"
+                              v-model="upload.updateSupport"
                             />是否更新已经存在的插件管理数据
                         </div>
                         <span>仅允许导入xls、xlsx格式文件。</span>
                         <el-link
-                            type="primary"
-                            :underline="false"
-                            style="font-size: 12px; vertical-align: baseline"
-                            @click="importTemplate"
-                            >下载模板</el-link
-                        >
+                          type="primary"
+                          :underline="false"
+                          @click="importTemplate"
+                          style="font-size: 12px; vertical-align: baseline"
+                        >下载模板</el-link>
                     </div>
                 </template>
             </el-upload>

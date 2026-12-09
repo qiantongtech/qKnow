@@ -24,24 +24,30 @@
 
 <template>
     <!-- 授权用户 -->
-    <el-dialog title="选择用户" v-model="visible" width="800px" top="5vh" append-to-body>
+    <el-dialog
+      title="选择用户"
+      v-model="visible"
+      width="800px"
+      top="5vh"
+      append-to-body
+    >
         <el-form :model="queryParams" ref="queryRef" :inline="true">
             <el-form-item label="用户名称" prop="userName">
                 <el-input
-                    v-model="queryParams.userName"
-                    placeholder="请输入用户名称"
-                    clearable
-                    style="width: 180px"
-                    @keyup.enter="handleQuery"
+                  v-model="queryParams.userName"
+                  placeholder="请输入用户名称"
+                  clearable
+                  @keyup.enter="handleQuery"
+                  style="width: 180px"
                 />
             </el-form-item>
             <el-form-item label="手机号码" prop="phonenumber">
                 <el-input
-                    v-model="queryParams.phonenumber"
-                    placeholder="请输入手机号码"
-                    clearable
-                    style="width: 180px"
-                    @keyup.enter="handleQuery"
+                  v-model="queryParams.phonenumber"
+                  placeholder="请输入手机号码"
+                  clearable
+                  @keyup.enter="handleQuery"
+                  style="width: 180px"
                 />
             </el-form-item>
             <el-form-item>
@@ -51,11 +57,11 @@
         </el-form>
         <el-row>
             <el-table
-                @row-click="clickRow"
-                ref="refTable"
-                :data="userList"
-                @selection-change="handleSelectionChange"
-                height="260px"
+              ref="refTable"
+              :data="userList"
+              height="260px"
+              @row-click="clickRow"
+              @selection-change="handleSelectionChange"
             >
                 <el-table-column type="selection" width="55"></el-table-column>
                 <el-table-column label="用户名称" prop="userName" :show-overflow-tooltip="true" />
@@ -67,18 +73,23 @@
                         <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
                     </template>
                 </el-table-column>
-                <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+                <el-table-column
+                  label="创建时间"
+                  align="center"
+                  prop="createTime"
+                  width="180"
+                >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.createTime) }}</span>
                     </template>
                 </el-table-column>
             </el-table>
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </el-row>
         <template #footer>

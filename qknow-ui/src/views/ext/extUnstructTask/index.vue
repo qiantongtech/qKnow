@@ -23,33 +23,33 @@
 -->
 
 <template>
-  <div class="app-container" ref="app-container">
-    <GuideTip tip-id="kg/ext/unstructTask.list" />
-    <div class="pagecont-top" v-show="showSearch">
+  <div ref="app-container" class="app-container">
+    <guide-tip tip-id="kg/ext/unstructTask.list" />
+    <div v-show="showSearch" class="pagecont-top">
       <el-form
-        class="btn-style"
+        v-show="showSearch"
         :model="queryParams"
         ref="queryRef"
         :inline="true"
         label-width="75px"
-        v-show="showSearch"
         @submit.prevent
+        class="btn-style"
       >
         <el-form-item label="任务名称" prop="name">
           <el-input
-            class="el-form-input-width"
             v-model="queryParams.name"
             placeholder="请输入任务名称"
             clearable
             @keyup.enter="handleQuery"
+            class="el-form-input-width"
           />
         </el-form-item>
         <el-form-item label="任务状态" prop="status">
           <el-select
             v-model="queryParams.status"
-            style="width: 200px"
             placeholder="任务状态"
             clearable
+            style="width: 200px"
           >
             <el-option
               v-for="dict in ext_task_status"
@@ -62,9 +62,9 @@
         <el-form-item label="发布状态" prop="publishStatus">
           <el-select
             v-model="queryParams.publishStatus"
-            style="width: 200px"
             placeholder="发布状态"
             clearable
+            style="width: 200px"
           >
             <el-option
               v-for="dict in publish_status"
@@ -76,7 +76,6 @@
         </el-form-item>
         <el-form-item label="创建时间" prop="reportTime">
           <el-date-picker
-            class="el-form-input-width"
             v-model="daterangeCreateTime"
             value-format="YYYY-MM-DD"
             type="daterange"
@@ -84,6 +83,7 @@
             start-placeholder="开始日期"
             end-placeholder="结束日期"
             :clearable="false"
+            class="el-form-input-width"
           ></el-date-picker>
         </el-form-item>
 
@@ -110,8 +110,8 @@
             <el-button
               type="primary"
               plain
-              @click="handleAdd"
               v-hasPermi="['ext:extUnstructTask:unstructtask:add']"
+              @click="handleAdd"
               @mousedown="(e) => e.preventDefault()"
             >
               <i class="iconfont-mini icon-xinzeng mr5"></i>新增
@@ -119,8 +119,8 @@
             <el-button
               type="danger"
               plain
-              @click="handleDelete()"
               :disabled="ids.length == 0"
+              @click="handleDelete()"
               @mousedown="(e) => e.preventDefault()"
             >
               <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
@@ -128,19 +128,19 @@
           </el-col>
           <div class="hint-style">
             <el-icon class="icon">
-              <InfoFilled />
+              <info-filled />
             </el-icon>
-            <span class="text"
-              >当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
-              Key）来开启使用。</span
-            >
+            <span
+              class="text"
+            >当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
+              Key）来开启使用。</span>
           </div>
         </el-row>
         <div class="justify-end top-right-btn">
           <right-toolbar
             v-model:showSearch="showSearch"
-            @queryTable="getList"
             :columns="columns"
+            @queryTable="getList"
           ></right-toolbar>
         </div>
       </div>
@@ -265,12 +265,12 @@
         </el-table-column>
 
         <el-table-column
+          v-if="getColumnVisibility(17)"
           label="操作"
           align="center"
           class-name="small-padding fixed-width"
           fixed="right"
           width="280"
-          v-if="getColumnVisibility(17)"
         >
           <template #default="scope">
             <el-button
@@ -278,8 +278,8 @@
               type="primary"
               :disabled="scope.row.publishStatus == 1"
               icon="VideoPlay"
-              @click="extraction(scope.row)"
               v-hasPermi="['ext:extUnstructTask:unstructtask:edit']"
+              @click="extraction(scope.row)"
               style="padding-left: 30px"
             >
               执行
@@ -289,9 +289,9 @@
               type="primary"
               :disabled="scope.row.status !== 2"
               icon="view"
-              @click="handleResult(scope.row)"
               v-hasPermi="['ext:extUnstructTask:unstructtask:extractResults']"
-              >抽取结果
+              @click="handleResult(scope.row)"
+            >抽取结果
             </el-button>
 
             <el-popover placement="bottom" :width="100" trigger="click">
@@ -303,10 +303,10 @@
                   link
                   type="primary"
                   icon="List"
-                  @click="showLogDialog(scope.row)"
                   v-hasPermi="['ext:extUnstructTask:unstructtask:taskLog']"
+                  @click="showLogDialog(scope.row)"
                   style="padding-left: 25px"
-                  >执行日志
+                >执行日志
                 </el-button>
 
                 <el-button
@@ -314,10 +314,10 @@
                   type="primary"
                   :disabled="scope.row.publishStatus == 1"
                   icon="Edit"
-                  @click="handleUpdate(scope.row)"
                   v-hasPermi="['ext:extUnstructTask:unstructtask:edit']"
+                  @click="handleUpdate(scope.row)"
                   style="padding-left: 30px"
-                  >修改
+                >修改
                 </el-button>
 
                 <el-button
@@ -325,10 +325,10 @@
                   type="danger"
                   :disabled="scope.row.publishStatus == 1"
                   icon="Delete"
-                  @click="handleDelete(scope.row)"
                   v-hasPermi="['ext:extUnstructTask:unstructtask:remove']"
+                  @click="handleDelete(scope.row)"
                   style="padding-left: 30px"
-                  >删除
+                >删除
                 </el-button>
               </div>
             </el-popover>
@@ -384,12 +384,11 @@
               <div>
                 <el-button
                   :disabled="form.status && form.status != 0"
-                  v-on:click="selectDoc"
                   type="primary"
                   plain
+                @click="openDocumentSelection"
                 >
-                  <i class="iconfont icon-upload-cloud-line mr5"></i
-                  >导入知识中心文件
+                  <i class="iconfont icon-upload-cloud-line mr5"></i>导入知识中心文件
                 </el-button>
               </div>
             </el-form-item>
@@ -422,7 +421,7 @@
                       icon="Delete"
                       :disabled="form.status && form.status != 0"
                       @click="removeSelectDoc(scope.row)"
-                      >删除
+                    >删除
                     </el-button>
                   </template>
                 </el-table-column>
@@ -444,12 +443,14 @@
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="三元组" prop="relationIds">
-              <el-button type="primary" @click="addItem" plain
-                >导入三元组</el-button
-              >
+              <el-button
+                type="primary"
+                plain
+                @click="addItem"
+              >导入三元组</el-button>
             </el-form-item>
             <div style="margin: 0px 0 10px 80px">
-              <el-table style="width: 100%" :data="form.tableData">
+              <el-table :data="form.tableData" style="width: 100%">
                 <el-table-column label="起点" min-width="180">
                   <template #default="scope">
                     {{ getLabelByValue(scope.row.startSchemaId) || "-" }}
@@ -471,9 +472,9 @@
                     <el-button
                       size="mini"
                       type="danger"
-                      @click="deleteItem(scope.$index, scope.row)"
                       plain
-                      >删除
+                      @click="deleteItem(scope.$index, scope.row)"
+                    >删除
                     </el-button>
                   </template>
                 </el-table-column>
@@ -498,22 +499,24 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button size="mini" @click="cancel">取 消</el-button>
-          <el-button type="primary" size="mini" @click="submitForm"
-            >确 定</el-button
-          >
+          <el-button
+            type="primary"
+            size="mini"
+            @click="submitForm"
+          >确 定</el-button>
         </div>
       </template>
     </el-dialog>
 
-    <SelectDoc
+    <select-doc
       v-model:visible="visible"
       @close-dialog="handleChildClose"
       @confirm="selectConfirmData"
-    ></SelectDoc>
-    <RelationMultiple
+    ></select-doc>
+    <relation-multiple
       ref="relationMultiple"
       @confirm="relationConfirm"
-    ></RelationMultiple>
+    ></relation-multiple>
     <task-log-dialog ref="logDialog"></task-log-dialog>
   </div>
 </template>
@@ -814,7 +817,7 @@ function removeSelectDoc(item) {
   form.value.docIds = data.map((e) => e.id).join(",");
 }
 
-function selectDoc() {
+function openDocumentSelection() {
   console.log("------------选择文件---------------");
   visible.value = !visible.value;
 }
@@ -1159,6 +1162,7 @@ function showLogDialog(row) {
   logDialog.value.show(row.id, 1);
 }
 </script>
+
 <style lang="scss" scoped>
 .hint-style {
   display: flex;

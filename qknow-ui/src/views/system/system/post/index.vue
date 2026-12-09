@@ -23,53 +23,53 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
-        <div class="pagecont-top" v-show="showSearch">
+    <div ref="app-container" class="app-container">
+        <div v-show="showSearch" class="pagecont-top">
             <el-form
-                class="btn-style"
-                :model="queryParams"
-                ref="queryRef"
-                :inline="true"
-                label-width="68px"
+              :model="queryParams"
+              ref="queryRef"
+              :inline="true"
+              label-width="68px"
+              class="btn-style"
             >
                 <el-form-item label="岗位编码" prop="postCode">
                     <el-input
-                        v-model="queryParams.postCode"
-                        placeholder="请输入岗位编码"
-                        clearable
-                        class="el-form-input-width"
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.postCode"
+                      placeholder="请输入岗位编码"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
                 <el-form-item label="岗位名称" prop="postName">
                     <el-input
-                        v-model="queryParams.postName"
-                        placeholder="请输入岗位名称"
-                        clearable
-                        class="el-form-input-width"
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.postName"
+                      placeholder="请输入岗位名称"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
                 <el-form-item label="状态" prop="status">
                     <el-select
-                        v-model="queryParams.status"
-                        placeholder="岗位状态"
-                        clearable
-                        class="el-form-input-width"
+                      v-model="queryParams.status"
+                      placeholder="岗位状态"
+                      clearable
+                      class="el-form-input-width"
                     >
                         <el-option
-                            v-for="dict in sys_normal_disable"
-                            :key="dict.value"
-                            :label="dict.label"
-                            :value="dict.value"
+                          v-for="dict in sys_normal_disable"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
                         />
                     </el-select>
                 </el-form-item>
                 <el-form-item>
                     <el-button
-                        type="primary"
-                        @click="handleQuery"
-                        @mousedown="(e) => e.preventDefault()"
+                      type="primary"
+                      @click="handleQuery"
+                      @mousedown="(e) => e.preventDefault()"
                     >
                         <i class="iconfont-mini icon-a-chaxunxianxing mr5"></i>查询
                     </el-button>
@@ -84,62 +84,58 @@
                 <el-row :gutter="10" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
-                            type="primary"
-                            plain
-                            @click="handleAdd"
-                            v-hasPermi="['system:post:add']"
+                          type="primary"
+                          plain
+                          v-hasPermi="['system:post:add']"
+                          @click="handleAdd"
                         >
                             <i class="iconfont-mini icon-xinzeng"></i>
-                            新增</el-button
-                        >
+                            新增</el-button>
                     </el-col>
                     <el-col :span="1.5">
                         <el-button
-                            type="primary"
-                            plain
-                            :disabled="single"
-                            @click="handleUpdate"
-                            v-hasPermi="['system:post:edit']"
+                          type="primary"
+                          plain
+                          :disabled="single"
+                          v-hasPermi="['system:post:edit']"
+                          @click="handleUpdate"
                         >
                             <i class="iconfont-mini icon-a-xiugaixianxing"></i>
-                            修改</el-button
-                        >
+                            修改</el-button>
                     </el-col>
                     <el-col :span="1.5">
                         <el-button
-                            type="danger"
-                            plain
-                            :disabled="multiple"
-                            @click="handleDelete"
-                            v-hasPermi="['system:post:remove']"
+                          type="danger"
+                          plain
+                          :disabled="multiple"
+                          v-hasPermi="['system:post:remove']"
+                          @click="handleDelete"
                         >
                             <i class="iconfont-mini icon-a-shanchuxianxing"></i>
-                            删除</el-button
-                        >
+                            删除</el-button>
                     </el-col>
                     <el-col :span="1.5">
                         <el-button
-                            type="warning"
-                            plain
-                            @click="handleExport"
-                            v-hasPermi="['system:post:export']"
+                          type="warning"
+                          plain
+                          v-hasPermi="['system:post:export']"
+                          @click="handleExport"
                         >
                             <i class="iconfont-mini icon-daochu"></i>
-                            导出</el-button
-                        >
+                            导出</el-button>
                     </el-col>
                 </el-row>
                 <right-toolbar
-                    v-model:showSearch="showSearch"
-                    @queryTable="getList"
+                  v-model:showSearch="showSearch"
+                  @queryTable="getList"
                 ></right-toolbar>
             </div>
 
             <el-table
-                stripe
-                v-loading="loading"
-                :data="postList"
-                @selection-change="handleSelectionChange"
+              stripe
+              v-loading="loading"
+              :data="postList"
+              @selection-change="handleSelectionChange"
             >
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column label="岗位编号" align="center" prop="postId" />
@@ -151,60 +147,68 @@
                         <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
                     </template>
                 </el-table-column>
-                <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+                <el-table-column
+                  label="创建时间"
+                  align="center"
+                  prop="createTime"
+                  width="180"
+                >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.createTime) }}</span>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    label="操作"
-                    align="center"
-                    class-name="small-padding fixed-width"
-                    fixed="right"
-                    width="240"
+                  label="操作"
+                  align="center"
+                  class-name="small-padding fixed-width"
+                  fixed="right"
+                  width="240"
                 >
                     <template #default="scope">
                         <el-button
-                            link
-                            type="primary"
-                            @click="handleUpdate(scope.row)"
-                            v-hasPermi="['system:post:edit']"
+                          link
+                          type="primary"
+                          v-hasPermi="['system:post:edit']"
+                          @click="handleUpdate(scope.row)"
                         >
                             <i class="iconfont-mini icon-a-xiugaixianxing"></i>
-                            修改</el-button
-                        >
+                            修改</el-button>
                         <el-button
-                            link
-                            type="danger"
-                            @click="handleDelete(scope.row)"
-                            v-hasPermi="['system:post:remove']"
+                          link
+                          type="danger"
+                          v-hasPermi="['system:post:remove']"
+                          @click="handleDelete(scope.row)"
                         >
                             <i class="iconfont-mini icon-a-shanchuxianxing"></i>
-                            删除</el-button
-                        >
+                            删除</el-button>
                     </template>
                 </el-table-column>
             </el-table>
 
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </div>
 
         <!-- 添加或修改岗位对话框 -->
         <el-dialog
-            :title="title"
-            v-model="open"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
-            destroy-on-close
+          :title="title"
+          v-model="open"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
+          destroy-on-close
         >
-            <el-form ref="postRef" :model="form" :rules="rules" label-width="80px">
+            <el-form
+              ref="postRef"
+              :model="form"
+              :rules="rules"
+              label-width="80px"
+            >
                 <el-row :gutter="20">
                     <el-col :span="12">
                         <el-form-item label="岗位名称" prop="postName">
@@ -219,10 +223,10 @@
                     <el-col :span="12">
                         <el-form-item label="岗位顺序" prop="postSort">
                             <el-input-number
-                                style="width: 100%"
-                                v-model="form.postSort"
-                                controls-position="right"
-                                :min="0"
+                              v-model="form.postSort"
+                              controls-position="right"
+                              :min="0"
+                              style="width: 100%"
                             />
                         </el-form-item>
                     </el-col>
@@ -230,20 +234,19 @@
                         <el-form-item label="岗位状态" prop="status">
                             <el-radio-group v-model="form.status">
                                 <el-radio
-                                    v-for="dict in sys_normal_disable"
-                                    :key="dict.value"
-                                    :value="dict.value"
-                                    >{{ dict.label }}</el-radio
-                                >
+                                  v-for="dict in sys_normal_disable"
+                                  :key="dict.value"
+                                  :value="dict.value"
+                                >{{ dict.label }}</el-radio>
                             </el-radio-group>
                         </el-form-item>
                     </el-col>
                     <el-col :span="24">
                         <el-form-item label="备注" prop="remark">
                             <el-input
-                                v-model="form.remark"
-                                type="textarea"
-                                placeholder="请输入内容"
+                              v-model="form.remark"
+                              type="textarea"
+                              placeholder="请输入内容"
                             />
                         </el-form-item>
                     </el-col>

@@ -23,7 +23,12 @@
 -->
 
 <template>
-    <el-form ref="genInfoForm" :model="info" :rules="rules" label-width="150px">
+    <el-form
+      ref="genInfoForm"
+      :model="info"
+      :rules="rules"
+      label-width="150px"
+    >
         <el-row>
             <el-col :span="12">
                 <el-form-item prop="tplCategory">
@@ -51,12 +56,12 @@
                     <template #label>
                         生成包路径
                         <el-tooltip
-                            content="生成在哪个java包下，例如 tech。qiantong.system"
-                            placement="top"
+                          content="生成在哪个java包下，例如 tech。qiantong.system"
+                          placement="top"
                         >
-                            <el-icon style="color: #909399; margin-top: 9px"
-                                ><InfoFilled
-                            /></el-icon>
+                            <el-icon
+                              style="color: #909399; margin-top: 9px"
+                            ><info-filled/></el-icon>
                         </el-tooltip>
                     </template>
                     <el-input v-model="info.packageName" />
@@ -68,12 +73,12 @@
                     <template #label>
                         二级模块名称
                         <el-tooltip
-                            content="二级模块名称，例如 dept (system 大模块下的 部门子模块) "
-                            placement="top"
+                          content="二级模块名称，例如 dept (system 大模块下的 部门子模块) "
+                          placement="top"
                         >
-                            <el-icon style="color: #909399; margin-top: 9px"
-                                ><InfoFilled
-                            /></el-icon>
+                            <el-icon
+                              style="color: #909399; margin-top: 9px"
+                            ><info-filled/></el-icon>
                         </el-tooltip>
                     </template>
                     <el-input v-model="info.moduleName" />
@@ -85,9 +90,9 @@
                     <template #label>
                         生成业务名
                         <el-tooltip content="可理解为功能英文名，例如 user" placement="top">
-                            <el-icon style="color: #909399; margin-top: 9px"
-                                ><InfoFilled
-                            /></el-icon>
+                            <el-icon
+                              style="color: #909399; margin-top: 9px"
+                            ><info-filled/></el-icon>
                         </el-tooltip>
                     </template>
                     <el-input v-model="info.businessName" />
@@ -99,9 +104,9 @@
                     <template #label>
                         生成功能名
                         <el-tooltip content="用作类描述，例如 用户" placement="top">
-                            <el-icon style="color: #909399; margin-top: 9px"
-                                ><InfoFilled
-                            /></el-icon>
+                            <el-icon
+                              style="color: #909399; margin-top: 9px"
+                            ><info-filled/></el-icon>
                         </el-tooltip>
                     </template>
                     <el-input v-model="info.functionName" />
@@ -113,12 +118,12 @@
                     <template #label>
                         生成代码方式
                         <el-tooltip
-                            content="默认为zip压缩包下载，也可以自定义生成路径"
-                            placement="top"
+                          content="默认为zip压缩包下载，也可以自定义生成路径"
+                          placement="top"
                         >
-                            <el-icon style="color: #909399; margin-top: 9px"
-                                ><InfoFilled
-                            /></el-icon>
+                            <el-icon
+                              style="color: #909399; margin-top: 9px"
+                            ><info-filled/></el-icon>
                         </el-tooltip>
                     </template>
                     <el-radio v-model="info.genType" value="0">zip压缩包</el-radio>
@@ -131,32 +136,32 @@
                     <template #label>
                         上级菜单
                         <el-tooltip content="分配到指定菜单下，例如 系统管理" placement="top">
-                            <el-icon style="color: #909399; margin-top: 9px"
-                                ><InfoFilled
-                            /></el-icon>
+                            <el-icon
+                              style="color: #909399; margin-top: 9px"
+                            ><info-filled/></el-icon>
                         </el-tooltip>
                     </template>
                     <tree-select
-                        style="width: 100%"
-                        v-model:value="info.parentMenuId"
-                        :options="menuOptions"
-                        :objMap="{ value: 'menuId', label: 'menuName', children: 'children' }"
-                        placeholder="请选择系统菜单"
+                      v-model:value="info.parentMenuId"
+                      :options="menuOptions"
+                      :objMap="{ value: 'menuId', label: 'menuName', children: 'children' }"
+                      placeholder="请选择系统菜单"
+                      style="width: 100%"
                     />
                 </el-form-item>
             </el-col>
 
-            <el-col :span="24" v-if="info.genType == '1'">
+            <el-col v-if="info.genType == '1'" :span="24">
                 <el-form-item prop="genPath">
                     <template #label>
                         自定义路径
                         <el-tooltip
-                            content="填写磁盘绝对路径，若不填写，则生成到当前Web项目下"
-                            placement="top"
+                          content="填写磁盘绝对路径，若不填写，则生成到当前Web项目下"
+                          placement="top"
                         >
-                            <el-icon style="color: #909399; margin-top: 9px"
-                                ><InfoFilled
-                            /></el-icon>
+                            <el-icon
+                              style="color: #909399; margin-top: 9px"
+                            ><info-filled/></el-icon>
                         </el-tooltip>
                     </template>
                     <el-input v-model="info.genPath">
@@ -168,9 +173,9 @@
                                 </el-button>
                                 <template #dropdown>
                                     <el-dropdown-menu>
-                                        <el-dropdown-item @click="info.genPath = '/'"
-                                            >恢复默认的生成基础路径</el-dropdown-item
-                                        >
+                                        <el-dropdown-item
+                                          @click="info.genPath = '/'"
+                                        >恢复默认的生成基础路径</el-dropdown-item>
                                     </el-dropdown-menu>
                                 </template>
                             </el-dropdown>
@@ -188,17 +193,17 @@
                         <template #label>
                             树编码字段
                             <el-tooltip content="树显示的编码字段名， 如：dept_id" placement="top">
-                                <el-icon style="color: #909399; margin-top: 9px"
-                                    ><InfoFilled
-                                /></el-icon>
+                                <el-icon
+                                  style="color: #909399; margin-top: 9px"
+                                ><info-filled/></el-icon>
                             </el-tooltip>
                         </template>
                         <el-select v-model="info.treeCode" placeholder="请选择">
                             <el-option
-                                v-for="(column, index) in info.columns"
-                                :key="index"
-                                :label="column.columnName + '：' + column.columnComment"
-                                :value="column.columnName"
+                              v-for="column in info.columns"
+                              :key="column.columnName"
+                              :label="column.columnName + '：' + column.columnComment"
+                              :value="column.columnName"
                             ></el-option>
                         </el-select>
                     </el-form-item>
@@ -208,20 +213,20 @@
                         <template #label>
                             树父编码字段
                             <el-tooltip
-                                content="树显示的父编码字段名， 如：parent_Id"
-                                placement="top"
+                              content="树显示的父编码字段名， 如：parent_Id"
+                              placement="top"
                             >
-                                <el-icon style="color: #909399; margin-top: 9px"
-                                    ><InfoFilled
-                                /></el-icon>
+                                <el-icon
+                                  style="color: #909399; margin-top: 9px"
+                                ><info-filled/></el-icon>
                             </el-tooltip>
                         </template>
                         <el-select v-model="info.treeParentCode" placeholder="请选择">
                             <el-option
-                                v-for="(column, index) in info.columns"
-                                :key="index"
-                                :label="column.columnName + '：' + column.columnComment"
-                                :value="column.columnName"
+                              v-for="column in info.columns"
+                              :key="column.columnName"
+                              :label="column.columnName + '：' + column.columnComment"
+                              :value="column.columnName"
                             ></el-option>
                         </el-select>
                     </el-form-item>
@@ -231,20 +236,20 @@
                         <template #label>
                             树名称字段
                             <el-tooltip
-                                content="树节点的显示名称字段名， 如：dept_name"
-                                placement="top"
+                              content="树节点的显示名称字段名， 如：dept_name"
+                              placement="top"
                             >
-                                <el-icon style="color: #909399; margin-top: 9px"
-                                    ><InfoFilled
-                                /></el-icon>
+                                <el-icon
+                                  style="color: #909399; margin-top: 9px"
+                                ><info-filled/></el-icon>
                             </el-tooltip>
                         </template>
                         <el-select v-model="info.treeName" placeholder="请选择">
                             <el-option
-                                v-for="(column, index) in info.columns"
-                                :key="index"
-                                :label="column.columnName + '：' + column.columnComment"
-                                :value="column.columnName"
+                              v-for="column in info.columns"
+                              :key="column.columnName"
+                              :label="column.columnName + '：' + column.columnComment"
+                              :value="column.columnName"
                             ></el-option>
                         </el-select>
                     </el-form-item>
@@ -260,21 +265,21 @@
                         <template #label>
                             关联子表的表名
                             <el-tooltip content="关联子表的表名， 如：sys_user" placement="top">
-                                <el-icon style="color: #909399; margin-top: 9px"
-                                    ><InfoFilled
-                                /></el-icon>
+                                <el-icon
+                                  style="color: #909399; margin-top: 9px"
+                                ><info-filled/></el-icon>
                             </el-tooltip>
                         </template>
                         <el-select
-                            v-model="info.subTableName"
-                            placeholder="请选择"
-                            @change="subSelectChange"
+                          v-model="info.subTableName"
+                          placeholder="请选择"
+                          @change="subSelectChange"
                         >
                             <el-option
-                                v-for="(table, index) in tables"
-                                :key="index"
-                                :label="table.tableName + '：' + table.tableComment"
-                                :value="table.tableName"
+                              v-for="table in tables"
+                              :key="table.tableName"
+                              :label="table.tableName + '：' + table.tableComment"
+                              :value="table.tableName"
                             ></el-option>
                         </el-select>
                     </el-form-item>
@@ -284,17 +289,17 @@
                         <template #label>
                             子表关联的外键名
                             <el-tooltip content="子表关联的外键名， 如：user_id" placement="top">
-                                <el-icon style="color: #909399; margin-top: 9px"
-                                    ><InfoFilled
-                                /></el-icon>
+                                <el-icon
+                                  style="color: #909399; margin-top: 9px"
+                                ><info-filled/></el-icon>
                             </el-tooltip>
                         </template>
                         <el-select v-model="info.subTableFkName" placeholder="请选择">
                             <el-option
-                                v-for="(column, index) in subColumns"
-                                :key="index"
-                                :label="column.columnName + '：' + column.columnComment"
-                                :value="column.columnName"
+                              v-for="column in subColumns"
+                              :key="column.columnName"
+                              :label="column.columnName + '：' + column.columnComment"
+                              :value="column.columnName"
                             ></el-option>
                         </el-select>
                     </el-form-item>

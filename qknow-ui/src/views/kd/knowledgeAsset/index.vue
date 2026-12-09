@@ -28,20 +28,20 @@
             <section class="page-head">
                 <div class="page-title">
                     <h2>知识资产大盘与全生命周期监控</h2>
-                    <el-icon class="page-title__icon"><InfoFilled /></el-icon>
+                    <el-icon class="page-title__icon"><info-filled /></el-icon>
                 </div>
 
                 <div class="page-time">
-                    <el-icon><Clock /></el-icon>
+                    <el-icon><clock /></el-icon>
                     <span>数据更新时间: {{ dashboardData.updatedAt || '--' }}</span>
                 </div>
             </section>
 
             <section class="summary-grid">
                 <article
-                    v-for="card in summaryCards"
-                    :key="card.key"
-                    class="panel-card summary-card"
+                  v-for="card in summaryCards"
+                  :key="card.key"
+                  class="panel-card summary-card"
                 >
                     <div class="summary-card__head">
                         <div>
@@ -56,10 +56,10 @@
 
                         <div class="summary-card__icon" :class="`is-${card.color}`">
                             <img
-                                :src="card.icon"
-                                :alt="card.title"
-                                class="summary-card__icon-image"
-                                :style="{
+                              :src="card.icon"
+                              :alt="card.title"
+                              class="summary-card__icon-image"
+                              :style="{
                                     width: `${card.iconSize}px`,
                                     height: `${card.iconSize}px`
                                 }"
@@ -69,9 +69,9 @@
 
                     <div class="summary-card__meta">
                         <div
-                            v-for="meta in card.meta"
-                            :key="meta.label"
-                            class="summary-card__meta-item"
+                          v-for="meta in card.meta"
+                          :key="meta.label"
+                          class="summary-card__meta-item"
                         >
                             <span>{{ meta.label }}</span>
                             <strong>{{ formatDisplayValue(meta.value) }}</strong>
@@ -95,9 +95,9 @@
 
                             <div class="chart-shell">
                                 <div
-                                    v-if="showTrendChart"
-                                    ref="trendChartRef"
-                                    class="trend-chart"
+                                  v-if="showTrendChart"
+                                  ref="trendChartRef"
+                                  class="trend-chart"
                                 ></div>
                                 <div v-else class="chart-placeholder">接口预留中</div>
                             </div>
@@ -105,9 +105,9 @@
 
                         <div class="feature-card__aside">
                             <div
-                                v-for="item in trendSection.kpis"
-                                :key="item.label"
-                                class="kpi-item"
+                              v-for="item in trendSection.kpis"
+                              :key="item.label"
+                              class="kpi-item"
                             >
                                 <span class="kpi-item__label">{{ item.label }}</span>
                                 <div class="kpi-item__metric">
@@ -135,9 +135,9 @@
 
                             <div class="pipeline-list">
                                 <div
-                                    v-for="item in pipelineSection.progressItems"
-                                    :key="item.label"
-                                    class="progress-item"
+                                  v-for="item in pipelineSection.progressItems"
+                                  :key="item.label"
+                                  class="progress-item"
                                 >
                                     <div class="progress-item__top">
                                         <span>{{ item.label }}</span>
@@ -145,10 +145,10 @@
                                     </div>
 
                                     <el-progress
-                                        :percentage="item.value"
-                                        :stroke-width="8"
-                                        :show-text="false"
-                                        :color="item.color"
+                                      :percentage="item.value"
+                                      :stroke-width="8"
+                                      :show-text="false"
+                                      :color="item.color"
                                     />
                                 </div>
                             </div>
@@ -156,9 +156,9 @@
 
                         <div class="feature-card__aside">
                             <div
-                                v-for="item in pipelineSection.kpis"
-                                :key="item.label"
-                                class="kpi-item"
+                              v-for="item in pipelineSection.kpis"
+                              :key="item.label"
+                              class="kpi-item"
                             >
                                 <span class="kpi-item__label">{{ item.label }}</span>
                                 <div class="kpi-item__metric">
@@ -177,22 +177,22 @@
                 <div class="border-item-head governance-head">
                     <div class="governance-head__left">
                         <span class="head-title">资产治理中心</span>
-                        <Tag
-                            class="governance-tag governance-tag--pending"
-                            :name="governancePendingTagText"
-                            type="danger"
-                            style-type="rect"
+                        <tag
+                          :name="governancePendingTagText"
+                          type="danger"
+                          style-type="rect"
+                          class="governance-tag governance-tag--pending"
                         />
                     </div>
 
                     <div class="governance-head__filters">
                         <button
-                            v-for="item in governanceFilters"
-                            :key="item.value"
-                            type="button"
-                            class="filter-button"
-                            :class="{ active: activeGovernanceFilter === item.value }"
-                            @click="handleGovernanceFilter(item.value)"
+                          v-for="item in governanceFilters"
+                          :key="item.value"
+                          type="button"
+                          @click="handleGovernanceFilter(item.value)"
+                          class="filter-button"
+                          :class="{ active: activeGovernanceFilter === item.value }"
                         >
                             {{ item.label }}
                         </button>
@@ -201,9 +201,9 @@
 
                 <div class="border-item-body governance-body">
                     <el-table
-                        class="governance-table"
-                        :data="paginatedGovernanceRows"
-                        :empty-text="tableEmptyText"
+                      :data="paginatedGovernanceRows"
+                      :empty-text="tableEmptyText"
+                      class="governance-table"
                     >
                         <el-table-column label="诊断对象" min-width="200">
                             <template #default="{ row }">
@@ -216,38 +216,38 @@
 
                         <el-table-column label="资产类型" width="140" align="center">
                             <template #default="{ row }">
-                                <Tag
-                                    class="governance-tag governance-tag--soft"
-                                    :name="row.typeLabel"
-                                    :type="getGovernanceTypeTagType(row.typeTone)"
-                                    style-type="rect"
+                                <tag
+                                  :name="row.typeLabel"
+                                  :type="getGovernanceTypeTagType(row.typeTone)"
+                                  style-type="rect"
+                                  class="governance-tag governance-tag--soft"
                                 />
                             </template>
                         </el-table-column>
 
                         <el-table-column
-                            prop="issue"
-                            label="诊断问题描述"
-                            min-width="340"
-                            show-overflow-tooltip
+                          prop="issue"
+                          label="诊断问题描述"
+                          min-width="340"
+                          show-overflow-tooltip
                         />
 
                         <el-table-column label="严重级别" width="140" align="center">
                             <template #default="{ row }">
-                                <Tag
-                                    class="governance-tag governance-tag--soft"
-                                    :name="row.severityLabel"
-                                    :type="getGovernanceSeverityTagType(row.severityTone)"
-                                    style-type="rect"
+                                <tag
+                                  :name="row.severityLabel"
+                                  :type="getGovernanceSeverityTagType(row.severityTone)"
+                                  style-type="rect"
+                                  class="governance-tag governance-tag--soft"
                                 />
                             </template>
                         </el-table-column>
 
                         <el-table-column
-                            prop="discoveredAt"
-                            label="发现时间"
-                            width="180"
-                            align="center"
+                          prop="discoveredAt"
+                          label="发现时间"
+                          width="180"
+                          align="center"
                         />
 
                         <el-table-column label="建议操作" width="140" align="center">
@@ -263,13 +263,13 @@
                         <span>共 {{ filteredGovernanceRows.length }} 条</span>
 
                         <el-pagination
-                            v-model:current-page="currentPage"
-                            v-model:page-size="pageSize"
-                            small
-                            background
-                            layout="prev, pager, next, sizes"
-                            :page-sizes="[10, 20, 50]"
-                            :total="filteredGovernanceRows.length"
+                          v-model:current-page="currentPage"
+                          v-model:page-size="pageSize"
+                          small
+                          background
+                          layout="prev, pager, next, sizes"
+                          :page-sizes="[10, 20, 50]"
+                          :total="filteredGovernanceRows.length"
                         />
                     </div>
                 </div>

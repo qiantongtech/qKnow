@@ -24,19 +24,25 @@
 
 <template>
     <el-dialog
-        :title="title"
-        v-model="open"
-        width="1200px"
-        top="5vh"
-        :append-to="$refs['app-container']"
-        draggable
+      :title="title"
+      v-model="open"
+      width="1200px"
+      top="5vh"
+      :append-to="$refs['app-container']"
+      draggable
     >
         <template #header="{ close, titleId, titleClass }">
             <span role="heading" aria-level="2" class="el-dialog__title">
                 {{ title }}
             </span>
         </template>
-        <el-form ref="extStructRef" :model="form" :rules="rules" label-width="80px" @submit.prevent>
+        <el-form
+          ref="extStructRef"
+          :model="form"
+          :rules="rules"
+          label-width="80px"
+          @submit.prevent
+        >
             <div class="pagecont-top">
                 <el-row :gutter="20">
                     <el-col :span="11">
@@ -47,16 +53,16 @@
                     <el-col :span="9">
                         <el-form-item label="数据源" prop="dataSourceId">
                             <el-select
-                                @change="changeDataSource"
-                                :disabled="structTaskStatus && structTaskStatus != 0"
-                                v-model="form.dataSourceId"
-                                placeholder="请选择"
+                              :disabled="structTaskStatus && structTaskStatus != 0"
+                              v-model="form.dataSourceId"
+                              placeholder="请选择"
+                              @change="changeDataSource"
                             >
                                 <el-option
-                                    v-for="item in dataSourceList"
-                                    :key="item.id"
-                                    :label="item.datasourceName"
-                                    :value="item.id"
+                                  v-for="item in dataSourceList"
+                                  :key="item.id"
+                                  :label="item.datasourceName"
+                                  :value="item.id"
                                 >
                                 </el-option>
                             </el-select>
@@ -64,9 +70,11 @@
                     </el-col>
                     <el-col :span="2">
                         <div>
-                            <el-button type="primary" plain @click="testConnection"
-                                >测试连接</el-button
-                            >
+                            <el-button
+                              type="primary"
+                              plain
+                              @click="testConnection"
+                            >测试连接</el-button>
                             <!-- 条件渲染绿色圆形对号图标 -->
                             <div v-if="connectionSuccess" class="success-icon">
                                 <el-icon style="color: white">
@@ -95,14 +103,13 @@
                             <span class="module-title">数据映射</span>
                             <div class="header-actions">
                                 <el-button
-                                    type="primary"
-                                    plain
-                                    :disabled="structTaskStatus && structTaskStatus != 0"
-                                    @click="openImportTable"
-                                    >导入表</el-button
-                                >
-                                <el-icon class="tip-icon" size="20" style="">
-                                    <InfoFilled />
+                                  type="primary"
+                                  plain
+                                  :disabled="structTaskStatus && structTaskStatus != 0"
+                                  @click="openImportTable"
+                                >导入表</el-button>
+                                <el-icon size="20" class="tip-icon" style="">
+                                    <info-filled />
                                 </el-icon>
                                 <span class="tip-text">注：导入表之前需确保数据库连接信息正确</span>
                             </div>
@@ -119,33 +126,43 @@
                                     {{ scope.row.operate ? scope.row.operate : '-' }}
                                 </template>
                             </el-table-column>
-                            <el-table-column prop="status" label="状态" align="center" width="180">
+                            <el-table-column
+                              prop="status"
+                              label="状态"
+                              align="center"
+                              width="180"
+                            >
                                 <template #default="scope">
                                     <div>
                                         <dict-tag
-                                            :options="ext_mapping_status"
-                                            :value="scope.row.status"
+                                          :options="ext_mapping_status"
+                                          :value="scope.row.status"
                                         />
                                     </div>
                                 </template>
                             </el-table-column>
-                            <el-table-column prop="operate" align="center" label="操作" width="180">
+                            <el-table-column
+                              prop="operate"
+                              align="center"
+                              label="操作"
+                              width="180"
+                            >
                                 <template #default="scope">
                                     <div>
                                         <el-button
-                                            link
-                                            type="primary"
-                                            icon="Edit"
-                                            :disabled="structTaskStatus && structTaskStatus != 0"
-                                            @click="mappingClick(scope.row)"
-                                            >映射
+                                          link
+                                          type="primary"
+                                          icon="Edit"
+                                          :disabled="structTaskStatus && structTaskStatus != 0"
+                                          @click="mappingClick(scope.row)"
+                                        >映射
                                         </el-button>
                                         <el-button
-                                            link
-                                            type="danger"
-                                            icon="Delete"
-                                            :disabled="structTaskStatus && structTaskStatus != 0"
-                                            @click="tableDataDeleteClick(scope.row)"
+                                          link
+                                          type="danger"
+                                          icon="Delete"
+                                          :disabled="structTaskStatus && structTaskStatus != 0"
+                                          @click="tableDataDeleteClick(scope.row)"
                                         >
                                             删除
                                         </el-button>
@@ -157,12 +174,17 @@
                 </el-row>
             </div>
             <import-table
-                class="custom-import"
-                v-show="importShow"
-                ref="importRef"
-                @importDataTable="importDataTable"
+              v-show="importShow"
+              ref="importRef"
+              @importDataTable="importDataTable"
+              class="custom-import"
             />
-            <Mapping class="custom-mapping" v-show="mappingShow" ref="MappingRef" @ok="mappingOk" />
+            <mapping
+              v-show="mappingShow"
+              ref="MappingRef"
+              @ok="mappingOk"
+              class="custom-mapping"
+            />
         </el-form>
         <template #footer>
             <div class="dialog-footer">

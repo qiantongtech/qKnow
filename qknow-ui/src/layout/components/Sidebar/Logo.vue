@@ -25,13 +25,18 @@
 <template>
     <div class="sidebar-logo-container" :class="{ collapse: collapse }">
         <transition name="sidebar-logo-fade">
-            <router-link v-if="collapse" key="collapse" class="sidebar-logo-link" to="/">
+            <router-link
+              v-if="collapse"
+              key="collapse"
+              to="/"
+              class="sidebar-logo-link"
+            >
                 <!--        <img v-if="logo" :src="simpLogo" class="sidebar-logo" />-->
                 <img v-if="logo" :src="displaySimpLogo" class="sidebar-logo" />
                 <h1
-                    v-else
-                    class="sidebar-title"
-                    :style="{
+                  v-else
+                  class="sidebar-title"
+                  :style="{
                         color:
                             sideTheme === 'theme-dark'
                                 ? variables.logoTitleColor
@@ -41,12 +46,17 @@
                     {{ title }}
                 </h1>
             </router-link>
-            <router-link v-else key="expand" class="sidebar-logo-link" to="/">
+            <router-link
+              v-else
+              key="expand"
+              to="/"
+              class="sidebar-logo-link"
+            >
                 <!--        <img v-if="logo" :src="logo" class="sidebar-logo" /> -->
                 <span
-                    v-if="useSplitLogo"
-                    class="sidebar-logo-split"
-                    :class="{ 'logo-intro': logoIntroActive }"
+                  v-if="useSplitLogo"
+                  class="sidebar-logo-split"
+                  :class="{ 'logo-intro': logoIntroActive }"
                 >
                     <img :src="logoK" class="sidebar-logo-k" />
                     <img :src="logoQknow" class="sidebar-logo-word" />

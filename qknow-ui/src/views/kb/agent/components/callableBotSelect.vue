@@ -9,18 +9,18 @@
   >
     <el-form
       ref="queryRef"
-      class="btn-style"
       :model="queryParams"
       :inline="true"
       @submit.prevent
+      class="btn-style"
     >
       <el-form-item label="名称" prop="name">
         <el-input
           v-model="queryParams.name"
           clearable
           placeholder="请输入名称"
-          style="width: 240px"
           @keyup.enter="handleQuery"
+          style="width: 240px"
         />
       </el-form-item>
       <el-form-item>
@@ -77,7 +77,12 @@
           {{ row.description || "-" }}
         </template>
       </el-table-column>
-      <el-table-column label="类型" prop="type" width="100" align="center">
+      <el-table-column
+        label="类型"
+        prop="type"
+        width="100"
+        align="center"
+      >
         <template #default="scope">
           <div>
             <dict-tag :options="kg_bot_type" :value="scope.row.type" />

@@ -25,26 +25,26 @@
 <!-- index.vue -->
 <template>
     <div
-        class="app-container"
-        ref="app-container"
-        v-loading="loadingInstance"
-        style="background-color: #f0f2f5"
+      ref="app-container"
+      v-loading="loadingInstance"
+      class="app-container"
+      style="background-color: #f0f2f5"
     >
         <div class="custom-card">
             <div class="steps-inner">
                 <ul class="zl-step">
                     <li
-                        v-for="(item, index) in stepsList"
-                        :key="index"
-                        :class="{
+                      v-for="(item, index) in stepsList"
+                      :key="item.id"
+                      :class="{
                             'status-end': activeReult === index,
                             'prev-step': index < activeReult,
                             cur: index > activeReult
                         }"
                     >
                         <div
-                            class="step-circle"
-                            :class="{
+                          class="step-circle"
+                          :class="{
                                 active: activeReult === index,
                                 prev: index < activeReult
                             }"
@@ -59,56 +59,56 @@
             </div>
         </div>
 
-        <div class="pagecont-top" v-show="showSearch">
+        <div v-show="showSearch" class="pagecont-top">
             <div class="infotop">
                 <div class="main">
                     <!-- 第一步：基础信息 -->
-                    <BasicInfoForm
-                        v-show="activeReult == 0"
-                        ref="extStructRef"
-                        :form-data="form"
-                        :rules="rules"
-                        :data-source-list="dataSourceList"
-                        :update-type-options="ext_update_type"
-                        :disabled="!!route.query.info"
-                        :connection-success="connectionSuccess"
-                        :connection-error="connectionError"
-                        @data-source-change="changeDataSource"
-                        @test-connection="testConnection"
-                        @show-cron-dialog="handleShowCron"
-                        @update:form-data="(value) => (form = value)"
+                    <basic-info-form
+                      v-show="activeReult == 0"
+                      ref="extStructRef"
+                      :form-data="form"
+                      :rules="rules"
+                      :data-source-list="dataSourceList"
+                      :update-type-options="ext_update_type"
+                      :disabled="!!route.query.info"
+                      :connection-success="connectionSuccess"
+                      :connection-error="connectionError"
+                      @data-source-change="changeDataSource"
+                      @test-connection="testConnection"
+                      @show-cron-dialog="handleShowCron"
+                      @update:form-data="(value) => (form = value)"
                     />
 
                     <!-- 第二步：表映射 -->
                     <div v-show="activeReult == 1">
-                        <TableMapping
-                            :table-data="tableData"
-                            :mapping-status-options="ext_mapping_status"
-                            @import-table="openImportTable"
-                            @mapping-click="mappingClick"
-                            @delete-click="tableDataDeleteClick"
+                        <table-mapping
+                          :table-data="tableData"
+                          :mapping-status-options="ext_mapping_status"
+                          @import-table="openImportTable"
+                          @mapping-click="mappingClick"
+                          @delete-click="tableDataDeleteClick"
                         />
                     </div>
 
                     <!-- 第三步：关系映射 -->
                     <div v-show="activeReult == 2">
-                        <RelationMapping
-                            ref="relationFormRef"
-                            :form-data="relationForm"
-                            :rules="relationRules"
-                            :table-data="tableData"
-                            :db-table-list="dbTableList"
-                            :relation-type-options="relationTypeOptions"
-                            :loading="loading"
-                            :should-show-form-labels="shouldShowFormLabels"
-                            @add-relation="addRelationItem"
-                            @delete-relation="deleteItem"
-                            @relation-type-change="handleRelationTypeChange"
-                            @table-change="handleTableChange"
-                            @add-intermediate="addIntermediateTable"
-                            @remove-intermediate="removeIntermediateTable"
-                            @intermediate-table-change="handleIntermediateTableChange"
-                            @update:form-data="(value) => (relationForm = value)"
+                        <relation-mapping
+                          ref="relationFormRef"
+                          :form-data="relationForm"
+                          :rules="relationRules"
+                          :table-data="tableData"
+                          :db-table-list="dbTableList"
+                          :relation-type-options="relationTypeOptions"
+                          :loading="loading"
+                          :should-show-form-labels="shouldShowFormLabels"
+                          @add-relation="addRelationItem"
+                          @delete-relation="deleteItem"
+                          @relation-type-change="handleRelationTypeChange"
+                          @table-change="handleTableChange"
+                          @add-intermediate="addIntermediateTable"
+                          @remove-intermediate="removeIntermediateTable"
+                          @intermediate-table-change="handleIntermediateTableChange"
+                          @update:form-data="(value) => (relationForm = value)"
                         />
                     </div>
                 </div>
@@ -116,10 +116,10 @@
                     <el-button type="primary" @click="handleSuccess">返回列表</el-button>
                     <el-button v-if="activeReult != 0" @click="handleLastStep">上一步</el-button>
                     <el-button
-                        type="primary"
-                        v-if="activeReult === 2 && !route.query.info"
-                        @click="submitForm"
-                        :loading="loadingOptions.loading"
+                      v-if="activeReult === 2 && !route.query.info"
+                      type="primary"
+                      :loading="loadingOptions.loading"
+                      @click="submitForm"
                     >
                         确定并退出
                     </el-button>
@@ -128,22 +128,22 @@
             </div>
         </div>
         <el-dialog
-            title="Cron表达式生成器"
-            v-model="openCron"
-            :append-to="$refs['app-container']"
-            destroy-on-close
+          title="Cron表达式生成器"
+          v-model="openCron"
+          :append-to="$refs['app-container']"
+          destroy-on-close
         >
-            <Crontab
-                ref="crontabRef"
-                @hide="openCron = false"
-                @fill="crontabFill"
-                :expression="updateFrequency"
+            <crontab
+              ref="crontabRef"
+              :expression="updateFrequency"
+              @hide="openCron = false"
+              @fill="crontabFill"
             >
-            </Crontab>
+            </crontab>
         </el-dialog>
 
-        <ImportTable class="custom-import" ref="importRef" @importDataTable="importDataTable" />
-        <Mapping class="custom-mapping" ref="MappingRef" @ok="mappingOk" />
+        <import-table ref="importRef" @importDataTable="importDataTable" class="custom-import" />
+        <mapping ref="MappingRef" @ok="mappingOk" class="custom-mapping" />
     </div>
 </template>
 

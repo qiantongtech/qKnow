@@ -23,11 +23,11 @@
 -->
 
 <template>
-  <div class="app-container" ref="app-container">
-    <GuideTip tip-id="kmc/kmcDocument.list" />
+  <div ref="app-container" class="app-container">
+    <guide-tip tip-id="kmc/kmcDocument.list" />
     <el-container>
       <!-- 左侧可调整的部分 -->
-      <DeptTree
+      <dept-tree
         ref="deptTreeRef"
         :deptOptions="KcOptions"
         :leftWidth="leftWidth"
@@ -35,32 +35,32 @@
         @node-click="handleNodeClick"
       />
       <el-main>
-        <div class="pagecont-top" v-show="showSearch">
+        <div v-show="showSearch" class="pagecont-top">
           <el-form
+            v-show="showSearch"
             ref="queryRef"
             :inline="true"
             label-width="75px"
-            v-show="showSearch"
+            :model="queryParams"
             @submit.prevent
             class="btn-style"
-            :model="queryParams"
           >
             <el-form-item label="文件名称" prop="name">
               <el-input
-                class="el-form-input-width"
                 v-model="queryParams.name"
                 placeholder="请输入文件名称"
                 clearable
                 @keyup.enter="handleQuery"
+                class="el-form-input-width"
               />
             </el-form-item>
             <el-form-item label="文件类型" prop="fileType">
               <el-select
-                class="el-form-input-width"
                 v-model="queryParams.fileType"
                 filterable
                 placeholder="请选择文件类型"
                 clearable
+                class="el-form-input-width"
               >
                 <el-option
                   v-for="item in kmc_file_type"
@@ -96,8 +96,8 @@
                 <el-button
                   type="primary"
                   plain
-                  @click="handleAdd"
                   v-hasPermi="['kmcDocument:kmcDocument:document:add']"
+                  @click="handleAdd"
                   @mousedown="(e) => e.preventDefault()"
                 >
                   <i class="iconfont-mini icon-xinzeng mr5"></i>新增
@@ -108,9 +108,9 @@
                   type="danger"
                   plain
                   :disabled="multiple"
-                  @click="handleDelete"
                   icon="Delete"
                   v-hasPermi="['kmcDocument:kmcDocument:document:remove']"
+                  @click="handleDelete"
                   @mousedown="(e) => e.preventDefault()"
                 >
                   删除
@@ -121,8 +121,8 @@
                   type="warning"
                   plain
                   :disabled="multiple"
-                  @click="handleSegmentExport"
                   v-hasPermi="['kmcDocument:kmcDocument:document:export']"
+                  @click="handleSegmentExport"
                 >
                   <i class="iconfont-mini icon-daochu"></i>
                   导出
@@ -133,8 +133,8 @@
                   type="primary"
                   plain
                   icon="Refresh"
-                  @click="showStorageSync"
                   v-hasPermi="['kmcDocument:kmcDocument:document:export']"
+                  @click="showStorageSync"
                   @mousedown="(e) => e.preventDefault()"
                 >
                   数据同步
@@ -144,8 +144,8 @@
             <div class="justify-end top-right-btn">
               <right-toolbar
                 v-model:showSearch="showSearch"
-                @queryTable="getList"
                 :columns="columns"
+                @queryTable="getList"
               ></right-toolbar>
             </div>
           </div>
@@ -153,8 +153,8 @@
             stripe
             v-loading="loading"
             :data="documentList"
-            @selection-change="handleSelectionChange"
             :default-sort="defaultSort"
+            @selection-change="handleSelectionChange"
             @sort-change="handleSortChange"
           >
             <el-table-column type="selection" width="55" align="center" />
@@ -301,24 +301,25 @@
                   link
                   type="primary"
                   icon="Document"
-                  @click="handleSegment(scope.row)"
                   :disabled="scope.row.syncStatus !== 2"
-                  >解析结果</el-button
-                >
+                  @click="handleSegment(scope.row)"
+                >解析结果</el-button>
                 <el-button
                   v-track="{ type: 'preview', documentId: scope.row.id }"
                   link
                   type="primary"
                   icon="view"
                   @click="previewRefactoring(scope.row)"
-                  >预览</el-button
-                >
+                >预览</el-button>
 
                 <el-popover placement="bottom" :width="150" trigger="click">
                   <template #reference>
-                    <el-button type="primary" icon="ArrowDown" link @click.stop
-                      >更多</el-button
-                    >
+                    <el-button
+                      type="primary"
+                      icon="ArrowDown"
+                      link
+                      @click.stop
+                    >更多</el-button>
                   </template>
                   <div class="card-button-group">
                     <el-button
@@ -327,25 +328,22 @@
                       type="primary"
                       icon="download"
                       @click="handleDownload(scope.row)"
-                      >下载</el-button
-                    >
+                    >下载</el-button>
                     <el-button
                       link
                       type="primary"
                       icon="Edit"
-                      @click="handleUpdate(scope.row)"
                       v-hasPermi="['kmcDocument:kmcDocument:document:edit']"
-                      >修改</el-button
-                    >
+                      @click="handleUpdate(scope.row)"
+                    >修改</el-button>
 
                     <el-button
                       link
                       type="danger"
                       icon="Delete"
-                      @click="handleDelete(scope.row)"
                       v-hasPermi="['kmcDocument:kmcDocument:document:remove']"
-                      >删除</el-button
-                    >
+                      @click="handleDelete(scope.row)"
+                    >删除</el-button>
                   </div>
                 </el-popover>
               </template>
@@ -369,7 +367,7 @@
         </div>
       </el-main>
     </el-container>
-    <SegmentExportDialog
+    <segment-export-dialog
       ref="segmentExportDialogRef"
       idType="document"
       :documentIdList="ids"
@@ -807,6 +805,7 @@ function previewRefactoring(row) {
   filePreview(path);
 }
 </script>
+
 <style scoped lang="scss">
 :deep(.selectlist .el-tag.el-tag--info) {
   background: #f3f8ff !important;

@@ -23,34 +23,34 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
-        <GuideTip tip-id="kmc/knowledgeBase.list" />
-        <div class="pagecont-top" v-show="showSearch">
+    <div ref="app-container" class="app-container">
+        <guide-tip tip-id="kmc/knowledgeBase.list" />
+        <div v-show="showSearch" class="pagecont-top">
             <el-form
-                class="btn-style"
-                :model="queryParams"
-                ref="queryRef"
-                :inline="true"
-                label-width="75px"
-                v-show="showSearch"
-                @submit.prevent
+              v-show="showSearch"
+              :model="queryParams"
+              ref="queryRef"
+              :inline="true"
+              label-width="75px"
+              @submit.prevent
+              class="btn-style"
             >
                 <el-form-item label="名称" prop="name" label-width="44px">
                     <el-input
-                        class="el-form-input-width"
-                        v-model="queryParams.name"
-                        placeholder="请输入名称"
-                        clearable
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.name"
+                      placeholder="请输入名称"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
 
                 <el-form-item label="启用状态" prop="validFlag">
                     <el-select
-                        class="el-form-input-width"
-                        v-model="queryParams.validFlag"
-                        placeholder="请选择启用状态"
-                        clearable
+                      v-model="queryParams.validFlag"
+                      placeholder="请选择启用状态"
+                      clearable
+                      class="el-form-input-width"
                     >
                         <el-option label="启用" value="1" />
                         <el-option label="禁用" value="0" />
@@ -59,10 +59,10 @@
 
                 <el-form-item>
                     <el-button
-                        plain
-                        type="primary"
-                        @click="handleQuery"
-                        @mousedown="(e) => e.preventDefault()"
+                      plain
+                      type="primary"
+                      @click="handleQuery"
+                      @mousedown="(e) => e.preventDefault()"
                     >
                         <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                     </el-button>
@@ -72,38 +72,38 @@
                 </el-form-item>
                 <el-form-item style="float: right; margin-right: auto">
                     <el-button
-                        type="primary"
-                        @click="handleAdd"
-                        plain
-                        v-hasPermi="['kmc:knowledgeBase:knowledgebase:add']"
-                        @mousedown="(e) => e.preventDefault()"
+                      type="primary"
+                      plain
+                      v-hasPermi="['kmc:knowledgeBase:knowledgebase:add']"
+                      @click="handleAdd"
+                      @mousedown="(e) => e.preventDefault()"
                     >
                         <i class="iconfont-mini icon-xinzeng"></i>新增知识库
                     </el-button>
                 </el-form-item>
             </el-form>
         </div>
-        <Card
-            :data="knowledgeBaseList"
-            @handleDataScope="handleDataScope"
-            @handleDelete="handleDelete"
-            @handleValidChange="handleValidChange"
+        <card
+          :data="knowledgeBaseList"
+          @handleDataScope="handleDataScope"
+          @handleDelete="handleDelete"
+          @handleValidChange="handleValidChange"
         />
         <div class="pagecont-bottom">
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </div>
         <el-dialog
-            :title="title"
-            v-model="open"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
+          :title="title"
+          v-model="open"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
         >
             <template #header="{ close, titleId, titleClass }">
                 <span role="heading" aria-level="2" class="el-dialog__title">
@@ -111,11 +111,11 @@
                 </span>
             </template>
             <el-form
-                ref="knowledgeBaseRef"
-                :model="form"
-                :rules="rules"
-                label-width="auto"
-                @submit.prevent
+              ref="knowledgeBaseRef"
+              :model="form"
+              :rules="rules"
+              label-width="auto"
+              @submit.prevent
             >
                 <el-row :gutter="24">
                     <el-col :span="24">
@@ -129,19 +129,19 @@
                 <el-row :gutter="24">
                     <el-col :span="24">
                         <qt-form-item
-                            label="索引方式"
-                            prop="indexingTechnique"
-                            class="index-form-item"
-                            :tip="
+                          label="索引方式"
+                          prop="indexingTechnique"
+                          :tip="
                                 form.indexingTechnique === 'high_quality'
                                     ? '调用高级模型来处理文本以实现更精确的检索，可以相对大语言模型生成高质量的回答。'
                                     : '每个块使用 10 个关键词进行检索，不消耗tokens，但会降低检索准确性。'
                             "
+                          class="index-form-item"
                         >
                             <el-select
-                                v-model="form.indexingTechnique"
-                                placeholder="请选择索引方式"
-                                :disabled="isDisabled && form.indexingTechnique === 'high_quality'"
+                              v-model="form.indexingTechnique"
+                              placeholder="请选择索引方式"
+                              :disabled="isDisabled && form.indexingTechnique === 'high_quality'"
                             >
                                 <el-option label="高质量 (推荐)" value="high_quality" />
                                 <el-option label="经济" value="economy" />
@@ -154,24 +154,24 @@
                 <el-row :gutter="24">
                     <el-col :span="24">
                         <el-form-item
-                            label="Embedding模型"
-                            prop="embeddingModel"
-                            class="emdedding-form-item"
+                          label="Embedding模型"
+                          prop="embeddingModel"
+                          class="emdedding-form-item"
                         >
                             <el-select
-                                v-model="form.embeddingModel"
-                                placeholder="请选择Embedding模型"
+                              v-model="form.embeddingModel"
+                              placeholder="请选择Embedding模型"
                             >
                                 <el-option-group
-                                    v-for="group in embeddingModel"
-                                    :key="group.label.zh_Hans"
-                                    :label="group.label.zh_Hans"
+                                  v-for="group in embeddingModel"
+                                  :key="group.label.zh_Hans"
+                                  :label="group.label.zh_Hans"
                                 >
                                     <el-option
-                                        v-for="item in group.models"
-                                        :key="item.model"
-                                        :label="item.model"
-                                        :value="item.model"
+                                      v-for="item in group.models"
+                                      :key="item.model"
+                                      :label="item.model"
+                                      :value="item.model"
                                     />
                                 </el-option-group>
                             </el-select>
@@ -183,11 +183,11 @@
                     <el-col :span="24">
                         <el-form-item label="封面图" prop="coverImage" class="image-form-item">
                             <image-upload
-                                v-model="form.coverImage"
-                                :limit="1"
-                                :fileSize="10"
-                                :isShowTip="true"
-                                :platForm="platForm"
+                              v-model="form.coverImage"
+                              :limit="1"
+                              :fileSize="10"
+                              :isShowTip="true"
+                              :platForm="platForm"
                             />
                         </el-form-item>
                     </el-col>
@@ -198,28 +198,28 @@
                         <el-form-item label="标签" prop="tags" class="tag-form-item">
                             <div class="flex gap-2">
                                 <el-tag
-                                    v-for="(tag, index) in form.items.row"
-                                    :key="index"
-                                    closable
-                                    :disable-transitions="false"
-                                    @close="handleClose(tag)"
+                                  v-for="(tag, index) in form.items.row"
+                                  :key="index"
+                                  closable
+                                  :disable-transitions="false"
+                                  @close="handleClose(tag)"
                                 >
                                     {{ tag.name }}
                                 </el-tag>
                                 <el-input
-                                    v-if="inputVisible"
-                                    ref="InputRef"
-                                    v-model="inputValue"
-                                    class="w-20"
-                                    size="small"
-                                    @keyup.enter="handleInputConfirm"
-                                    @blur="handleInputConfirm"
+                                  v-if="inputVisible"
+                                  ref="InputRef"
+                                  v-model="inputValue"
+                                  size="small"
+                                  @keyup.enter="handleInputConfirm"
+                                  @blur="handleInputConfirm"
+                                  class="w-20"
                                 />
                                 <el-button
-                                    v-else
-                                    class="button-new-tag"
-                                    size="small"
-                                    @click="showInput"
+                                  v-else
+                                  size="small"
+                                  @click="showInput"
+                                  class="button-new-tag"
                                 >
                                     + 添加标签
                                 </el-button>
@@ -231,16 +231,16 @@
                 <el-row :gutter="24">
                     <el-col :span="24">
                         <el-form-item
-                            class="status-form-item"
-                            label="状态"
-                            prop="validFlag"
-                            style="display: flex; align-items: center"
+                          label="状态"
+                          prop="validFlag"
+                          class="status-form-item"
+                          style="display: flex; align-items: center"
                         >
                             <el-radio-group v-model="form.validFlag">
                                 <el-radio
-                                    v-for="item in kmc_know_valid"
-                                    :key="item.value"
-                                    :label="item.value === 'true'"
+                                  v-for="item in kmc_know_valid"
+                                  :key="item.value"
+                                  :label="item.value === 'true'"
                                 >
                                     {{ item.label }}
                                 </el-radio>
@@ -253,11 +253,11 @@
                     <el-col :span="24">
                         <el-form-item label="描述" prop="description" class="desc-form-item">
                             <el-input
-                                type="textarea"
-                                v-model="form.description"
-                                placeholder="请输入描述"
-                                maxlength="256"
-                                show-word-limit
+                              type="textarea"
+                              v-model="form.description"
+                              placeholder="请输入描述"
+                              maxlength="256"
+                              show-word-limit
                             />
                         </el-form-item>
                     </el-col>

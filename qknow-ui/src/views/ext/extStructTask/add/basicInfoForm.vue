@@ -25,12 +25,12 @@
 <!-- BasicInfoForm.vue -->
 <template>
     <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        label-width="170px"
-        style="padding-right: 90px"
-        :disabled="disabled"
+      ref="formRef"
+      :model="formData"
+      :rules="rules"
+      label-width="170px"
+      :disabled="disabled"
+      style="padding-right: 90px"
     >
         <div class="h2-titles">基础信息</div>
         <el-row :gutter="20">
@@ -42,15 +42,15 @@
             <el-col :span="9">
                 <el-form-item label="数据源" prop="dataSourceId">
                     <el-select
-                        @change="onDataSourceChange"
-                        v-model="formData.dataSourceId"
-                        placeholder="请选择"
+                      v-model="formData.dataSourceId"
+                      placeholder="请选择"
+                      @change="onDataSourceChange"
                     >
                         <el-option
-                            v-for="item in dataSourceList"
-                            :key="item.id"
-                            :label="item.datasourceName"
-                            :value="item.id"
+                          v-for="item in dataSourceList"
+                          :key="item.id"
+                          :label="item.datasourceName"
+                          :value="item.id"
                         />
                     </el-select>
                 </el-form-item>
@@ -72,9 +72,9 @@
                 <el-form-item label="更新类型" prop="updateType">
                     <el-radio-group v-model="formData.updateType">
                         <el-radio
-                            v-for="item in updateTypeOptions"
-                            :key="parseInt(item.value)"
-                            :label="parseInt(item.value)"
+                          v-for="item in updateTypeOptions"
+                          :key="parseInt(item.value)"
+                          :label="parseInt(item.value)"
                         >
                             {{ item.label }}
                         </el-radio>
@@ -86,9 +86,9 @@
                     <el-input v-model="formData.updateFrequency" placeholder="请输入cron执行表达式">
                         <template #append>
                             <el-button
-                                type="primary"
-                                @click="onShowCron"
-                                style="background-color: #2666fb; color: #fff"
+                              type="primary"
+                              @click="onShowCron"
+                              style="background-color: #2666fb; color: #fff"
                             >
                                 生成
                                 <i class="el-icon-time el-icon--right"></i>
@@ -102,11 +102,11 @@
             <el-col :span="24">
                 <el-form-item label="备注" prop="remark">
                     <el-input
-                        type="textarea"
-                        v-model="formData.remark"
-                        :rows="2"
-                        maxlength="500"
-                        show-word-limit
+                      type="textarea"
+                      v-model="formData.remark"
+                      :rows="2"
+                      maxlength="500"
+                      show-word-limit
                     />
                 </el-form-item>
             </el-col>

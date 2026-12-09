@@ -27,10 +27,10 @@
         <el-row>
             <el-col :span="12" class="card-box">
                 <el-card>
-                    <template #header
-                        ><Cpu style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">CPU</span></template
-                    >
+                    <template
+                      #header
+                    ><cpu style="width: 1em; height: 1em; vertical-align: middle" />
+                        <span style="vertical-align: middle">CPU</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
                         <table cellspacing="0" style="width: 100%">
                             <thead>
@@ -49,7 +49,7 @@
                                         <div class="cell">核心数</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.cpu">
+                                        <div v-if="server.cpu" class="cell">
                                             {{ server.cpu.cpuNum }}
                                         </div>
                                     </td>
@@ -59,7 +59,7 @@
                                         <div class="cell">用户使用率</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.cpu">
+                                        <div v-if="server.cpu" class="cell">
                                             {{ server.cpu.used }}%
                                         </div>
                                     </td>
@@ -69,7 +69,7 @@
                                         <div class="cell">系统使用率</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.cpu">
+                                        <div v-if="server.cpu" class="cell">
                                             {{ server.cpu.sys }}%
                                         </div>
                                     </td>
@@ -79,7 +79,7 @@
                                         <div class="cell">当前空闲率</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.cpu">
+                                        <div v-if="server.cpu" class="cell">
                                             {{ server.cpu.free }}%
                                         </div>
                                     </td>
@@ -92,10 +92,10 @@
 
             <el-col :span="12" class="card-box">
                 <el-card>
-                    <template #header
-                        ><Tickets style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">内存</span></template
-                    >
+                    <template
+                      #header
+                    ><tickets style="width: 1em; height: 1em; vertical-align: middle" />
+                        <span style="vertical-align: middle">内存</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
                         <table cellspacing="0" style="width: 100%">
                             <thead>
@@ -117,12 +117,12 @@
                                         <div class="cell">总内存</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.mem">
+                                        <div v-if="server.mem" class="cell">
                                             {{ server.mem.total }}G
                                         </div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.jvm">
+                                        <div v-if="server.jvm" class="cell">
                                             {{ server.jvm.total }}M
                                         </div>
                                     </td>
@@ -132,12 +132,12 @@
                                         <div class="cell">已用内存</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.mem">
+                                        <div v-if="server.mem" class="cell">
                                             {{ server.mem.used }}G
                                         </div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.jvm">
+                                        <div v-if="server.jvm" class="cell">
                                             {{ server.jvm.used }}M
                                         </div>
                                     </td>
@@ -147,12 +147,12 @@
                                         <div class="cell">剩余内存</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.mem">
+                                        <div v-if="server.mem" class="cell">
                                             {{ server.mem.free }}G
                                         </div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.jvm">
+                                        <div v-if="server.jvm" class="cell">
                                             {{ server.jvm.free }}M
                                         </div>
                                     </td>
@@ -163,18 +163,18 @@
                                     </td>
                                     <td class="el-table__cell is-leaf">
                                         <div
-                                            class="cell"
-                                            v-if="server.mem"
-                                            :class="{ 'text-danger': server.mem.usage > 80 }"
+                                          v-if="server.mem"
+                                          class="cell"
+                                          :class="{ 'text-danger': server.mem.usage > 80 }"
                                         >
                                             {{ server.mem.usage }}%
                                         </div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
                                         <div
-                                            class="cell"
-                                            v-if="server.jvm"
-                                            :class="{ 'text-danger': server.jvm.usage > 80 }"
+                                          v-if="server.jvm"
+                                          class="cell"
+                                          :class="{ 'text-danger': server.jvm.usage > 80 }"
                                         >
                                             {{ server.jvm.usage }}%
                                         </div>
@@ -188,10 +188,10 @@
 
             <el-col :span="24" class="card-box">
                 <el-card>
-                    <template #header
-                        ><Monitor style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">服务器信息</span></template
-                    >
+                    <template
+                      #header
+                    ><monitor style="width: 1em; height: 1em; vertical-align: middle" />
+                        <span style="vertical-align: middle">服务器信息</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
                         <table cellspacing="0" style="width: 100%">
                             <tbody>
@@ -200,7 +200,7 @@
                                         <div class="cell">服务器名称</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.sys">
+                                        <div v-if="server.sys" class="cell">
                                             {{ server.sys.computerName }}
                                         </div>
                                     </td>
@@ -208,7 +208,7 @@
                                         <div class="cell">操作系统</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.sys">
+                                        <div v-if="server.sys" class="cell">
                                             {{ server.sys.osName }}
                                         </div>
                                     </td>
@@ -218,7 +218,7 @@
                                         <div class="cell">服务器IP</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.sys">
+                                        <div v-if="server.sys" class="cell">
                                             {{ server.sys.computerIp }}
                                         </div>
                                     </td>
@@ -226,7 +226,7 @@
                                         <div class="cell">系统架构</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.sys">
+                                        <div v-if="server.sys" class="cell">
                                             {{ server.sys.osArch }}
                                         </div>
                                     </td>
@@ -239,10 +239,10 @@
 
             <el-col :span="24" class="card-box">
                 <el-card>
-                    <template #header
-                        ><CoffeeCup style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">Java虚拟机信息</span></template
-                    >
+                    <template
+                      #header
+                    ><coffee-cup style="width: 1em; height: 1em; vertical-align: middle" />
+                        <span style="vertical-align: middle">Java虚拟机信息</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
                         <table cellspacing="0" style="width: 100%; table-layout: fixed">
                             <tbody>
@@ -251,7 +251,7 @@
                                         <div class="cell">Java名称</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.jvm">
+                                        <div v-if="server.jvm" class="cell">
                                             {{ server.jvm.name }}
                                         </div>
                                     </td>
@@ -259,7 +259,7 @@
                                         <div class="cell">Java版本</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.jvm">
+                                        <div v-if="server.jvm" class="cell">
                                             {{ server.jvm.version }}
                                         </div>
                                     </td>
@@ -269,7 +269,7 @@
                                         <div class="cell">启动时间</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.jvm">
+                                        <div v-if="server.jvm" class="cell">
                                             {{ server.jvm.startTime }}
                                         </div>
                                     </td>
@@ -277,7 +277,7 @@
                                         <div class="cell">运行时长</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.jvm">
+                                        <div v-if="server.jvm" class="cell">
                                             {{ server.jvm.runTime }}
                                         </div>
                                     </td>
@@ -287,7 +287,7 @@
                                         <div class="cell">安装路径</div>
                                     </td>
                                     <td colspan="3" class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.jvm">
+                                        <div v-if="server.jvm" class="cell">
                                             {{ server.jvm.home }}
                                         </div>
                                     </td>
@@ -297,7 +297,7 @@
                                         <div class="cell">项目路径</div>
                                     </td>
                                     <td colspan="3" class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.sys">
+                                        <div v-if="server.sys" class="cell">
                                             {{ server.sys.userDir }}
                                         </div>
                                     </td>
@@ -307,7 +307,7 @@
                                         <div class="cell">运行参数</div>
                                     </td>
                                     <td colspan="3" class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="server.jvm">
+                                        <div v-if="server.jvm" class="cell">
                                             {{ server.jvm.inputArgs }}
                                         </div>
                                     </td>
@@ -320,10 +320,10 @@
 
             <el-col :span="24" class="card-box">
                 <el-card>
-                    <template #header
-                        ><MessageBox style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">磁盘状态</span></template
-                    >
+                    <template
+                      #header
+                    ><message-box style="width: 1em; height: 1em; vertical-align: middle" />
+                        <span style="vertical-align: middle">磁盘状态</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
                         <table cellspacing="0" style="width: 100%">
                             <thead>
@@ -352,7 +352,7 @@
                                 </tr>
                             </thead>
                             <tbody v-if="server.sysFiles">
-                                <tr v-for="(sysFile, index) in server.sysFiles" :key="index">
+                                <tr v-for="sysFile in server.sysFiles" :key="sysFile.dirName">
                                     <td class="el-table__cell is-leaf">
                                         <div class="cell">{{ sysFile.dirName }}</div>
                                     </td>
@@ -373,8 +373,8 @@
                                     </td>
                                     <td class="el-table__cell is-leaf">
                                         <div
-                                            class="cell"
-                                            :class="{ 'text-danger': sysFile.usage > 80 }"
+                                          class="cell"
+                                          :class="{ 'text-danger': sysFile.usage > 80 }"
                                         >
                                             {{ sysFile.usage }}%
                                         </div>

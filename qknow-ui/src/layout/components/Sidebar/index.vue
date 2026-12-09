@@ -24,8 +24,8 @@
 
 <template>
     <div
-        :class="{ 'has-logo': showLogo, 'navbar-logo': displayLogo }"
-        :style="{
+      :class="{ 'has-logo': showLogo, 'navbar-logo': displayLogo }"
+      :style="{
             backgroundColor:
                 sideTheme === 'theme-dark'
                     ? variables.menuBackground
@@ -34,30 +34,30 @@
         }"
     >
         <logo v-if="showLogo" :collapse="isCollapse" :class="{ 'navbar-logo': displayLogo }" />
-        <el-scrollbar :class="sideTheme" wrap-class="scrollbar-wrapper" v-if="!sidebar.hide">
+        <el-scrollbar v-if="!sidebar.hide" wrap-class="scrollbar-wrapper" :class="sideTheme">
             <el-menu
-                :default-active="activeMenu"
-                :collapse="isCollapse"
-                :background-color="
+              :default-active="activeMenu"
+              :collapse="isCollapse"
+              :background-color="
                     sideTheme === 'theme-dark'
                         ? variables.menuBackground
                         : variables.menuLightBackground
                 "
-                :text-color="
+              :text-color="
                     sideTheme === 'theme-dark' ? variables.menuColor : variables.menuLightColor
                 "
-                :unique-opened="true"
-                :active-text-color="/*系统配置 theme*/ '#fff'"
-                :collapse-transition="false"
-                mode="vertical"
+              :unique-opened="true"
+              :active-text-color="/*系统配置 theme*/ '#fff'"
+              :collapse-transition="false"
+              mode="vertical"
             >
                 <sidebar-item
-                    :style="{ '--bgColor': theme }"
-                    class="sidebar-item"
-                    v-for="(route, index) in sidebarRouters"
-                    :key="route.path + index"
-                    :item="route"
-                    :base-path="route.path"
+                  v-for="(route, index) in sidebarRouters"
+                  :key="route.path + index"
+                  :item="route"
+                  :base-path="route.path"
+                  :style="{ '--bgColor': theme }"
+                  class="sidebar-item"
                 />
             </el-menu>
         </el-scrollbar>
@@ -65,19 +65,19 @@
         <div :class="['help', { collapse: isCollapse }]">
             <!-- 折叠状态下只显示图标 -->
             <div v-if="isCollapse" class="help-icon-wrapper">
-                <svg-icon class="help-icon" icon-class="help-title" />
+                <svg-icon icon-class="help-title" class="help-icon" />
                 <!-- 悬浮弹出菜单 -->
                 <div class="help-popup">
                     <div class="wrap">
                         <div class="help-head">
                             <div class="help-title">
-                                <svg-icon class="img" icon-class="help-title" />
+                                <svg-icon icon-class="help-title" class="img" />
                                 <span>社区与支持</span>
                             </div>
                             <div class="help-desc">使用帮助、常见问题解答</div>
                         </div>
                         <div @click="handleHelp" class="help-btn">
-                            <el-icon><House /></el-icon>
+                            <el-icon><house /></el-icon>
                             <span>qKnow社区</span>
                         </div>
                         <div class="help-second">
@@ -92,13 +92,13 @@
             <div v-else class="wrap">
                 <div class="help-head">
                     <div class="help-title">
-                        <svg-icon class="img" icon-class="help-title" />
+                        <svg-icon icon-class="help-title" class="img" />
                         <span>社区与支持</span>
                     </div>
                     <div class="help-desc">使用帮助、常见问题解答</div>
                 </div>
                 <div @click="handleHelp" class="help-btn">
-                    <el-icon><House /></el-icon>
+                    <el-icon><house /></el-icon>
                     <span>qKnow社区</span>
                 </div>
                 <div class="help-second">

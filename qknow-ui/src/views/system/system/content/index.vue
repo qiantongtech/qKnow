@@ -24,10 +24,16 @@
 
 <template>
     <main class="system-config app-container">
-        <el-form ref="formRef" :model="form" :rules="rules" label-width="110px" class="settings-card">
+        <el-form
+          ref="formRef"
+          :model="form"
+          :rules="rules"
+          label-width="110px"
+          class="settings-card"
+        >
             <section class="settings-section">
                 <header class="section-heading">
-                    <span class="section-heading__mark" aria-hidden="true"></span>
+                    <span aria-hidden="true" class="section-heading__mark"></span>
                     <div>
                         <h3>网站基础信息</h3>
                         <p>配置浏览器标题、版权展示和备案信息。</p>
@@ -42,31 +48,46 @@
             </section>
             <section class="settings-section">
                 <header class="section-heading">
-                    <span class="section-heading__mark" aria-hidden="true"></span>
+                    <span aria-hidden="true" class="section-heading__mark"></span>
                     <div>
                         <h3>品牌与登录页</h3>
                         <p>上传用于登录页、导航栏和浏览器的品牌图像。</p>
                     </div>
                 </header>
                 <el-row :gutter="16" class="upload-grid">
-                    <el-col v-for="item in uploadItems" :key="item.key" :xs="24" :sm="12" :xl="8">
+                    <el-col
+                      v-for="item in uploadItems"
+                      :key="item.key"
+                      :xs="24"
+                      :sm="12"
+                      :xl="8"
+                    >
                         <div class="upload-field">
                             <div class="upload-field__label">{{ item.label }}</div>
                             <div class="upload-field__hint">建议尺寸：{{ item.size }}</div>
                             <div class="upload-field__uploader">
-                                <ImageUpload
-                                    v-model="form[item.key]"
-                                    :limit="item.limit"
-                                    :file-size="10"
-                                    :file-type="item.fileTypes || imageFileTypes"
-                                    :plat-form="STORAGE_PLATFORM"
+                                <image-upload
+                                  v-model="form[item.key]"
+                                  :limit="item.limit"
+                                  :file-size="10"
+                                  :file-type="item.fileTypes || imageFileTypes"
+                                  :plat-form="STORAGE_PLATFORM"
                                 />
                             </div>
                         </div>
                     </el-col>
                 </el-row>
             </section>
-            <footer class="settings-actions"><el-button v-hasPermi="['system:system:content:edit']" type="primary" :loading="saveLoading" @click="save">保存</el-button></footer>
+            <footer class="settings-actions">
+                <el-button
+                  v-hasPermi="['system:system:content:edit']"
+                  type="primary"
+                  :loading="saveLoading"
+                  @click="save"
+                >
+                    保存
+                </el-button>
+            </footer>
         </el-form>
     </main>
 </template>

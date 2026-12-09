@@ -37,9 +37,9 @@
                 周期从
                 <el-input-number v-model="cycle01" :min="fullYear" :max="2098" /> -
                 <el-input-number
-                    v-model="cycle02"
-                    :min="cycle01 ? cycle01 + 1 : fullYear + 1"
-                    :max="2099"
+                  v-model="cycle02"
+                  :min="cycle01 ? cycle01 + 1 : fullYear + 1"
+                  :max="2099"
                 />
             </el-radio>
         </el-form-item>
@@ -57,17 +57,17 @@
             <el-radio :value="5" v-model="radioValue">
                 指定
                 <el-select
-                    clearable
-                    v-model="checkboxList"
-                    placeholder="可多选"
-                    multiple
-                    :multiple-limit="8"
+                  clearable
+                  v-model="checkboxList"
+                  placeholder="可多选"
+                  multiple
+                  :multiple-limit="8"
                 >
                     <el-option
-                        v-for="item in 9"
-                        :key="item"
-                        :value="item - 1 + fullYear"
-                        :label="item - 1 + fullYear"
+                      v-for="item in 9"
+                      :key="item"
+                      :value="item - 1 + fullYear"
+                      :label="item - 1 + fullYear"
                     />
                 </el-select>
             </el-radio>

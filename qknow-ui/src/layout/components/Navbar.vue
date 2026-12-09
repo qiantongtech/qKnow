@@ -27,47 +27,47 @@
     <logo
       v-if="appStore.sidebar.hide && isOnlyLogoRoute"
       :collapse="false"
-      class="navbar-logo"
       :current-route="route.path"
+      class="navbar-logo"
     />
     <hamburger
       id="hamburger-container"
       :is-active="appStore.sidebar.opened"
-      class="hamburger-container"
       @toggleClick="toggleSideBar"
+      class="hamburger-container"
     />
     <breadcrumb
+      v-if="!settingsStore.topNav"
       id="breadcrumb-container"
       class="breadcrumb-container"
-      v-if="!settingsStore.topNav"
     />
     <top-nav
+      v-if="settingsStore.topNav"
       id="topmenu-container"
       @getRouter="getRouter"
       class="topmenu-container"
-      v-if="settingsStore.topNav"
       :class="{ 'has-navbar-logo': appStore.sidebar.hide && isOnlyLogoRoute }"
     />
 
     <div class="right-menu">
       <template v-if="appStore.device !== 'mobile'">
-        <div class="page-form" v-if="showSelector && knowledgeBaseId">
+        <div v-if="showSelector && knowledgeBaseId" class="page-form">
           <el-form
-            class="btn-style"
             :model="route.params"
             :rules="selectorRules"
             ref="queryRef"
             :inline="true"
             label-width="93px"
+            class="btn-style"
           >
             <el-form-item label="" prop="knowledgeBaseId">
               <el-select
-                style="width: 200px"
                 :fit-input-width="true"
                 v-model="knowledgeBaseId"
-                @change="knowledgeBaseIdChange"
                 placeholder="请选择所属知识库"
                 popper-class="custom-option-style"
+                @change="knowledgeBaseIdChange"
+                style="width: 200px"
               >
                 <el-option
                   v-for="item in knowledgeBaseOptions"
@@ -108,10 +108,10 @@
             <el-badge
               :value="msgCount"
               :max="99"
-              class="badge"
-              :class="msgCount > 0 ? 'flash' : ''"
               :offset="[0, 0]"
               :hidden="msgCount == 0"
+              class="badge"
+              :class="msgCount > 0 ? 'flash' : ''"
             >
               <!--                            <i-->
               <!--                                class="iconfont right-menu-item hover-effect"-->
@@ -127,22 +127,21 @@
             <el-tabs
               v-model="activeMsg"
               stretch
-              class="mag-tabs"
               @tab-click="handleClick"
+              class="mag-tabs"
             >
               <el-tab-pane label="消息提醒" name="first">
                 <div class="message-list">
                   <div
-                    class="msg-item"
                     v-for="(msg, index) in messages"
                     :key="index"
-                    v-show="messages.length > 0"
                     @click="clickViewMessage(msg)"
+                    class="msg-item"
                   >
                     <img
-                      class="icon"
                       src="@/assets/system/images/layout/msg/icon1.png"
                       alt=""
+                      class="icon"
                     />
                     <div class="content">
                       <div class="title">{{ msg.title }}</div>
@@ -150,11 +149,7 @@
                     </div>
                   </div>
                   <el-empty
-                    v-show="
-                      messages.length == 0 ||
-                      messages == null ||
-                      messages == 'undefined'
-                    "
+                    v-show="messages.length === 0"
                     :image-size="100"
                     description="暂无消息"
                     class="empty-block"
@@ -165,16 +160,16 @@
                 <!--                <message-list :msg-category="'first'"></message-list>-->
                 <div class="message-list">
                   <div
-                    class="msg-item"
-                    v-for="(msg, index) in noticeList"
-                    :key="index"
+                    v-for="msg in noticeList"
+                    :key="msg.noticeId"
                     v-show="msg.entityType == 1"
                     @click="clickViewMessage(msg)"
+                    class="msg-item"
                   >
                     <img
-                      class="icon"
                       src="@/assets/system/images/layout/msg/icon1.png"
                       alt=""
+                      class="icon"
                     />
                     <div class="content">
                       <div class="title">{{ msg.title }}</div>
@@ -187,16 +182,16 @@
                 <!--                <message-list :msg-category="'second'"></message-list>-->
                 <div class="message-list">
                   <div
-                    class="msg-item"
-                    v-for="(msg, index) in noticeList"
-                    :key="index"
+                    v-for="msg in noticeList"
+                    :key="msg.noticeId"
                     v-show="msg.entityType == 2"
                     @click="clickViewMessage(msg)"
+                    class="msg-item"
                   >
                     <img
-                      class="icon"
                       src="@/assets/system/images/layout/msg/icon1.png"
                       alt=""
+                      class="icon"
                     />
                     <div class="content">
                       <div class="title">{{ msg.title }}</div>
@@ -207,8 +202,8 @@
               </el-tab-pane>
             </el-tabs>
             <div class="msg-btns">
-              <div class="btn-item" @click="clearNotification">全部已读</div>
-              <div class="btn-item" @click="messageDetail">查看更多</div>
+              <div @click="clearNotification" class="btn-item">全部已读</div>
+              <div @click="messageDetail" class="btn-item">查看更多</div>
             </div>
           </template>
         </el-popover>
@@ -216,9 +211,9 @@
       </template>
       <div class="avatar-container">
         <el-dropdown
+          trigger="click"
           @command="handleCommand"
           class="right-menu-item hover-effect"
-          trigger="click"
         >
           <div class="avatar-wrapper">
             <img :src="userStore.avatar" class="user-avatar" />
@@ -230,8 +225,8 @@
                 <el-dropdown-item>个人中心</el-dropdown-item>
               </router-link>
               <el-dropdown-item
-                command="setLayout"
                 v-if="settingsStore.showSettings"
+                command="setLayout"
               >
                 <span>布局设置</span>
               </el-dropdown-item>

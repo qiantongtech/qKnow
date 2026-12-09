@@ -42,11 +42,11 @@
                 </div>
                 <div class="quick-grid">
                     <button
-                        v-for="item in quickEntries"
-                        :key="item.label"
-                        class="quick-entry"
-                        type="button"
-                        @click="goToPage(item.path)"
+                      v-for="item in quickEntries"
+                      :key="item.label"
+                      type="button"
+                      @click="goToPage(item.path)"
+                      class="quick-entry"
                     >
                         <img :src="item.icon" alt="" />
                         <span>{{ item.label }}</span>
@@ -54,10 +54,10 @@
                 </div>
                 <div class="stat-grid">
                     <button
-                        v-for="item in quickStats"
-                        :key="item.label"
-                        class="stat-item"
-                        type="button"
+                      v-for="item in quickStats"
+                      :key="item.label"
+                      type="button"
+                      class="stat-item"
                     >
                         <strong>{{ item.value }}</strong>
                         <span>{{ item.label }}</span>
@@ -99,18 +99,18 @@
                     <span></span>
                     热门应用推荐
                 </div>
-                <button class="section-more" type="button" @click="goToPage('/kac/horizontal')">
+                <button type="button" @click="goToPage('/kac/horizontal')" class="section-more">
                     查看更多
-                    <el-icon><ArrowRight /></el-icon>
+                    <el-icon><arrow-right /></el-icon>
                 </button>
             </div>
 
-            <div class="section-content" v-loading="applyLoading">
-                <Card
-                    v-if="applyList.length"
-                    :data="applyList"
-                    source="horizontal"
-                    variant="overview"
+            <div v-loading="applyLoading" class="section-content">
+                <card
+                  v-if="applyList.length"
+                  :data="applyList"
+                  source="horizontal"
+                  variant="overview"
                 />
                 <el-empty v-else description="暂无应用推荐" />
             </div>

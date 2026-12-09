@@ -26,9 +26,9 @@
         <div class="empty-bg">
             <div class="empty-content">
                 <img
-                    src="@/assets/system/images/noData/noData.png"
-                    alt="功能开发中"
-                    class="empty-image"
+                  src="@/assets/system/images/noData/noData.png"
+                  alt="功能开发中"
+                  class="empty-image"
                 />
                 <p class="empty-text">功能开发中</p>
             </div>

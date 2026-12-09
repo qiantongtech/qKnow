@@ -23,11 +23,11 @@
 -->
 <template>
     <el-image
-        :src="`${realSrc}`"
-        fit="cover"
-        :style="`width:${realWidth};height:${realHeight};`"
-        :preview-src-list="realSrcList"
-        preview-teleported
+      :src="`${realSrc}`"
+      fit="cover"
+      :preview-src-list="realSrcList"
+      preview-teleported
+      :style="`width:${realWidth};height:${realHeight};`"
     >
         <template #error>
             <div class="image-slot">

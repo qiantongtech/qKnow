@@ -24,22 +24,21 @@
 
 <template>
     <el-menu
-        :default-active="activeMenu"
-        mode="horizontal"
-        @select="handleSelect"
-        :ellipsis="false"
+      :default-active="activeMenu"
+      mode="horizontal"
+      :ellipsis="false"
+      @select="handleSelect"
     >
         <el-menu-item index="/index" :style="{ '--theme': theme }">首页</el-menu-item>
-        <template v-for="(item, index) in topMenus">
+        <template v-for="(item, index) in topMenus" :key="item.path">
             <el-menu-item
-                :style="{ '--theme': theme }"
-                :index="item.path"
-                :key="index"
-                v-if="index < visibleNumber"
+              v-if="index < visibleNumber"
+              :index="item.path"
+              :style="{ '--theme': theme }"
             >
                 <svg-icon
-                    v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
-                    :icon-class="item.meta.icon"
+                  v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
+                  :icon-class="item.meta.icon"
                 />
                 {{ item.meta.title }}
             </el-menu-item>
@@ -47,17 +46,17 @@
 
         <!-- 顶部菜单超出数量折叠 -->
         <el-sub-menu
-            :style="{ '--theme': theme }"
-            index="more"
-            v-if="topMenus.length > visibleNumber"
+          v-if="topMenus.length > visibleNumber"
+          index="more"
+          :style="{ '--theme': theme }"
         >
             <template #title>更多菜单</template>
 
-            <template v-for="(item, index) in topMenus">
-                <el-menu-item :index="item.path" :key="index" v-if="index >= visibleNumber">
+            <template v-for="(item, index) in topMenus" :key="item.path">
+                <el-menu-item v-if="index >= visibleNumber" :index="item.path">
                     <svg-icon
-                        v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
-                        :icon-class="item.meta.icon"
+                      v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
+                      :icon-class="item.meta.icon"
                     />
                     {{ item.meta.title }}
                 </el-menu-item>
@@ -204,6 +203,7 @@
     });
 </script>
 
+<!-- 菜单的下拉项可传送到 body，沿用现有 Element Plus 全局选择器。 -->
 <style lang="scss">
     .el-menu--horizontal > .el-menu-item,
     .el-menu--horizontal > .el-sub-menu.is-active .el-sub-menu__title {

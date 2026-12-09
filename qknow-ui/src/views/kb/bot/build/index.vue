@@ -27,68 +27,71 @@
             <div class="toolbar-left">
                 <span class="toolbar-title">
                     <span class="title" style="">{{ flowName || '-' }}</span>
-                    <el-tag type="primary" v-if="workflowType !== null">
+                    <el-tag v-if="workflowType !== null" type="primary">
                         {{
                             (workflowType == 1 && 'Chatflow') ||
                             (workflowType == 0 && '工作流') ||
                             'Agent'
-                        }}</el-tag
-                    >
-                    <span class="internally" v-if="flowBuiltinFlag == 1">
+                        }}</el-tag>
+                    <span v-if="flowBuiltinFlag == 1" class="internally">
                         <el-icon class="desc-icon">
-                            <WarningFilled />
+                            <warning-filled />
                         </el-icon>
-                        此Bot为系统内置，不可修改！如果需要修改，请复制新Bot后修改。</span
-                    >
+                        此Bot为系统内置，不可修改！如果需要修改，请复制新Bot后修改。</span>
                 </span>
             </div>
             <div class="toolbar-actions">
                 <el-button
-                    type="primary"
-                    plain
-                    @click="showCopyDialog()"
-                    icon="CopyDocument"
-                    @mousedown="(e) => e.preventDefault()"
-                    class="custom-btn-padding"
+                  type="primary"
+                  plain
+                  icon="CopyDocument"
+                  @click="showCopyDialog()"
+                  @mousedown="(e) => e.preventDefault()"
+                  class="custom-btn-padding"
                 >
                     复制
                 </el-button>
-                <el-button type="primary" class="fhbtn" plain @click="routerView">
+                <el-button
+                  type="primary"
+                  plain
+                  @click="routerView"
+                  class="fhbtn"
+                >
                     <svg-icon :iconClass="'fhs'" />返回
                 </el-button>
                 <el-button type="primary" @click="openDebugRunPanel">
-                    <VideoPlay class="ds" />
+                    <video-play class="ds" />
                     调试
                 </el-button>
-                <el-button type="primary" @click="exportFlow" :disabled="flowBuiltinFlag == 1">
+                <el-button type="primary" :disabled="flowBuiltinFlag == 1" @click="exportFlow">
                     <img src="../../../../assets/icons/svg/bc.svg" alt="" class="bcimg" />
                     保存
                 </el-button>
             </div>
         </div>
 
-        <div class="editor-container" v-loading="loading">
+        <div v-loading="loading" class="editor-container">
             <div class="flow-wrapper">
-                <VueFlow
-                    v-model:nodes="nodes"
-                    v-model:edges="edges"
-                    :fit-view-on-init="false"
-                    :snap-to-grid="true"
-                    :snap-grid="[20, 20]"
-                    :default-zoom="0.2"
-                    :min-zoom="0.1"
-                    :max-zoom="2"
-                    :default-edge-options="defaultEdgeOptions"
-                    :connection-line-type="ConnectionLineType.Bezier"
-                    @node-click="onNodeClick"
-                    @edge-click="onEdgeClick"
-                    @pane-click="onPaneClick"
-                    @connect="onConnect"
+                <vue-flow
+                  v-model:nodes="nodes"
+                  v-model:edges="edges"
+                  :fit-view-on-init="false"
+                  :snap-to-grid="true"
+                  :snap-grid="[20, 20]"
+                  :default-zoom="0.2"
+                  :min-zoom="0.1"
+                  :max-zoom="2"
+                  :default-edge-options="defaultEdgeOptions"
+                  :connection-line-type="ConnectionLineType.Bezier"
+                  @node-click="onNodeClick"
+                  @edge-click="onEdgeClick"
+                  @pane-click="onPaneClick"
+                  @connect="onConnect"
                 >
                     <template #node-start="props">
                         <div
-                            class="custom-node start-node"
-                            :class="{ selected: selectedNode?.id === props.id }"
+                          class="custom-node start-node"
+                          :class="{ selected: selectedNode?.id === props.id }"
                         >
                             <div class="node-top">
                                 <span class="node-type-label">开始</span>
@@ -97,12 +100,12 @@
                                 <div class="node-header">
                                     <div class="node-icon-wrapper">
                                         <svg
-                                            viewBox="0 0 24 24"
-                                            fill="currentColor"
-                                            class="node-svg"
+                                          viewBox="0 0 24 24"
+                                          fill="currentColor"
+                                          class="node-svg"
                                         >
                                             <path
-                                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"
+                                              d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"
                                             />
                                         </svg>
                                     </div>
@@ -111,13 +114,13 @@
                                     </div>
                                 </div>
                                 <div
-                                    v-if="getStartFieldPreview(props.data).length"
-                                    class="start-node-fields"
+                                  v-if="getStartFieldPreview(props.data).length"
+                                  class="start-node-fields"
                                 >
                                     <div
-                                        v-for="field in getStartFieldPreview(props.data)"
-                                        :key="field.id"
-                                        class="start-node-field-row"
+                                      v-for="field in getStartFieldPreview(props.data)"
+                                      :key="field.id"
+                                      class="start-node-field-row"
                                     >
                                         <span class="start-node-field-name">
                                             {{ getStartFieldDisplayLabel(field) }}
@@ -127,8 +130,8 @@
                                         </span>
                                     </div>
                                     <div
-                                        v-if="getStartFieldOverflowCount(props.data) > 0"
-                                        class="start-node-field-more"
+                                      v-if="getStartFieldOverflowCount(props.data) > 0"
+                                      class="start-node-field-more"
                                     >
                                         +{{ getStartFieldOverflowCount(props.data) }} 个输入字段
                                     </div>
@@ -137,42 +140,42 @@
                                     当前没有输入变量，请添加。
                                 </div>
                             </div>
-                            <Handle
-                                type="target"
-                                :position="Position.Left"
-                                class="handle"
-                                :class="dragHoverTargetId === props.id ? 'handle-drop-target' : ''"
+                            <handle
+                              type="target"
+                              :position="Position.Left"
+                              class="handle"
+                              :class="dragHoverTargetId === props.id ? 'handle-drop-target' : ''"
                             />
-                            <Handle
-                                type="source"
-                                :position="Position.Right"
-                                :connectable-start="false"
-                                class="handle node-source-handle"
+                            <handle
+                              type="source"
+                              :position="Position.Right"
+                              :connectable-start="false"
+                              class="handle node-source-handle"
                             />
                             <div
-                                class="node-add-btn"
-                                @click.stop.prevent
-                                @pointerdown.stop.prevent="
+                              @click.stop.prevent
+                              @pointerdown.stop.prevent="
                                     onSourceActionPointerDown($event, props.id)
                                 "
+                              class="node-add-btn"
                             >
-                                <el-icon><Plus /></el-icon>
+                                <el-icon><plus /></el-icon>
                             </div>
                         </div>
                     </template>
 
                     <template #node-llm="props">
                         <div
-                            class="custom-node llm-node"
-                            :class="{ selected: selectedNode?.id === props.id }"
+                          class="custom-node llm-node"
+                          :class="{ selected: selectedNode?.id === props.id }"
                         >
                             <button
-                                type="button"
-                                class="node-delete-btn"
-                                @click.stop.prevent="handleOuterNodeDelete(props.id)"
-                                @pointerdown.stop.prevent
+                              type="button"
+                              @click.stop.prevent="handleOuterNodeDelete(props.id)"
+                              @pointerdown.stop.prevent
+                              class="node-delete-btn"
                             >
-                                <el-icon><Delete /></el-icon>
+                                <el-icon><delete /></el-icon>
                             </button>
                             <div class="node-top">
                                 <span class="node-type-label">LLM</span>
@@ -180,55 +183,55 @@
                             <div class="node-body">
                                 <div class="node-header">
                                     <div class="node-icon-wrapper">
-                                        <LlmNodeIcon class="node-svg llm-node-svg" />
+                                        <llm-node-icon class="node-svg llm-node-svg" />
                                     </div>
                                     <div class="node-title">
                                         {{ getNodeLabel(props.data, 'LLM') }}
                                     </div>
                                 </div>
                                 <div
-                                    class="node-subtitle"
-                                    v-if="getNodeConfigValue(props.data, 'model', '')"
+                                  v-if="getNodeConfigValue(props.data, 'model', '')"
+                                  class="node-subtitle"
                                 >
                                     {{ getNodeConfigValue(props.data, 'model', '') }}
                                 </div>
                             </div>
-                            <Handle
-                                type="target"
-                                :position="Position.Left"
-                                class="handle"
-                                :class="dragHoverTargetId === props.id ? 'handle-drop-target' : ''"
+                            <handle
+                              type="target"
+                              :position="Position.Left"
+                              class="handle"
+                              :class="dragHoverTargetId === props.id ? 'handle-drop-target' : ''"
                             />
-                            <Handle
-                                type="source"
-                                :position="Position.Right"
-                                :connectable-start="false"
-                                class="handle node-source-handle"
+                            <handle
+                              type="source"
+                              :position="Position.Right"
+                              :connectable-start="false"
+                              class="handle node-source-handle"
                             />
                             <div
-                                class="node-add-btn"
-                                @click.stop.prevent
-                                @pointerdown.stop.prevent="
+                              @click.stop.prevent
+                              @pointerdown.stop.prevent="
                                     onSourceActionPointerDown($event, props.id)
                                 "
+                              class="node-add-btn"
                             >
-                                <el-icon><Plus /></el-icon>
+                                <el-icon><plus /></el-icon>
                             </div>
                         </div>
                     </template>
 
                     <template #node-reply="props">
                         <div
-                            class="custom-node reply-node"
-                            :class="{ selected: selectedNode?.id === props.id }"
+                          class="custom-node reply-node"
+                          :class="{ selected: selectedNode?.id === props.id }"
                         >
                             <button
-                                type="button"
-                                class="node-delete-btn"
-                                @click.stop.prevent="handleOuterNodeDelete(props.id)"
-                                @pointerdown.stop.prevent
+                              type="button"
+                              @click.stop.prevent="handleOuterNodeDelete(props.id)"
+                              @pointerdown.stop.prevent
+                              class="node-delete-btn"
                             >
-                                <el-icon><Delete /></el-icon>
+                                <el-icon><delete /></el-icon>
                             </button>
                             <div class="node-top">
                                 <span class="node-type-label">输出</span>
@@ -237,12 +240,12 @@
                                 <div class="node-header">
                                     <div class="node-icon-wrapper">
                                         <svg
-                                            viewBox="0 0 24 24"
-                                            fill="currentColor"
-                                            class="node-svg"
+                                          viewBox="0 0 24 24"
+                                          fill="currentColor"
+                                          class="node-svg"
                                         >
                                             <path
-                                                d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"
+                                              d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"
                                             />
                                         </svg>
                                     </div>
@@ -251,21 +254,21 @@
                                     </div>
                                 </div>
                                 <div
-                                    v-if="
+                                  v-if="
                                         isChatflowWorkflow &&
                                         getReplyNodePreviewSegments(props.data, props.id).length
                                     "
-                                    class="node-preview node-preview--inline"
+                                  class="node-preview node-preview--inline"
                                 >
                                     <template
-                                        v-for="(
+                                      v-for="(
                                             previewSegment, previewIndex
                                         ) in getReplyNodePreviewSegments(props.data, props.id)"
-                                        :key="`reply-preview-segment-${props.id}-${previewIndex}`"
+                                      :key="`reply-preview-segment-${props.id}-${previewIndex}`"
                                     >
                                         <span
-                                            v-if="previewSegment.type === 'variable'"
-                                            class="preview-tag"
+                                          v-if="previewSegment.type === 'variable'"
+                                          class="preview-tag"
                                         >
                                             {{ previewSegment.display }}
                                         </span>
@@ -275,63 +278,63 @@
                                     </template>
                                 </div>
                                 <div
-                                    class="node-preview"
-                                    v-else-if="getReplyNodePreviewList(props.data, 3).length"
+                                  v-else-if="getReplyNodePreviewList(props.data, 3).length"
+                                  class="node-preview"
                                 >
                                     <span
-                                        v-for="(
+                                      v-for="(
                                             previewItem, previewIndex
                                         ) in getReplyNodePreviewList(props.data, 3)"
-                                        :key="`reply-preview-${props.id}-${previewIndex}`"
-                                        class="preview-tag"
+                                      :key="`reply-preview-${props.id}-${previewIndex}`"
+                                      class="preview-tag"
                                     >
                                         {{ previewItem }}
                                     </span>
                                     <div
-                                        v-if="getReplyNodePreviewOverflowCount(props.data, 3) > 0"
-                                        class="reply-node-preview-more"
+                                      v-if="getReplyNodePreviewOverflowCount(props.data, 3) > 0"
+                                      class="reply-node-preview-more"
                                     >
                                         +{{ getReplyNodePreviewOverflowCount(props.data, 3) }}
                                         个输出字段
                                     </div>
                                 </div>
                             </div>
-                            <Handle
-                                type="target"
-                                :position="Position.Left"
-                                class="handle"
-                                :class="dragHoverTargetId === props.id ? 'handle-drop-target' : ''"
+                            <handle
+                              type="target"
+                              :position="Position.Left"
+                              class="handle"
+                              :class="dragHoverTargetId === props.id ? 'handle-drop-target' : ''"
                             />
-                            <Handle
-                                type="source"
-                                :position="Position.Right"
-                                :connectable-start="false"
-                                class="handle node-source-handle"
+                            <handle
+                              type="source"
+                              :position="Position.Right"
+                              :connectable-start="false"
+                              class="handle node-source-handle"
                             />
                             <div
-                                class="node-add-btn"
-                                @click.stop.prevent
-                                @pointerdown.stop.prevent="
+                              @click.stop.prevent
+                              @pointerdown.stop.prevent="
                                     onSourceActionPointerDown($event, props.id)
                                 "
+                              class="node-add-btn"
                             >
-                                <el-icon><Plus /></el-icon>
+                                <el-icon><plus /></el-icon>
                             </div>
                         </div>
                     </template>
 
                     <template #node-tool="props">
                         <div
-                            class="custom-node tool-node"
-                            :class="{ selected: selectedNode?.id === props.id }"
+                          class="custom-node tool-node"
+                          :class="{ selected: selectedNode?.id === props.id }"
                         >
                             <button
-                                type="button"
-                                class="node-delete-btn"
-                                @click.stop.prevent="handleOuterNodeDelete(props.id)"
-                                @pointerdown.stop.prevent
+                              type="button"
+                              @click.stop.prevent="handleOuterNodeDelete(props.id)"
+                              @pointerdown.stop.prevent
+                              class="node-delete-btn"
                             >
-                                <el-icon><Delete /></el-icon>
+                                <el-icon><delete /></el-icon>
                             </button>
                             <div class="node-top">
                                 <span class="node-type-label">工具</span>
@@ -340,12 +343,12 @@
                                 <div class="node-header">
                                     <div class="node-icon-wrapper">
                                         <svg
-                                            viewBox="0 0 24 24"
-                                            fill="currentColor"
-                                            class="node-svg"
+                                          viewBox="0 0 24 24"
+                                          fill="currentColor"
+                                          class="node-svg"
                                         >
                                             <path
-                                                d="M20.7 7.3a5.99 5.99 0 0 1-7.95 7.95l-5.02 5.02a1.5 1.5 0 1 1-2.12-2.12l5.02-5.02A6 6 0 0 1 16.7 3.3l-3.06 3.06 1 3 3 1 3.06-3.06z"
+                                              d="M20.7 7.3a5.99 5.99 0 0 1-7.95 7.95l-5.02 5.02a1.5 1.5 0 1 1-2.12-2.12l5.02-5.02A6 6 0 0 1 16.7 3.3l-3.06 3.06 1 3 3 1 3.06-3.06z"
                                             />
                                         </svg>
                                     </div>
@@ -353,67 +356,67 @@
                                         {{ getToolNodeLabel(props.data) }}
                                     </div>
                                 </div>
-                                <div class="node-subtitle" v-if="getToolNodeSubtitle(props.data)">
+                                <div v-if="getToolNodeSubtitle(props.data)" class="node-subtitle">
                                     {{ getToolNodeSubtitle(props.data) }}
                                 </div>
                                 <div
-                                    class="node-preview"
-                                    v-if="getToolNodePreviewList(props.data, 3).length"
+                                  v-if="getToolNodePreviewList(props.data, 3).length"
+                                  class="node-preview"
                                 >
                                     <span
-                                        v-for="(
+                                      v-for="(
                                             previewItem, previewIndex
                                         ) in getToolNodePreviewList(props.data, 3)"
-                                        :key="`tool-preview-${props.id}-${previewIndex}`"
-                                        class="preview-tag"
+                                      :key="`tool-preview-${props.id}-${previewIndex}`"
+                                      class="preview-tag"
                                     >
                                         {{ previewItem }}
                                     </span>
                                     <div
-                                        v-if="getToolNodePreviewOverflowCount(props.data, 3) > 0"
-                                        class="tool-node-preview-more"
+                                      v-if="getToolNodePreviewOverflowCount(props.data, 3) > 0"
+                                      class="tool-node-preview-more"
                                     >
                                         +{{ getToolNodePreviewOverflowCount(props.data, 3) }}
                                         个输出字段
                                     </div>
                                 </div>
                             </div>
-                            <Handle
-                                type="target"
-                                :position="Position.Left"
-                                class="handle"
-                                :class="dragHoverTargetId === props.id ? 'handle-drop-target' : ''"
+                            <handle
+                              type="target"
+                              :position="Position.Left"
+                              class="handle"
+                              :class="dragHoverTargetId === props.id ? 'handle-drop-target' : ''"
                             />
-                            <Handle
-                                type="source"
-                                :position="Position.Right"
-                                :connectable-start="false"
-                                class="handle node-source-handle"
+                            <handle
+                              type="source"
+                              :position="Position.Right"
+                              :connectable-start="false"
+                              class="handle node-source-handle"
                             />
                             <div
-                                class="node-add-btn"
-                                @click.stop.prevent
-                                @pointerdown.stop.prevent="
+                              @click.stop.prevent
+                              @pointerdown.stop.prevent="
                                     onSourceActionPointerDown($event, props.id)
                                 "
+                              class="node-add-btn"
                             >
-                                <el-icon><Plus /></el-icon>
+                                <el-icon><plus /></el-icon>
                             </div>
                         </div>
                     </template>
 
                     <template #node-condition="props">
                         <div
-                            class="custom-node condition-node"
-                            :class="{ selected: selectedNode?.id === props.id }"
+                          class="custom-node condition-node"
+                          :class="{ selected: selectedNode?.id === props.id }"
                         >
                             <button
-                                type="button"
-                                class="node-delete-btn"
-                                @click.stop.prevent="handleOuterNodeDelete(props.id)"
-                                @pointerdown.stop.prevent
+                              type="button"
+                              @click.stop.prevent="handleOuterNodeDelete(props.id)"
+                              @pointerdown.stop.prevent
+                              class="node-delete-btn"
                             >
-                                <el-icon><Delete /></el-icon>
+                                <el-icon><delete /></el-icon>
                             </button>
                             <div class="node-top">
                                 <span class="node-type-label">条件分支</span>
@@ -422,12 +425,12 @@
                                 <div class="condition-summary">
                                     <div class="node-icon-wrapper">
                                         <svg
-                                            viewBox="0 0 24 24"
-                                            fill="currentColor"
-                                            class="node-svg"
+                                          viewBox="0 0 24 24"
+                                          fill="currentColor"
+                                          class="node-svg"
                                         >
                                             <path
-                                                d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 9h-2V5h2v7zM7 9h2v7H7V9zm10 7h-2V9h2v7z"
+                                              d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 9h-2V5h2v7zM7 9h2v7H7V9zm10 7h-2V9h2v7z"
                                             />
                                         </svg>
                                     </div>
@@ -443,9 +446,9 @@
 
                                 <div class="condition-branch-list">
                                     <div
-                                        v-for="(caseItem, index) in getConditionCases(props.data)"
-                                        :key="caseItem.id"
-                                        class="condition-branch-row"
+                                      v-for="(caseItem, index) in getConditionCases(props.data)"
+                                      :key="caseItem.id"
+                                      class="condition-branch-row"
                                     >
                                         <span class="condition-branch-name">
                                             {{ getConditionCaseLabel(index) }}
@@ -460,53 +463,53 @@
                                                 }}
                                             </span>
                                             <div class="condition-branch-action">
-                                                <Handle
-                                                    type="source"
-                                                    :id="getConditionHandleId(caseItem.id)"
-                                                    :position="Position.Right"
-                                                    :connectable-start="false"
-                                                    class="handle condition-branch-handle"
+                                                <handle
+                                                  type="source"
+                                                  :id="getConditionHandleId(caseItem.id)"
+                                                  :position="Position.Right"
+                                                  :connectable-start="false"
+                                                  class="handle condition-branch-handle"
                                                 />
                                                 <div
-                                                    class="condition-branch-add-btn"
-                                                    @click.stop.prevent
-                                                    @pointerdown.stop.prevent="
+                                                  @click.stop.prevent
+                                                  @pointerdown.stop.prevent="
                                                         onSourceActionPointerDown(
                                                             $event,
                                                             props.id,
                                                             getConditionHandleId(caseItem.id)
                                                         )
                                                     "
+                                                  class="condition-branch-add-btn"
                                                 >
-                                                    <el-icon><Plus /></el-icon>
+                                                    <el-icon><plus /></el-icon>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <Handle
-                                type="target"
-                                :position="Position.Left"
-                                class="handle"
-                                :class="dragHoverTargetId === props.id ? 'handle-drop-target' : ''"
+                            <handle
+                              type="target"
+                              :position="Position.Left"
+                              class="handle"
+                              :class="dragHoverTargetId === props.id ? 'handle-drop-target' : ''"
                             />
                         </div>
                     </template>
 
                     <template #node-loop="props">
                         <div
-                            class="custom-node loop-node"
-                            :class="{ selected: selectedNode?.id === props.id }"
-                            :style="getLoopNodeStyle(props.data)"
+                          class="custom-node loop-node"
+                          :class="{ selected: selectedNode?.id === props.id }"
+                          :style="getLoopNodeStyle(props.data)"
                         >
                             <button
-                                type="button"
-                                class="node-delete-btn"
-                                @click.stop.prevent="handleOuterNodeDelete(props.id)"
-                                @pointerdown.stop.prevent
+                              type="button"
+                              @click.stop.prevent="handleOuterNodeDelete(props.id)"
+                              @pointerdown.stop.prevent
+                              class="node-delete-btn"
                             >
-                                <el-icon><Delete /></el-icon>
+                                <el-icon><delete /></el-icon>
                             </button>
                             <div class="loop-node-shell">
                                 <div class="loop-node-header">
@@ -519,52 +522,52 @@
                                 </div>
 
                                 <div
-                                    class="loop-editor-surface nodrag nopan"
-                                    :style="getLoopEditorSurfaceStyle(props.data)"
-                                    @pointerdown.stop
-                                    @click.stop
+                                  @pointerdown.stop
+                                  @click.stop
+                                  class="loop-editor-surface nodrag nopan"
+                                  :style="getLoopEditorSurfaceStyle(props.data)"
                                 >
-                                    <LoopWorkflowCanvas
-                                        :workflow-data="props.data"
-                                        :compact="true"
-                                        :loop-path="loopPath"
-                                        :selected-node-id="getSelectedLoopNodeId(loopPath)"
-                                        :default-llm-model-config="defaultLlmModelConfig"
-                                        @update:workflow-data="
+                                    <loop-workflow-canvas
+                                      :workflow-data="props.data"
+                                      :compact="true"
+                                      :loop-path="loopPath"
+                                      :selected-node-id="getSelectedLoopNodeId(loopPath)"
+                                      :default-llm-model-config="defaultLlmModelConfig"
+                                      @update:workflow-data="
                                             updateLoopWorkflowData(props.id, $event)
                                         "
-                                        @selectNode="handleInnerNodeSelect"
-                                        @clearSelection="clearInnerSelection"
-                                        @deleteNode="handleInnerNodeDelete"
+                                      @selectNode="handleInnerNodeSelect"
+                                      @clearSelection="clearInnerSelection"
+                                      @deleteNode="handleInnerNodeDelete"
                                     />
                                 </div>
                             </div>
-                            <Handle
-                                :id="LOOP_OUTER_TARGET_HANDLE_ID"
-                                type="target"
-                                :position="Position.Left"
-                                class="handle"
-                                :class="dragHoverTargetId === props.id ? 'handle-drop-target' : ''"
+                            <handle
+                              :id="LOOP_OUTER_TARGET_HANDLE_ID"
+                              type="target"
+                              :position="Position.Left"
+                              class="handle"
+                              :class="dragHoverTargetId === props.id ? 'handle-drop-target' : ''"
                             />
-                            <Handle
-                                :id="LOOP_OUTER_SOURCE_HANDLE_ID"
-                                type="source"
-                                :position="Position.Right"
-                                :connectable-start="false"
-                                class="handle node-source-handle"
+                            <handle
+                              :id="LOOP_OUTER_SOURCE_HANDLE_ID"
+                              type="source"
+                              :position="Position.Right"
+                              :connectable-start="false"
+                              class="handle node-source-handle"
                             />
                             <div
-                                class="node-add-btn"
-                                @click.stop.prevent
-                                @pointerdown.stop.prevent="
+                              @click.stop.prevent
+                              @pointerdown.stop.prevent="
                                     onSourceActionPointerDown(
                                         $event,
                                         props.id,
                                         LOOP_OUTER_SOURCE_HANDLE_ID
                                     )
                                 "
+                              class="node-add-btn"
                             >
-                                <el-icon><Plus /></el-icon>
+                                <el-icon><plus /></el-icon>
                             </div>
                         </div>
                     </template>
@@ -572,66 +575,76 @@
                     <template #edge-default="edgeProps">
                         <g class="edge-wrapper">
                             <!-- 使用 BezierEdge 组件渲染基础边 -->
-                            <BezierEdge v-bind="edgeProps" />
+                            <bezier-edge v-bind="edgeProps" />
                             <!-- 中间添加按钮 - 20x20 稍微小一点更精致 -->
                             <g
-                                v-if="edgeProps.sourceX && edgeProps.targetX"
-                                class="edge-add-btn"
-                                :transform="`translate(${
+                              v-if="edgeProps.sourceX && edgeProps.targetX"
+                              :transform="`translate(${
                                     (edgeProps.sourceX + edgeProps.targetX) / 2 - 10
                                 }, ${(edgeProps.sourceY + edgeProps.targetY) / 2 - 10})`"
-                                @click.stop="showAddNodeMenuOnEdge(edgeProps, $event)"
+                              @click.stop="showAddNodeMenuOnEdge(edgeProps, $event)"
+                              class="edge-add-btn"
                             >
-                                <circle cx="10" cy="10" r="10" class="add-btn-bg" />
-                                <text x="10" y="10.5" text-anchor="middle" fill="white">+</text>
+                                <circle
+                                  cx="10"
+                                  cy="10"
+                                  r="10"
+                                  class="add-btn-bg"
+                                />
+                                <text
+                                  x="10"
+                                  y="10.5"
+                                  text-anchor="middle"
+                                  fill="white"
+                                >+</text>
                             </g>
                         </g>
                     </template>
 
-                    <Background pattern-color="#e5e7eb" :gap="20" />
-                    <Controls :show-zoom="true" :show-fit="true" :show-interactive="false" />
-                </VueFlow>
+                    <background pattern-color="#e5e7eb" :gap="20" />
+                    <controls :show-zoom="true" :show-fit="true" :show-interactive="false" />
+                </vue-flow>
 
                 <!-- 添加节点菜单 -->
                 <div
-                    v-if="addNodeMenuVisible"
-                    class="add-node-menu"
-                    :style="{
+                  v-if="addNodeMenuVisible"
+                  class="add-node-menu"
+                  :style="{
                         left: addNodeMenuPosition.x + 'px',
                         top: addNodeMenuPosition.y + 'px'
                     }"
                 >
                     <div class="add-node-menu-header">
                         <span>添加节点</span>
-                        <el-icon class="close-btn" @click="hideAddNodeMenu">
-                            <Close />
+                        <el-icon @click="hideAddNodeMenu" class="close-btn">
+                            <close />
                         </el-icon>
                     </div>
                     <div class="add-node-menu-tabs">
                         <button
-                            v-for="tabItem in addNodeMenuTabs"
-                            :key="tabItem.key"
-                            type="button"
-                            class="add-node-menu-tab"
-                            :class="{ 'is-active': addNodeMenuActiveTab === tabItem.key }"
-                            @click="handleAddNodeMenuTabChange(tabItem.key)"
+                          v-for="tabItem in addNodeMenuTabs"
+                          :key="tabItem.key"
+                          type="button"
+                          @click="handleAddNodeMenuTabChange(tabItem.key)"
+                          class="add-node-menu-tab"
+                          :class="{ 'is-active': addNodeMenuActiveTab === tabItem.key }"
                         >
                             {{ tabItem.label }}
                         </button>
                     </div>
                     <div class="add-node-menu-list">
                         <div
-                            v-for="menuItem in currentAddMenuItems"
-                            :key="`${menuItem.menuType}-${
+                          v-for="menuItem in currentAddMenuItems"
+                          :key="`${menuItem.menuType}-${
                                 menuItem.toolId || menuItem.name || menuItem.label || menuItem.type
                             }`"
-                            class="add-node-menu-item"
-                            @click="handleAddMenuItemClick(menuItem)"
+                          @click="handleAddMenuItemClick(menuItem)"
+                          class="add-node-menu-item"
                         >
-                            <NodeTypeIcon
-                                class="node-icon"
-                                :type="menuItem.type"
-                                :fallback="menuItem.icon"
+                            <node-type-icon
+                              :type="menuItem.type"
+                              :fallback="menuItem.icon"
+                              class="node-icon"
                             />
                             <div class="node-info">
                                 <div class="node-label">{{ menuItem.label }}</div>
@@ -641,10 +654,10 @@
                         <div v-if="!currentAddMenuItems.length" class="add-node-menu-empty">
                             <span>{{ addNodeMenuEmptyText }}</span>
                             <el-button
-                                v-if="addNodeMenuActiveTab === 'tools' && toolMenuLoadError"
-                                link
-                                type="primary"
-                                @click.stop="ensureToolMenuItemsLoaded(true)"
+                              v-if="addNodeMenuActiveTab === 'tools' && toolMenuLoadError"
+                              link
+                              type="primary"
+                              @click.stop="ensureToolMenuItemsLoaded(true)"
                             >
                                 重新加载
                             </el-button>
@@ -653,17 +666,17 @@
                 </div>
 
                 <div
-                    v-if="addNodeMenuVisible"
-                    class="add-node-menu-overlay"
-                    @click="hideAddNodeMenu()"
+                  v-if="addNodeMenuVisible"
+                  @click="hideAddNodeMenu()"
+                  class="add-node-menu-overlay"
                 ></div>
             </div>
 
             <div class="config-drawer" :class="{ open: drawerVisible }">
                 <template v-if="drawerMode === 'node'">
                     <div
-                        class="drawer-header"
-                        :class="{
+                      class="drawer-header"
+                      :class="{
                             'is-start': ['start', 'llm', 'reply'].includes(selectedNode?.type)
                         }"
                     >
@@ -671,149 +684,148 @@
                             <div class="drawer-title">
                                 <div class="drawer-icon" :class="selectedNode?.type">
                                     <svg
-                                        viewBox="0 0 24 24"
-                                        fill="currentColor"
-                                        v-if="selectedNode?.type === 'start'"
+                                      v-if="selectedNode?.type === 'start'"
+                                      viewBox="0 0 24 24"
+                                      fill="currentColor"
                                     >
                                         <path
-                                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"
+                                          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"
                                         />
                                     </svg>
-                                    <LlmNodeIcon
-                                        v-else-if="selectedNode?.type === 'llm'"
-                                        class="drawer-llm-icon"
+                                    <llm-node-icon
+                                      v-else-if="selectedNode?.type === 'llm'"
+                                      class="drawer-llm-icon"
                                     />
                                     <svg
-                                        viewBox="0 0 24 24"
-                                        fill="currentColor"
-                                        v-else-if="selectedNode?.type === 'reply'"
+                                      v-else-if="selectedNode?.type === 'reply'"
+                                      viewBox="0 0 24 24"
+                                      fill="currentColor"
                                     >
                                         <path
-                                            d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"
+                                          d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"
                                         />
                                     </svg>
                                     <svg
-                                        viewBox="0 0 24 24"
-                                        fill="currentColor"
-                                        v-else-if="selectedNode?.type === 'tool'"
+                                      v-else-if="selectedNode?.type === 'tool'"
+                                      viewBox="0 0 24 24"
+                                      fill="currentColor"
                                     >
                                         <path
-                                            d="M20.7 7.3a5.99 5.99 0 0 1-7.95 7.95l-5.02 5.02a1.5 1.5 0 1 1-2.12-2.12l5.02-5.02A6 6 0 0 1 16.7 3.3l-3.06 3.06 1 3 3 1 3.06-3.06z"
+                                          d="M20.7 7.3a5.99 5.99 0 0 1-7.95 7.95l-5.02 5.02a1.5 1.5 0 1 1-2.12-2.12l5.02-5.02A6 6 0 0 1 16.7 3.3l-3.06 3.06 1 3 3 1 3.06-3.06z"
                                         />
                                     </svg>
                                     <svg
-                                        viewBox="0 0 24 24"
-                                        fill="currentColor"
-                                        v-else-if="selectedNode?.type === 'condition'"
+                                      v-else-if="selectedNode?.type === 'condition'"
+                                      viewBox="0 0 24 24"
+                                      fill="currentColor"
                                     >
                                         <path
-                                            d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 9h-2V5h2v7zM7 9h2v7H7V9zm10 7h-2V9h2v7z"
+                                          d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 9h-2V5h2v7zM7 9h2v7H7V9zm10 7h-2V9h2v7z"
                                         />
                                     </svg>
                                     <span
-                                        v-else-if="selectedNode?.type === 'loop'"
-                                        class="drawer-loop-glyph"
-                                        >&#8734;</span
-                                    >
-                                    <svg viewBox="0 0 24 24" fill="currentColor" v-else>
+                                      v-else-if="selectedNode?.type === 'loop'"
+                                      class="drawer-loop-glyph"
+                                    >&#8734;</span>
+                                    <svg v-else viewBox="0 0 24 24" fill="currentColor">
                                         <path
-                                            d="M12 3l7 4v10l-7 4-7-4V7l7-4zm0 2.3L7 8.1v7.8l5 2.8 5-2.8V8.1l-5-2.8z"
+                                          d="M12 3l7 4v10l-7 4-7-4V7l7-4zm0 2.3L7 8.1v7.8l5 2.8 5-2.8V8.1l-5-2.8z"
                                         />
                                     </svg>
                                 </div>
                                 <el-input
-                                    v-if="selectedNode"
-                                    :model-value="getNodeLabel(selectedNode.data)"
-                                    class="node-config-header-name"
-                                    placeholder="输入节点名称"
-                                    @update:model-value="
+                                  v-if="selectedNode"
+                                  :model-value="getNodeLabel(selectedNode.data)"
+                                  placeholder="输入节点名称"
+                                  @update:model-value="
                                         handleSelectedNodeFieldUpdate({
                                             field: 'label',
                                             value: $event
                                         })
                                     "
+                                  class="node-config-header-name"
                                 />
                             </div>
                         </div>
-                        <el-icon class="close-icon" @click="closeSidebarPanel">
-                            <Close />
+                        <el-icon @click="closeSidebarPanel" class="close-icon">
+                            <close />
                         </el-icon>
                     </div>
 
                     <div class="drawer-content">
-                        <StartNodeConfigForm
-                            v-if="selectedNode?.type === 'start'"
-                            :fields="selectedStartFieldCards"
-                            @addField="openStartFieldDialog()"
-                            @editField="openStartFieldDialog"
-                            @removeField="removeStartField"
+                        <start-node-config-form
+                          v-if="selectedNode?.type === 'start'"
+                          :fields="selectedStartFieldCards"
+                          @addField="openStartFieldDialog()"
+                          @editField="openStartFieldDialog"
+                          @removeField="removeStartField"
                         />
 
-                        <LlmNodeConfigForm
-                            v-else-if="selectedNode?.type === 'llm'"
-                            :node="selectedLlmNodeView"
-                            :model-options="llmModelOptions"
-                            :response-format-options="llmResponseFormatOptions"
-                            :available-context-variable-groups="selectedLlmContextVariableGroups"
-                            :has-upstream-context-sources="selectedLlmHasUpstreamContextSources"
-                            :dialog-append-to="appContainerRef || 'body'"
-                            @updateField="handleSelectedNodeFieldUpdate"
-                            @updateMessage="handleSelectedLlmMessageUpdate"
-                            @addMessage="addLlmMessage"
-                            @removeMessage="removeLlmMessage"
+                        <llm-node-config-form
+                          v-else-if="selectedNode?.type === 'llm'"
+                          :node="selectedLlmNodeView"
+                          :model-options="llmModelOptions"
+                          :response-format-options="llmResponseFormatOptions"
+                          :available-context-variable-groups="selectedLlmContextVariableGroups"
+                          :has-upstream-context-sources="selectedLlmHasUpstreamContextSources"
+                          :dialog-append-to="appContainerRef || 'body'"
+                          @updateField="handleSelectedNodeFieldUpdate"
+                          @updateMessage="handleSelectedLlmMessageUpdate"
+                          @addMessage="addLlmMessage"
+                          @removeMessage="removeLlmMessage"
                         />
 
-                        <ChatflowReplyNodeConfigForm
-                            v-else-if="selectedNode?.type === 'reply' && isChatflowWorkflow"
-                            :content="selectedReplyContent"
-                            :available-context-variable-groups="selectedReplyContextVariableGroups"
-                            :has-upstream-context-sources="selectedReplyHasUpstreamContextSources"
-                            @updateContent="handleSelectedReplyContentUpdate"
+                        <chatflow-reply-node-config-form
+                          v-else-if="selectedNode?.type === 'reply' && isChatflowWorkflow"
+                          :content="selectedReplyContent"
+                          :available-context-variable-groups="selectedReplyContextVariableGroups"
+                          :has-upstream-context-sources="selectedReplyHasUpstreamContextSources"
+                          @updateContent="handleSelectedReplyContentUpdate"
                         />
 
-                        <ReplyNodeConfigForm
-                            v-else-if="selectedNode?.type === 'reply'"
-                            :outputs="selectedReplyOutputs"
-                            :available-context-variable-groups="selectedReplyContextVariableGroups"
-                            :has-upstream-context-sources="selectedReplyHasUpstreamContextSources"
-                            @addOutput="addReplyOutput"
-                            @updateOutput="handleSelectedReplyOutputUpdate"
-                            @removeOutput="removeReplyOutput"
+                        <reply-node-config-form
+                          v-else-if="selectedNode?.type === 'reply'"
+                          :outputs="selectedReplyOutputs"
+                          :available-context-variable-groups="selectedReplyContextVariableGroups"
+                          :has-upstream-context-sources="selectedReplyHasUpstreamContextSources"
+                          @addOutput="addReplyOutput"
+                          @updateOutput="handleSelectedReplyOutputUpdate"
+                          @removeOutput="removeReplyOutput"
                         />
 
-                        <ToolNodeConfigForm
-                            v-else-if="selectedNode?.type === 'tool'"
-                            :tool-id="getNodeConfigValue(selectedNode?.data, 'toolId', '')"
-                            :tool-name="getNodeConfigValue(selectedNode?.data, 'toolName', '')"
-                            :tool-source="getNodeConfigValue(selectedNode?.data, 'toolSource', '')"
-                            :tool-description="
+                        <tool-node-config-form
+                          v-else-if="selectedNode?.type === 'tool'"
+                          :tool-id="getNodeConfigValue(selectedNode?.data, 'toolId', '')"
+                          :tool-name="getNodeConfigValue(selectedNode?.data, 'toolName', '')"
+                          :tool-source="getNodeConfigValue(selectedNode?.data, 'toolSource', '')"
+                          :tool-description="
                                 getNodeConfigValue(selectedNode?.data, 'toolDescription', '')
                             "
-                            :description="getNodeDescription(selectedNode?.data)"
-                            :outputs="selectedToolOutputs"
-                            @updateField="handleSelectedNodeFieldUpdate"
-                            @addOutput="addToolOutput"
-                            @updateOutput="handleSelectedToolOutputUpdate"
-                            @removeOutput="removeToolOutput"
+                          :description="getNodeDescription(selectedNode?.data)"
+                          :outputs="selectedToolOutputs"
+                          @updateField="handleSelectedNodeFieldUpdate"
+                          @addOutput="addToolOutput"
+                          @updateOutput="handleSelectedToolOutputUpdate"
+                          @removeOutput="removeToolOutput"
                         />
 
-                        <ConditionNodeConfigForm
-                            v-else-if="selectedNode?.type === 'condition'"
-                            :cases="selectedConditionCases"
-                            @updateCase="handleSelectedConditionCaseUpdate"
-                            @addCase="addConditionCase"
-                            @removeCase="removeConditionCase"
+                        <condition-node-config-form
+                          v-else-if="selectedNode?.type === 'condition'"
+                          :cases="selectedConditionCases"
+                          @updateCase="handleSelectedConditionCaseUpdate"
+                          @addCase="addConditionCase"
+                          @removeCase="removeConditionCase"
                         />
 
-                        <LoopNodeConfigForm
-                            v-else-if="selectedNode?.type === 'loop'"
-                            :item-alias="getNodeConfigValue(selectedNode?.data, 'itemAlias', '')"
-                            :max-iterations="
+                        <loop-node-config-form
+                          v-else-if="selectedNode?.type === 'loop'"
+                          :item-alias="getNodeConfigValue(selectedNode?.data, 'itemAlias', '')"
+                          :max-iterations="
                                 Number(
                                     getNodeConfigValue(selectedNode?.data, 'maxIterations', 1)
                                 ) || 1
                             "
-                            @updateField="handleSelectedNodeFieldUpdate"
+                          @updateField="handleSelectedNodeFieldUpdate"
                         />
                     </div>
                 </template>
@@ -825,7 +837,7 @@
                                 <div class="drawer-icon debug">
                                     <svg viewBox="0 0 24 24" fill="currentColor">
                                         <path
-                                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"
+                                          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"
                                         />
                                     </svg>
                                 </div>
@@ -835,46 +847,46 @@
 
                         <div class="drawer-header-actions">
                             <el-tooltip
-                                v-if="isChatflowWorkflow"
-                                content="用户输入字段"
-                                placement="top"
+                              v-if="isChatflowWorkflow"
+                              content="用户输入字段"
+                              placement="top"
                             >
                                 <el-button
-                                    text
-                                    class="drawer-toggle-btn"
-                                    :class="{
+                                  text
+                                  @click="toggleChatflowDebugSections"
+                                  class="drawer-toggle-btn"
+                                  :class="{
                                         'is-active': chatflowDebugSectionsVisible,
                                         'is-inactive': !chatflowDebugSectionsVisible
                                     }"
-                                    @click="toggleChatflowDebugSections"
                                 >
-                                    <el-icon><Operation /></el-icon>
+                                    <el-icon><operation /></el-icon>
                                 </el-button>
                             </el-tooltip>
-                            <el-icon class="close-icon" @click="closeSidebarPanel">
-                                <Close />
+                            <el-icon @click="closeSidebarPanel" class="close-icon">
+                                <close />
                             </el-icon>
                         </div>
                     </div>
 
                     <div
-                        class="drawer-content drawer-content--debug"
-                        :class="{ 'drawer-content--chatflow': isChatflowWorkflow }"
+                      class="drawer-content drawer-content--debug"
+                      :class="{ 'drawer-content--chatflow': isChatflowWorkflow }"
                     >
-                        <WorkflowDebugRunPanel
-                            v-if="!isChatflowWorkflow"
-                            :key="`workflow-debug-${debugRunPanelKey}`"
-                            :fields="debugRunStartFields"
-                            :workflow-data="debugRunWorkflowData"
-                            :before-run="validateFlowBeforeRun"
+                        <workflow-debug-run-panel
+                          v-if="!isChatflowWorkflow"
+                          :key="`workflow-debug-${debugRunPanelKey}`"
+                          :fields="debugRunStartFields"
+                          :workflow-data="debugRunWorkflowData"
+                          :before-run="validateFlowBeforeRun"
                         />
-                        <ChatflowDebugRunPanel
-                            v-else
-                            :key="`chatflow-debug-${debugRunPanelKey}`"
-                            v-model:show-sections="chatflowDebugSectionsVisible"
-                            :fields="debugRunStartFields"
-                            :workflow-data="debugRunWorkflowData"
-                            :before-run="validateFlowBeforeRun"
+                        <chatflow-debug-run-panel
+                          v-else
+                          :key="`chatflow-debug-${debugRunPanelKey}`"
+                          v-model:show-sections="chatflowDebugSectionsVisible"
+                          :fields="debugRunStartFields"
+                          :workflow-data="debugRunWorkflowData"
+                          :before-run="validateFlowBeforeRun"
                         />
                     </div>
                 </template>
@@ -882,21 +894,21 @@
         </div>
 
         <el-dialog
-            v-model="startFieldDialogVisible"
-            :title="startFieldDialogTitle"
-            width="560px"
-            class="start-field-dialog"
-            :close-on-click-modal="false"
-            destroy-on-close
-            @closed="closeStartFieldDialog"
+          v-model="startFieldDialogVisible"
+          :title="startFieldDialogTitle"
+          width="560px"
+          :close-on-click-modal="false"
+          destroy-on-close
+          @closed="closeStartFieldDialog"
+          class="start-field-dialog"
         >
             <el-form
-                ref="startFieldDialogFormRef"
-                :model="startFieldDraft"
-                :rules="startFieldDialogRules"
-                :validate-on-rule-change="false"
-                label-width="80px"
-                status-icon
+              ref="startFieldDialogFormRef"
+              :model="startFieldDraft"
+              :rules="startFieldDialogRules"
+              :validate-on-rule-change="false"
+              label-width="80px"
+              status-icon
             >
                 <el-form-item prop="name" label="变量名称">
                     <el-input v-model="startFieldDraft.name" placeholder="请输入" />
@@ -907,30 +919,30 @@
                 </el-form-item>
                 <el-form-item label="字段类型">
                     <el-select
-                        v-model="startFieldDraft.type"
-                        popper-class="dydome-square-popper"
-                        @change="handleStartFieldTypeChange"
+                      v-model="startFieldDraft.type"
+                      popper-class="dydome-square-popper"
+                      @change="handleStartFieldTypeChange"
                     >
                         <el-option
-                            v-for="typeOption in startFieldTypeOptions"
-                            :key="typeOption.value"
-                            :label="typeOption.label"
-                            :value="typeOption.value"
+                          v-for="typeOption in startFieldTypeOptions"
+                          :key="typeOption.value"
+                          :label="typeOption.label"
+                          :value="typeOption.value"
                         />
                     </el-select>
                 </el-form-item>
 
                 <el-form-item
-                    v-if="startFieldDraftTypeMeta.supportsMaxLength"
-                    prop="maxLength"
-                    label="最大长度"
+                  v-if="startFieldDraftTypeMeta.supportsMaxLength"
+                  prop="maxLength"
+                  label="最大长度"
                 >
                     <el-input-number
-                        v-model="startFieldDraft.maxLength"
-                        :min="1"
-                        :max="2000"
-                        controls-position="right"
-                        style="width: 100%"
+                      v-model="startFieldDraft.maxLength"
+                      :min="1"
+                      :max="2000"
+                      controls-position="right"
+                      style="width: 100%"
                     />
                 </el-form-item>
             </el-form>
@@ -948,27 +960,37 @@
             <span>{{ edges.length }} 条连接</span>
         </div>
 
-        <el-dialog :title="title" v-model="open" width="800px" draggable>
-            <el-form ref="botRef" :model="form" :rules="rules" label-width="80px">
+        <el-dialog
+          :title="title"
+          v-model="open"
+          width="800px"
+          draggable
+        >
+            <el-form
+              ref="botRef"
+              :model="form"
+              :rules="rules"
+              label-width="80px"
+            >
                 <el-form-item label="Bot名称" prop="name">
                     <el-input v-model="form.name" placeholder="请输入应用名称" />
                 </el-form-item>
                 <el-form-item label="描述" prop="description">
                     <el-input
-                        v-model="form.description"
-                        type="textarea"
-                        placeholder="请输入描述"
-                        maxlength="512"
-                        show-word-limit
+                      v-model="form.description"
+                      type="textarea"
+                      placeholder="请输入描述"
+                      maxlength="512"
+                      show-word-limit
                     />
                 </el-form-item>
                 <el-form-item label="备注" prop="remark">
                     <el-input
-                        v-model="form.remark"
-                        type="textarea"
-                        placeholder="请输入备注"
-                        maxlength="512"
-                        show-word-limit
+                      v-model="form.remark"
+                      type="textarea"
+                      placeholder="请输入备注"
+                      maxlength="512"
+                      show-word-limit
                     />
                 </el-form-item>
             </el-form>

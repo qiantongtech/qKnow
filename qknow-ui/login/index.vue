@@ -23,21 +23,17 @@
 -->
 
 <template>
-    <div style="height: 100%" class="app-container" ref="app-container">
+    <div ref="app-container" style="height: 100%" class="app-container">
         <sys-info-two ref="sysInfoTwo"> </sys-info-two>
     </div>
 </template>
 
-<script>
+<script setup>
     import SysInfoTwo from './loginPages/loginPage.vue';
 
-    export default {
-        components: {
-            SysInfoTwo
-        },
-        name: 'Login'
-    };
+    defineOptions({ name: 'Login' });
 </script>
+
 <style lang="scss" scoped>
     .app-container {
         padding: 0px;

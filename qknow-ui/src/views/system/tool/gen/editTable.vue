@@ -31,20 +31,20 @@
                 </el-tab-pane>
                 <el-tab-pane label="字段信息" name="columnInfo">
                     <el-table
-                        stripe
-                        ref="dragTable"
-                        height="650px"
-                        width="1450px"
-                        :data="columns"
-                        row-key="columnId"
-                        :max-height="tableHeight"
+                      stripe
+                      ref="dragTable"
+                      height="650px"
+                      width="1450px"
+                      :data="columns"
+                      row-key="columnId"
+                      :max-height="tableHeight"
                     >
                         <el-table-column label="序号" type="index" width="60" />
                         <el-table-column
-                            label="字段列名"
-                            prop="columnName"
-                            width="150"
-                            :show-overflow-tooltip="true"
+                          label="字段列名"
+                          prop="columnName"
+                          width="150"
+                          :show-overflow-tooltip="true"
                         />
                         <el-table-column label="字段描述" min-width="150" align="center">
                             <template #default="scope">
@@ -52,11 +52,11 @@
                             </template>
                         </el-table-column>
                         <el-table-column
-                            label="物理类型"
-                            prop="columnType"
-                            width="150"
-                            :show-overflow-tooltip="true"
-                            align="center"
+                          label="物理类型"
+                          prop="columnType"
+                          width="150"
+                          :show-overflow-tooltip="true"
+                          align="center"
                         />
                         <el-table-column label="Java类型" width="150" align="center">
                             <template #default="scope">
@@ -85,27 +85,27 @@
                         <el-table-column label="添加/编辑(saveReqVO)" width="120" align="center">
                             <template #default="scope">
                                 <el-checkbox
-                                    true-label="1"
-                                    false-label="0"
-                                    v-model="scope.row.isEdit"
+                                  true-label="1"
+                                  false-label="0"
+                                  v-model="scope.row.isEdit"
                                 ></el-checkbox>
                             </template>
                         </el-table-column>
                         <el-table-column label="列表(respVO)" width="120" align="center">
                             <template #default="scope">
                                 <el-checkbox
-                                    true-label="1"
-                                    false-label="0"
-                                    v-model="scope.row.isList"
+                                  true-label="1"
+                                  false-label="0"
+                                  v-model="scope.row.isList"
                                 ></el-checkbox>
                             </template>
                         </el-table-column>
                         <el-table-column label="查询(pageReqVO)" width="120" align="center">
                             <template #default="scope">
                                 <el-checkbox
-                                    true-label="1"
-                                    false-label="0"
-                                    v-model="scope.row.isQuery"
+                                  true-label="1"
+                                  false-label="0"
+                                  v-model="scope.row.isQuery"
                                 ></el-checkbox>
                             </template>
                         </el-table-column>
@@ -126,9 +126,9 @@
                         <el-table-column label="必填" width="60" align="center">
                             <template #default="scope">
                                 <el-checkbox
-                                    true-label="1"
-                                    false-label="0"
-                                    v-model="scope.row.isRequired"
+                                  true-label="1"
+                                  false-label="0"
+                                  v-model="scope.row.isRequired"
                                 ></el-checkbox>
                             </template>
                         </el-table-column>
@@ -150,22 +150,21 @@
                         <el-table-column label="字典类型" width="150" align="center">
                             <template #default="scope">
                                 <el-select
-                                    v-model="scope.row.dictType"
-                                    clearable
-                                    filterable
-                                    placeholder="请选择"
+                                  v-model="scope.row.dictType"
+                                  clearable
+                                  filterable
+                                  placeholder="请选择"
                                 >
                                     <el-option
-                                        v-for="dict in dictOptions"
-                                        :key="dict.dictType"
-                                        :label="dict.dictName"
-                                        :value="dict.dictType"
+                                      v-for="dict in dictOptions"
+                                      :key="dict.dictType"
+                                      :label="dict.dictName"
+                                      :value="dict.dictType"
                                     >
                                         <span style="float: left">{{ dict.dictName }}</span>
                                         <span
-                                            style="float: right; color: #8492a6; font-size: 13px"
-                                            >{{ dict.dictType }}</span
-                                        >
+                                          style="float: right; color: #8492a6; font-size: 13px"
+                                        >{{ dict.dictType }}</span>
                                     </el-option>
                                 </el-select>
                             </template>
@@ -258,6 +257,7 @@
         }
     })();
 </script>
+
 <style scoped>
     /*.pagecont{*/
     /*  background: #ffffff;*/

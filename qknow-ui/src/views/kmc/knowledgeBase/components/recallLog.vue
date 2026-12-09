@@ -23,32 +23,32 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
-        <div class="pagecont-top" v-show="showSearch">
+    <div ref="app-container" class="app-container">
+        <div v-show="showSearch" class="pagecont-top">
             <el-form
-                class="btn-style"
-                :model="queryParams"
-                ref="queryRef"
-                :inline="true"
-                v-show="showSearch"
-                @submit.prevent
+              v-show="showSearch"
+              :model="queryParams"
+              ref="queryRef"
+              :inline="true"
+              @submit.prevent
+              class="btn-style"
             >
                 <el-form-item label="问题" prop="query">
                     <el-input
-                        class="el-form-input-width"
-                        v-model="queryParams.query"
-                        placeholder="请输入问题"
-                        clearable
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.query"
+                      placeholder="请输入问题"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
 
                 <el-form-item>
                     <el-button
-                        plain
-                        type="primary"
-                        @click="handleQuery"
-                        @mousedown="(e) => e.preventDefault()"
+                      plain
+                      type="primary"
+                      @click="handleQuery"
+                      @mousedown="(e) => e.preventDefault()"
                     >
                         <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                     </el-button>
@@ -63,35 +63,35 @@
             <div class="justify-between mb15">
                 <div class="justify-end top-right-btn">
                     <right-toolbar
-                        v-model:showSearch="showSearch"
-                        @queryTable="getList"
-                        :columns="columns"
+                      v-model:showSearch="showSearch"
+                      :columns="columns"
+                      @queryTable="getList"
                     ></right-toolbar>
                 </div>
             </div>
             <el-table
-                stripe
-                v-loading="loading"
-                :data="logList"
-                @selection-change="handleSelectionChange"
-                :default-sort="defaultSort"
-                @sort-change="handleSortChange"
+              stripe
+              v-loading="loading"
+              :data="logList"
+              :default-sort="defaultSort"
+              @selection-change="handleSelectionChange"
+              @sort-change="handleSortChange"
             >
                 <el-table-column
-                    v-if="getColumnVisibility(1)"
-                    label="编号"
-                    align="center"
-                    prop="id"
-                    width="80"
-                    sortable="custom"
+                  v-if="getColumnVisibility(1)"
+                  label="编号"
+                  align="center"
+                  prop="id"
+                  width="80"
+                  sortable="custom"
                 />
                 <el-table-column
-                    v-if="getColumnVisibility(2)"
-                    label="问题"
-                    align="left"
-                    prop="query"
-                    width="300"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(2)"
+                  label="问题"
+                  align="left"
+                  prop="query"
+                  width="300"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.query || '-' }}
@@ -108,46 +108,46 @@
           </template>
         </el-table-column> -->
                 <el-table-column
-                    v-if="getColumnVisibility(4)"
-                    label="创建人"
-                    align="center"
-                    prop="createBy"
+                  v-if="getColumnVisibility(4)"
+                  label="创建人"
+                  align="center"
+                  prop="createBy"
                 >
                     <template #default="scope">
                         {{ scope.row.createBy || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(5)"
-                    label="创建时间"
-                    align="center"
-                    prop="createTime"
-                    width="180"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
+                  v-if="getColumnVisibility(5)"
+                  label="创建时间"
+                  align="center"
+                  prop="createTime"
+                  width="180"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
                 >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(6)"
-                    label="更新人"
-                    align="center"
-                    prop="upadteBy"
+                  v-if="getColumnVisibility(6)"
+                  label="更新人"
+                  align="center"
+                  prop="upadteBy"
                 >
                     <template #default="scope">
                         {{ scope.row.createBy || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(7)"
-                    label="更新时间"
-                    align="center"
-                    prop="updateTime"
-                    width="180"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
+                  v-if="getColumnVisibility(7)"
+                  label="更新时间"
+                  align="center"
+                  prop="updateTime"
+                  width="180"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
                 >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
@@ -162,11 +162,11 @@
             </el-table>
 
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </div>
     </div>

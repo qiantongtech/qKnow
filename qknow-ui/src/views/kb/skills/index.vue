@@ -23,35 +23,47 @@
 -->
 
 <template>
-  <div class="app-container" ref="app-container">
-    <div class="pagecont-top" v-show="showSearch">
-      <el-form class="btn-style" :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" @submit.prevent>
+  <div ref="app-container" class="app-container">
+    <div v-show="showSearch" class="pagecont-top">
+      <el-form
+        v-show="showSearch"
+        :model="queryParams"
+        ref="queryRef"
+        :inline="true"
+        @submit.prevent
+        class="btn-style"
+      >
         <el-form-item label="名称" prop="name">
           <el-input
-              class="el-form-input-width"
-              v-model="queryParams.name"
-              placeholder="请输入名称"
-              clearable
-              @keyup.enter="handleQuery"
+            v-model="queryParams.name"
+            placeholder="请输入名称"
+            clearable
+            @keyup.enter="handleQuery"
+            class="el-form-input-width"
           />
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-select
-              v-model="queryParams.status"
-              placeholder="状态"
-              clearable
-              class="el-form-input-width"
+            v-model="queryParams.status"
+            placeholder="状态"
+            clearable
+            class="el-form-input-width"
           >
             <el-option
-                v-for="dict in sys_normal_disable"
-                :key="dict.value"
-                :label="dict.label"
-                :value="dict.value"
+              v-for="dict in sys_normal_disable"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
             />
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button plain type="primary" @click="handleQuery" @mousedown="(e) => e.preventDefault()">
+          <el-button
+            plain
+            type="primary"
+            @click="handleQuery"
+            @mousedown="(e) => e.preventDefault()"
+          >
             <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
           </el-button>
           <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
@@ -65,104 +77,181 @@
       <div class="justify-between mb15">
         <el-row :gutter="15" class="btn-style">
           <el-col :span="1.5">
-            <el-button type="primary" plain @click="handleAdd" v-hasPermi="['kb:skills:skills:add']"
-                       @mousedown="(e) => e.preventDefault()">
+            <el-button
+              type="primary"
+              plain
+              v-hasPermi="['kb:skills:skills:add']"
+              @click="handleAdd"
+              @mousedown="(e) => e.preventDefault()"
+            >
               <i class="iconfont-mini icon-xinzeng mr5"></i>新增
             </el-button>
           </el-col>
           <el-col :span="1.5">
             <el-button
-                type="danger"
-                icon="Delete"
-                plain
-                :disabled="multiple"
-                @click="handleDelete"
-                v-hasPermi="['kb:skills:skills:remove']"
-                @mousedown="(e) => e.preventDefault()"
+              type="danger"
+              icon="Delete"
+              plain
+              :disabled="multiple"
+              v-hasPermi="['kb:skills:skills:remove']"
+              @click="handleDelete"
+              @mousedown="(e) => e.preventDefault()"
             >
               删除
             </el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="info" plain @click="handleBatchImport" v-hasPermi="['kb:skills:skills:add']"
-                       @mousedown="(e) => e.preventDefault()">
+            <el-button
+              type="info"
+              plain
+              v-hasPermi="['kb:skills:skills:add']"
+              @click="handleBatchImport"
+              @mousedown="(e) => e.preventDefault()"
+            >
               <i class="iconfont-mini icon-upload-cloud-line mr5"></i>导入
             </el-button>
           </el-col>
         </el-row>
         <div class="justify-end top-right-btn">
-          <right-toolbar v-model:showSearch="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
+          <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
         </div>
       </div>
-      <el-table stripe v-loading="loading" :data="skillsList" @selection-change="handleSelectionChange"
-                :default-sort="defaultSort" @sort-change="handleSortChange">
+      <el-table
+        stripe
+        v-loading="loading"
+        :data="skillsList"
+        :default-sort="defaultSort"
+        @selection-change="handleSelectionChange"
+        @sort-change="handleSortChange"
+      >
         <el-table-column type="selection" width="55" align="center"/>
-        <el-table-column v-if="getColumnVisibility(0)" label="编号" align="center" prop="id" width="80" sortable="custom" :sort-orders="['descending', 'ascending']">
+        <el-table-column
+          v-if="getColumnVisibility(0)"
+          label="编号"
+          align="center"
+          prop="id"
+          width="80"
+          sortable="custom"
+          :sort-orders="['descending', 'ascending']"
+        >
           <template #default="scope">
             {{ scope.row.id || '-' }}
           </template>
         </el-table-column>
-        <el-table-column v-if="getColumnVisibility(1)" label="名称" align="left" prop="name" width="200">
+        <el-table-column
+          v-if="getColumnVisibility(1)"
+          label="名称"
+          align="left"
+          prop="name"
+          width="200"
+        >
           <template #default="scope">
             {{ scope.row.name || '-' }}
           </template>
         </el-table-column>
-        <el-table-column v-if="getColumnVisibility(2)" label="描述" align="left" prop="description"
-                         :show-overflow-tooltip="{ effect: 'light' }">
+        <el-table-column
+          v-if="getColumnVisibility(2)"
+          label="描述"
+          align="left"
+          prop="description"
+          :show-overflow-tooltip="{ effect: 'light' }"
+        >
           <template #default="scope">
             {{ scope.row.description || '-' }}
           </template>
         </el-table-column>
         <el-table-column
-            v-if="getColumnVisibility(3)"
-            label="状态"
-            align="center"
-            prop="status"
-            width="100"
+          v-if="getColumnVisibility(3)"
+          label="状态"
+          align="center"
+          prop="status"
+          width="100"
         >
           <template #default="scope">
             <el-switch
-                v-model="scope.row.status"
-                :active-value="0"
-                :inactive-value="1"
-                @change="handleStatusChange(scope.row)"
+              v-model="scope.row.status"
+              :active-value="0"
+              :inactive-value="1"
+              @change="handleStatusChange(scope.row)"
             ></el-switch>
           </template>
         </el-table-column>
-        <el-table-column v-if="getColumnVisibility(4)" label="创建人" align="center" prop="createBy" width="150">
+        <el-table-column
+          v-if="getColumnVisibility(4)"
+          label="创建人"
+          align="center"
+          prop="createBy"
+          width="150"
+        >
           <template #default="scope">
             {{ scope.row.createBy || '-' }}
           </template>
         </el-table-column>
-        <el-table-column v-if="getColumnVisibility(5)" label="创建时间" align="center" prop="createTime" width="150"
-                         sortable="custom" :sort-orders="['descending', 'ascending']">
+        <el-table-column
+          v-if="getColumnVisibility(5)"
+          label="创建时间"
+          align="center"
+          prop="createTime"
+          width="150"
+          sortable="custom"
+          :sort-orders="['descending', 'ascending']"
+        >
           <template #default="scope">
             <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right" width="280"
-                         v-if="getColumnVisibility(6)">
+        <el-table-column
+          v-if="getColumnVisibility(6)"
+          label="操作"
+          align="center"
+          class-name="small-padding fixed-width"
+          fixed="right"
+          width="280"
+        >
           <template #default="scope">
-            <el-button link type="primary" icon="View" @click="handlePreview(scope.row)"
-                       v-hasPermi="['kb:skills:skills:query']">预览
+            <el-button
+              link
+              type="primary"
+              icon="View"
+              v-hasPermi="['kb:skills:skills:query']"
+              @click="handlePreview(scope.row)"
+            >预览
             </el-button>
-            <el-button link type="primary" icon="Download" @click="handleDownload(scope.row)"
-                       v-hasPermi="['kb:skills:skills:query']">下载
+            <el-button
+              link
+              type="primary"
+              icon="Download"
+              v-hasPermi="['kb:skills:skills:query']"
+              @click="handleDownload(scope.row)"
+            >下载
             </el-button>
             <el-popover placement="bottom" :width="100" trigger="click">
               <template #reference>
-                <el-button type="primary" icon="ArrowDown" link @click.stop
-                >更多</el-button
-                >
+                <el-button
+                  type="primary"
+                  icon="ArrowDown"
+                  link
+                  @click.stop
+                >更多</el-button>
               </template>
               <div class="card-button-group">
-                <el-button link type="primary" icon="Edit" :disabled="scope.row.status === 0"
-                           @click="handleUpdate(scope.row)"
-                           v-hasPermi="['kb:skills:skills:edit']">修改
+                <el-button
+                  link
+                  type="primary"
+                  icon="Edit"
+                  :disabled="scope.row.status === 0"
+                  v-hasPermi="['kb:skills:skills:edit']"
+                  @click="handleUpdate(scope.row)"
+                >修改
                 </el-button>
-                <el-button link type="danger" icon="Delete" :disabled="scope.row.status === 0"
-                           @click="handleDelete(scope.row)"
-                           v-hasPermi="['kb:skills:skills:remove']">删除
+                <el-button
+                  link
+                  type="danger"
+                  icon="Delete"
+                  :disabled="scope.row.status === 0"
+                  v-hasPermi="['kb:skills:skills:remove']"
+                  @click="handleDelete(scope.row)"
+                >删除
                 </el-button>
               </div>
             </el-popover>
@@ -178,32 +267,49 @@
       </el-table>
 
       <pagination
-          v-show="total>0"
-          :total="total"
-          v-model:page="queryParams.pageNum"
-          v-model:limit="queryParams.pageSize"
-          @pagination="getList"
+        v-show="total>0"
+        :total="total"
+        v-model:page="queryParams.pageNum"
+        v-model:limit="queryParams.pageSize"
+        @pagination="getList"
       />
     </div>
 
     <!-- 添加或修改skills对话框 -->
-    <el-dialog class="skills-dialog" :title="title" v-model="open" width="800px" max-height="700px" :append-to="$refs['app-container']" draggable>
+    <el-dialog
+      :title="title"
+      v-model="open"
+      width="800px"
+      max-height="700px"
+      :append-to="$refs['app-container']"
+      draggable
+      class="skills-dialog"
+    >
       <template #header="{ close, titleId, titleClass }">
         <span role="heading" aria-level="2" class="el-dialog__title">
           {{ title }}
         </span>
       </template>
-      <el-scrollbar max-height="600px" class="only-y-scroll" :noresize="true">
-        <el-form ref="skillsRef" :model="form" :rules="rules" label-width="80px" @submit.prevent>
+      <el-scrollbar max-height="600px" :noresize="true" class="only-y-scroll">
+        <el-form
+          ref="skillsRef"
+          :model="form"
+          :rules="rules"
+          label-width="80px"
+          @submit.prevent
+        >
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="技能名称" prop="name">
               <div class="default-wrap">
-                <el-input v-model="form.name" placeholder="请输入技能名称"
-                          @input="form.name = form.name.toLowerCase().replace(/[^a-z-]/g, '')"/>
+                <el-input
+                  v-model="form.name"
+                  placeholder="请输入技能名称"
+                  @input="form.name = form.name.toLowerCase().replace(/[^a-z-]/g, '')"
+                />
                 <div class="tip-content">
                   <el-icon>
-                    <InfoFilled/>
+                    <info-filled/>
                   </el-icon>
                   <span>
                       只能包含小写英文和连字符，这是技能的唯一代码标识。
@@ -217,12 +323,16 @@
           <el-col :span="24">
             <el-form-item label="描述" prop="description">
               <div class="default-wrap">
-                <el-input v-model="form.description" type="textarea"
-                          placeholder="请输入描述" maxlength="1024个字符"
-                          show-word-limit/>
+                <el-input
+                  v-model="form.description"
+                  type="textarea"
+                  placeholder="请输入描述"
+                  maxlength="1024个字符"
+                  show-word-limit
+                />
                 <div class="tip-content">
                   <el-icon>
-                    <InfoFilled/>
+                    <info-filled/>
                   </el-icon>
                   <span>
                       用一句话说明该技能的用途和触发场景，这决定了 AI 能否准确调用它。
@@ -233,14 +343,14 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
-          <el-col class="cu-html-text" :span="24">
+          <el-col :span="24" class="cu-html-text">
             <el-form-item label="指令" prop="prompt">
               <el-input
-                  v-model="form.prompt"
-                  type="textarea"
-                  :rows="8"
-                  :placeholder="promptPlaceholder"
-                  show-word-limit
+                v-model="form.prompt"
+                type="textarea"
+                :rows="8"
+                :placeholder="promptPlaceholder"
+                show-word-limit
               />
             </el-form-item>
           </el-col>
@@ -256,7 +366,13 @@
     </el-dialog>
 
     <!-- skills详情对话框 -->
-    <el-dialog :title="title" v-model="openDetail" width="800px" :append-to="$refs['app-container']" draggable>
+    <el-dialog
+      :title="title"
+      v-model="openDetail"
+      width="800px"
+      :append-to="$refs['app-container']"
+      draggable
+    >
       <template #header="{ close, titleId, titleClass }">
         <span role="heading" aria-level="2" class="el-dialog__title">
           {{ title }}
@@ -299,22 +415,32 @@
     </el-dialog>
 
     <!-- 导入 skills 对话框 -->
-    <el-dialog :title="batchImportTitle" v-model="batchImportOpen" width="800px" :append-to="$refs['app-container']"
-               draggable destroy-on-close>
-      <el-form ref="batchImportRef" :model="batchImportForm" :rules="batchImportRules"
-               @submit.prevent>
+    <el-dialog
+      :title="batchImportTitle"
+      v-model="batchImportOpen"
+      width="800px"
+      :append-to="$refs['app-container']"
+      draggable
+      destroy-on-close
+    >
+      <el-form
+        ref="batchImportRef"
+        :model="batchImportForm"
+        :rules="batchImportRules"
+        @submit.prevent
+      >
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item prop="filePath">
-              <FileUpload
-                  v-model="batchImportForm.filePath"
-                  :fileName="batchImportFileName"
-                  :fileSize="200"
-                  :limit="1"
-                  :fileType="['zip']"
-                  :platForm="platForm"
-                  @update:fileName="updateBatchFileName"
-              ></FileUpload>
+              <file-upload
+                v-model="batchImportForm.filePath"
+                :fileName="batchImportFileName"
+                :fileSize="200"
+                :limit="1"
+                :fileType="['zip']"
+                :platForm="platForm"
+                @update:fileName="updateBatchFileName"
+              ></file-upload>
             </el-form-item>
           </el-col>
         </el-row>
@@ -322,16 +448,16 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button
-              size="mini"
-              @click="cancelBatchImport"
-              :loading="batchImportLoading"
+            size="mini"
+            :loading="batchImportLoading"
+            @click="cancelBatchImport"
           >取 消
           </el-button>
           <el-button
-              type="primary"
-              size="mini"
-              @click="submitBatchImport"
-              :loading="batchImportLoading"
+            type="primary"
+            size="mini"
+            :loading="batchImportLoading"
+            @click="submitBatchImport"
           >确 定
           </el-button>
         </div>
@@ -339,8 +465,15 @@
     </el-dialog>
 
     <!-- 预览 SKILL.md 对话框 -->
-    <el-dialog :title="previewTitle" v-model="previewOpen" width="1200px" :append-to="$refs['app-container']" draggable destroy-on-close>
-      <div class="skill-preview-content" v-loading="previewLoading">
+    <el-dialog
+      :title="previewTitle"
+      v-model="previewOpen"
+      width="1200px"
+      :append-to="$refs['app-container']"
+      draggable
+      destroy-on-close
+    >
+      <div v-loading="previewLoading" class="skill-preview-content">
         <pre>{{ previewContent }}</pre>
       </div>
       <template #footer>

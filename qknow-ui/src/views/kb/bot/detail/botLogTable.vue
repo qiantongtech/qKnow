@@ -24,11 +24,11 @@
 
 <template>
     <el-table
-        stripe
-        height="58vh"
-        v-loading="loading"
-        :data="botLogList"
-        @sort-change="handleSortChange"
+      stripe
+      height="58vh"
+      v-loading="loading"
+      :data="botLogList"
+      @sort-change="handleSortChange"
     >
         <el-table-column label="编号" align="center" width="55">
             <template #default="scope">
@@ -36,23 +36,23 @@
             </template>
         </el-table-column>
         <el-table-column
-            label="开始时间"
-            align="center"
-            sortable="custom"
-            :sort-orders="sortOrders"
-            prop="createTime"
+          label="开始时间"
+          align="center"
+          sortable="custom"
+          :sort-orders="sortOrders"
+          prop="createTime"
         >
             <template #default="scope">
                 {{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}') }}
             </template>
         </el-table-column>
         <el-table-column
-            label="执行状态"
-            align="left"
-            prop="status"
-            width="200"
-            sortable="custom"
-            :sort-orders="sortOrders"
+          label="执行状态"
+          align="left"
+          prop="status"
+          width="200"
+          sortable="custom"
+          :sort-orders="sortOrders"
         >
             <template #default="scope">
                 <div>
@@ -61,39 +61,42 @@
             </template>
         </el-table-column>
         <el-table-column
-            label="运行时间"
-            align="center"
-            prop="runtime"
-            width="250"
-            sortable="custom"
-            :sort-orders="sortOrders"
+          label="运行时间"
+          align="center"
+          prop="runtime"
+          width="250"
+          sortable="custom"
+          :sort-orders="sortOrders"
         >
             <template #default="scope">
                 {{ scope.row.runtime + ' ms' || '-' }}
             </template>
         </el-table-column>
         <el-table-column
-            label="创建人"
-            align="center"
-            prop="createBy"
-            width="250"
-            sortable="custom"
-            :sort-orders="sortOrders"
+          label="创建人"
+          align="center"
+          prop="createBy"
+          width="250"
+          sortable="custom"
+          :sort-orders="sortOrders"
         >
             <template #default="scope">
                 <span>{{ scope.row.createBy || '-' }}</span>
             </template>
         </el-table-column>
         <el-table-column
-            label="操作"
-            align="center"
-            width="300"
-            class-name="small-padding fixed-width"
+          label="操作"
+          align="center"
+          width="300"
+          class-name="small-padding fixed-width"
         >
             <template #default="scope">
-                <el-button link type="primary" icon="view" @click="handleDetail(scope.row)"
-                    >详情</el-button
-                >
+                <el-button
+                  link
+                  type="primary"
+                  icon="view"
+                  @click="handleDetail(scope.row)"
+                >详情</el-button>
             </template>
         </el-table-column>
 
@@ -106,33 +109,38 @@
     </el-table>
 
     <pagination
-        v-show="total > 0"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        @pagination="queryBotLogPage"
+      v-show="total > 0"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="queryBotLogPage"
     />
 
     <el-dialog
-        :title="botLogDialogTitle"
-        v-model="botLogDialogOpen"
-        width="1000px"
-        :append-to="$refs['app-container']"
-        draggable
+      :title="botLogDialogTitle"
+      v-model="botLogDialogOpen"
+      width="1000px"
+      :append-to="$refs['app-container']"
+      draggable
     >
         <template #header="{ close, titleId, titleClass }">
             <span role="heading" aria-level="2" class="el-dialog__title">
                 {{ botLogDialogTitle }}
             </span>
         </template>
-        <el-form ref="botRef" :model="logDetail" label-width="80px" @submit.prevent>
+        <el-form
+          ref="botRef"
+          :model="logDetail"
+          label-width="80px"
+          @submit.prevent
+        >
             <el-row :gutter="20">
                 <el-col :span="24">
                     <el-form-item label="开始时间" prop="createTime">
                         <el-input
-                            v-model="logDetail.createTime"
-                            placeholder="请输入 开始时间"
-                            readonly
+                          v-model="logDetail.createTime"
+                          placeholder="请输入 开始时间"
+                          readonly
                         />
                     </el-form-item>
                 </el-col>
@@ -141,17 +149,17 @@
                 <el-col :span="24">
                     <el-form-item label="执行状态" prop="status">
                         <el-select
-                            v-model="logDetail.status"
-                            placeholder="请选择执行状态"
-                            class="el-form-input-width"
-                            style="width: 100%"
-                            disabled
+                          v-model="logDetail.status"
+                          placeholder="请选择执行状态"
+                          disabled
+                          class="el-form-input-width"
+                          style="width: 100%"
                         >
                             <el-option
-                                v-for="dict in bot_run_status"
-                                :key="dict.value"
-                                :label="dict.label"
-                                :value="dict.value"
+                              v-for="dict in bot_run_status"
+                              :key="dict.value"
+                              :label="dict.label"
+                              :value="dict.value"
                             />
                         </el-select>
                     </el-form-item>
@@ -161,9 +169,9 @@
                 <el-col :span="24">
                     <el-form-item label="运行时间" prop="runtime">
                         <el-input
-                            v-model="logDetail.runtimeStr"
-                            placeholder="请输入 Bot 名称"
-                            readonly
+                          v-model="logDetail.runtimeStr"
+                          placeholder="请输入 Bot 名称"
+                          readonly
                         />
                     </el-form-item>
                 </el-col>
@@ -172,10 +180,10 @@
                 <el-col :span="24">
                     <el-form-item label="输入参数" prop="input">
                         <el-input
-                            v-model="logDetail.input"
-                            type="textarea"
-                            readonly
-                            placeholder="请输入输入参数"
+                          v-model="logDetail.input"
+                          type="textarea"
+                          readonly
+                          placeholder="请输入输入参数"
                         />
                     </el-form-item>
                 </el-col>
@@ -184,10 +192,10 @@
                 <el-col :span="24">
                     <el-form-item label="输出结果" prop="output">
                         <el-input
-                            v-model="logDetail.output"
-                            type="textarea"
-                            placeholder="请输入输出结果"
-                            readonly
+                          v-model="logDetail.output"
+                          type="textarea"
+                          placeholder="请输入输出结果"
+                          readonly
                         />
                     </el-form-item>
                 </el-col>

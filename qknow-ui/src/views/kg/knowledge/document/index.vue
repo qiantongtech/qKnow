@@ -23,43 +23,43 @@
 -->
 
 <template>
-  <div class="app-container" ref="app-container">
-    <GuideTip tip-id="kg/knowledge/document.list" />
+  <div ref="app-container" class="app-container">
+    <guide-tip tip-id="kg/knowledge/document.list" />
     <el-container>
       <!-- 左侧可调整的部分 -->
-      <DeptTree
+      <dept-tree
         :deptOptions="KcOptions"
         :leftWidth="leftWidth"
         :placeholder="'请输入分类名称'"
-        @node-click="handleNodeClick"
         ref="deptTreeRef"
+        @node-click="handleNodeClick"
       />
       <el-main>
-        <div class="pagecont-top" v-show="showSearch">
+        <div v-show="showSearch" class="pagecont-top">
           <el-form
-            class="btn-style"
+            v-show="showSearch"
             :model="queryParams"
             ref="queryRef"
             :inline="true"
-            v-show="showSearch"
             @submit.prevent
+            class="btn-style"
           >
             <el-form-item label="文件名称" prop="name">
               <el-input
-                class="el-form-input-width"
                 v-model="queryParams.name"
                 placeholder="请输入文件名称"
                 clearable
                 @keyup.enter="handleQuery"
+                class="el-form-input-width"
               />
             </el-form-item>
             <el-form-item label="文件类型" prop="fileType">
               <el-select
-                class="el-form-input-width"
                 v-model="queryParams.fileType"
                 filterable
                 placeholder="请选择文件类型"
                 clearable
+                class="el-form-input-width"
               >
                 <el-option
                   v-for="item in kmc_file_type"
@@ -95,8 +95,8 @@
                 <el-button
                   type="primary"
                   plain
-                  @click="handleAdd"
                   v-hasPermi="['kg:knowledge:document:add']"
+                  @click="handleAdd"
                   @mousedown="(e) => e.preventDefault()"
                 >
                   <i class="iconfont-mini icon-xinzeng mr5"></i>新增
@@ -107,9 +107,9 @@
                   type="danger"
                   plain
                   :disabled="multiple"
-                  @click="handleDelete"
                   icon="Delete"
                   v-hasPermi="['kg:knowledge:document:remove']"
+                  @click="handleDelete"
                   @mousedown="(e) => e.preventDefault()"
                 >
                   删除
@@ -120,8 +120,8 @@
                   type="primary"
                   plain
                   icon="Refresh"
-                  @click="showStorageSync"
                   v-hasPermi="['kg:knowledge:document:add']"
+                  @click="showStorageSync"
                   @mousedown="(e) => e.preventDefault()"
                 >
                   数据同步
@@ -131,8 +131,8 @@
             <div class="justify-end top-right-btn">
               <right-toolbar
                 v-model:showSearch="showSearch"
-                @queryTable="getList"
                 :columns="columns"
+                @queryTable="getList"
               ></right-toolbar>
             </div>
           </div>
@@ -140,8 +140,8 @@
             stripe
             v-loading="loading"
             :data="documentList"
-            @selection-change="handleSelectionChange"
             :default-sort="defaultSort"
+            @selection-change="handleSelectionChange"
             @sort-change="handleSortChange"
           >
             <el-table-column type="selection" width="55" align="center" />
@@ -279,8 +279,7 @@
                   type="primary"
                   icon="view"
                   @click="previewRefactoring(scope.row)"
-                  >预览</el-button
-                >
+                >预览</el-button>
                 <el-button
                   v-track="{
                     type: 'download',
@@ -291,14 +290,13 @@
                   type="primary"
                   icon="download"
                   @click="handleDownload(scope.row)"
-                  >下载</el-button
-                >
+                >下载</el-button>
                 <el-popover placement="bottom" :width="150" trigger="click">
                   <template #reference>
                     <el-button type="primary" link @click.stop>
-                      <template #icon
-                        ><el-icon :size="14"><ArrowDown /></el-icon
-                      ></template>
+                      <template
+                        #icon
+                      ><el-icon :size="14"><arrow-down /></el-icon></template>
                       更多
                     </el-button>
                   </template>
@@ -306,23 +304,23 @@
                     <el-button
                       link
                       type="primary"
-                      @click="handleUpdate(scope.row)"
                       v-hasPermi="['kg:knowledge:document:edit']"
+                      @click="handleUpdate(scope.row)"
                     >
-                      <template #icon
-                        ><el-icon :size="14"><Edit /></el-icon
-                      ></template>
+                      <template
+                        #icon
+                      ><el-icon :size="14"><edit /></el-icon></template>
                       修改
                     </el-button>
                     <el-button
                       link
                       type="danger"
-                      @click="handleDelete(scope.row)"
                       v-hasPermi="['kg:knowledge:document:remove']"
+                      @click="handleDelete(scope.row)"
                     >
-                      <template #icon
-                        ><el-icon :size="14"><Delete /></el-icon
-                      ></template>
+                      <template
+                        #icon
+                      ><el-icon :size="14"><delete /></el-icon></template>
                       删除
                     </el-button>
                   </div>
@@ -407,7 +405,7 @@
           <!--            </el-col>-->
           <el-col :span="24">
             <el-form-item label="文件路径" prop="path">
-              <FileUpload
+              <file-upload
                 v-model="form.path"
                 :fileName="form.name"
                 :fileSize="15"
@@ -430,7 +428,7 @@
                 "
                 @update:fileName="updateFormFileName"
                 @delete:index="handleDeleteFile"
-              ></FileUpload>
+              ></file-upload>
             </el-form-item>
           </el-col>
         </el-row>
@@ -464,9 +462,11 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button size="mini" @click="cancel">取 消</el-button>
-          <el-button type="primary" size="mini" @click="submitForm"
-            >确 定</el-button
-          >
+          <el-button
+            type="primary"
+            size="mini"
+            @click="submitForm"
+          >确 定</el-button>
         </div>
       </template>
     </el-dialog>
@@ -885,6 +885,7 @@ function previewRefactoring(row) {
 getList();
 getCategoryTree();
 </script>
+
 <style scoped lang="scss">
 :deep(.selectlist .el-tag.el-tag--info) {
   background: #f3f8ff !important;

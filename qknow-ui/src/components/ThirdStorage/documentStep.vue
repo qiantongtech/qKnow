@@ -29,8 +29,8 @@
     :rules="rules"
     :validate-on-rule-change="false"
     label-width="170px"
-    class="storage-document-form"
     @submit.prevent
+    class="storage-document-form"
   >
     <el-row :gutter="20">
       <el-col :span="12">
@@ -84,11 +84,9 @@
               />
             </el-select>
             <div class="field-tip">
-              <el-icon><InfoFilled /></el-icon>
-              <span
-                >所选数据风格应与 JSON/JSONL
-                文件中的数据风格保持一致，否则文件会解析失败。</span
-              >
+              <el-icon><info-filled /></el-icon>
+              <span>所选数据风格应与 JSON/JSONL
+                文件中的数据风格保持一致，否则文件会解析失败。</span>
             </div>
           </div>
         </el-form-item>

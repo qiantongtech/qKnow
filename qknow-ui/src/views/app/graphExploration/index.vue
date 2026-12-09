@@ -23,29 +23,31 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container" v-loading="appLoading">
+    <div ref="app-container" v-loading="appLoading" class="app-container">
         <div class="head-title">
             <div class="name">{{ taskInfo.name }}</div>
             <div class="btns">
-                <el-button v-if="taskInfo.pageType != 0" icon="Back" @click="handleBack"
-                    >返回</el-button
-                >
+                <el-button
+                  v-if="taskInfo.pageType != 0"
+                  icon="Back"
+                  @click="handleBack"
+                >返回</el-button>
                 <!-- 结构化/非结构化 -->
                 <el-button
-                    :disabled="graphData.nodes.length == 0"
-                    v-if="taskInfo.pageType != 0 && !releaseStatus"
-                    icon="Upload"
-                    type="primary"
-                    @click="handleRelease"
+                  v-if="taskInfo.pageType != 0 && !releaseStatus"
+                  :disabled="graphData.nodes.length == 0"
+                  icon="Upload"
+                  type="primary"
+                  @click="handleRelease"
                 >
                     发布
                 </el-button>
                 <el-button
-                    :disabled="graphData.nodes.length == 0"
-                    v-if="taskInfo.pageType != 0 && releaseStatus"
-                    icon="Upload"
-                    type="primary"
-                    @click="handleCancelRelease"
+                  v-if="taskInfo.pageType != 0 && releaseStatus"
+                  :disabled="graphData.nodes.length == 0"
+                  icon="Upload"
+                  type="primary"
+                  @click="handleCancelRelease"
                 >
                     取消发布
                 </el-button>
@@ -54,9 +56,9 @@
                     <i class="iconfont-mini icon-xinzeng mr5"></i>编辑实体
                 </el-button>
                 <el-button
-                    v-if="taskInfo.pageType == 3"
-                    type="primary"
-                    @click="handleAddRelationship"
+                  v-if="taskInfo.pageType == 3"
+                  type="primary"
+                  @click="handleAddRelationship"
                 >
                     <i class="iconfont-mini icon-xinzeng mr5"></i>编辑三元组
                 </el-button>
@@ -66,91 +68,91 @@
             <div :class="['gragh-wrap', { isfull: isfull }]">
                 <div class="control-tree">
                     <el-tree
-                        node-key="id"
-                        :props="props"
-                        show-checkbox
-                        highlight-current
-                        @check="handleCheck"
-                        @node-click="handleNodeClick"
-                        ref="treeRef"
-                        :data="treeData"
-                        :default-checked-keys="checkedKeys"
-                        default-expand-all
-                        :filter-node-method="filterNode"
+                      node-key="id"
+                      :props="props"
+                      show-checkbox
+                      highlight-current
+                      ref="treeRef"
+                      :data="treeData"
+                      :default-checked-keys="checkedKeys"
+                      default-expand-all
+                      :filter-node-method="filterNode"
+                      @check="handleCheck"
+                      @node-click="handleNodeClick"
                     >
                         <template #default="{ node }">
-                            <span class="ellipsis" :title="`${node.label}`">{{ node.label }}</span>
+                            <span :title="`${node.label}`" class="ellipsis">{{ node.label }}</span>
                         </template>
                     </el-tree>
                 </div>
-                <div class="toolbar" ref="toolbarRef">
+                <div ref="toolbarRef" class="toolbar">
                     <template v-for="item in toolbar" :key="item.id">
                         <el-tooltip
-                            class="box-item"
-                            effect="light"
-                            :content="item.tip"
-                            placement="bottom"
+                          effect="light"
+                          :content="item.tip"
+                          placement="bottom"
+                          class="box-item"
                         >
-                            <div class="toolbar-item" @click="toolbarClick(item)">
+                            <div @click="toolbarClick(item)" class="toolbar-item">
                                 <img :src="getAssetsFile(item.icon)" alt="" />
                             </div>
                         </el-tooltip>
                     </template>
-                    <div class="search" v-if="searchShow">
+                    <div v-if="searchShow" class="search">
                         <el-autocomplete
-                            v-model="searchVal"
-                            style="width: 240px"
-                            :fetch-suggestions="querySearchAsync"
-                            placeholder="请输入实体名称"
-                            @select="searchSelect"
-                            clearable
+                          v-model="searchVal"
+                          :fetch-suggestions="querySearchAsync"
+                          placeholder="请输入实体名称"
+                          clearable
+                          @select="searchSelect"
+                          style="width: 240px"
                         >
                             <template #suffix>
-                                <el-icon class="el-input__icon"><Search /></el-icon>
+                                <el-icon class="el-input__icon"><search /></el-icon>
                             </template>
                         </el-autocomplete>
                     </div>
                 </div>
                 <!--  ----TODO 图例 --------------  -->
-                <div class="tool" @click="toolShow = !toolShow">
-                    <div class="tool-mask" v-if="toolShow">
-                        <div class="mask-item" v-for="item in toolData" :key="item.label">
+                <div @click="toolShow = !toolShow" class="tool">
+                    <div v-if="toolShow" class="tool-mask">
+                        <div v-for="item in toolData" :key="item.label" class="mask-item">
                             <div
-                                class="mask-icon"
-                                :style="{
+                              class="mask-icon"
+                              :style="{
                                     background: item.icon,
                                     border: '2px solid ' + 'rgba(0,0,0, 0.3)'
                                 }"
                             ></div>
-                            <div class="mask-label ellipsis" :title="item.label">
+                            <div :title="item.label" class="mask-label ellipsis">
                                 {{ item.label }}
                             </div>
                         </div>
                     </div>
                 </div>
                 <div
-                    :class="['gragh-container', { 'detail-show': detailShow }]"
-                    id="gragh-container"
+                  id="gragh-container"
+                  :class="['gragh-container', { 'detail-show': detailShow }]"
                 ></div>
                 <transition name="el-zoom-in-right">
-                    <div class="details-dialog" v-if="detailShow">
+                    <div v-if="detailShow" class="details-dialog">
                         <div class="details-title">
                             <div class="title-label">
-                                <el-icon class="icon" @click="detailClose">
-                                    <Close />
+                                <el-icon @click="detailClose" class="icon">
+                                    <close />
                                 </el-icon>
-                                <span class="label ellipsis" :title="currentNodeData.name">{{
+                                <span :title="currentNodeData.name" class="label ellipsis">{{
                                     currentNodeData.name
                                 }}</span>
                             </div>
                             <div class="title-slot">
                                 <el-button
-                                    :disabled="releaseStatus"
-                                    size="small"
-                                    type="danger"
-                                    icon="Delete"
-                                    @click="handleDel"
-                                    >删除
+                                  :disabled="releaseStatus"
+                                  size="small"
+                                  type="danger"
+                                  icon="Delete"
+                                  @click="handleDel"
+                                >删除
                                 </el-button>
                             </div>
                         </div>
@@ -162,35 +164,35 @@
                                     </template>
                                     <div class="collapse-con">
                                         <el-table
-                                            stripe
-                                            height="150px"
-                                            v-loading="attrLoading"
-                                            :data="attrData"
+                                          stripe
+                                          height="150px"
+                                          v-loading="attrLoading"
+                                          :data="attrData"
                                         >
                                             <el-table-column
-                                                label="属性名称"
-                                                align="center"
-                                                prop="name"
-                                                show-overflow-tooltip
+                                              label="属性名称"
+                                              align="center"
+                                              prop="name"
+                                              show-overflow-tooltip
                                             />
                                             <el-table-column
-                                                label="数据类型"
-                                                prop="dataType"
-                                                align="center"
-                                                show-overflow-tooltip
+                                              label="数据类型"
+                                              prop="dataType"
+                                              align="center"
+                                              show-overflow-tooltip
                                             >
                                                 <template #default="scope">
                                                     <dict-tag
-                                                        :options="ext_data_type"
-                                                        :value="scope.row.dataType"
+                                                      :options="ext_data_type"
+                                                      :value="scope.row.dataType"
                                                     />
                                                 </template>
                                             </el-table-column>
                                             <el-table-column
-                                                label="属性值"
-                                                prop="dataValue"
-                                                align="center"
-                                                show-overflow-tooltip
+                                              label="属性值"
+                                              prop="dataValue"
+                                              align="center"
+                                              show-overflow-tooltip
                                             >
                                                 <template #default="scope">
                                                     {{
@@ -201,28 +203,28 @@
                                                 </template>
                                             </el-table-column>
                                             <el-table-column
-                                                label="操作"
-                                                class-name="small-padding fixed-width"
-                                                fixed="right"
-                                                align="center"
-                                                width="120"
+                                              label="操作"
+                                              class-name="small-padding fixed-width"
+                                              fixed="right"
+                                              align="center"
+                                              width="120"
                                             >
                                                 <template #default="scope">
                                                     <el-button
-                                                        :disabled="releaseStatus"
-                                                        link
-                                                        type="primary"
-                                                        icon="Edit"
-                                                        @click="attrUpdate(scope.row)"
-                                                        >修改
+                                                      :disabled="releaseStatus"
+                                                      link
+                                                      type="primary"
+                                                      icon="Edit"
+                                                      @click="attrUpdate(scope.row)"
+                                                    >修改
                                                     </el-button>
                                                     <el-button
-                                                        :disabled="releaseStatus"
-                                                        link
-                                                        type="danger"
-                                                        icon="Delete"
-                                                        @click="attrDelete(scope.row)"
-                                                        >删除
+                                                      :disabled="releaseStatus"
+                                                      link
+                                                      type="danger"
+                                                      icon="Delete"
+                                                      @click="attrDelete(scope.row)"
+                                                    >删除
                                                     </el-button>
                                                 </template>
                                             </el-table-column>
@@ -235,43 +237,42 @@
                                     </template>
                                     <div class="collapse-con">
                                         <el-table
-                                            stripe
-                                            height="200px"
-                                            v-loading="tripletLoading"
-                                            :data="tripletData"
+                                          stripe
+                                          height="200px"
+                                          v-loading="tripletLoading"
+                                          :data="tripletData"
                                         >
                                             <el-table-column
-                                                label="起点"
-                                                key="startName"
-                                                prop="startName"
-                                                show-overflow-tooltip
+                                              key="startName"
+                                              label="起点"
+                                              prop="startName"
+                                              show-overflow-tooltip
                                             />
                                             <el-table-column
-                                                label="关系"
-                                                key="name"
-                                                prop="name"
-                                                show-overflow-tooltip
+                                              key="name"
+                                              label="关系"
+                                              prop="name"
+                                              show-overflow-tooltip
                                             />
                                             <el-table-column
-                                                label="终点"
-                                                key="endName"
-                                                prop="endName"
-                                                show-overflow-tooltip
+                                              key="endName"
+                                              label="终点"
+                                              prop="endName"
+                                              show-overflow-tooltip
                                             />
                                             <el-table-column
-                                                label="操作"
-                                                class-name="small-padding fixed-width"
-                                                fixed="right"
+                                              label="操作"
+                                              class-name="small-padding fixed-width"
+                                              fixed="right"
                                             >
                                                 <template #default="scope">
                                                     <el-button
-                                                        :disabled="releaseStatus"
-                                                        link
-                                                        type="danger"
-                                                        icon="Delete"
-                                                        @click="tripletDelete(scope.row)"
-                                                        >删除</el-button
-                                                    >
+                                                      :disabled="releaseStatus"
+                                                      link
+                                                      type="danger"
+                                                      icon="Delete"
+                                                      @click="tripletDelete(scope.row)"
+                                                    >删除</el-button>
                                                 </template>
                                             </el-table-column>
                                         </el-table>
@@ -284,7 +285,7 @@
                                         </template>
                                         <div class="collapse-con1">
                                             <div
-                                                style="
+                                              style="
                                                     display: grid;
                                                     grid-template-columns: 1fr 1fr;
                                                     margin-bottom: 8px;
@@ -299,7 +300,7 @@
                                                 </div>
                                             </div>
                                             <div
-                                                style="
+                                              style="
                                                     display: grid;
                                                     grid-template-columns: 1fr 1fr;
                                                     margin-bottom: 8px;
@@ -314,21 +315,21 @@
                                                 </div>
                                             </div>
                                             <el-table
-                                                height="200px"
-                                                v-loading="dataSourceLoading"
-                                                :data="dataSource.tableData"
+                                              height="200px"
+                                              v-loading="dataSourceLoading"
+                                              :data="dataSource.tableData"
                                             >
                                                 <el-table-column
-                                                    label="表字段"
-                                                    align="center"
-                                                    prop="field"
-                                                    width="200"
-                                                    :show-overflow-tooltip="{ effect: 'light' }"
+                                                  label="表字段"
+                                                  align="center"
+                                                  prop="field"
+                                                  width="200"
+                                                  :show-overflow-tooltip="{ effect: 'light' }"
                                                 />
                                                 <el-table-column
-                                                    label="数据"
-                                                    align="center"
-                                                    prop="value"
+                                                  label="数据"
+                                                  align="center"
+                                                  prop="value"
                                                 >
                                                     <template #default="scope">
                                                         {{
@@ -346,16 +347,15 @@
                                             <div class="collapse-title">关联分段</div>
                                         </template>
                                         <div class="collapse-con1">
-                                            <div v-for="(item, index) in textList" :key="index">
+                                            <div v-for="item in textList" :key="item.id">
                                                 <span
-                                                    v-if="
+                                                  v-if="
                                                         currentNodeData.textIds &&
                                                         currentNodeData.textIds
                                                             .split(',')
                                                             .includes(item.id.toString())
                                                     "
-                                                    >{{ item.text }}</span
-                                                >
+                                                >{{ item.text }}</span>
                                             </div>
                                             <!-- <span
                           v-if="
@@ -372,23 +372,23 @@
                                             <div class="collapse-title">关联文件</div>
                                         </template>
                                         <div class="collapse-con1">
-                                            <div v-for="(doc, index) in docList" :key="index">
+                                            <div v-for="doc in docList" :key="doc.id">
                                                 <div
-                                                    v-if="currentNodeData.docId == doc.id"
-                                                    class="doc-item"
+                                                  v-if="currentNodeData.docId == doc.id"
+                                                  class="doc-item"
                                                 >
-                                                    <td
-                                                        class="doc-td"
-                                                        :title="doc.name"
-                                                        @click="previewRefactoring(doc)"
+                                                    <span
+                                                      :title="doc.name"
+                                                      @click="previewRefactoring(doc)"
+                                                      class="doc-td"
                                                     >
                                                         {{ doc.name }}
-                                                    </td>
-                                                    <td style="text-align: right">
+                                                    </span>
+                                                    <span style="text-align: right">
                                                         {{
                                                             parseTime(doc.createTime, '{y}-{m}-{d}')
                                                         }}
-                                                    </td>
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>
@@ -400,25 +400,25 @@
                 </transition>
                 <!-- 属性信息修改 -->
                 <el-dialog
-                    class="attr-dialog"
-                    title="属性信息"
-                    v-model="attrVisible"
-                    width="500px"
-                    :append-to="$refs['app-container']"
-                    draggable
-                    destroy-on-close
+                  title="属性信息"
+                  v-model="attrVisible"
+                  width="500px"
+                  :append-to="$refs['app-container']"
+                  draggable
+                  destroy-on-close
+                  class="attr-dialog"
                 >
                     <el-form ref="attrRef" :model="attrForm" label-width="80px">
                         <el-row :gutter="20">
                             <el-col :span="24">
                                 <el-form-item
-                                    label="属性值"
-                                    prop="name"
-                                    :rules="{ required: true }"
+                                  label="属性值"
+                                  prop="name"
+                                  :rules="{ required: true }"
                                 >
                                     <el-input
-                                        v-model="attrForm.dataValue"
-                                        placeholder="请输入属性值"
+                                      v-model="attrForm.dataValue"
+                                      placeholder="请输入属性值"
                                     />
                                 </el-form-item>
                             </el-col>
@@ -432,37 +432,37 @@
                     </template>
                 </el-dialog>
                 <!--  弹框  -->
-                <AddEntity
-                    ref="nodeRef"
-                    :title="addTitle"
-                    :graphId="taskInfo"
-                    @handle-refresh="handleRefresh"
-                ></AddEntity>
-                <AddRelationship
-                    ref="edgeRef"
-                    :title="addTitle"
-                    :graphId="taskInfo"
-                    @handle-refresh="handleRefresh"
-                ></AddRelationship>
+                <add-entity
+                  ref="nodeRef"
+                  :title="addTitle"
+                  :graphId="taskInfo"
+                  @handle-refresh="handleRefresh"
+                ></add-entity>
+                <add-relationship
+                  ref="edgeRef"
+                  :title="addTitle"
+                  :graphId="taskInfo"
+                  @handle-refresh="handleRefresh"
+                ></add-relationship>
             </div>
         </el-container>
         <!-- 预览文件弹窗 -->
-        <el-dialog class="file-dialog" v-model="dialogVisible" :title="'预览'">
+        <el-dialog v-model="dialogVisible" :title="'预览'" class="file-dialog">
             <div class="filecont" style="height: 100%">
                 <vue-office-pdf
-                    v-if="fileType === 'pdf'"
-                    :src="fileUrl"
-                    :style="{ height: '100%' }"
+                  v-if="fileType === 'pdf'"
+                  :src="fileUrl"
+                  :style="{ height: '100%' }"
                 />
                 <vue-office-excel
-                    v-if="fileType === 'xls'"
-                    :src="fileUrl"
-                    :style="{ height: '100%' }"
+                  v-if="fileType === 'xls'"
+                  :src="fileUrl"
+                  :style="{ height: '100%' }"
                 />
                 <vue-office-docx
-                    v-if="fileType === 'docx'"
-                    :src="fileUrl"
-                    :style="{ height: '100%' }"
+                  v-if="fileType === 'docx'"
+                  :src="fileUrl"
+                  :style="{ height: '100%' }"
                 />
             </div>
         </el-dialog>
@@ -1439,16 +1439,15 @@
     // #endregion
 </script>
 
-<style lang="scss">
-    .file-dialog {
+<style scoped lang="scss">
+    .app-container :deep(.file-dialog) {
         height: 90%;
         width: 85%;
         .el-dialog__body {
             height: calc(100% - 42px) !important;
         }
     }
-</style>
-<style scoped lang="scss">
+
     .el-zoom-in-right-enter-active,
     .el-zoom-in-right-leave-active {
         opacity: 1;

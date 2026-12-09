@@ -23,21 +23,21 @@
 -->
 
 <template>
-  <div class="container" id="top">
+  <div id="top" class="container">
     <p class="title">{{ notice.noticeTitle }}</p>
     <p class="time">
       时间：{{ notice.createTime }}<span class="separator">丨</span>作者：{{
         notice.createBy || "-"
       }}
     </p>
-    <div class="content" id="notice-content">
+    <div id="notice-content" class="content">
       <div class="content-line">
         <template
           v-if="notice.noticeContent != null && notice.noticeContent !== ''"
         >
           <div v-html="notice.noticeContent"></div>
         </template>
-        <div class="empty" v-else>
+        <div v-else class="empty">
           <img
             src="@/assets/system/images/noData/noData.png"
             alt="暂无公告内容"

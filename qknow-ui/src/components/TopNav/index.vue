@@ -24,23 +24,22 @@
 
 <template>
     <el-menu
-        ref="menuRef"
-        :default-active="activeMenu"
-        mode="horizontal"
-        @select="handleSelect"
-        :ellipsis="false"
-        class="custom-topmenu"
+      ref="menuRef"
+      :default-active="activeMenu"
+      mode="horizontal"
+      :ellipsis="false"
+      @select="handleSelect"
+      class="custom-topmenu"
     >
-        <template v-for="(item, index) in topMenus">
+        <template v-for="(item, index) in topMenus" :key="item.path">
             <el-menu-item
-                :style="{ '--theme': theme }"
-                :index="item.path"
-                :key="index"
-                v-if="index < visibleNumber"
+              v-if="index < visibleNumber"
+              :index="item.path"
+              :style="{ '--theme': theme }"
             >
                 <svg-icon
-                    v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
-                    :icon-class="item.meta.icon"
+                  v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
+                  :icon-class="item.meta.icon"
                 />
                 {{ item.meta.title }}
             </el-menu-item>
@@ -48,39 +47,39 @@
 
         <!-- 顶部菜单超出数量折叠 -->
         <el-sub-menu
-            :style="{ '--theme': theme }"
-            index="more"
-            class="more-top-menu"
-            v-if="topMenus.length > visibleNumber"
+          v-if="topMenus.length > visibleNumber"
+          index="more"
+          :style="{ '--theme': theme }"
+          class="more-top-menu"
         >
             <template #title>
                 <svg-icon icon-class="menu" />
                 更多菜单
             </template>
-            <template v-for="(item, index) in topMenus">
-                <el-menu-item :index="item.path" :key="index" v-if="index >= visibleNumber">
+            <template v-for="(item, index) in topMenus" :key="item.path">
+                <el-menu-item v-if="index >= visibleNumber" :index="item.path">
                     <svg-icon
-                        v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
-                        :icon-class="item.meta.icon"
+                      v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
+                      :icon-class="item.meta.icon"
                     />
                     {{ item.meta.title }}
                 </el-menu-item>
             </template>
         </el-sub-menu>
-        <div ref="measureRef" class="topmenu-measure" aria-hidden="true">
+        <div ref="measureRef" aria-hidden="true" class="topmenu-measure">
             <div
-                v-for="(item, index) in topMenus"
-                :key="`measure-${index}`"
-                class="topmenu-measure-item"
-                data-topmenu-measure-item
+              v-for="item in topMenus"
+              :key="item.path"
+              data-topmenu-measure-item
+              class="topmenu-measure-item"
             >
                 <svg-icon
-                    v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
-                    :icon-class="item.meta.icon"
+                  v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
+                  :icon-class="item.meta.icon"
                 />
                 <span>{{ item.meta.title }}</span>
             </div>
-            <div class="topmenu-measure-item topmenu-measure-more" data-topmenu-measure-more>
+            <div data-topmenu-measure-more class="topmenu-measure-item topmenu-measure-more">
                 <svg-icon icon-class="menu" />
                 <span>更多菜单</span>
                 <span class="topmenu-measure-arrow"></span>
@@ -413,6 +412,7 @@
     });
 </script>
 
+<!-- 菜单的下拉项可传送到 body，沿用现有 Element Plus 全局选择器。 -->
 <style lang="scss">
     .el-menu--horizontal.el-menu {
         padding-top: 10px;

@@ -28,8 +28,8 @@
     :model="form"
     :rules="rules"
     label-width="170px"
-    class="storage-connection-step"
     @submit.prevent
+    class="storage-connection-step"
   >
     <div class="h2-titles">数据连接类型</div>
 
@@ -39,15 +39,15 @@
           v-for="item in storageTypes"
           :key="item.value"
           type="button"
-          class="storage-type-card"
-          :class="{ active: selectedType === item.value }"
           :aria-pressed="selectedType === item.value"
           @click="selectType(item.value)"
+          class="storage-type-card"
+          :class="{ active: selectedType === item.value }"
         >
           <span
             v-if="selectedType === item.value"
-            class="storage-type-card__selected"
             aria-hidden="true"
+            class="storage-type-card__selected"
           />
           <img
             :src="item.icon"

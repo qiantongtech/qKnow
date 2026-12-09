@@ -23,22 +23,22 @@
 -->
 
 <template>
-  <div class="app-container" ref="app-container">
-    <div class="pagecont-top" v-show="showSearch">
+  <div ref="app-container" class="app-container">
+    <div v-show="showSearch" class="pagecont-top">
       <el-form
-        class="btn-style"
         :model="queryParams"
         ref="queryRef"
         :inline="true"
         label-width="68px"
+        class="btn-style"
       >
         <el-form-item label="公告标题" prop="noticeTitle">
           <el-input
             v-model="queryParams.noticeTitle"
             placeholder="请输入公告标题"
             clearable
-            class="el-form-input-width"
             @keyup.enter="handleQuery"
+            class="el-form-input-width"
           />
         </el-form-item>
         <el-form-item label="操作人员" prop="createBy">
@@ -46,8 +46,8 @@
             v-model="queryParams.createBy"
             placeholder="请输入操作人员"
             clearable
-            class="el-form-input-width"
             @keyup.enter="handleQuery"
+            class="el-form-input-width"
           />
         </el-form-item>
         <el-form-item label="公告类型" prop="noticeType">
@@ -87,12 +87,11 @@
             <el-button
               type="primary"
               plain
-              @click="handleAdd"
               v-hasPermi="['system:notice:add']"
+              @click="handleAdd"
             >
               <i class="iconfont-mini icon-xinzeng"></i>
-              新增</el-button
-            >
+              新增</el-button>
           </el-col>
           <!-- <el-col :span="1.5">
             <el-button
@@ -111,12 +110,11 @@
               type="danger"
               plain
               :disabled="multiple"
-              @click="handleDelete"
               v-hasPermi="['system:notice:remove']"
               icon="Delete"
+              @click="handleDelete"
             >
-              删除</el-button
-            >
+              删除</el-button>
           </el-col>
         </el-row>
         <right-toolbar
@@ -131,8 +129,8 @@
         ref="logininforRef"
         v-loading="loading"
         :data="noticeList"
-        @selection-change="handleSelectionChange"
         :default-sort="defaultSort"
+        @selection-change="handleSelectionChange"
         @sort-change="handleSortChange"
       >
         <el-table-column type="selection" width="55" align="center" />
@@ -195,30 +193,27 @@
             <el-button
               link
               type="primary"
-              @click="handleUpdate(scope.row)"
               v-hasPermi="['system:notice:edit']"
+              @click="handleUpdate(scope.row)"
             >
               <i class="iconfont-mini icon-a-xiugaixianxing"></i>
-              修改</el-button
-            >
+              修改</el-button>
             <el-button
               link
               type="danger"
-              @click="handleDelete(scope.row)"
               v-hasPermi="['system:notice:remove']"
               icon="Delete"
+              @click="handleDelete(scope.row)"
             >
-              删除</el-button
-            >
+              删除</el-button>
             <el-button
               link
               type="primary"
-              @click="handleView(scope.row)"
               v-hasPermi="['system:notice:query']"
               icon="view"
+              @click="handleView(scope.row)"
             >
-              详情</el-button
-            >
+              详情</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -241,7 +236,12 @@
       draggable
       destroy-on-close
     >
-      <el-form ref="noticeRef" :model="form" :rules="rules" label-width="80px">
+      <el-form
+        ref="noticeRef"
+        :model="form"
+        :rules="rules"
+        label-width="80px"
+      >
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="公告标题" prop="noticeTitle">
@@ -270,8 +270,7 @@
                   v-for="dict in sys_notice_status"
                   :key="dict.value"
                   :value="dict.value"
-                  >{{ dict.label }}</el-radio
-                >
+                >{{ dict.label }}</el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>

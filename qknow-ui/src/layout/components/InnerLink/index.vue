@@ -25,10 +25,10 @@
 <template>
     <div :style="'height:' + height">
         <iframe
-            :id="iframeId"
-            style="width: 100%; height: 100%"
-            :src="src"
-            frameborder="no"
+          :id="iframeId"
+          :src="src"
+          frameborder="no"
+          style="width: 100%; height: 100%"
         ></iframe>
     </div>
 </template>

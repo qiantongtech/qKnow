@@ -24,29 +24,29 @@
 
 <template>
     <el-dialog
-        title="知识文件"
-        v-model="visible"
-        width="1200px"
-        :append-to="$refs['app-container']"
-        draggable
-        destroy-on-close
-        @close="handleClose"
+      title="知识文件"
+      v-model="visible"
+      width="1200px"
+      :append-to="$refs['app-container']"
+      draggable
+      destroy-on-close
+      @close="handleClose"
     >
         <el-form
-            class="btn-style"
-            :model="queryParams"
-            ref="queryRef"
-            :inline="true"
-            v-show="showSearch"
-            label-width="68px"
+          v-show="showSearch"
+          :model="queryParams"
+          ref="queryRef"
+          :inline="true"
+          label-width="68px"
+          class="btn-style"
         >
             <el-form-item label="文件名称" prop="name">
                 <el-input
-                    style="width: 240px"
-                    v-model="queryParams.name"
-                    placeholder="请输入文件名称"
-                    clearable
-                    @keyup.enter="handleQuery"
+                  v-model="queryParams.name"
+                  placeholder="请输入文件名称"
+                  clearable
+                  @keyup.enter="handleQuery"
+                  style="width: 240px"
                 />
             </el-form-item>
             <!--            <el-form-item label="创建时间" prop="createTime">-->
@@ -60,10 +60,10 @@
             <!--            </el-form-item>-->
             <el-form-item>
                 <el-button
-                    plain
-                    type="primary"
-                    @click="handleQuery"
-                    @mousedown="(e) => e.preventDefault()"
+                  plain
+                  type="primary"
+                  @click="handleQuery"
+                  @mousedown="(e) => e.preventDefault()"
                 >
                     <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                 </el-button>
@@ -74,15 +74,15 @@
         </el-form>
 
         <el-table
-            ref="multipletableRef"
-            stripe
-            height="420px"
-            v-loading="loading"
-            :data="dataList"
-            reserve-selection
-            row-key="id"
-            @selection-change="handleSelectionChange"
-            @row-click="handleRowClick"
+          ref="multipletableRef"
+          stripe
+          height="420px"
+          v-loading="loading"
+          :data="dataList"
+          reserve-selection
+          row-key="id"
+          @selection-change="handleSelectionChange"
+          @row-click="handleRowClick"
         >
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column label="知识分类名称" align="center" prop="categoryName">
@@ -90,7 +90,12 @@
                     {{ scope.row.categoryName || '-' }}
                 </template>
             </el-table-column>
-            <el-table-column label="文件名称" align="center" width="300" prop="name">
+            <el-table-column
+              label="文件名称"
+              align="center"
+              width="300"
+              prop="name"
+            >
                 <template #default="scope">
                     {{ scope.row.name || '-' }}
                 </template>
@@ -100,12 +105,22 @@
                     {{ scope.row.description || '-' }}
                 </template>
             </el-table-column>
-            <el-table-column label="创建人" align="center" prop="createBy" width="120">
+            <el-table-column
+              label="创建人"
+              align="center"
+              prop="createBy"
+              width="120"
+            >
                 <template #default="scope">
                     {{ scope.row.createBy || '-' }}
                 </template>
             </el-table-column>
-            <el-table-column label="创建时间" align="center" prop="createTime" width="120">
+            <el-table-column
+              label="创建时间"
+              align="center"
+              prop="createTime"
+              width="120"
+            >
                 <template #default="scope">
                     <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
                 </template>
@@ -118,11 +133,11 @@
         </el-table>
 
         <pagination
-            v-show="total > 0"
-            :total="total"
-            v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize"
-            @pagination="getList"
+          v-show="total > 0"
+          :total="total"
+          v-model:page="queryParams.pageNum"
+          v-model:limit="queryParams.pageSize"
+          @pagination="getList"
         />
         <template #footer>
             <div class="dialog-footer">

@@ -25,13 +25,13 @@
 <template>
   <div ref="messageContainer" class="message-container">
     <el-empty
+      v-if="list.length <= 0"
       description="在下方输入问题，看看 Bot 会如何回答"
       style="height: 100%"
-      v-if="list.length <= 0"
     />
-    <div class="chat-list" v-for="(item, index) in list" :key="index">
+    <div v-for="(item, index) in list" :key="index" class="chat-list">
       <!-- 靠左 message：system、assistant 类型 -->
-      <div class="left-message message-item" v-if="item.type === 1">
+      <div v-if="item.type === 1" class="left-message message-item">
         <div class="avatar">
           <el-avatar
             :src="roleAvatar"
@@ -49,38 +49,38 @@
           >
             <details
               v-if="item.reasoningContent"
-              class="thinking-details"
               :open="item.thinkingExpanded !== false"
               @toggle="handleThinkingToggle(item, $event)"
+              class="thinking-details"
             >
               <summary>
                 查看思考过程
                 <span v-if="item.duration" class="thinking-duration">用时 {{ formatDuration(item.duration) }}</span>
               </summary>
               <div
-                class="thinking-content"
                 :ref="(el) => (thinkingContentRefs[index] = el)"
+                class="thinking-content"
               >
                 {{ item.reasoningContent }}
               </div>
             </details>
             <div v-if="isErrorMessage(item)" class="error-label">
-              <el-icon color="#f56c6c"><WarningFilled /></el-icon>
+              <el-icon color="#f56c6c"><warning-filled /></el-icon>
               <span>执行出错</span>
             </div>
-            <MarkdownView
-              class="left-text"
+            <markdown-view
               ref="markdownViewRef"
               :messageId="item.id"
               :documentNameList="item.documentNameList"
               :content="item.content"
               :documentIdList="item.documentIdList"
+              class="left-text"
             />
           </div>
         </div>
       </div>
       <!-- 靠右 message：user 类型 -->
-      <div class="right-message message-item" v-if="item.type === 0">
+      <div v-if="item.type === 0" class="right-message message-item">
         <div class="avatar">
           <el-avatar :src="userAvatar" :size="46" />
         </div>
@@ -110,6 +110,7 @@
   <!--    <el-button icon="ArrowDownBold" circle />-->
   <!--  </div>-->
 </template>
+
 <script setup>
 import MarkdownView from "@/components/MarkdownView/index.vue";
 import { ChatMessageApi } from "@/api/app/chat/message";

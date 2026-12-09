@@ -42,20 +42,20 @@
                     }}</span>
                 </div>
                 <el-button
-                    v-if="!caseItem.isElse"
-                    link
-                    type="danger"
-                    @click="$emit('removeCase', caseItem.id)"
+                  v-if="!caseItem.isElse"
+                  link
+                  type="danger"
+                  @click="$emit('removeCase', caseItem.id)"
                 >
                     删除
                 </el-button>
             </div>
 
             <el-input
-                v-if="!caseItem.isElse"
-                :model-value="caseItem.expression"
-                placeholder="例如：变量 > 10"
-                @update:model-value="$emit('updateCase', { id: caseItem.id, expression: $event })"
+              v-if="!caseItem.isElse"
+              :model-value="caseItem.expression"
+              placeholder="例如：变量 > 10"
+              @update:model-value="$emit('updateCase', { id: caseItem.id, expression: $event })"
             />
             <div v-else class="condition-case-placeholder">未命中以上条件时，进入该兜底分支。</div>
         </div>

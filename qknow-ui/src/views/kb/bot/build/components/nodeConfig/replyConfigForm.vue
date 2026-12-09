@@ -34,20 +34,20 @@
             </div>
 
             <el-table
-                :data="outputs"
-                row-key="id"
-                class="reply-output-table"
-                table-layout="fixed"
-                stripe
-                empty-text="暂无输出变量"
+              :data="outputs"
+              row-key="id"
+              table-layout="fixed"
+              stripe
+              empty-text="暂无输出变量"
+              class="reply-output-table"
             >
                 <el-table-column label="变量名" min-width="100" align="center">
                     <template #default="{ row }">
                         <el-input
-                            :model-value="row.name"
-                            class="reply-output-field"
-                            placeholder="变量名"
-                            @update:model-value="updateOutput(row.id, { name: $event })"
+                          :model-value="row.name"
+                          placeholder="变量名"
+                          @update:model-value="updateOutput(row.id, { name: $event })"
+                          class="reply-output-field"
                         />
                     </template>
                 </el-table-column>
@@ -55,26 +55,26 @@
                 <el-table-column label="变量值" min-width="160" align="center">
                     <template #default="{ row }">
                         <el-select
-                            :model-value="getBindingKey(row)"
-                            class="reply-output-select"
-                            popper-class="dydome-square-popper"
-                            filterable
-                            clearable
-                            placeholder="变量值"
-                            @update:model-value="handleBindingChange(row.id, $event)"
+                          :model-value="getBindingKey(row)"
+                          popper-class="dydome-square-popper"
+                          filterable
+                          clearable
+                          placeholder="变量值"
+                          @update:model-value="handleBindingChange(row.id, $event)"
+                          class="reply-output-select"
                         >
                             <template #label="{ value }">
                                 <el-tag
-                                    v-if="getContextOptionByBindingKey(value)"
-                                    disable-transitions
-                                    effect="light"
-                                    size="small"
-                                    class="reply-output-select-tag"
-                                    :title="
+                                  v-if="getContextOptionByBindingKey(value)"
+                                  disable-transitions
+                                  effect="light"
+                                  size="small"
+                                  :title="
                                         getContextOptionTagLabel(
                                             getContextOptionByBindingKey(value)
                                         )
                                     "
+                                  class="reply-output-select-tag"
                                 >
                                     {{
                                         getContextOptionTagLabel(
@@ -84,23 +84,23 @@
                                 </el-tag>
                             </template>
                             <el-option-group
-                                v-for="group in contextGroups"
-                                :key="group.nodeId"
-                                :label="group.nodeLabel || '上游节点'"
+                              v-for="group in contextGroups"
+                              :key="group.nodeId"
+                              :label="group.nodeLabel || '上游节点'"
                             >
                                 <el-option
-                                    v-for="option in group.variables"
-                                    :key="getBindingKey(option)"
-                                    :label="getContextOptionDisplay(option)"
-                                    :value="getBindingKey(option)"
+                                  v-for="option in group.variables"
+                                  :key="getBindingKey(option)"
+                                  :label="getContextOptionDisplay(option)"
+                                  :value="getBindingKey(option)"
                                 >
                                     <div class="reply-output-option">
                                         <el-tag
-                                            disable-transitions
-                                            effect="light"
-                                            size="small"
-                                            class="reply-output-option-tag"
-                                            :title="getContextOptionTagLabel(option)"
+                                          disable-transitions
+                                          effect="light"
+                                          size="small"
+                                          :title="getContextOptionTagLabel(option)"
+                                          class="reply-output-option-tag"
                                         >
                                             {{ getContextOptionTagLabel(option) }}
                                         </el-tag>

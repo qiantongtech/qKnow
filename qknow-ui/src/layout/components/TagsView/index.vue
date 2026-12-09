@@ -24,23 +24,23 @@
 
 <template>
     <div id="tags-view-container" class="tags-view-container">
-        <scroll-pane ref="scrollPaneRef" class="tags-view-wrapper" @scroll="handleScroll">
+        <scroll-pane ref="scrollPaneRef" @scroll="handleScroll" class="tags-view-wrapper">
             <router-link
-                v-for="tag in visitedViews"
-                :key="tag.path"
-                :data-path="tag.path"
-                :class="isActive(tag) ? 'active' : ''"
-                :to="{ path: tag.path, query: tag.query, fullPath: tag.fullPath }"
-                class="tags-view-item"
-                :style="activeStyle(tag)"
-                @click.middle="!isAffix(tag) ? closeSelectedTag(tag) : ''"
-                @contextmenu.prevent="openMenu(tag, $event)"
+              v-for="tag in visitedViews"
+              :key="tag.path"
+              :data-path="tag.path"
+              :to="{ path: tag.path, query: tag.query, fullPath: tag.fullPath }"
+              @click.middle="!isAffix(tag) ? closeSelectedTag(tag) : ''"
+              @contextmenu.prevent="openMenu(tag, $event)"
+              :class="isActive(tag) ? 'active' : ''"
+              class="tags-view-item"
+              :style="activeStyle(tag)"
             >
                 {{ tag.title }}
                 <span v-if="!isAffix(tag)" @click.prevent.stop="closeSelectedTag(tag)">
                     <close
-                        class="el-icon-close"
-                        style="width: 1em; height: 1em; vertical-align: middle"
+                      class="el-icon-close"
+                      style="width: 1em; height: 1em; vertical-align: middle"
                     />
                 </span>
             </router-link>

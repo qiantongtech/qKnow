@@ -54,13 +54,13 @@
     <div class="page-content">
       <div class="content-main">
         <div v-show="activeStep === 0" class="connection-panel">
-          <StorageConnectionStep
+          <storage-connection-step
             ref="connectionStepRef"
             @change="handleConnectionChange"
           />
         </div>
 
-        <StorageFileSelectStep
+        <storage-file-select-step
           v-show="activeStep === 1"
           ref="fileStepRef"
           :connection="connectionData"
@@ -78,7 +78,7 @@
               >
             </div> -->
           </div>
-          <StorageDocumentStep
+          <storage-document-step
             ref="documentStepRef"
             :knowledge-base-id="route.params.kbId"
             :has-semi-structured="hasSemiStructured"

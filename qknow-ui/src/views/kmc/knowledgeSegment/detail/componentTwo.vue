@@ -29,21 +29,24 @@
                 <el-button type="primary" plain icon="Plus">新增</el-button>
             </el-col>
             <el-col :span="1.5">
-                <el-button type="info" plain icon="Sort" @click="toggleExpandAll"
-                    >展开/折叠</el-button
-                >
+                <el-button
+                  type="info"
+                  plain
+                  icon="Sort"
+                  @click="toggleExpandAll"
+                >展开/折叠</el-button>
             </el-col>
         </el-row>
         <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </div>
 
     <el-table
-        v-if="refreshTable"
-        v-loading="loading"
-        :data="detailsList"
-        row-key="id"
-        :default-expand-all="isExpandAll"
-        :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
+      v-if="refreshTable"
+      v-loading="loading"
+      :data="detailsList"
+      row-key="id"
+      :default-expand-all="isExpandAll"
+      :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
     >
         <el-table-column label="ID" align="center" prop="parentId">
             <template #default="scope">
@@ -61,7 +64,12 @@
                 {{ scope.row.createBy || '-' }}
             </template>
         </el-table-column>
-        <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+        <el-table-column
+          label="创建时间"
+          align="center"
+          prop="createTime"
+          width="180"
+        >
             <template #default="scope">
                 <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
             </template>

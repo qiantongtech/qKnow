@@ -23,10 +23,10 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
+    <div ref="app-container" class="app-container">
         <div class="pagecont-top">
             <h4 class="form-header h4">基本信息</h4>
-            <el-form class="btn-style" :model="form" label-width="80px">
+            <el-form :model="form" label-width="80px" class="btn-style">
                 <el-row>
                     <el-col :span="8" :offset="2">
                         <el-form-item label="用户昵称" prop="nickName">
@@ -45,29 +45,39 @@
         <div class="pagecont-bottom">
             <h4 class="form-header h4">角色信息</h4>
             <el-table
-                stripe
-                height="500px"
-                v-loading="loading"
-                :row-key="getRowKey"
-                @row-click="clickRow"
-                ref="roleRef"
-                @selection-change="handleSelectionChange"
-                :data="roles.slice((pageNum - 1) * pageSize, pageNum * pageSize)"
+              stripe
+              height="500px"
+              v-loading="loading"
+              :row-key="getRowKey"
+              ref="roleRef"
+              :data="roles.slice((pageNum - 1) * pageSize, pageNum * pageSize)"
+              @row-click="clickRow"
+              @selection-change="handleSelectionChange"
             >
-                <el-table-column label="序号" width="55" type="index" align="center">
+                <el-table-column
+                  label="序号"
+                  width="55"
+                  type="index"
+                  align="center"
+                >
                     <template #default="scope">
                         <span>{{ (pageNum - 1) * pageSize + scope.$index + 1 }}</span>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    type="selection"
-                    :reserve-selection="true"
-                    width="55"
+                  type="selection"
+                  :reserve-selection="true"
+                  width="55"
                 ></el-table-column>
                 <el-table-column label="角色编号" align="center" prop="roleId" />
                 <el-table-column label="角色名称" align="center" prop="roleName" />
                 <el-table-column label="权限字符" align="center" prop="roleKey" />
-                <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+                <el-table-column
+                  label="创建时间"
+                  align="center"
+                  prop="createTime"
+                  width="180"
+                >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.createTime) }}</span>
                     </template>
@@ -75,10 +85,10 @@
             </el-table>
 
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="pageNum"
-                v-model:limit="pageSize"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="pageNum"
+              v-model:limit="pageSize"
             />
 
             <el-form label-width="100px">

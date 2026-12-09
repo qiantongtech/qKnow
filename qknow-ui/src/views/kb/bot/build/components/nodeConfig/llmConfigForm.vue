@@ -29,22 +29,22 @@
             </div>
             <div class="llm-model-config-anchor">
                 <el-select
-                    :model-value="getSelectedModelBindingValue()"
-                    class="llm-model-simple-select"
-                    popper-class="dydome-square-popper"
-                    placeholder="请选择模型"
-                    @update:model-value="handleModelChange"
+                  :model-value="getSelectedModelBindingValue()"
+                  popper-class="dydome-square-popper"
+                  placeholder="请选择模型"
+                  @update:model-value="handleModelChange"
+                  class="llm-model-simple-select"
                 >
                     <el-option-group
-                        v-for="group in modelOptions"
-                        :key="group.label"
-                        :label="group.label"
+                      v-for="group in modelOptions"
+                      :key="group.label"
+                      :label="group.label"
                     >
                         <el-option
-                            v-for="option in group.options || []"
-                            :key="option.value"
-                            :label="option.label"
-                            :value="option.value"
+                          v-for="option in group.options || []"
+                          :key="option.value"
+                          :label="option.label"
+                          :value="option.value"
                         />
                     </el-option-group>
                 </el-select>
@@ -56,10 +56,10 @@
                     <span class="blue-bar"></span> 提示词
                 </div>
                 <el-button
-                    type="primary"
-                    plain
-                    class="llm-add-message-trigger"
-                    @click="emit('addMessage')"
+                  type="primary"
+                  plain
+                  @click="emit('addMessage')"
+                  class="llm-add-message-trigger"
                 >
                     <i class="iconfont-mini icon-xinzeng mr5"></i>新增
                 </el-button>
@@ -69,19 +69,19 @@
                     <span class="llm-prompt-editor-label">SYSTEM</span>
                     <div class="llm-message-toolbar llm-prompt-toolbar">
                         <el-popover
-                            :visible="promptVariablePopoverVisible"
-                            @update:visible="handlePromptVariablePopoverVisibleChange"
-                            placement="bottom-end"
-                            trigger="click"
-                            :teleported="true"
-                            popper-class="llm-context-picker-popper dydome-square-popper"
+                          :visible="promptVariablePopoverVisible"
+                          placement="bottom-end"
+                          trigger="click"
+                          :teleported="true"
+                          popper-class="llm-context-picker-popper dydome-square-popper"
+                          @update:visible="handlePromptVariablePopoverVisibleChange"
                         >
                             <template #reference>
                                 <button
-                                    type="button"
-                                    class="llm-message-toolbar-chip llm-message-toolbar-chip-button llm-variable-popover-trigger"
-                                    @mousedown.prevent
-                                    @click.stop
+                                  type="button"
+                                  @mousedown.prevent
+                                  @click.stop
+                                  class="llm-message-toolbar-chip llm-message-toolbar-chip-button llm-variable-popover-trigger"
                                 >
                                     插入
                                 </button>
@@ -90,27 +90,27 @@
                             <div class="llm-context-picker">
                                 <template v-if="getContextVariableGroups().length">
                                     <div
-                                        v-for="group in getContextVariableGroups()"
-                                        :key="`prompt-${group.nodeId}`"
-                                        class="llm-context-group"
+                                      v-for="group in getContextVariableGroups()"
+                                      :key="`prompt-${group.nodeId}`"
+                                      class="llm-context-group"
                                     >
                                         <div class="llm-context-group-title">
                                             {{ group.nodeLabel || '上游节点' }}
                                         </div>
                                         <button
-                                            v-for="option in group.variables"
-                                            :key="`prompt-${option.sourceNodeId}-${option.variableKey}`"
-                                            type="button"
-                                            class="llm-context-option"
-                                            @mousedown.prevent
-                                            @click="insertVariableIntoPrompt(option)"
+                                          v-for="option in group.variables"
+                                          :key="`prompt-${option.sourceNodeId}-${option.variableKey}`"
+                                          type="button"
+                                          @mousedown.prevent
+                                          @click="insertVariableIntoPrompt(option)"
+                                          class="llm-context-option"
                                         >
                                             <el-tag
-                                                disable-transitions
-                                                effect="light"
-                                                size="small"
-                                                class="llm-context-option-tag"
-                                                :title="getContextVariableOptionLabel(option)"
+                                              disable-transitions
+                                              effect="light"
+                                              size="small"
+                                              :title="getContextVariableOptionLabel(option)"
+                                              class="llm-context-option-tag"
                                             >
                                                 {{ getContextVariableOptionLabel(option) }}
                                             </el-tag>
@@ -124,73 +124,73 @@
                         </el-popover>
                     </div>
                     <div
-                        ref="promptInputRef"
-                        contenteditable="true"
-                        spellcheck="false"
-                        class="llm-message-editor is-prompt"
-                        :class="{
+                      ref="promptInputRef"
+                      contenteditable="true"
+                      spellcheck="false"
+                      data-placeholder="请输入提示词"
+                      @focus="handleEditorFocus({ type: 'prompt' })"
+                      @blur="handleEditorBlur({ type: 'prompt' })"
+                      @compositionstart="handleEditorCompositionStart({ type: 'prompt' })"
+                      @compositionend="handleEditorCompositionEnd({ type: 'prompt' })"
+                      @click="handleEditorSelectionChange({ type: 'prompt' })"
+                      @keyup="handleEditorSelectionChange({ type: 'prompt' })"
+                      @mouseup="handleEditorSelectionChange({ type: 'prompt' })"
+                      @beforeinput="handleEditorBeforeInput({ type: 'prompt' }, $event)"
+                      @input="handleEditorInput({ type: 'prompt' }, $event)"
+                      @keydown="handleEditorKeydown({ type: 'prompt' }, $event)"
+                      @paste="handleEditorPaste({ type: 'prompt' }, $event)"
+                      class="llm-message-editor is-prompt"
+                      :class="{
                             'is-empty': !node.data.prompt && !isEditorComposing({ type: 'prompt' })
                         }"
-                        data-placeholder="请输入提示词"
-                        @focus="handleEditorFocus({ type: 'prompt' })"
-                        @blur="handleEditorBlur({ type: 'prompt' })"
-                        @compositionstart="handleEditorCompositionStart({ type: 'prompt' })"
-                        @compositionend="handleEditorCompositionEnd({ type: 'prompt' })"
-                        @click="handleEditorSelectionChange({ type: 'prompt' })"
-                        @keyup="handleEditorSelectionChange({ type: 'prompt' })"
-                        @mouseup="handleEditorSelectionChange({ type: 'prompt' })"
-                        @beforeinput="handleEditorBeforeInput({ type: 'prompt' }, $event)"
-                        @input="handleEditorInput({ type: 'prompt' }, $event)"
-                        @keydown="handleEditorKeydown({ type: 'prompt' }, $event)"
-                        @paste="handleEditorPaste({ type: 'prompt' }, $event)"
                     ></div>
                 </div>
             </div>
 
             <div
-                v-for="message in node.data.messages || []"
-                :key="message.id"
-                class="llm-message-card is-secondary"
+              v-for="message in node.data.messages || []"
+              :key="message.id"
+              class="llm-message-card is-secondary"
             >
                 <div class="llm-message-card-header">
                     <div class="llm-message-role-row">
                         <el-select
-                            :model-value="message.role || 'user'"
-                            :class="[
+                          :model-value="message.role || 'user'"
+                          popper-class="dydome-square-popper"
+                          placeholder="USER"
+                          @update:model-value="updateMessage(message.id, { role: $event })"
+                          :class="[
                                 'llm-message-role-select',
                                 message.role === 'assistant' ? 'is-assistant' : 'is-user'
                             ]"
-                            popper-class="dydome-square-popper"
-                            placeholder="USER"
-                            @update:model-value="updateMessage(message.id, { role: $event })"
                         >
                             <el-option
-                                v-for="option in messageRoleOptions"
-                                :key="option.value"
-                                :label="option.label"
-                                :value="option.value"
+                              v-for="option in messageRoleOptions"
+                              :key="option.value"
+                              :label="option.label"
+                              :value="option.value"
                             />
                         </el-select>
                     </div>
                     <div class="llm-message-header-actions">
                         <div class="llm-message-toolbar">
                             <el-popover
-                                :visible="isMessageVariablePopoverVisible(message.id)"
-                                @update:visible="
+                              :visible="isMessageVariablePopoverVisible(message.id)"
+                              placement="bottom-end"
+                              trigger="click"
+                              :teleported="true"
+                              :width="260"
+                              popper-class="llm-context-picker-popper dydome-square-popper"
+                              @update:visible="
                                     handleMessageVariablePopoverVisibleChange(message.id, $event)
                                 "
-                                placement="bottom-end"
-                                trigger="click"
-                                :teleported="true"
-                                :width="260"
-                                popper-class="llm-context-picker-popper dydome-square-popper"
                             >
                                 <template #reference>
                                     <button
-                                        type="button"
-                                        class="llm-message-toolbar-chip llm-message-toolbar-chip-button llm-variable-popover-trigger"
-                                        @mousedown.prevent
-                                        @click.stop
+                                      type="button"
+                                      @mousedown.prevent
+                                      @click.stop
+                                      class="llm-message-toolbar-chip llm-message-toolbar-chip-button llm-variable-popover-trigger"
                                     >
                                         插入
                                     </button>
@@ -199,29 +199,29 @@
                                 <div class="llm-context-picker">
                                     <template v-if="getContextVariableGroups().length">
                                         <div
-                                            v-for="group in getContextVariableGroups()"
-                                            :key="`${message.id}-${group.nodeId}`"
-                                            class="llm-context-group"
+                                          v-for="group in getContextVariableGroups()"
+                                          :key="`${message.id}-${group.nodeId}`"
+                                          class="llm-context-group"
                                         >
                                             <div class="llm-context-group-title">
                                                 {{ group.nodeLabel || '上游节点' }}
                                             </div>
                                             <button
-                                                v-for="option in group.variables"
-                                                :key="`${message.id}-${option.sourceNodeId}-${option.variableKey}`"
-                                                type="button"
-                                                class="llm-context-option"
-                                                @mousedown.prevent
-                                                @click="
+                                              v-for="option in group.variables"
+                                              :key="`${message.id}-${option.sourceNodeId}-${option.variableKey}`"
+                                              type="button"
+                                              @mousedown.prevent
+                                              @click="
                                                     insertVariableIntoMessage(message.id, option)
                                                 "
+                                              class="llm-context-option"
                                             >
                                                 <el-tag
-                                                    disable-transitions
-                                                    effect="light"
-                                                    size="small"
-                                                    class="llm-context-option-tag"
-                                                    :title="getContextVariableOptionLabel(option)"
+                                                  disable-transitions
+                                                  effect="light"
+                                                  size="small"
+                                                  :title="getContextVariableOptionLabel(option)"
+                                                  class="llm-context-option-tag"
                                                 >
                                                     {{ getContextVariableOptionLabel(option) }}
                                                 </el-tag>
@@ -235,9 +235,9 @@
                             </el-popover>
                         </div>
                         <button
-                            type="button"
-                            class="llm-message-remove"
-                            @click="emit('removeMessage', message.id)"
+                          type="button"
+                          @click="emit('removeMessage', message.id)"
+                          class="llm-message-remove"
                         >
                             {{ removeMessageLabel }}
                         </button>
@@ -245,33 +245,33 @@
                 </div>
                 <div class="llm-message-editor-shell">
                     <div
-                        :ref="(el) => setMessageInputRef(message.id, el)"
-                        contenteditable="true"
-                        spellcheck="false"
-                        class="llm-message-editor is-message"
-                        :class="{
+                      :ref="(el) => setMessageInputRef(message.id, el)"
+                      contenteditable="true"
+                      spellcheck="false"
+                      :data-placeholder="getMessagePlaceholder(message.role)"
+                      @focus="handleEditorFocus({ type: 'message', id: message.id })"
+                      @blur="handleEditorBlur({ type: 'message', id: message.id })"
+                      @compositionstart="
+                            handleEditorCompositionStart({ type: 'message', id: message.id })
+                        "
+                      @compositionend="
+                            handleEditorCompositionEnd({ type: 'message', id: message.id })
+                        "
+                      @click="handleEditorSelectionChange({ type: 'message', id: message.id })"
+                      @keyup="handleEditorSelectionChange({ type: 'message', id: message.id })"
+                      @mouseup="handleEditorSelectionChange({ type: 'message', id: message.id })"
+                      @beforeinput="
+                            handleEditorBeforeInput({ type: 'message', id: message.id }, $event)
+                        "
+                      @input="handleEditorInput({ type: 'message', id: message.id }, $event)"
+                      @keydown="handleEditorKeydown({ type: 'message', id: message.id }, $event)"
+                      @paste="handleEditorPaste({ type: 'message', id: message.id }, $event)"
+                      class="llm-message-editor is-message"
+                      :class="{
                             'is-empty':
                                 !message.content &&
                                 !isEditorComposing({ type: 'message', id: message.id })
                         }"
-                        :data-placeholder="getMessagePlaceholder(message.role)"
-                        @focus="handleEditorFocus({ type: 'message', id: message.id })"
-                        @blur="handleEditorBlur({ type: 'message', id: message.id })"
-                        @compositionstart="
-                            handleEditorCompositionStart({ type: 'message', id: message.id })
-                        "
-                        @compositionend="
-                            handleEditorCompositionEnd({ type: 'message', id: message.id })
-                        "
-                        @click="handleEditorSelectionChange({ type: 'message', id: message.id })"
-                        @keyup="handleEditorSelectionChange({ type: 'message', id: message.id })"
-                        @mouseup="handleEditorSelectionChange({ type: 'message', id: message.id })"
-                        @beforeinput="
-                            handleEditorBeforeInput({ type: 'message', id: message.id }, $event)
-                        "
-                        @input="handleEditorInput({ type: 'message', id: message.id }, $event)"
-                        @keydown="handleEditorKeydown({ type: 'message', id: message.id }, $event)"
-                        @paste="handleEditorPaste({ type: 'message', id: message.id }, $event)"
                     ></div>
                 </div>
             </div>

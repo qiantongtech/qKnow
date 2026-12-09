@@ -27,13 +27,13 @@
         <!--    <svg-icon :icon-class="isFullscreen ? 'exit-fullscreen-new' : 'fullscreen_new_icon'" @click="toggle" :style="{width:'20px',height:'20px',paddingTop:'2px'}"/>-->
 
         <i
-            :class="
+          @click="toggle"
+          :class="
                 isFullscreen
                     ? 'iconfont icon-fullscreen-exit-line'
                     : 'iconfont icon-a-quanpingxianxing'
             "
-            style="font-size: 20px"
-            @click="toggle"
+          style="font-size: 20px"
         ></i>
     </div>
 </template>

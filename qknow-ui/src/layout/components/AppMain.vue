@@ -29,7 +29,7 @@
             <transition name="fade-transform" mode="out-in">
                 <div class="app-main-inner">
                     <keep-alive :include="tagsViewStore.cachedViews">
-                        <component v-if="!route.meta.link" :is="Component" :key="route.path" />
+                        <component v-if="!route.meta.link" :key="route.path" :is="Component" />
                     </keep-alive>
                 </div>
             </transition>
@@ -75,6 +75,7 @@
     }
 </style>
 
+<!-- 弹窗打开时的布局补偿和滚动条样式作用于全站。 -->
 <style lang="scss">
     // fix css style bug in open el-dialog
     .el-popup-parent--hidden {

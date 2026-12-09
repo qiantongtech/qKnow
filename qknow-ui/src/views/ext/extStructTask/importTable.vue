@@ -25,23 +25,23 @@
 <template>
     <!-- 导入表 -->
     <el-dialog
-        title="导入表"
-        v-model="visible"
-        width="1000px"
-        top="5vh"
-        :append-to="$refs['app-container']"
-        draggable
-        destroy-on-close
-        @close="handleClose"
+      title="导入表"
+      v-model="visible"
+      width="1000px"
+      top="5vh"
+      :append-to="$refs['app-container']"
+      draggable
+      destroy-on-close
+      @close="handleClose"
     >
         <el-form :model="queryParams" ref="queryRef" :inline="true">
             <el-form-item label="表名称" prop="tableName">
                 <el-input
-                    v-model="queryParams.tableName"
-                    placeholder="请输入表名称"
-                    clearable
-                    class="el-form-input-width"
-                    @keyup.enter="handleQuery"
+                  v-model="queryParams.tableName"
+                  placeholder="请输入表名称"
+                  clearable
+                  @keyup.enter="handleQuery"
+                  class="el-form-input-width"
                 />
             </el-form-item>
             <el-form-item>
@@ -56,33 +56,33 @@
             </el-form-item>
         </el-form>
         <el-table
-            @row-click="clickRow"
-            v-loading="loading"
-            ref="table"
-            :data="dbTableList"
-            @selection-change="handleSelectionChange"
-            height="480px"
+          v-loading="loading"
+          ref="table"
+          :data="dbTableList"
+          height="480px"
+          @row-click="clickRow"
+          @selection-change="handleSelectionChange"
         >
             <el-table-column type="selection" width="55"></el-table-column>
             <el-table-column
-                prop="tableName"
-                label="表名称"
-                :show-overflow-tooltip="true"
+              prop="tableName"
+              label="表名称"
+              :show-overflow-tooltip="true"
             ></el-table-column>
             <el-table-column
-                prop="tableComment"
-                label="表描述"
-                :show-overflow-tooltip="true"
+              prop="tableComment"
+              label="表描述"
+              :show-overflow-tooltip="true"
             ></el-table-column>
             <!--            <el-table-column prop="createTime" label="创建时间"></el-table-column>-->
             <!--            <el-table-column prop="updateTime" label="更新时间"></el-table-column>-->
         </el-table>
         <pagination
-            v-show="total > 0"
-            :total="total"
-            v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize"
-            @pagination="changePage"
+          v-show="total > 0"
+          :total="total"
+          v-model:page="queryParams.pageNum"
+          v-model:limit="queryParams.pageSize"
+          @pagination="changePage"
         />
         <template #footer>
             <div class="dialog-footer">

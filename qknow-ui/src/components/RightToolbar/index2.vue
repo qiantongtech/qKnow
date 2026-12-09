@@ -26,17 +26,17 @@
     <div class="top-right-btn" :style="style">
         <el-row>
             <el-tooltip
-                class="item"
-                effect="dark"
-                :content="showSearch ? '隐藏搜索' : '显示搜索'"
-                placement="top"
-                v-if="search"
+              v-if="search"
+              effect="dark"
+              :content="showSearch ? '隐藏搜索' : '显示搜索'"
+              placement="top"
+              class="item"
             >
                 <!-- <el-button class="zhankaishouqi" type="primary" :icon="showSearch ? 'ArrowDownBold' : 'ArrowUpBold'" @click="toggleSearch()">{{showSearch ? '收起' : '展开'}}</el-button> -->
-                <el-button class="zhankaishouqi" type="primary" @click="toggleSearch()">
+                <el-button type="primary" @click="toggleSearch()" class="zhankaishouqi">
                     <span>{{ showSearch ? '收起' : '展开' }}</span>
-                    <el-icon v-if="showSearch" style="margin-left: 5px"><ArrowUpBold /></el-icon>
-                    <el-icon v-else style="margin-left: 5px"><ArrowDownBold /></el-icon>
+                    <el-icon v-if="showSearch" style="margin-left: 5px"><arrow-up-bold /></el-icon>
+                    <el-icon v-else style="margin-left: 5px"><arrow-down-bold /></el-icon>
                 </el-button>
             </el-tooltip>
         </el-row>

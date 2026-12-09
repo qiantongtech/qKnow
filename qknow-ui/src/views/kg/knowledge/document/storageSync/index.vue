@@ -27,10 +27,10 @@
     <div class="page-content">
       <div class="content-main">
         <div v-show="activeStep === 0" class="connection-panel">
-          <StorageConnectionStep ref="connectionStepRef" @change="handleConnectionChange" />
+          <storage-connection-step ref="connectionStepRef" @change="handleConnectionChange" />
         </div>
 
-        <StorageFileSelectStep
+        <storage-file-select-step
           v-show="activeStep === 1"
           ref="fileStepRef"
           :connection="connectionData"
@@ -44,7 +44,7 @@
 
         <div v-show="activeStep === 2" class="document-panel">
           <div class="section-title">文件信息</div>
-          <KgStorageDocumentStep ref="documentStepRef" />
+          <kg-storage-document-step ref="documentStepRef" />
         </div>
       </div>
 

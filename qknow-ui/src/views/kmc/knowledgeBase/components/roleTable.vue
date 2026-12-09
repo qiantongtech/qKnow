@@ -23,7 +23,7 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
+    <div ref="app-container" class="app-container">
         <div class="pagecont-bottom">
             <div class="justify-between mb15">
                 <div class="header-left">
@@ -32,74 +32,79 @@
                 </div>
                 <div class="justify-end top-right-btn">
                     <right-toolbar
-                        v-model:showSearch="showSearch"
-                        @queryTable="getList"
-                        :columns="columns"
+                      v-model:showSearch="showSearch"
+                      :columns="columns"
+                      @queryTable="getList"
                     ></right-toolbar>
                 </div>
             </div>
             <!-- 表格数据 -->
-            <el-table stripe v-loading="loading" :data="roleList" :default-sort="defaultSort">
+            <el-table
+              stripe
+              v-loading="loading"
+              :data="roleList"
+              :default-sort="defaultSort"
+            >
                 <!--        <el-table-column type="selection" width="55" align="center" />-->
                 <el-table-column
-                    label="编号"
-                    prop="roleId"
-                    align="center"
-                    sortable="custom"
-                    width="80"
-                    v-if="getColumnVisibility(1)"
+                  v-if="getColumnVisibility(1)"
+                  label="编号"
+                  prop="roleId"
+                  align="center"
+                  sortable="custom"
+                  width="80"
                 />
                 <el-table-column
-                    v-if="getColumnVisibility(2)"
-                    label="角色名称"
-                    prop="roleName"
-                    align="left"
-                    width="200"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(2)"
+                  label="角色名称"
+                  prop="roleName"
+                  align="left"
+                  width="200"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 />
                 <el-table-column
-                    v-if="getColumnVisibility(3)"
-                    label="权限字符"
-                    prop="roleKey"
-                    align="center"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(3)"
+                  label="权限字符"
+                  prop="roleKey"
+                  align="center"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 />
                 <el-table-column
-                    label="显示顺序"
-                    prop="roleSort"
-                    align="center"
-                    sortable="custom"
-                    v-if="getColumnVisibility(4)"
+                  v-if="getColumnVisibility(4)"
+                  label="显示顺序"
+                  prop="roleSort"
+                  align="center"
+                  sortable="custom"
                 />
-                <el-table-column label="状态" align="center" v-if="getColumnVisibility(5)">
+                <el-table-column v-if="getColumnVisibility(5)" label="状态" align="center">
                     <template #default="scope">
                         <el-switch
-                            :model-value="selectedRoleIds.includes(scope.row.roleId) ? '0' : '1'"
-                            @update:model-value="handleSwitchUpdate(scope.row.roleId, $event)"
-                            active-value="0"
-                            inactive-value="1"
+                          :model-value="selectedRoleIds.includes(scope.row.roleId) ? '0' : '1'"
+                          active-value="0"
+                          inactive-value="1"
+                          @update:model-value="handleSwitchUpdate(scope.row.roleId, $event)"
                         ></el-switch>
                     </template>
                 </el-table-column>
 
                 <el-table-column
-                    v-if="getColumnVisibility(6)"
-                    label="创建人"
-                    align="center"
-                    prop="createBy"
+                  v-if="getColumnVisibility(6)"
+                  label="创建人"
+                  align="center"
+                  prop="createBy"
                 >
                     <template #default="scope">
                         {{ scope.row.createBy || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    label="创建时间"
-                    align="center"
-                    prop="createTime"
-                    width="160"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
-                    v-if="getColumnVisibility(7)"
+                  v-if="getColumnVisibility(7)"
+                  label="创建时间"
+                  align="center"
+                  prop="createTime"
+                  width="160"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
                 >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
@@ -196,6 +201,7 @@
     }
     getList();
 </script>
+
 <style scoped lang="scss">
     .app-container {
         .pagecont-bottom {

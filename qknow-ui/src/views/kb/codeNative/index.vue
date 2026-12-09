@@ -23,18 +23,23 @@
 -->
 <template>
     <!-- 你的页面根容器 -->
-    <div class="monaco-ide" ref="monacoIdeRef">
+    <div ref="monacoIdeRef" class="monaco-ide">
         <div class="toolbar">
             <div class="toolbar-left">
                 <span class="toolbar-title">{{ botName }}</span>
             </div>
             <div class="toolbar-actions">
-                <el-button type="primary" class="fhbtn" plain @click="routerView">
+                <el-button
+                  type="primary"
+                  plain
+                  @click="routerView"
+                  class="fhbtn"
+                >
                     <svg-icon :iconClass="'fhs'" />
                     返回
                 </el-button>
                 <el-button type="primary" @click="openDebugRunPanel">
-                    <VideoPlay class="ds" />调试
+                    <video-play class="ds" />调试
                 </el-button>
                 <el-button type="primary" @click="saveCodeNative">
                     <img src="@/assets/icons/svg/bc.svg" alt="" class="bcimg" />保存
@@ -46,7 +51,7 @@
         <div class="ide-wrapper" style="height: 100%">
             <!-- 编辑器 -->
             <div class="editor-body" style="height: 100%">
-                <JavaMonacoEditor v-if="code" :code="code" ref="editor" />
+                <java-monaco-editor v-if="code" :code="code" ref="editor" />
                 <div v-else class="loading">加载代码中...</div>
             </div>
         </div>
@@ -95,7 +100,7 @@
                     <div class="drawer-icon debug">
                         <svg viewBox="0 0 24 24" fill="currentColor">
                             <path
-                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"
+                              d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"
                             />
                         </svg>
                     </div>
@@ -106,39 +111,39 @@
             <div class="drawer-header-actions">
                 <el-tooltip content="用户输入字段" placement="top">
                     <el-button
-                        text
-                        class="drawer-toggle-btn"
-                        :class="{
+                      text
+                      @click="toggleChatflowDebugSections"
+                      class="drawer-toggle-btn"
+                      :class="{
                             'is-active': chatflowDebugSectionsVisible,
                             'is-inactive': !chatflowDebugSectionsVisible
                         }"
-                        @click="toggleChatflowDebugSections"
                     >
-                        <el-icon><Operation /></el-icon>
+                        <el-icon><operation /></el-icon>
                     </el-button>
                 </el-tooltip>
-                <el-icon class="close-icon" @click="closeSidebarPanel">
-                    <Close />
+                <el-icon @click="closeSidebarPanel" class="close-icon">
+                    <close />
                 </el-icon>
             </div>
         </div>
 
         <div
-            class="drawer-content drawer-content--debug"
-            :class="{ 'drawer-content--chatflow': isChatflowWorkflow }"
+          class="drawer-content drawer-content--debug"
+          :class="{ 'drawer-content--chatflow': isChatflowWorkflow }"
         >
-            <WorkflowDebugRunPanel
-                v-if="!isChatflowWorkflow"
-                :fields="debugRunStartFields"
-                :workflow-data="debugRunWorkflowData"
-                :before-run="validateFlowBeforeRun"
+            <workflow-debug-run-panel
+              v-if="!isChatflowWorkflow"
+              :fields="debugRunStartFields"
+              :workflow-data="debugRunWorkflowData"
+              :before-run="validateFlowBeforeRun"
             />
-            <ChatflowDebugRunPanel
-                v-else
-                v-model:show-sections="chatflowDebugSectionsVisible"
-                :fields="debugRunStartFields"
-                :workflow-data="debugRunWorkflowData"
-                :before-run="validateFlowBeforeRun"
+            <chatflow-debug-run-panel
+              v-else
+              v-model:show-sections="chatflowDebugSectionsVisible"
+              :fields="debugRunStartFields"
+              :workflow-data="debugRunWorkflowData"
+              :before-run="validateFlowBeforeRun"
             />
         </div>
     </div>

@@ -24,37 +24,37 @@
 
 <template>
     <el-dialog
-        title="实体-单选"
-        v-model="visible"
-        width="1200px"
-        :append-to="$refs['app-container']"
-        draggable
-        destroy-on-close
-        @close="cancel"
+      title="实体-单选"
+      v-model="visible"
+      width="1200px"
+      :append-to="$refs['app-container']"
+      draggable
+      destroy-on-close
+      @close="cancel"
     >
         <el-form
-            class="btn-style"
-            :model="queryParams"
-            ref="queryRef"
-            :inline="true"
-            v-show="showSearch"
-            label-width="68px"
+          v-show="showSearch"
+          :model="queryParams"
+          ref="queryRef"
+          :inline="true"
+          label-width="68px"
+          class="btn-style"
         >
             <el-form-item label="实体名称" prop="name">
                 <el-input
-                    style="width: 240px"
-                    v-model="queryParams.name"
-                    placeholder="请输入参数名称"
-                    clearable
-                    @keyup.enter="handleQuery"
+                  v-model="queryParams.name"
+                  placeholder="请输入参数名称"
+                  clearable
+                  @keyup.enter="handleQuery"
+                  style="width: 240px"
                 />
             </el-form-item>
             <el-form-item>
                 <el-button
-                    plain
-                    type="primary"
-                    @click="handleQuery"
-                    @mousedown="(e) => e.preventDefault()"
+                  plain
+                  type="primary"
+                  @click="handleQuery"
+                  @mousedown="(e) => e.preventDefault()"
                 >
                     <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                 </el-button>
@@ -65,14 +65,14 @@
         </el-form>
 
         <el-table
-            ref="tableRef"
-            stripe
-            height="400px"
-            v-loading="loading"
-            :data="dataList"
-            highlight-current-row
-            row-key="id"
-            @current-change="handleCurrentChange"
+          ref="tableRef"
+          stripe
+          height="400px"
+          v-loading="loading"
+          :data="dataList"
+          highlight-current-row
+          row-key="id"
+          @current-change="handleCurrentChange"
         >
             <el-table-column label="名称" align="center" prop="name">
                 <template #default="scope">
@@ -84,7 +84,12 @@
                     {{ scope.row.description || '-' }}
                 </template>
             </el-table-column>
-            <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+            <el-table-column
+              label="创建时间"
+              align="center"
+              prop="createTime"
+              width="180"
+            >
                 <template #default="scope">
                     <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
                 </template>
@@ -92,11 +97,11 @@
         </el-table>
 
         <pagination
-            v-show="total > 0"
-            :total="total"
-            v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize"
-            @pagination="getList"
+          v-show="total > 0"
+          :total="total"
+          v-model:page="queryParams.pageNum"
+          v-model:limit="queryParams.pageSize"
+          @pagination="getList"
         />
 
         <template #footer>

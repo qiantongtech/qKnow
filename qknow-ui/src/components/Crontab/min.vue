@@ -48,18 +48,24 @@
             <el-radio v-model="radioValue" :value="4">
                 指定
                 <el-select
-                    clearable
-                    v-model="checkboxList"
-                    placeholder="可多选"
-                    multiple
-                    :multiple-limit="10"
+                  clearable
+                  v-model="checkboxList"
+                  placeholder="可多选"
+                  multiple
+                  :multiple-limit="10"
                 >
-                    <el-option v-for="item in 60" :key="item" :label="item - 1" :value="item - 1" />
+                    <el-option
+                      v-for="item in 60"
+                      :key="item"
+                      :label="item - 1"
+                      :value="item - 1"
+                    />
                 </el-select>
             </el-radio>
         </el-form-item>
     </el-form>
 </template>
+
 <script setup>
     const emit = defineEmits(['update']);
     const props = defineProps({

@@ -23,7 +23,12 @@
 -->
 
 <template>
-    <el-form ref="userRef" :model="form" :rules="rules" label-width="80px">
+    <el-form
+      ref="userRef"
+      :model="form"
+      :rules="rules"
+      label-width="80px"
+    >
         <el-form-item label="用户昵称" prop="nickName">
             <el-input v-model="form.nickName" maxlength="30" />
         </el-form-item>

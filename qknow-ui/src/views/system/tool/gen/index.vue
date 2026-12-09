@@ -23,49 +23,49 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
-        <div class="pagecont-top" v-show="showSearch">
+    <div ref="app-container" class="app-container">
+        <div v-show="showSearch" class="pagecont-top">
             <el-form
-                class="btn-style"
-                :model="queryParams"
-                ref="queryRef"
-                :inline="true"
-                label-width="68px"
+              :model="queryParams"
+              ref="queryRef"
+              :inline="true"
+              label-width="68px"
+              class="btn-style"
             >
                 <el-form-item label="表名称" prop="tableName">
                     <el-input
-                        v-model="queryParams.tableName"
-                        placeholder="请输入表名称"
-                        clearable
-                        class="el-form-input-width"
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.tableName"
+                      placeholder="请输入表名称"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
                 <el-form-item label="表描述" prop="tableComment">
                     <el-input
-                        v-model="queryParams.tableComment"
-                        placeholder="请输入表描述"
-                        clearable
-                        class="el-form-input-width"
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.tableComment"
+                      placeholder="请输入表描述"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
                 <el-form-item label="创建时间">
                     <el-date-picker
-                        class="el-form-input-width"
-                        v-model="dateRange"
-                        value-format="YYYY-MM-DD"
-                        type="daterange"
-                        range-separator="-"
-                        start-placeholder="开始日期"
-                        end-placeholder="结束日期"
+                      v-model="dateRange"
+                      value-format="YYYY-MM-DD"
+                      type="daterange"
+                      range-separator="-"
+                      start-placeholder="开始日期"
+                      end-placeholder="结束日期"
+                      class="el-form-input-width"
                     ></el-date-picker>
                 </el-form-item>
                 <el-form-item>
                     <el-button
-                        type="primary"
-                        @click="handleQuery"
-                        @mousedown="(e) => e.preventDefault()"
+                      type="primary"
+                      @click="handleQuery"
+                      @mousedown="(e) => e.preventDefault()"
                     >
                         <i class="iconfont-mini icon-a-chaxunxianxing mr5"></i>查询
                     </el-button>
@@ -80,77 +80,77 @@
                 <el-row :gutter="10" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
-                            type="primary"
-                            plain
-                            :disabled="multiple"
-                            @click="handleGenTable"
-                            v-hasPermi="['tool:gen:code']"
+                          type="primary"
+                          plain
+                          :disabled="multiple"
+                          v-hasPermi="['tool:gen:code']"
+                          @click="handleGenTable"
                         >
                             <i class="iconfont-mini icon-daoru mr5"></i>
-                            生成</el-button
-                        >
+                            生成</el-button>
                     </el-col>
                     <el-col :span="1.5">
                         <el-button
-                            type="primary"
-                            plain
-                            @click="openCreateTable"
-                            v-hasRole="['admin']"
+                          type="primary"
+                          plain
+                          v-hasRole="['admin']"
+                          @click="openCreateTable"
                         >
                             <i class="iconfont-mini icon-xinzeng mr5"></i>
-                            创建</el-button
-                        >
+                            创建</el-button>
                     </el-col>
                     <el-col :span="1.5">
                         <el-button
-                            type="info"
-                            plain
-                            @click="openImportTable"
-                            v-hasPermi="['tool:gen:import']"
+                          type="info"
+                          plain
+                          v-hasPermi="['tool:gen:import']"
+                          @click="openImportTable"
                         >
                             <i class="iconfont-mini icon-daoru mr5"></i>
-                            导入</el-button
-                        >
+                            导入</el-button>
                     </el-col>
                     <el-col :span="1.5">
                         <el-button
-                            type="primary"
-                            plain
-                            :disabled="single"
-                            @click="handleEditTable"
-                            v-hasPermi="['tool:gen:edit']"
+                          type="primary"
+                          plain
+                          :disabled="single"
+                          v-hasPermi="['tool:gen:edit']"
+                          @click="handleEditTable"
                         >
                             <i class="iconfont-mini icon-a-xiugaixianxing mr5"></i>
-                            修改</el-button
-                        >
+                            修改</el-button>
                     </el-col>
                     <el-col :span="1.5">
                         <el-button
-                            type="danger"
-                            plain
-                            :disabled="multiple"
-                            @click="handleDelete"
-                            v-hasPermi="['tool:gen:remove']"
+                          type="danger"
+                          plain
+                          :disabled="multiple"
+                          v-hasPermi="['tool:gen:remove']"
+                          @click="handleDelete"
                         >
                             <i class="iconfont-mini icon-a-shanchuxianxing mr5"></i>
-                            删除</el-button
-                        >
+                            删除</el-button>
                     </el-col>
                 </el-row>
                 <right-toolbar
-                    v-model:showSearch="showSearch"
-                    @queryTable="getList"
+                  v-model:showSearch="showSearch"
+                  @queryTable="getList"
                 ></right-toolbar>
             </div>
 
             <el-table
-                stripe
-                v-loading="loading"
-                :data="tableList"
-                @selection-change="handleSelectionChange"
+              stripe
+              v-loading="loading"
+              :data="tableList"
+              @selection-change="handleSelectionChange"
             >
                 <el-table-column type="selection" align="center" width="55"></el-table-column>
-                <el-table-column label="序号" type="index" width="55" align="center">
+                <el-table-column
+                  label="序号"
+                  type="index"
+                  width="55"
+                  align="center"
+                >
                     <template #default="scope">
                         <span>{{
                             (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1
@@ -158,59 +158,69 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                    label="表名称"
-                    align="center"
-                    prop="tableName"
-                    :show-overflow-tooltip="true"
+                  label="表名称"
+                  align="center"
+                  prop="tableName"
+                  :show-overflow-tooltip="true"
                 />
                 <el-table-column
-                    label="表描述"
-                    align="center"
-                    prop="tableComment"
-                    :show-overflow-tooltip="true"
+                  label="表描述"
+                  align="center"
+                  prop="tableComment"
+                  :show-overflow-tooltip="true"
                 />
                 <el-table-column
-                    label="实体"
-                    align="center"
-                    prop="className"
-                    :show-overflow-tooltip="true"
+                  label="实体"
+                  align="center"
+                  prop="className"
+                  :show-overflow-tooltip="true"
                 />
-                <el-table-column label="创建时间" align="center" prop="createTime" width="160" />
-                <el-table-column label="更新时间" align="center" prop="updateTime" width="160" />
                 <el-table-column
-                    label="操作"
-                    align="center"
-                    class-name="small-padding fixed-width"
-                    fixed="right"
-                    width="240"
+                  label="创建时间"
+                  align="center"
+                  prop="createTime"
+                  width="160"
+                />
+                <el-table-column
+                  label="更新时间"
+                  align="center"
+                  prop="updateTime"
+                  width="160"
+                />
+                <el-table-column
+                  label="操作"
+                  align="center"
+                  class-name="small-padding fixed-width"
+                  fixed="right"
+                  width="240"
                 >
                     <template #default="scope">
                         <el-tooltip content="预览" placement="top">
                             <el-button
-                                link
-                                type="primary"
-                                @click="handlePreview(scope.row)"
-                                v-hasPermi="['tool:gen:preview']"
+                              link
+                              type="primary"
+                              v-hasPermi="['tool:gen:preview']"
+                              @click="handlePreview(scope.row)"
                             >
                                 <i class="iconfont-mini icon-a-yincangxianxing mr5"></i>
                             </el-button>
                         </el-tooltip>
                         <el-tooltip content="编辑" placement="top">
                             <el-button
-                                link
-                                type="primary"
-                                @click="handleEditTable(scope.row)"
-                                v-hasPermi="['tool:gen:edit']"
+                              link
+                              type="primary"
+                              v-hasPermi="['tool:gen:edit']"
+                              @click="handleEditTable(scope.row)"
                             >
                                 <i class="iconfont-mini icon-a-xiugaixianxing mr5"></i>
                             </el-button>
                         </el-tooltip>
                         <el-tooltip content="删除" placement="top">
                             <el-button
-                                link
-                                type="danger"
-                                @click="handleDelete(scope.row)"
-                                v-hasPermi="['tool:gen:remove']"
+                              link
+                              type="danger"
+                              v-hasPermi="['tool:gen:remove']"
+                              @click="handleDelete(scope.row)"
                             >
                                 <i class="iconfont-mini icon-a-shanchuxianxing mr5"></i>
                             </el-button>
@@ -220,10 +230,10 @@
                         <!--          </el-tooltip>-->
                         <el-tooltip content="生成代码" placement="top">
                             <el-button
-                                link
-                                type="primary"
-                                @click="handleGenTable(scope.row)"
-                                v-hasPermi="['tool:gen:code']"
+                              link
+                              type="primary"
+                              v-hasPermi="['tool:gen:code']"
+                              @click="handleGenTable(scope.row)"
                             >
                                 <i class="iconfont-mini icon-daoru mr5"></i>
                             </el-button>
@@ -232,30 +242,30 @@
                 </el-table-column>
             </el-table>
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </div>
         <!-- 预览界面 -->
         <el-dialog
-            :title="preview.title"
-            v-model="preview.open"
-            width="80%"
-            top="5vh"
-            :append-to="$refs['app-container']"
-            class="scrollbar"
-            draggable
-            destroy-on-close
+          :title="preview.title"
+          v-model="preview.open"
+          width="80%"
+          top="5vh"
+          :append-to="$refs['app-container']"
+          draggable
+          destroy-on-close
+          class="scrollbar"
         >
             <el-tabs v-model="preview.activeName">
                 <el-tab-pane
-                    v-for="(value, key) in preview.data"
-                    :label="key.substring(key.lastIndexOf('/') + 1, key.indexOf('.vm'))"
-                    :name="key.substring(key.lastIndexOf('/') + 1, key.indexOf('.vm'))"
-                    :key="value"
+                  v-for="(value, key) in preview.data"
+                  :key="value"
+                  :label="key.substring(key.lastIndexOf('/') + 1, key.indexOf('.vm'))"
+                  :name="key.substring(key.lastIndexOf('/') + 1, key.indexOf('.vm'))"
                 >
                     <!-- <div class="justify-between mb15">
               <div class="justify-end top-right-btn">
@@ -264,13 +274,12 @@
           </div> -->
                     <div class="precont">
                         <el-link
-                            :underline="false"
-                            icon="DocumentCopy"
-                            v-copyText="value"
-                            v-copyText:callback="copyTextSuccess"
-                            style="float: right"
-                            >&nbsp;复制</el-link
-                        >
+                          :underline="false"
+                          icon="DocumentCopy"
+                          v-copyText="value"
+                          v-copyText:callback="copyTextSuccess"
+                          style="float: right"
+                        >&nbsp;复制</el-link>
                         <pre>{{ value }}</pre>
                     </div>
                 </el-tab-pane>
@@ -440,6 +449,7 @@
 
     getList();
 </script>
+
 <style scoped>
     .precont {
         padding: 0px 15px;

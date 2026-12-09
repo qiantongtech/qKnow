@@ -22,35 +22,35 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 <template>
-    <div class="app-container" ref="app-container">
-        <GuideTip tip-id="ai/key.list" />
+    <div ref="app-container" class="app-container">
+        <guide-tip tip-id="ai/key.list" />
 
-        <div class="pagecont-top" v-show="showSearch">
+        <div v-show="showSearch" class="pagecont-top">
             <el-form
-                class="btn-style"
-                :model="queryParams"
-                ref="queryRef"
-                :inline="true"
-                label-width="90px"
-                v-show="showSearch"
-                @submit.prevent
+              v-show="showSearch"
+              :model="queryParams"
+              ref="queryRef"
+              :inline="true"
+              label-width="90px"
+              @submit.prevent
+              class="btn-style"
             >
                 <el-form-item label="模型名称" prop="name">
                     <el-input
-                        class="el-form-input-width"
-                        v-model="queryParams.name"
-                        placeholder="请输入模型名称"
-                        clearable
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.name"
+                      placeholder="请输入模型名称"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
 
                 <el-form-item>
                     <el-button
-                        plain
-                        type="primary"
-                        @click="handleQuery"
-                        @mousedown="(e) => e.preventDefault()"
+                      plain
+                      type="primary"
+                      @click="handleQuery"
+                      @mousedown="(e) => e.preventDefault()"
                     >
                         <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                     </el-button>
@@ -61,25 +61,25 @@
             </el-form>
         </div>
 
-        <Card :data="keyList" @handleUpdate="handleUpdate" @routeTo="routeTo" />
+        <card :data="keyList" @handleUpdate="handleUpdate" @routeTo="routeTo" />
 
         <div class="pagecont-bottom">
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </div>
 
         <!-- 地址密钥列表 -->
         <el-dialog
-            class="key-config-dialog"
-            :title="keyTableTitle"
-            v-model="showKeyOpen"
-            width="800px"
-            :append-to="$refs['app-container']"
+          :title="keyTableTitle"
+          v-model="showKeyOpen"
+          width="800px"
+          :append-to="$refs['app-container']"
+          class="key-config-dialog"
         >
             <template #header="{ close, titleId, titleClass }">
                 <span role="heading" aria-level="2" class="el-dialog__title">
@@ -88,53 +88,56 @@
             </template>
 
             <el-form
-                ref="handleRef"
-                :model="form"
-                :rules="rules"
-                label-width="80px"
-                @submit.prevent
+              ref="handleRef"
+              :model="form"
+              :rules="rules"
+              label-width="80px"
+              @submit.prevent
             >
                 <el-row :gutter="20">
                     <el-col :span="24">
-                        <el-button type="primary" style="margin-bottom: 15px" @click="addItem" plain
-                            >新增密钥</el-button
-                        >
+                        <el-button
+                          type="primary"
+                          plain
+                          @click="addItem"
+                          style="margin-bottom: 15px"
+                        >新增密钥</el-button>
                         <el-table :data="form.platformKeyList" style="width: 100%">
                             <el-table-column label="名称" align="center" prop="name">
                                 <template #default="scope">
                                     <el-input
-                                        v-model="scope.row.name"
-                                        type="text"
-                                        placeholder="请输入名称"
+                                      v-model="scope.row.name"
+                                      type="text"
+                                      placeholder="请输入名称"
                                     />
                                 </template>
                             </el-table-column>
 
                             <el-table-column
-                                v-if="getColumnVisibility(1)"
-                                label="API地址"
-                                align="center"
-                                prop="url"
+                              v-if="getColumnVisibility(1)"
+                              label="API地址"
+                              align="center"
+                              prop="url"
                             >
                                 <template #default="scope">
                                     <el-input
-                                        v-model="scope.row.url"
-                                        type="text"
-                                        placeholder="请填写API地址"
+                                      v-model="scope.row.url"
+                                      type="text"
+                                      placeholder="请填写API地址"
                                     />
                                 </template>
                             </el-table-column>
                             <el-table-column
-                                v-if="getColumnVisibility(2)"
-                                label="密钥"
-                                align="center"
-                                prop="apiKey"
+                              v-if="getColumnVisibility(2)"
+                              label="密钥"
+                              align="center"
+                              prop="apiKey"
                             >
                                 <template #default="scope">
                                     <el-input
-                                        v-model="scope.row.apiKey"
-                                        type="text"
-                                        placeholder="请填写密钥"
+                                      v-model="scope.row.apiKey"
+                                      type="text"
+                                      placeholder="请填写密钥"
                                     />
                                 </template>
                             </el-table-column>
@@ -142,11 +145,11 @@
                             <el-table-column align="center" width="110px" label="操作">
                                 <template #default="scope">
                                     <el-button
-                                        size="mini"
-                                        type="danger"
-                                        @click="deleteItem(scope.$index, scope.row)"
-                                        plain
-                                        >删除
+                                      size="mini"
+                                      type="danger"
+                                      plain
+                                      @click="deleteItem(scope.$index, scope.row)"
+                                    >删除
                                     </el-button>
                                 </template>
                             </el-table-column>

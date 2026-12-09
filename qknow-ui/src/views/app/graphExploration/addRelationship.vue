@@ -24,55 +24,64 @@
 
 <template>
     <el-dialog
-        v-model="open"
-        width="800px"
-        :append-to="$refs['app-container']"
-        draggable
-        @close="handleClose"
-        destroy-on-close
+      v-model="open"
+      width="800px"
+      :append-to="$refs['app-container']"
+      draggable
+      destroy-on-close
+      @close="handleClose"
     >
         <template #header>
             <span role="heading" aria-level="2" class="el-dialog__title">
                 {{ title }}
             </span>
         </template>
-        <el-form ref="handleRef" :model="form" :rules="rules" label-width="80px" @submit.prevent>
+        <el-form
+          ref="handleRef"
+          :model="form"
+          :rules="rules"
+          label-width="80px"
+          @submit.prevent
+        >
             <el-row :gutter="20">
                 <el-col :span="24">
                     <el-form-item label="实体关系" prop="tableData">
                         <template #label> 实体关系 </template>
-                        <el-button type="primary" style="margin-bottom: 15px" @click="addItem" plain
-                            >新增实体关系</el-button
-                        >
+                        <el-button
+                          type="primary"
+                          plain
+                          @click="addItem"
+                          style="margin-bottom: 15px"
+                        >新增实体关系</el-button>
                         <el-table :data="form.tableData" style="width: 100%">
                             <el-table-column label="实体名称1" min-width="180">
                                 <template #default="scope">
                                     <el-input
-                                        v-model="scope.row.entityName1"
-                                        readonly
-                                        @click="openEntity(scope.row, 'pre')"
-                                        type="text"
-                                        placeholder="请选择实体名称"
+                                      v-model="scope.row.entityName1"
+                                      readonly
+                                      type="text"
+                                      placeholder="请选择实体名称"
+                                      @click="openEntity(scope.row, 'pre')"
                                     />
                                 </template>
                             </el-table-column>
                             <el-table-column label="关系名称" min-width="180">
                                 <template #default="scope">
                                     <el-input
-                                        v-model="scope.row.relationshipType"
-                                        type="text"
-                                        placeholder="请填写名称"
+                                      v-model="scope.row.relationshipType"
+                                      type="text"
+                                      placeholder="请填写名称"
                                     />
                                 </template>
                             </el-table-column>
                             <el-table-column label="实体名称2" min-width="180">
                                 <template #default="scope">
                                     <el-input
-                                        v-model="scope.row.entityName2"
-                                        readonly
-                                        @click="openEntity(scope.row, 'post')"
-                                        type="text"
-                                        placeholder="请选择实体名称"
+                                      v-model="scope.row.entityName2"
+                                      readonly
+                                      type="text"
+                                      placeholder="请选择实体名称"
+                                      @click="openEntity(scope.row, 'post')"
                                     />
                                 </template>
                             </el-table-column>
@@ -80,11 +89,11 @@
                             <el-table-column label="操作" min-width="70">
                                 <template #default="scope">
                                     <el-button
-                                        size="mini"
-                                        type="danger"
-                                        @click="deleteItem(scope.$index, scope.row)"
-                                        plain
-                                        >删除
+                                      size="mini"
+                                      type="danger"
+                                      plain
+                                      @click="deleteItem(scope.$index, scope.row)"
+                                    >删除
                                     </el-button>
                                 </template>
                             </el-table-column>
@@ -99,7 +108,7 @@
                 <el-button size="mini" @click="handleClose">取 消</el-button>
             </div>
         </template>
-        <EntitySingle ref="entitySingle" :graphId="graphId" @confirm="confirm"></EntitySingle>
+        <entity-single ref="entitySingle" :graphId="graphId" @confirm="confirm"></entity-single>
     </el-dialog>
 </template>
 

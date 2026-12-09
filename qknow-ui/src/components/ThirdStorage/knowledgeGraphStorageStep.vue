@@ -5,8 +5,8 @@
     :rules="rules"
     :validate-on-rule-change="false"
     label-width="170px"
-    class="storage-document-form"
     @submit.prevent
+    class="storage-document-form"
   >
     <el-row :gutter="20">
       <el-col :span="24">

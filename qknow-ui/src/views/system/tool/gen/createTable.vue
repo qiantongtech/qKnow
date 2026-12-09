@@ -25,16 +25,21 @@
 <template>
     <!-- 创建表 -->
     <el-dialog
-        title="创建表"
-        v-model="visible"
-        width="800px"
-        top="5vh"
-        :append-to="$refs['app-container']"
-        draggable
-        destroy-on-close
+      title="创建表"
+      v-model="visible"
+      width="800px"
+      top="5vh"
+      :append-to="$refs['app-container']"
+      draggable
+      destroy-on-close
     >
         <span>创建表语句(支持多个建表语句)：</span>
-        <el-input type="textarea" :rows="10" placeholder="请输入文本" v-model="content"></el-input>
+        <el-input
+          type="textarea"
+          :rows="10"
+          placeholder="请输入文本"
+          v-model="content"
+        ></el-input>
         <template #footer>
             <div class="dialog-footer">
                 <el-button @click="visible = false">取 消</el-button>

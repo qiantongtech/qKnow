@@ -23,9 +23,9 @@
 -->
 <template>
     <span
-        class="tag"
-        :class="[styleType, type, size, { 'tag-pill': isPillStyle, 'tag-rect': isRectStyle }]"
-        :style="{
+      class="tag"
+      :class="[styleType, type, size, { 'tag-pill': isPillStyle, 'tag-rect': isRectStyle }]"
+      :style="{
             backgroundColor: computedBackgroundColor,
             color: computedColor,
             borderColor: computedBorderColor

@@ -30,7 +30,12 @@
                     默认显示直角标签，需显式传递 styleType="pill" 才显示圆角标签
                 </p>
             </div>
-            <el-button type="primary" plain @click="goToQtTag" class="nav-button">
+            <el-button
+              type="primary"
+              plain
+              @click="goToQtTag"
+              class="nav-button"
+            >
                 返回QtTag样式
             </el-button>
         </div>
@@ -49,12 +54,12 @@
         <!-- 六种类型演示 -->
         <div class="demo-section">
             <h3>2. 六种类型标签 - {{ currentStyle === 'pill' ? '圆角样式' : '直角样式' }}</h3>
-            <TagPill
-                :type="type"
-                :name="name"
-                :styleType="currentStyle"
-                v-for="(name, type) in tagTypes"
-                :key="type"
+            <tag-pill
+              v-for="(name, type) in tagTypes"
+              :key="type"
+              :type="type"
+              :name="name"
+              :styleType="currentStyle"
             />
         </div>
 
@@ -64,20 +69,30 @@
             <div class="size-demo">
                 <div class="size-item">
                     <p>大标签：</p>
-                    <TagPill type="primary" name="大标签" size="large" :styleType="currentStyle" />
+                    <tag-pill
+                      type="primary"
+                      name="大标签"
+                      size="large"
+                      :styleType="currentStyle"
+                    />
                 </div>
                 <div class="size-item">
                     <p>默认标签：</p>
-                    <TagPill
-                        type="primary"
-                        name="默认标签"
-                        size="default"
-                        :styleType="currentStyle"
+                    <tag-pill
+                      type="primary"
+                      name="默认标签"
+                      size="default"
+                      :styleType="currentStyle"
                     />
                 </div>
                 <div class="size-item">
                     <p>小标签：</p>
-                    <TagPill type="primary" name="小标签" size="small" :styleType="currentStyle" />
+                    <tag-pill
+                      type="primary"
+                      name="小标签"
+                      size="small"
+                      :styleType="currentStyle"
+                    />
                 </div>
             </div>
         </div>
@@ -86,9 +101,24 @@
         <div class="demo-section">
             <h3>4. 组合使用示例</h3>
             <div class="combo-demo">
-                <TagPill type="success" name="已完成" size="small" :styleType="currentStyle" />
-                <TagPill type="warning" name="进行中" size="default" :styleType="currentStyle" />
-                <TagPill type="danger" name="已取消" size="large" :styleType="currentStyle" />
+                <tag-pill
+                  type="success"
+                  name="已完成"
+                  size="small"
+                  :styleType="currentStyle"
+                />
+                <tag-pill
+                  type="warning"
+                  name="进行中"
+                  size="default"
+                  :styleType="currentStyle"
+                />
+                <tag-pill
+                  type="danger"
+                  name="已取消"
+                  size="large"
+                  :styleType="currentStyle"
+                />
             </div>
         </div>
 
@@ -97,16 +127,16 @@
             <h3>5. 实际应用场景</h3>
             <div class="scenario">
                 <p>任务状态：</p>
-                <TagPill type="success" name="已完成" :styleType="currentStyle" />
-                <TagPill type="warning" name="待处理" :styleType="currentStyle" />
-                <TagPill type="danger" name="已过期" :styleType="currentStyle" />
+                <tag-pill type="success" name="已完成" :styleType="currentStyle" />
+                <tag-pill type="warning" name="待处理" :styleType="currentStyle" />
+                <tag-pill type="danger" name="已过期" :styleType="currentStyle" />
             </div>
             <div class="scenario">
                 <p>优先级：</p>
-                <TagPill type="danger" name="紧急" :styleType="currentStyle" />
-                <TagPill type="warning" name="高" :styleType="currentStyle" />
-                <TagPill type="primary" name="中" :styleType="currentStyle" />
-                <TagPill type="info" name="低" :styleType="currentStyle" />
+                <tag-pill type="danger" name="紧急" :styleType="currentStyle" />
+                <tag-pill type="warning" name="高" :styleType="currentStyle" />
+                <tag-pill type="primary" name="中" :styleType="currentStyle" />
+                <tag-pill type="info" name="低" :styleType="currentStyle" />
             </div>
         </div>
 
@@ -116,15 +146,15 @@
             <div class="comparison">
                 <div class="comparison-item">
                     <h4>圆角标签 (styleType="pill")</h4>
-                    <TagPill type="primary" name="主要标签" styleType="pill" />
-                    <TagPill type="success" name="成功标签" styleType="pill" />
-                    <TagPill type="warning" name="警告标签" styleType="pill" />
+                    <tag-pill type="primary" name="主要标签" styleType="pill" />
+                    <tag-pill type="success" name="成功标签" styleType="pill" />
+                    <tag-pill type="warning" name="警告标签" styleType="pill" />
                 </div>
                 <div class="comparison-item">
                     <h4>直角标签 (styleType="rect")</h4>
-                    <TagPill type="primary" name="主要标签" />
-                    <TagPill type="success" name="成功标签" />
-                    <TagPill type="warning" name="警告标签" />
+                    <tag-pill type="primary" name="主要标签" />
+                    <tag-pill type="success" name="成功标签" />
+                    <tag-pill type="warning" name="警告标签" />
                 </div>
             </div>
         </div>

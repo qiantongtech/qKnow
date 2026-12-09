@@ -24,37 +24,37 @@
 
 <template>
     <el-dialog
-        title="知识库-多选"
-        v-model="visible"
-        width="1200px"
-        :append-to="$refs['app-container']"
-        draggable
-        destroy-on-close
-        @close="cancel"
+      title="知识库-多选"
+      v-model="visible"
+      width="1200px"
+      :append-to="$refs['app-container']"
+      draggable
+      destroy-on-close
+      @close="cancel"
     >
         <el-form
-            class="btn-style"
-            :model="queryParams"
-            ref="queryRef"
-            :inline="true"
-            v-show="showSearch"
-            label-width="68px"
+          v-show="showSearch"
+          :model="queryParams"
+          ref="queryRef"
+          :inline="true"
+          label-width="68px"
+          class="btn-style"
         >
             <el-form-item label="名称" prop="name">
                 <el-input
-                    style="width: 240px"
-                    v-model="queryParams.name"
-                    placeholder="请输入名称"
-                    clearable
-                    @keyup.enter="handleQuery"
+                  v-model="queryParams.name"
+                  placeholder="请输入名称"
+                  clearable
+                  @keyup.enter="handleQuery"
+                  style="width: 240px"
                 />
             </el-form-item>
             <el-form-item>
                 <el-button
-                    plain
-                    type="primary"
-                    @click="handleQuery"
-                    @mousedown="(e) => e.preventDefault()"
+                  plain
+                  type="primary"
+                  @click="handleQuery"
+                  @mousedown="(e) => e.preventDefault()"
                 >
                     <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                 </el-button>
@@ -65,15 +65,15 @@
         </el-form>
 
         <el-table
-            ref="multipletableRef"
-            stripe
-            height="300px"
-            v-loading="loading"
-            :data="dataList"
-            reserve-selection
-            row-key="id"
-            @selection-change="handleSelectionChange"
-            @row-click="handleRowClick"
+          ref="multipletableRef"
+          stripe
+          height="300px"
+          v-loading="loading"
+          :data="dataList"
+          reserve-selection
+          row-key="id"
+          @selection-change="handleSelectionChange"
+          @row-click="handleRowClick"
         >
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column label="编码" align="center" prop="id" />
@@ -82,7 +82,12 @@
                     {{ scope.row.name || '-' }}
                 </template>
             </el-table-column>
-            <el-table-column label="描述" align="center" prop="description" min-width="250">
+            <el-table-column
+              label="描述"
+              align="center"
+              prop="description"
+              min-width="250"
+            >
                 <template #default="scope">
                     {{ scope.row.description || '-' }}
                 </template>
@@ -102,7 +107,12 @@
                     {{ scope.row.createBy || '-' }}
                 </template>
             </el-table-column>
-            <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+            <el-table-column
+              label="创建时间"
+              align="center"
+              prop="createTime"
+              width="180"
+            >
                 <template #default="scope">
                     <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
                 </template>
@@ -110,11 +120,11 @@
         </el-table>
 
         <pagination
-            v-show="total > 0"
-            :total="total"
-            v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize"
-            @pagination="getList"
+          v-show="total > 0"
+          :total="total"
+          v-model:page="queryParams.pageNum"
+          v-model:limit="queryParams.pageSize"
+          @pagination="getList"
         />
         <template #footer>
             <div class="dialog-footer">

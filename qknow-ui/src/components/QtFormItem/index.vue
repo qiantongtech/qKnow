@@ -26,8 +26,8 @@
         <template #default="scope">
             <div class="default-wrap">
                 <slot name="default" v-bind="scope || {}" />
-                <div class="tip-content" v-if="isString && props.tip">
-                    <el-icon> <InfoFilled /> </el-icon>
+                <div v-if="isString && props.tip" class="tip-content">
+                    <el-icon> <info-filled /> </el-icon>
                     <span v-html="props.tip"></span>
                 </div>
             </div>
@@ -39,14 +39,14 @@
                     {{ scope.label }}
                 </slot>
                 <el-tooltip
-                    v-if="!isString"
-                    v-bind="props.tip"
-                    :effect="props.tip.effect || 'light'"
-                    :placement="props.tip.placement || 'right-start'"
+                  v-if="!isString"
+                  v-bind="props.tip"
+                  :effect="props.tip.effect || 'light'"
+                  :placement="props.tip.placement || 'right-start'"
                 >
-                    <el-icon class="tip-icon"> <InfoFilled /> </el-icon>
-                    <template #content v-if="props.tip.custom">
-                        <div class="tip-content" v-html="props.tip.content"></div>
+                    <el-icon class="tip-icon"> <info-filled /> </el-icon>
+                    <template v-if="props.tip.custom" #content>
+                        <div v-html="props.tip.content" class="tip-content"></div>
                     </template>
                 </el-tooltip>
             </div>

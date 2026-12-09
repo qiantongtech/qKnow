@@ -23,10 +23,26 @@
 -->
 
 <template>
-  <el-table stripe v-loading="loading" :data="mcpConfigList" @selection-change="handleSelectionChange"
-            :default-sort="defaultSort" @sort-change="handleSortChange">
-    <el-table-column label="编号" align="center" prop="id" width="60"/>
-    <el-table-column label="名称" align="left" prop="name" width="300">
+  <el-table
+    stripe
+    v-loading="loading"
+    :data="mcpConfigList"
+    :default-sort="defaultSort"
+    @selection-change="handleSelectionChange"
+    @sort-change="handleSortChange"
+  >
+    <el-table-column
+      label="编号"
+      align="center"
+      prop="id"
+      width="60"
+    />
+    <el-table-column
+      label="名称"
+      align="left"
+      prop="name"
+      width="300"
+    >
       <template #default="scope">
         {{ scope.row.name || '-' }}
       </template>
@@ -45,11 +61,11 @@
   </el-table>
 
   <pagination
-      v-show="total>0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="queryMcpToolPage"
+    v-show="total>0"
+    :total="total"
+    v-model:page="queryParams.pageNum"
+    v-model:limit="queryParams.pageSize"
+    @pagination="queryMcpToolPage"
   />
 </template>
 

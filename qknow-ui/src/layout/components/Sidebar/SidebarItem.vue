@@ -25,53 +25,58 @@
 <template>
     <div v-if="!item.hidden">
         <template
-            v-if="
+          v-if="
                 hasOneShowingChild(item.children, item) &&
                 (!onlyOneChild.children || onlyOneChild.noShowingChildren) &&
                 !item.alwaysShow
             "
         >
             <app-link
-                v-if="onlyOneChild.meta"
-                :to="resolvePath(onlyOneChild.path, onlyOneChild.query)"
-                @click="handleMenuClick(onlyOneChild)"
+              v-if="onlyOneChild.meta"
+              :to="resolvePath(onlyOneChild.path, onlyOneChild.query)"
+              @click="handleMenuClick(onlyOneChild)"
             >
                 <el-menu-item
-                    :index="resolvePath(onlyOneChild.path)"
-                    :class="{ 'submenu-title-no-dropdown': !isNest, 'nest-menu': props.isNest }"
+                  :index="resolvePath(onlyOneChild.path)"
+                  :class="{ 'submenu-title-no-dropdown': !isNest, 'nest-menu': props.isNest }"
                 >
                     <svg-icon
-                        :style="getTitleStyle(onlyOneChild.meta.title)"
-                        :icon-class="onlyOneChild.meta.icon || (item.meta && item.meta.icon)"
-                        v-if="!props.isNest"
+                      v-if="!props.isNest"
+                      :icon-class="onlyOneChild.meta.icon || (item.meta && item.meta.icon)"
+                      :style="getTitleStyle(onlyOneChild.meta.title)"
                     />
-                    <template #title
-                        ><span class="menu-title" :title="hasTitle(onlyOneChild.meta.title)">{{
+                    <template
+                      #title
+                    ><span :title="hasTitle(onlyOneChild.meta.title)" class="menu-title">{{
                             onlyOneChild.meta.title
-                        }}</span></template
-                    >
+                        }}</span></template>
                 </el-menu-item>
             </app-link>
         </template>
 
-        <el-sub-menu v-else ref="subMenu" :index="resolvePath(item.path)" teleported>
+        <el-sub-menu
+          v-else
+          ref="subMenu"
+          :index="resolvePath(item.path)"
+          teleported
+        >
             <template v-if="item.meta" #title>
                 <svg-icon
-                    :style="getTitleStyle(item.meta.title)"
-                    :icon-class="item.meta && item.meta.icon"
+                  :icon-class="item.meta && item.meta.icon"
+                  :style="getTitleStyle(item.meta.title)"
                 />
-                <span class="menu-title" :title="hasTitle(item.meta.title)">{{
+                <span :title="hasTitle(item.meta.title)" class="menu-title">{{
                     item.meta.title
                 }}</span>
             </template>
 
             <sidebar-item
-                v-for="(child, index) in item.children"
-                :key="child.path + index"
-                :is-nest="true"
-                :item="child"
-                :base-path="resolvePath(child.path)"
-                class="nest-menu"
+              v-for="(child, index) in item.children"
+              :key="child.path + index"
+              :is-nest="true"
+              :item="child"
+              :base-path="resolvePath(child.path)"
+              class="nest-menu"
             />
         </el-sub-menu>
     </div>
@@ -200,5 +205,3 @@
         router.push(targetPath);
     }
 </script>
-
-<style></style>

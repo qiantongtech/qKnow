@@ -40,8 +40,8 @@
  -->
 
 <template>
-    <div class="app-container" ref="app-container">
-        <div class="pagecont-top" v-show="showSearch" style="padding-bottom: 15px">
+    <div ref="app-container" class="app-container">
+        <div v-show="showSearch" class="pagecont-top" style="padding-bottom: 15px">
             <div class="infotop">
                 <div class="infotop-title mb15">
                     {{ knowledgeSegmentDetail.id }}
@@ -98,8 +98,8 @@
                             <div class="infotop-row-lable">分段添加dify状态</div>
                             <div class="infotop-row-value">
                                 <dict-tag
-                                    :options="sync_status"
-                                    :value="knowledgeSegmentDetail.syncStatus"
+                                  :options="sync_status"
+                                  :value="knowledgeSegmentDetail.syncStatus"
                                 />
                             </div>
                         </div>
@@ -117,7 +117,7 @@
         </div>
 
         <div class="pagecont-bottom">
-            <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
+            <el-tabs v-model="activeName" @tab-click="handleClick" class="demo-tabs">
                 <el-tab-pane label="组件一" name="1">
                     <component-one></component-one>
                 </el-tab-pane>

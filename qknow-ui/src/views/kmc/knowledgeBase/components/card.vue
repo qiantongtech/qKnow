@@ -24,7 +24,12 @@
 
 <template>
     <div class="card-container">
-        <div v-for="(item, index) in data" :key="index" class="card" @click="handleDetail(item)">
+        <div
+          v-for="item in data"
+          :key="item.id"
+          @click="handleDetail(item)"
+          class="card"
+        >
             <!-- 标题栏：图标 + 名称 + 启用标签 -->
             <div class="card-top">
                 <div class="card-title">
@@ -50,30 +55,30 @@
                         <div class="card-bottom-text-group">
                             <div class="card-bottom-text">
                                 <el-tooltip
-                                    class="item"
-                                    effect="dark"
-                                    content="文件总数"
-                                    placement="top"
+                                  effect="dark"
+                                  content="文件总数"
+                                  placement="top"
+                                  class="item"
                                 >
                                     <img
-                                        src="@/assets/icons/svg/kmc/FileNum.svg"
-                                        alt="文件数"
-                                        class="stat-icon"
+                                      src="@/assets/icons/svg/kmc/FileNum.svg"
+                                      alt="文件数"
+                                      class="stat-icon"
                                     />
                                 </el-tooltip>
                                 <span class="card-bottom-text-name">{{ item.fileCount }} 个</span>
                             </div>
                             <div class="card-bottom-text">
                                 <el-tooltip
-                                    class="item"
-                                    effect="dark"
-                                    content="索引方式"
-                                    placement="top"
+                                  effect="dark"
+                                  content="索引方式"
+                                  placement="top"
+                                  class="item"
                                 >
                                     <img
-                                        src="@/assets/icons/svg/kmc/IndexWay.svg"
-                                        alt="索引方式"
-                                        class="stat-icon"
+                                      src="@/assets/icons/svg/kmc/IndexWay.svg"
+                                      alt="索引方式"
+                                      class="stat-icon"
                                     />
                                 </el-tooltip>
                                 <span class="card-bottom-text-name">
@@ -82,15 +87,15 @@
                             </div>
                             <div class="card-bottom-text">
                                 <el-tooltip
-                                    class="item"
-                                    effect="dark"
-                                    content="创建时间"
-                                    placement="top"
+                                  effect="dark"
+                                  content="创建时间"
+                                  placement="top"
+                                  class="item"
                                 >
                                     <img
-                                        src="@/assets/icons/svg/kmc/CreateTime.svg"
-                                        alt="时间"
-                                        class="stat-icon"
+                                      src="@/assets/icons/svg/kmc/CreateTime.svg"
+                                      alt="时间"
+                                      class="stat-icon"
                                     />
                                 </el-tooltip>
                                 <span class="card-bottom-text-name">{{
@@ -99,15 +104,15 @@
                             </div>
                             <div class="card-bottom-text">
                                 <el-tooltip
-                                    class="item"
-                                    effect="dark"
-                                    content="创建人"
-                                    placement="top"
+                                  effect="dark"
+                                  content="创建人"
+                                  placement="top"
+                                  class="item"
                                 >
                                     <img
-                                        src="@/assets/icons/svg/kmc/CreateBy.svg"
-                                        alt="创建人"
-                                        class="stat-icon"
+                                      src="@/assets/icons/svg/kmc/CreateBy.svg"
+                                      alt="创建人"
+                                      class="stat-icon"
                                     />
                                 </el-tooltip>
                                 <span class="card-bottom-text-name">{{ item.createBy }}</span>
@@ -115,10 +120,10 @@
                         </div>
                         <div class="card-title-tags">
                             <el-tag
-                                v-for="(tag, index) in parseTags(item.tags)"
-                                :key="index"
-                                size="medium"
-                                class="card-tag"
+                              v-for="(tag, index) in parseTags(item.tags)"
+                              :key="index"
+                              size="medium"
+                              class="card-tag"
                             >
                                 {{ tag.name }}
                             </el-tag>

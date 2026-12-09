@@ -23,16 +23,16 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
-        <div class="pagecont-top" v-show="showSearch">
+    <div ref="app-container" class="app-container">
+        <div v-show="showSearch" class="pagecont-top">
             <el-form
-                class="btn-style"
-                :model="queryParams"
-                ref="queryRef"
-                :inline="true"
-                label-width="70px"
-                v-show="showSearch"
-                @submit.prevent
+              v-show="showSearch"
+              :model="queryParams"
+              ref="queryRef"
+              :inline="true"
+              label-width="70px"
+              @submit.prevent
+              class="btn-style"
             >
                 <!--        <el-form-item label="概念名称" prop="schemaName">-->
                 <!--          <el-input-->
@@ -45,20 +45,20 @@
                 <!--        </el-form-item>-->
                 <el-form-item label="属性名" prop="name">
                     <el-input
-                        class="el-form-input-width"
-                        v-model="queryParams.name"
-                        placeholder="请输入属性名"
-                        clearable
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.name"
+                      placeholder="请输入属性名"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
                 <el-form-item label="属性代码" prop="nameCode">
                     <el-input
-                        class="el-form-input-width"
-                        v-model="queryParams.nameCode"
-                        placeholder="请输入属性代码"
-                        clearable
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.nameCode"
+                      placeholder="请输入属性代码"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
                 <!--        <el-form-item label="是否必填" prop="requireFlag">-->
@@ -109,10 +109,10 @@
 
                 <el-form-item>
                     <el-button
-                        plain
-                        type="primary"
-                        @click="handleQuery"
-                        @mousedown="(e) => e.preventDefault()"
+                      plain
+                      type="primary"
+                      @click="handleQuery"
+                      @mousedown="(e) => e.preventDefault()"
                     >
                         <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                     </el-button>
@@ -128,19 +128,19 @@
                 <el-row :gutter="15" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
-                            type="primary"
-                            plain
-                            @click="handleAdd"
-                            @mousedown="(e) => e.preventDefault()"
+                          type="primary"
+                          plain
+                          @click="handleAdd"
+                          @mousedown="(e) => e.preventDefault()"
                         >
                             <i class="iconfont-mini icon-xinzeng mr5"></i>新增
                         </el-button>
                         <el-button
-                            type="danger"
-                            plain
-                            @click="handleDelete"
-                            :disabled="ids.length == 0"
-                            @mousedown="(e) => e.preventDefault()"
+                          type="danger"
+                          plain
+                          :disabled="ids.length == 0"
+                          @click="handleDelete"
+                          @mousedown="(e) => e.preventDefault()"
                         >
                             <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
                         </el-button>
@@ -173,27 +173,27 @@
                 </el-row>
                 <div class="justify-end top-right-btn">
                     <right-toolbar
-                        v-model:showSearch="showSearch"
-                        @queryTable="getList"
-                        :columns="columns"
+                      v-model:showSearch="showSearch"
+                      :columns="columns"
+                      @queryTable="getList"
                     ></right-toolbar>
                 </div>
             </div>
             <el-table
-                stripe
-                v-loading="loading"
-                :data="attributeList"
-                @selection-change="handleSelectionChange"
-                :default-sort="defaultSort"
-                @sort-change="handleSortChange"
+              stripe
+              v-loading="loading"
+              :data="attributeList"
+              :default-sort="defaultSort"
+              @selection-change="handleSelectionChange"
+              @sort-change="handleSortChange"
             >
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column
-                    width="80"
-                    v-if="getColumnVisibility(0)"
-                    label="编号"
-                    align="center"
-                    prop="id"
+                  v-if="getColumnVisibility(0)"
+                  width="80"
+                  label="编号"
+                  align="center"
+                  prop="id"
                 />
                 <!--        <el-table-column v-if="getColumnVisibility(1)" label="工作区id" align="center" prop="workspaceId">-->
                 <!--          <template #default="scope">-->
@@ -211,44 +211,44 @@
                 <!--          </template>-->
                 <!--        </el-table-column>-->
                 <el-table-column
-                    v-if="getColumnVisibility(4)"
-                    label="属性名"
-                    align="left"
-                    prop="name"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(4)"
+                  label="属性名"
+                  align="left"
+                  prop="name"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.name || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(5)"
-                    label="属性代码"
-                    align="left"
-                    prop="nameCode"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(5)"
+                  label="属性代码"
+                  align="left"
+                  prop="nameCode"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.nameCode || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    width="200"
-                    v-if="getColumnVisibility(5)"
-                    label="描述"
-                    align="left"
-                    prop="description"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(5)"
+                  width="200"
+                  label="描述"
+                  align="left"
+                  prop="description"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.description }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(6)"
-                    label="是否必填"
-                    align="center"
-                    prop="requireFlag"
+                  v-if="getColumnVisibility(6)"
+                  label="是否必填"
+                  align="center"
+                  prop="requireFlag"
                 >
                     <template #default="scope">
                         {{
@@ -261,20 +261,20 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(7)"
-                    label="数据类型"
-                    align="center"
-                    prop="dataType"
+                  v-if="getColumnVisibility(7)"
+                  label="数据类型"
+                  align="center"
+                  prop="dataType"
                 >
                     <template #default="scope">
                         <dict-tag :options="ext_data_type" :value="scope.row.dataType" />
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(8)"
-                    label="单/多值"
-                    align="center"
-                    prop="multipleFlag"
+                  v-if="getColumnVisibility(8)"
+                  label="单/多值"
+                  align="center"
+                  prop="multipleFlag"
                 >
                     <template #default="scope">
                         {{
@@ -287,75 +287,81 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(9)"
-                    label="校验方式"
-                    align="center"
-                    prop="validateType"
+                  v-if="getColumnVisibility(9)"
+                  label="校验方式"
+                  align="center"
+                  prop="validateType"
                 >
                     <template #default="scope">
                         <dict-tag
-                            v-if="scope.row.validateType"
-                            :options="ext_data_check"
-                            :value="scope.row.validateType"
+                          v-if="scope.row.validateType"
+                          :options="ext_data_check"
+                          :value="scope.row.validateType"
                         />
                         <span v-else>-</span>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    label="校验规则"
-                    align="center"
-                    prop="id"
-                    v-if="getColumnVisibility(10)"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(10)"
+                  label="校验规则"
+                  align="center"
+                  prop="id"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         <span v-if="scope.row.validateType === 0">不可重复</span>
                         <span v-else-if="scope.row.validateType === 2">
                             <template
-                                v-if="scope.row.minValue != null && scope.row.maxValue != null"
+                              v-if="scope.row.minValue != null && scope.row.maxValue != null"
                             >
-                                {{ scope.row.minValue }} < value < {{ scope.row.maxValue }}
+                                {{ scope.row.minValue }} &lt; value &lt; {{ scope.row.maxValue }}
                             </template>
                             <template v-else-if="scope.row.minValue != null">
                                 value > {{ scope.row.minValue }}
                             </template>
                             <template v-else-if="scope.row.maxValue != null">
-                                value < {{ scope.row.maxValue }}
+                                value &lt; {{ scope.row.maxValue }}
                             </template>
                         </span>
                         <span v-else-if="scope.row.validateType === 1">
                             <template v-if="scope.row.maxValue != null">
-                                长度 < {{ scope.row.maxValue }}
+                                长度 &lt; {{ scope.row.maxValue }}
                             </template>
                         </span>
                         <span v-else>-</span>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(20)"
-                    label="备注"
-                    align="left"
-                    prop="remark"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(20)"
+                  label="备注"
+                  align="left"
+                  prop="remark"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.remark || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    label="操作"
-                    align="center"
-                    class-name="small-padding fixed-width"
-                    fixed="right"
-                    width="240"
+                  label="操作"
+                  align="center"
+                  class-name="small-padding fixed-width"
+                  fixed="right"
+                  width="240"
                 >
                     <template #default="scope">
-                        <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
-                            >修改</el-button
-                        >
-                        <el-button link type="danger" icon="Delete" @click="handleDelete(scope.row)"
-                            >删除</el-button
-                        >
+                        <el-button
+                          link
+                          type="primary"
+                          icon="Edit"
+                          @click="handleUpdate(scope.row)"
+                        >修改</el-button>
+                        <el-button
+                          link
+                          type="danger"
+                          icon="Delete"
+                          @click="handleDelete(scope.row)"
+                        >删除</el-button>
                     </template>
                 </el-table-column>
 
@@ -368,21 +374,21 @@
             </el-table>
 
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </div>
 
         <!-- 添加或修改概念属性对话框 -->
         <el-dialog
-            :title="title"
-            v-model="open"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
+          :title="title"
+          v-model="open"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
         >
             <template #header="{ close, titleId, titleClass }">
                 <span role="heading" aria-level="2" class="el-dialog__title">
@@ -390,12 +396,12 @@
                 </span>
             </template>
             <el-form
-                ref="attributeRef"
-                :model="form"
-                :rules="rules"
-                label-width="80px"
-                label-position="right"
-                @submit.prevent
+              ref="attributeRef"
+              :model="form"
+              :rules="rules"
+              label-width="80px"
+              label-position="right"
+              @submit.prevent
             >
                 <el-row :gutter="20">
                     <el-col :span="24">
@@ -425,15 +431,15 @@
                     <el-col :span="24">
                         <el-form-item label="数据类型" prop="dataType">
                             <el-select
-                                v-model="form.dataType"
-                                placeholder="请选择数据类型"
-                                clearable
+                              v-model="form.dataType"
+                              placeholder="请选择数据类型"
+                              clearable
                             >
                                 <el-option
-                                    v-for="dict in ext_data_type"
-                                    :key="dict.value"
-                                    :label="dict.label"
-                                    :value="parseInt(dict.value)"
+                                  v-for="dict in ext_data_type"
+                                  :key="dict.value"
+                                  :label="dict.label"
+                                  :value="parseInt(dict.value)"
                                 ></el-option>
                             </el-select>
                         </el-form-item>
@@ -453,27 +459,28 @@
                     <el-col :span="24">
                         <el-form-item label="校验方式" prop="validateType">
                             <el-select
-                                v-model="form.validateType"
-                                placeholder="请选择校验方式"
-                                clearable
+                              v-model="form.validateType"
+                              placeholder="请选择校验方式"
+                              clearable
                             >
                                 <el-option
-                                    :label="dict.label"
-                                    :value="parseInt(dict.value)"
-                                    v-for="dict in ext_data_check"
+                                  v-for="dict in ext_data_check"
+                                  :key="dict.value"
+                                  :label="dict.label"
+                                  :value="parseInt(dict.value)"
                                 ></el-option>
                             </el-select>
                         </el-form-item>
                     </el-col>
                 </el-row>
-                <el-row :gutter="20" v-if="form.validateType === 2">
+                <el-row v-if="form.validateType === 2" :gutter="20">
                     <el-col :span="24">
                         <el-form-item label="最小值" prop="minValue">
                             <el-input v-model="form.minValue" placeholder="请输入最小值" />
                         </el-form-item>
                     </el-col>
                 </el-row>
-                <el-row :gutter="20" v-if="form.validateType === 2 || form.validateType === 1">
+                <el-row v-if="form.validateType === 2 || form.validateType === 1" :gutter="20">
                     <el-col :span="24">
                         <el-form-item label="最大值" prop="maxValue">
                             <el-input v-model="form.maxValue" placeholder="请输入最大值" />
@@ -484,11 +491,11 @@
                     <el-col :span="24">
                         <el-form-item label="备注" prop="remark">
                             <el-input
-                                v-model="form.remark"
-                                type="textarea"
-                                placeholder="请输入备注"
-                                maxlength="500"
-                                show-word-limit
+                              v-model="form.remark"
+                              type="textarea"
+                              placeholder="请输入备注"
+                              maxlength="500"
+                              show-word-limit
                             />
                         </el-form-item>
                     </el-col>
@@ -497,11 +504,11 @@
                     <el-col :span="24">
                         <el-form-item label="描述" prop="description">
                             <el-input
-                                v-model="form.description"
-                                type="textarea"
-                                placeholder="请输入描述"
-                                maxlength="1000"
-                                show-word-limit
+                              v-model="form.description"
+                              type="textarea"
+                              placeholder="请输入描述"
+                              maxlength="1000"
+                              show-word-limit
                             />
                         </el-form-item>
                     </el-col>
@@ -517,11 +524,11 @@
 
         <!-- 概念属性详情对话框 -->
         <el-dialog
-            :title="title"
-            v-model="openDetail"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
+          :title="title"
+          v-model="openDetail"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
         >
             <template #header="{ close, titleId, titleClass }">
                 <span role="heading" aria-level="2" class="el-dialog__title">
@@ -635,24 +642,24 @@
 
         <!-- 用户导入对话框 -->
         <el-dialog
-            :title="upload.title"
-            v-model="upload.open"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
-            destroy-on-close
+          :title="upload.title"
+          v-model="upload.open"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
+          destroy-on-close
         >
             <el-upload
-                ref="uploadRef"
-                :limit="1"
-                accept=".xlsx, .xls"
-                :headers="upload.headers"
-                :action="upload.url + '?updateSupport=' + upload.updateSupport"
-                :disabled="upload.isUploading"
-                :on-progress="handleFileUploadProgress"
-                :on-success="handleFileSuccess"
-                :auto-upload="false"
-                drag
+              ref="uploadRef"
+              :limit="1"
+              accept=".xlsx, .xls"
+              :headers="upload.headers"
+              :action="upload.url + '?updateSupport=' + upload.updateSupport"
+              :disabled="upload.isUploading"
+              :on-progress="handleFileUploadProgress"
+              :on-success="handleFileSuccess"
+              :auto-upload="false"
+              drag
             >
                 <el-icon class="el-icon--upload"><upload-filled /></el-icon>
                 <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
@@ -660,17 +667,16 @@
                     <div class="el-upload__tip text-center">
                         <div class="el-upload__tip">
                             <el-checkbox
-                                v-model="upload.updateSupport"
+                              v-model="upload.updateSupport"
                             />是否更新已经存在的概念属性数据
                         </div>
                         <span>仅允许导入xls、xlsx格式文件。</span>
                         <el-link
-                            type="primary"
-                            :underline="false"
-                            style="font-size: 12px; vertical-align: baseline"
-                            @click="importTemplate"
-                            >下载模板</el-link
-                        >
+                          type="primary"
+                          :underline="false"
+                          @click="importTemplate"
+                          style="font-size: 12px; vertical-align: baseline"
+                        >下载模板</el-link>
                     </div>
                 </template>
             </el-upload>

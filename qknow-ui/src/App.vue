@@ -25,13 +25,13 @@
 <template>
     <!-- 页面内容 -->
     <el-watermark
-        class="watermark"
-        v-if="watermarkText"
-        :font="config.font"
-        :content="watermarkText"
-        :gap="[200, 150]"
-        :width="120"
-        :height="80"
+      v-if="watermarkText"
+      :font="config.font"
+      :content="watermarkText"
+      :gap="[200, 150]"
+      :width="120"
+      :height="80"
+      class="watermark"
     >
         <router-view />
     </el-watermark>

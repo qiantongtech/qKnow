@@ -29,20 +29,20 @@
                 <div class="loop-settings-item">
                     <div class="loop-settings-label">循环变量</div>
                     <el-input
-                        :model-value="itemAlias"
-                        placeholder="例如：item"
-                        @update:model-value="emitField('itemAlias', $event)"
+                      :model-value="itemAlias"
+                      placeholder="例如：item"
+                      @update:model-value="emitField('itemAlias', $event)"
                     />
                 </div>
                 <div class="loop-settings-item">
                     <div class="loop-settings-label">最大迭代次数</div>
                     <el-input-number
-                        :model-value="maxIterations"
-                        :min="1"
-                        :max="999"
-                        controls-position="right"
-                        style="width: 100%"
-                        @update:model-value="emitField('maxIterations', $event)"
+                      :model-value="maxIterations"
+                      :min="1"
+                      :max="999"
+                      controls-position="right"
+                      @update:model-value="emitField('maxIterations', $event)"
+                      style="width: 100%"
                     />
                 </div>
             </div>

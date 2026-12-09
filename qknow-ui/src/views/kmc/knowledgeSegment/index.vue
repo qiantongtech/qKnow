@@ -23,50 +23,50 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
-        <div class="pagecont-top" v-show="showSearch">
+    <div ref="app-container" class="app-container">
+        <div v-show="showSearch" class="pagecont-top">
             <el-form
-                class="btn-style"
-                :model="queryParams"
-                ref="queryRef"
-                :inline="true"
-                label-width="75px"
-                v-show="showSearch"
-                @submit.prevent
+              v-show="showSearch"
+              :model="queryParams"
+              ref="queryRef"
+              :inline="true"
+              label-width="75px"
+              @submit.prevent
+              class="btn-style"
             >
-                <el-form-item label="分段内容" v-if="model === 'text_model'" prop="content">
+                <el-form-item v-if="model === 'text_model'" label="分段内容" prop="content">
                     <el-input
-                        class="el-form-input-width"
-                        v-model="queryParams.content"
-                        placeholder="请输入分段内容"
-                        clearable
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.content"
+                      placeholder="请输入分段内容"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
-                <el-form-item label="问题" v-if="model === 'qa_model'" prop="content">
+                <el-form-item v-if="model === 'qa_model'" label="问题" prop="content">
                     <el-input
-                        class="el-form-input-width"
-                        v-model="queryParams.content"
-                        placeholder="请输入问题"
-                        clearable
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.content"
+                      placeholder="请输入问题"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
-                <el-form-item label="答案" v-if="model === 'qa_model'" prop="answer">
+                <el-form-item v-if="model === 'qa_model'" label="答案" prop="answer">
                     <el-input
-                        class="el-form-input-width"
-                        v-model="queryParams.answer"
-                        placeholder="请输入答案"
-                        clearable
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.answer"
+                      placeholder="请输入答案"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
                 <el-form-item>
                     <el-button
-                        plain
-                        type="primary"
-                        @click="handleQuery"
-                        @mousedown="(e) => e.preventDefault()"
+                      plain
+                      type="primary"
+                      @click="handleQuery"
+                      @mousedown="(e) => e.preventDefault()"
                     >
                         <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                     </el-button>
@@ -82,35 +82,35 @@
                 <el-row :gutter="15" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
-                            type="primary"
-                            plain
-                            @click="handleAdd"
-                            v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:add']"
-                            @mousedown="(e) => e.preventDefault()"
+                          type="primary"
+                          plain
+                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:add']"
+                          @click="handleAdd"
+                          @mousedown="(e) => e.preventDefault()"
                         >
                             <i class="iconfont-mini icon-xinzeng mr5"></i>新增
                         </el-button>
                     </el-col>
                     <el-col :span="1.5">
                         <el-button
-                            type="danger"
-                            plain
-                            :disabled="multiple"
-                            @click="handleDelete"
-                            icon="Delete"
-                            v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:remove']"
-                            @mousedown="(e) => e.preventDefault()"
+                          type="danger"
+                          plain
+                          :disabled="multiple"
+                          icon="Delete"
+                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:remove']"
+                          @click="handleDelete"
+                          @mousedown="(e) => e.preventDefault()"
                         >
                             删除
                         </el-button>
                     </el-col>
                     <el-col :span="1.5">
                         <el-button
-                            type="warning"
-                            plain
-                            :disabled="multiple"
-                            @click="handleSegmentExport"
-                            v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:export']"
+                          type="warning"
+                          plain
+                          :disabled="multiple"
+                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:export']"
+                          @click="handleSegmentExport"
                         >
                             <i class="iconfont-mini icon-daochu"></i>
                             导出
@@ -124,37 +124,37 @@
                 </el-row>
                 <div class="justify-end top-right-btn">
                     <right-toolbar
-                        v-model:showSearch="showSearch"
-                        @queryTable="getList"
-                        :columns="columns"
+                      v-model:showSearch="showSearch"
+                      :columns="columns"
+                      @queryTable="getList"
                     ></right-toolbar>
                 </div>
             </div>
             <el-table
-                stripe
-                v-loading="loading"
-                v-if="model === 'text_model' || model === 'qa_model'"
-                :data="knowledgeSegmentList"
-                @selection-change="handleSelectionChange"
-                :default-sort="defaultSort"
-                @sort-change="handleSortChange"
+              v-if="model === 'text_model' || model === 'qa_model'"
+              stripe
+              v-loading="loading"
+              :data="knowledgeSegmentList"
+              :default-sort="defaultSort"
+              @selection-change="handleSelectionChange"
+              @sort-change="handleSortChange"
             >
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column
-                    v-if="getColumnVisibility(1) && model !== 'qa_model'"
-                    label="编号"
-                    align="center"
-                    prop="id"
-                    width="80"
-                    sortable="custom"
+                  v-if="getColumnVisibility(1) && model !== 'qa_model'"
+                  label="编号"
+                  align="center"
+                  prop="id"
+                  width="80"
+                  sortable="custom"
                 />
                 <el-table-column
-                    v-if="getColumnVisibility(2) && model !== 'qa_model'"
-                    label="分段内容"
-                    align="left"
-                    prop="content"
-                    width="600px"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(2) && model !== 'qa_model'"
+                  label="分段内容"
+                  align="left"
+                  prop="content"
+                  width="600px"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.content || '-' }}
@@ -162,11 +162,11 @@
                 </el-table-column>
 
                 <el-table-column
-                    v-if="getColumnVisibility(3) && model === 'qa_model'"
-                    label="问题"
-                    align="left"
-                    prop="content"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(3) && model === 'qa_model'"
+                  label="问题"
+                  align="left"
+                  prop="content"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.content || '-' }}
@@ -174,46 +174,46 @@
                 </el-table-column>
 
                 <el-table-column
-                    v-if="getColumnVisibility(4) && model === 'qa_model'"
-                    label="答案"
-                    align="left"
-                    prop="answer"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(4) && model === 'qa_model'"
+                  label="答案"
+                  align="left"
+                  prop="answer"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.answer || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(5)"
-                    label="备注"
-                    width="200"
-                    align="left"
-                    prop="remark"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(5)"
+                  label="备注"
+                  width="200"
+                  align="left"
+                  prop="remark"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.remark || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(6)"
-                    label="创建人"
-                    align="center"
-                    prop="createBy"
+                  v-if="getColumnVisibility(6)"
+                  label="创建人"
+                  align="center"
+                  prop="createBy"
                 >
                     <template #default="scope">
                         {{ scope.row.createBy || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(7)"
-                    label="创建时间"
-                    align="center"
-                    prop="createTime"
-                    width="160"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
+                  v-if="getColumnVisibility(7)"
+                  label="创建时间"
+                  align="center"
+                  prop="createTime"
+                  width="160"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
                 >
                     <template #default="scope">
                         <span>{{
@@ -222,37 +222,37 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                    label="操作"
-                    align="center"
-                    class-name="small-padding fixed-width"
-                    fixed="right"
-                    width="240"
+                  label="操作"
+                  align="center"
+                  class-name="small-padding fixed-width"
+                  fixed="right"
+                  width="240"
                 >
                     <template #default="scope">
                         <el-button
-                            link
-                            type="primary"
-                            icon="Plus"
-                            v-if="!scope.row.parentId && model === 'hierarchical_model'"
-                            @click="handleAdd(scope.row)"
-                            v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:query']"
-                            >新增
+                          v-if="!scope.row.parentId && model === 'hierarchical_model'"
+                          link
+                          type="primary"
+                          icon="Plus"
+                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:query']"
+                          @click="handleAdd(scope.row)"
+                        >新增
                         </el-button>
                         <el-button
-                            link
-                            type="primary"
-                            icon="Edit"
-                            @click="handleUpdate(scope.row)"
-                            v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:edit']"
-                            >修改
+                          link
+                          type="primary"
+                          icon="Edit"
+                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:edit']"
+                          @click="handleUpdate(scope.row)"
+                        >修改
                         </el-button>
                         <el-button
-                            link
-                            type="danger"
-                            icon="Delete"
-                            @click="handleDelete(scope.row)"
-                            v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:remove']"
-                            >删除
+                          link
+                          type="danger"
+                          icon="Delete"
+                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:remove']"
+                          @click="handleDelete(scope.row)"
+                        >删除
                         </el-button>
                     </template>
                 </el-table-column>
@@ -265,100 +265,100 @@
                 </template>
             </el-table>
             <el-table
-                v-if="model === 'hierarchical_model'"
-                v-loading="loading"
-                :data="knowledgeSegmentList"
-                row-key="id"
-                :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
-                :default-expand-all="isExpandAll"
+              v-if="model === 'hierarchical_model'"
+              v-loading="loading"
+              :data="knowledgeSegmentList"
+              row-key="id"
+              :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
+              :default-expand-all="isExpandAll"
             >
                 <el-table-column
-                    v-if="getColumnVisibility(1)"
-                    label="编号"
-                    align="center"
-                    prop="id"
-                    width="80"
-                    sortable="custom"
+                  v-if="getColumnVisibility(1)"
+                  label="编号"
+                  align="center"
+                  prop="id"
+                  width="80"
+                  sortable="custom"
                 />
                 <el-table-column
-                    v-if="getColumnVisibility(2) && model !== 'qa_model'"
-                    label="分段内容"
-                    align="left"
-                    prop="content"
-                    width="400px"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(2) && model !== 'qa_model'"
+                  label="分段内容"
+                  align="left"
+                  prop="content"
+                  width="400px"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.content || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(5)"
-                    label="备注"
-                    width="200"
-                    align="left"
-                    prop="remark"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(5)"
+                  label="备注"
+                  width="200"
+                  align="left"
+                  prop="remark"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.remark || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(6)"
-                    label="创建人"
-                    align="center"
-                    prop="createBy"
+                  v-if="getColumnVisibility(6)"
+                  label="创建人"
+                  align="center"
+                  prop="createBy"
                 >
                     <template #default="scope">
                         {{ scope.row.createBy || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(7)"
-                    label="创建时间"
-                    align="center"
-                    prop="createTime"
-                    width="160"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
+                  v-if="getColumnVisibility(7)"
+                  label="创建时间"
+                  align="center"
+                  prop="createTime"
+                  width="160"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
                 >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    label="操作"
-                    align="left"
-                    class-name="small-padding fixed-width"
-                    fixed="right"
-                    width="240"
+                  label="操作"
+                  align="left"
+                  class-name="small-padding fixed-width"
+                  fixed="right"
+                  width="240"
                 >
                     <template #default="scope">
                         <el-button
-                            link
-                            type="primary"
-                            icon="Plus"
-                            v-if="!scope.row.parentId && model === 'hierarchical_model'"
-                            @click="handleAdd(scope.row)"
-                            v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:query']"
-                            >新增
+                          v-if="!scope.row.parentId && model === 'hierarchical_model'"
+                          link
+                          type="primary"
+                          icon="Plus"
+                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:query']"
+                          @click="handleAdd(scope.row)"
+                        >新增
                         </el-button>
                         <el-button
-                            link
-                            type="primary"
-                            icon="Edit"
-                            @click="handleUpdate(scope.row)"
-                            v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:edit']"
-                            >修改
+                          link
+                          type="primary"
+                          icon="Edit"
+                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:edit']"
+                          @click="handleUpdate(scope.row)"
+                        >修改
                         </el-button>
                         <el-button
-                            link
-                            type="danger"
-                            icon="Delete"
-                            @click="handleDelete(scope.row)"
-                            v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:remove']"
-                            >删除
+                          link
+                          type="danger"
+                          icon="Delete"
+                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:remove']"
+                          @click="handleDelete(scope.row)"
+                        >删除
                         </el-button>
                     </template>
                 </el-table-column>
@@ -372,21 +372,21 @@
             </el-table>
 
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </div>
 
         <!-- 添加或修改文件分段对话框 -->
         <el-dialog
-            :title="title"
-            v-model="open"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
+          :title="title"
+          v-model="open"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
         >
             <template #header="{ close, titleId, titleClass }">
                 <span role="heading" aria-level="2" class="el-dialog__title">
@@ -394,26 +394,26 @@
                 </span>
             </template>
             <el-form
-                ref="knowledgeSegmentRef"
-                :model="form"
-                :rules="rules"
-                label-width="80px"
-                @submit.prevent
+              ref="knowledgeSegmentRef"
+              :model="form"
+              :rules="rules"
+              label-width="80px"
+              @submit.prevent
             >
-                <el-row :gutter="20" v-if="model === 'hierarchical_model'">
+                <el-row v-if="model === 'hierarchical_model'" :gutter="20">
                     <el-col :span="24">
                         <el-form-item label="上级分段" prop="parentId">
                             <el-select
-                                v-model="form.parentId"
-                                placeholder="请选择上级分段"
-                                style="width: 350px"
+                              v-model="form.parentId"
+                              placeholder="请选择上级分段"
+                              style="width: 350px"
                             >
                                 <el-option
-                                    v-for="item in allLevelNodesList"
-                                    :key="item.qmSegmentId"
-                                    :label="item.content"
-                                    :value="item.qmSegmentId"
-                                    style="width: 350px"
+                                  v-for="item in allLevelNodesList"
+                                  :key="item.qmSegmentId"
+                                  :label="item.content"
+                                  :value="item.qmSegmentId"
+                                  style="width: 350px"
                                 >
                                 </el-option>
                             </el-select>
@@ -422,35 +422,35 @@
                 </el-row>
                 <el-row :gutter="20">
                     <el-col :span="24">
-                        <el-form-item label="分段内容" prop="content" v-if="model !== 'qa_model'">
+                        <el-form-item v-if="model !== 'qa_model'" label="分段内容" prop="content">
                             <el-input
-                                v-model="form.content"
-                                type="textarea"
-                                placeholder="请输入分段内容"
-                                :autosize="{ minRows: 8 }"
-                                maxlength="3000个字符"
-                                show-word-limit
+                              v-model="form.content"
+                              type="textarea"
+                              placeholder="请输入分段内容"
+                              :autosize="{ minRows: 8 }"
+                              maxlength="3000个字符"
+                              show-word-limit
                             />
                         </el-form-item>
                     </el-col>
 
                     <el-col :span="24">
-                        <el-form-item label="问题" prop="content" v-if="model === 'qa_model'">
+                        <el-form-item v-if="model === 'qa_model'" label="问题" prop="content">
                             <el-input
-                                v-model="form.content"
-                                type="textarea"
-                                placeholder="请输入内容"
-                                :autosize="{ minRows: 8 }"
+                              v-model="form.content"
+                              type="textarea"
+                              placeholder="请输入内容"
+                              :autosize="{ minRows: 8 }"
                             />
                         </el-form-item>
                     </el-col>
 
-                    <el-col :span="24" v-if="model === 'qa_model'">
+                    <el-col v-if="model === 'qa_model'" :span="24">
                         <el-form-item label="答案" prop="answer">
                             <el-input
-                                v-model="form.answer"
-                                type="textarea"
-                                placeholder="请输入答案"
+                              v-model="form.answer"
+                              type="textarea"
+                              placeholder="请输入答案"
                             />
                         </el-form-item>
                     </el-col>
@@ -507,32 +507,32 @@
                 </div>
             </template>
         </el-dialog>
-        <SegmentExportDialog
-            ref="segmentExportDialogRef"
-            idType="segment"
-            :documentIdList="ids"
+        <segment-export-dialog
+          ref="segmentExportDialogRef"
+          idType="segment"
+          :documentIdList="ids"
         />
 
         <!-- 用户导入对话框 -->
         <el-dialog
-            :title="upload.title"
-            v-model="upload.open"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
-            destroy-on-close
+          :title="upload.title"
+          v-model="upload.open"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
+          destroy-on-close
         >
             <el-upload
-                ref="uploadRef"
-                :limit="1"
-                accept=".xlsx, .xls"
-                :headers="upload.headers"
-                :action="upload.url + '?updateSupport=' + upload.updateSupport"
-                :disabled="upload.isUploading"
-                :on-progress="handleFileUploadProgress"
-                :on-success="handleFileSuccess"
-                :auto-upload="false"
-                drag
+              ref="uploadRef"
+              :limit="1"
+              accept=".xlsx, .xls"
+              :headers="upload.headers"
+              :action="upload.url + '?updateSupport=' + upload.updateSupport"
+              :disabled="upload.isUploading"
+              :on-progress="handleFileUploadProgress"
+              :on-success="handleFileSuccess"
+              :auto-upload="false"
+              drag
             >
                 <el-icon class="el-icon--upload">
                     <upload-filled />
@@ -546,11 +546,11 @@
                         </div>
                         <span>仅允许导入xls、xlsx格式文件。</span>
                         <el-link
-                            type="primary"
-                            :underline="false"
-                            style="font-size: 12px; vertical-align: baseline"
-                            @click="importTemplate"
-                            >下载模板
+                          type="primary"
+                          :underline="false"
+                          @click="importTemplate"
+                          style="font-size: 12px; vertical-align: baseline"
+                        >下载模板
                         </el-link>
                     </div>
                 </template>
@@ -990,6 +990,7 @@
     getList();
     allLevelNodes();
 </script>
+
 <style scoped lang="scss">
     .twoline-content {
         display: -webkit-box;

@@ -28,20 +28,20 @@
             <section class="page-head">
                 <div class="page-title">
                     <h2>应用运营看板</h2>
-                    <el-icon class="page-title__icon"><InfoFilled /></el-icon>
+                    <el-icon class="page-title__icon"><info-filled /></el-icon>
                 </div>
 
                 <div class="page-time">
-                    <el-icon><Clock /></el-icon>
+                    <el-icon><clock /></el-icon>
                     <span>数据更新时间: {{ dashboardData.updatedAt || '--' }}</span>
                 </div>
             </section>
 
             <section class="summary-grid">
                 <article
-                    v-for="card in summaryCards"
-                    :key="card.key"
-                    class="panel-card summary-card"
+                  v-for="card in summaryCards"
+                  :key="card.key"
+                  class="panel-card summary-card"
                 >
                     <div class="summary-card__head">
                         <div>
@@ -61,10 +61,10 @@
 
                         <div class="summary-card__icon" :class="`is-${card.color}`">
                             <img
-                                :src="card.icon"
-                                :alt="card.title"
-                                class="summary-card__icon-image"
-                                :style="{
+                              :src="card.icon"
+                              :alt="card.title"
+                              class="summary-card__icon-image"
+                              :style="{
                                     width: `${card.iconSize}px`,
                                     height: `${card.iconSize}px`
                                 }"
@@ -80,11 +80,11 @@
                         <div class="card-tools">
                             <div class="tab-switch">
                                 <button
-                                    v-for="tab in trendRangeTabs"
-                                    :key="tab.value"
-                                    type="button"
-                                    :class="{ active: trendRange === tab.value }"
-                                    @click="trendRange = tab.value"
+                                  v-for="tab in trendRangeTabs"
+                                  :key="tab.value"
+                                  type="button"
+                                  @click="trendRange = tab.value"
+                                  :class="{ active: trendRange === tab.value }"
                                 >
                                     {{ tab.label }}
                                 </button>
@@ -97,7 +97,7 @@
                     <div class="chart-body">
                         <div v-if="showTrendChart" ref="trendChartRef" class="trend-chart"></div>
                         <div v-else class="chart-placeholder">
-                            <el-icon><TrendCharts /></el-icon>
+                            <el-icon><trend-charts /></el-icon>
                             <p>访问量 / 活跃用户 复合走势图</p>
                         </div>
                     </div>
@@ -120,13 +120,13 @@
 
                             <div class="industry-legend">
                                 <div
-                                    v-for="item in industryLegendList"
-                                    :key="item.name"
-                                    class="industry-legend__item"
+                                  v-for="item in industryLegendList"
+                                  :key="item.name"
+                                  class="industry-legend__item"
                                 >
                                     <span
-                                        class="industry-legend__dot"
-                                        :style="{ backgroundColor: item.color }"
+                                      class="industry-legend__dot"
+                                      :style="{ backgroundColor: item.color }"
                                     ></span>
                                     <span class="industry-legend__label">{{ item.name }}</span>
                                     <span class="industry-legend__value">{{ item.value }}个</span>
@@ -134,7 +134,7 @@
                             </div>
                         </div>
                         <div v-else class="chart-placeholder">
-                            <el-icon><PieChart /></el-icon>
+                            <el-icon><pie-chart /></el-icon>
                             <p>应用行业分类环图/饼图</p>
                         </div>
                     </div>
@@ -149,36 +149,36 @@
 
                     <div class="table-body">
                         <el-table
-                            class="operation-table"
-                            :data="paginatedLowActivityList"
-                            :empty-text="lowActivityEmptyText"
+                          :data="paginatedLowActivityList"
+                          :empty-text="lowActivityEmptyText"
+                          class="operation-table"
                         >
                             <el-table-column prop="name" label="应用名称" min-width="180" />
 
                             <el-table-column
-                                prop="visits7d"
-                                label="近7日访问"
-                                width="120"
-                                align="center"
+                              prop="visits7d"
+                              label="近7日访问"
+                              width="120"
+                              align="center"
                             />
 
                             <el-table-column label="状态" width="120" align="center">
                                 <template #default="{ row }">
-                                    <Tag
-                                        :name="row.status"
-                                        :type="
+                                    <tag
+                                      :name="row.status"
+                                      :type="
                                             getLowActivityStatusTagType(row.statusTone, row.status)
                                         "
-                                        style-type="rect"
+                                      style-type="rect"
                                     />
                                 </template>
                             </el-table-column>
 
                             <el-table-column
-                                prop="publishedAt"
-                                label="发布时间"
-                                width="140"
-                                align="center"
+                              prop="publishedAt"
+                              label="发布时间"
+                              width="140"
+                              align="center"
                             />
                         </el-table>
 
@@ -186,13 +186,13 @@
                             <span>共 {{ lowActivityList.length }} 条</span>
 
                             <el-pagination
-                                v-model:current-page="lowActivityPage"
-                                v-model:page-size="lowActivityPageSize"
-                                small
-                                background
-                                layout="prev, pager, next, sizes"
-                                :page-sizes="[10, 20, 50]"
-                                :total="lowActivityList.length"
+                              v-model:current-page="lowActivityPage"
+                              v-model:page-size="lowActivityPageSize"
+                              small
+                              background
+                              layout="prev, pager, next, sizes"
+                              :page-sizes="[10, 20, 50]"
+                              :total="lowActivityList.length"
                             />
                         </div>
                     </div>
@@ -205,31 +205,31 @@
 
                     <div class="table-body">
                         <el-table
-                            class="operation-table"
-                            :data="paginatedNewReleaseList"
-                            :empty-text="newReleaseEmptyText"
+                          :data="paginatedNewReleaseList"
+                          :empty-text="newReleaseEmptyText"
+                          class="operation-table"
                         >
                             <el-table-column prop="name" label="应用名称" min-width="180" />
 
                             <el-table-column
-                                prop="category"
-                                label="分类"
-                                width="120"
-                                align="center"
+                              prop="category"
+                              label="分类"
+                              width="120"
+                              align="center"
                             />
 
                             <el-table-column
-                                prop="creator"
-                                label="创建人"
-                                width="120"
-                                align="center"
+                              prop="creator"
+                              label="创建人"
+                              width="120"
+                              align="center"
                             />
 
                             <el-table-column
-                                prop="publishedAt"
-                                label="发布时间"
-                                width="140"
-                                align="center"
+                              prop="publishedAt"
+                              label="发布时间"
+                              width="140"
+                              align="center"
                             />
                         </el-table>
 
@@ -237,13 +237,13 @@
                             <span>共 {{ newReleaseList.length }} 条</span>
 
                             <el-pagination
-                                v-model:current-page="newReleasePage"
-                                v-model:page-size="newReleasePageSize"
-                                small
-                                background
-                                layout="prev, pager, next, sizes"
-                                :page-sizes="[10, 20, 50]"
-                                :total="newReleaseList.length"
+                              v-model:current-page="newReleasePage"
+                              v-model:page-size="newReleasePageSize"
+                              small
+                              background
+                              layout="prev, pager, next, sizes"
+                              :page-sizes="[10, 20, 50]"
+                              :total="newReleaseList.length"
                             />
                         </div>
                     </div>

@@ -28,20 +28,20 @@
             <section class="page-head">
                 <div class="page-title">
                     <h2>Bot 运营看板</h2>
-                    <el-icon class="page-title__icon"><InfoFilled /></el-icon>
+                    <el-icon class="page-title__icon"><info-filled /></el-icon>
                 </div>
 
                 <div class="page-time">
-                    <el-icon><Clock /></el-icon>
+                    <el-icon><clock /></el-icon>
                     <span>数据更新时间: {{ dashboardData.updatedAt || '--' }}</span>
                 </div>
             </section>
 
             <section class="summary-grid">
                 <article
-                    v-for="card in summaryCards"
-                    :key="card.key"
-                    class="panel-card summary-card"
+                  v-for="card in summaryCards"
+                  :key="card.key"
+                  class="panel-card summary-card"
                 >
                     <div class="summary-card__head">
                         <div>
@@ -55,10 +55,10 @@
 
                         <div class="summary-card__icon" :class="`is-${card.color}`">
                             <img
-                                :src="card.icon"
-                                :alt="card.title"
-                                class="summary-card__icon-image"
-                                :style="{
+                              :src="card.icon"
+                              :alt="card.title"
+                              class="summary-card__icon-image"
+                              :style="{
                                     width: `${card.iconSize}px`,
                                     height: `${card.iconSize}px`
                                 }"
@@ -74,11 +74,11 @@
                         <div class="card-tools">
                             <div class="tab-switch">
                                 <button
-                                    v-for="tab in trendRangeTabs"
-                                    :key="tab.value"
-                                    type="button"
-                                    :class="{ active: trendRange === tab.value }"
-                                    @click="trendRange = tab.value"
+                                  v-for="tab in trendRangeTabs"
+                                  :key="tab.value"
+                                  type="button"
+                                  @click="trendRange = tab.value"
+                                  :class="{ active: trendRange === tab.value }"
                                 >
                                     {{ tab.label }}
                                 </button>
@@ -90,7 +90,7 @@
                     <div class="border-item-body chart-body">
                         <div v-if="showTrendChart" ref="trendChartRef" class="trend-chart"></div>
                         <div v-else class="chart-placeholder">
-                            <el-icon><TrendCharts /></el-icon>
+                            <el-icon><trend-charts /></el-icon>
                             <p>调用趋势折线图</p>
                         </div>
                     </div>
@@ -113,13 +113,13 @@
 
                             <div class="type-legend">
                                 <div
-                                    v-for="item in typeLegendList"
-                                    :key="item.name"
-                                    class="type-legend__item"
+                                  v-for="item in typeLegendList"
+                                  :key="item.name"
+                                  class="type-legend__item"
                                 >
                                     <span
-                                        class="type-legend__dot"
-                                        :style="{ backgroundColor: item.color }"
+                                      class="type-legend__dot"
+                                      :style="{ backgroundColor: item.color }"
                                     ></span>
                                     <span class="type-legend__label">{{ item.name }}</span>
                                     <span class="type-legend__value">{{ item.value }}个</span>
@@ -127,7 +127,7 @@
                             </div>
                         </div>
                         <div v-else class="chart-placeholder">
-                            <el-icon><PieChart /></el-icon>
+                            <el-icon><pie-chart /></el-icon>
                             <p>问答/任务/插件 类型占比</p>
                         </div>
                     </div>
@@ -142,9 +142,9 @@
 
                     <div class="border-item-body health-body">
                         <el-table
-                            class="health-table"
-                            :data="paginatedHealthList"
-                            :empty-text="tableEmptyText"
+                          :data="paginatedHealthList"
+                          :empty-text="tableEmptyText"
+                          class="health-table"
                         >
                             <el-table-column label="Bot名称" min-width="180">
                                 <template #default="{ row }">
@@ -160,22 +160,22 @@
 
                             <el-table-column label="状态" width="100" align="center">
                                 <template #default="{ row }">
-                                    <Tag
-                                        :name="row.status"
-                                        :type="getHealthStatusTagType(row.statusTone, row.status)"
-                                        style-type="rect"
+                                    <tag
+                                      :name="row.status"
+                                      :type="getHealthStatusTagType(row.statusTone, row.status)"
+                                      style-type="rect"
                                     />
                                 </template>
                             </el-table-column>
 
                             <el-table-column label="严重级别" width="100" align="center">
                                 <template #default="{ row }">
-                                    <Tag
-                                        :name="row.severity"
-                                        :type="
+                                    <tag
+                                      :name="row.severity"
+                                      :type="
                                             getHealthSeverityTagType(row.severity, row.severityTone)
                                         "
-                                        style-type="rect"
+                                      style-type="rect"
                                     />
                                 </template>
                             </el-table-column>
@@ -185,12 +185,12 @@
                             <span>共 {{ healthList.length }} 条</span>
 
                             <el-pagination
-                                v-model:current-page="healthPage"
-                                small
-                                background
-                                layout="prev, pager, next"
-                                :page-size="healthPageSize"
-                                :total="healthList.length"
+                              v-model:current-page="healthPage"
+                              small
+                              background
+                              layout="prev, pager, next"
+                              :page-size="healthPageSize"
+                              :total="healthList.length"
                             />
                         </div>
                     </div>

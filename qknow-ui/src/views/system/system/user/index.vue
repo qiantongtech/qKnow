@@ -23,79 +23,79 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
+    <div ref="app-container" class="app-container">
         <el-container style="90%">
             <!-- 左侧可调整的部分 -->
-            <DeptTree
-                :deptOptions="treeDeptOptions"
-                :leftWidth="leftWidth"
-                :placeholder="'请输入部门名称'"
-                :defaultExpand="true"
-                @node-click="handleNodeClick"
-                ref="deptTreeRef"
+            <dept-tree
+              :deptOptions="treeDeptOptions"
+              :leftWidth="leftWidth"
+              :placeholder="'请输入部门名称'"
+              :defaultExpand="true"
+              ref="deptTreeRef"
+              @node-click="handleNodeClick"
             />
 
             <!-- 右侧部分 -->
             <el-main>
                 <!--用户数据-->
-                <div class="pagecont-top" v-show="showSearch">
+                <div v-show="showSearch" class="pagecont-top">
                     <el-form
-                        class="btn-style"
-                        :model="queryParams"
-                        ref="queryRef"
-                        :inline="true"
-                        label-width="68px"
+                      :model="queryParams"
+                      ref="queryRef"
+                      :inline="true"
+                      label-width="68px"
+                      class="btn-style"
                     >
                         <el-form-item label="用户名称" prop="userName">
                             <el-input
-                                v-model="queryParams.userName"
-                                placeholder="请输入用户名称"
-                                clearable
-                                class="el-form-input-width"
-                                @keyup.enter="handleQuery"
+                              v-model="queryParams.userName"
+                              placeholder="请输入用户名称"
+                              clearable
+                              @keyup.enter="handleQuery"
+                              class="el-form-input-width"
                             />
                         </el-form-item>
                         <el-form-item label="手机号码" prop="phonenumber">
                             <el-input
-                                v-model="queryParams.phonenumber"
-                                placeholder="请输入手机号码"
-                                clearable
-                                class="el-form-input-width"
-                                @keyup.enter="handleQuery"
+                              v-model="queryParams.phonenumber"
+                              placeholder="请输入手机号码"
+                              clearable
+                              @keyup.enter="handleQuery"
+                              class="el-form-input-width"
                             />
                         </el-form-item>
                         <el-form-item label="状态" prop="status">
                             <el-select
-                                v-model="queryParams.status"
-                                placeholder="用户状态"
-                                clearable
-                                class="el-form-input-width"
+                              v-model="queryParams.status"
+                              placeholder="用户状态"
+                              clearable
+                              class="el-form-input-width"
                             >
                                 <el-option
-                                    v-for="dict in sys_normal_disable"
-                                    :key="dict.value"
-                                    :label="dict.label"
-                                    :value="dict.value"
+                                  v-for="dict in sys_normal_disable"
+                                  :key="dict.value"
+                                  :label="dict.label"
+                                  :value="dict.value"
                                 />
                             </el-select>
                         </el-form-item>
                         <el-form-item label="创建时间">
                             <el-date-picker
-                                class="el-form-input-width"
-                                v-model="dateRange"
-                                value-format="YYYY-MM-DD"
-                                type="daterange"
-                                range-separator="-"
-                                start-placeholder="开始日期"
-                                end-placeholder="结束日期"
+                              v-model="dateRange"
+                              value-format="YYYY-MM-DD"
+                              type="daterange"
+                              range-separator="-"
+                              start-placeholder="开始日期"
+                              end-placeholder="结束日期"
+                              class="el-form-input-width"
                             >
                             </el-date-picker>
                         </el-form-item>
                         <el-form-item>
                             <el-button
-                                type="primary"
-                                @click="handleQuery"
-                                @mousedown="(e) => e.preventDefault()"
+                              type="primary"
+                              @click="handleQuery"
+                              @mousedown="(e) => e.preventDefault()"
                             >
                                 <i class="iconfont-mini icon-a-chaxunxianxing mr5"></i>查询
                             </el-button>
@@ -110,10 +110,10 @@
                         <el-row :gutter="10" class="btn-style">
                             <el-col :span="1.5">
                                 <el-button
-                                    type="primary"
-                                    plain
-                                    @click="handleAdd"
-                                    v-hasPermi="['system:user:add']"
+                                  type="primary"
+                                  plain
+                                  v-hasPermi="['system:user:add']"
+                                  @click="handleAdd"
                                 >
                                     <i class="iconfont-mini icon-xinzeng"></i>
                                     新增
@@ -121,11 +121,11 @@
                             </el-col>
                             <el-col :span="1.5">
                                 <el-button
-                                    type="primary"
-                                    plain
-                                    :disabled="single"
-                                    @click="handleUpdate"
-                                    v-hasPermi="['system:user:edit']"
+                                  type="primary"
+                                  plain
+                                  :disabled="single"
+                                  v-hasPermi="['system:user:edit']"
+                                  @click="handleUpdate"
                                 >
                                     <i class="iconfont-mini icon-a-xiugaixianxing"></i>
                                     修改
@@ -133,11 +133,11 @@
                             </el-col>
                             <el-col :span="1.5">
                                 <el-button
-                                    type="danger"
-                                    plain
-                                    :disabled="multiple"
-                                    @click="handleDelete"
-                                    v-hasPermi="['system:user:remove']"
+                                  type="danger"
+                                  plain
+                                  :disabled="multiple"
+                                  v-hasPermi="['system:user:remove']"
+                                  @click="handleDelete"
                                 >
                                     <i class="iconfont-mini icon-a-shanchuxianxing"></i>
                                     删除
@@ -145,10 +145,10 @@
                             </el-col>
                             <el-col :span="1.5">
                                 <el-button
-                                    type="info"
-                                    plains
-                                    @click="handleImport"
-                                    v-hasPermi="['system:user:import']"
+                                  type="info"
+                                  plains
+                                  v-hasPermi="['system:user:import']"
+                                  @click="handleImport"
                                 >
                                     <i class="iconfont-mini icon-daoru"></i>
                                     导入
@@ -156,10 +156,10 @@
                             </el-col>
                             <el-col :span="1.5">
                                 <el-button
-                                    type="warning"
-                                    plain
-                                    @click="handleExport"
-                                    v-hasPermi="['system:user:export']"
+                                  type="warning"
+                                  plain
+                                  v-hasPermi="['system:user:export']"
+                                  @click="handleExport"
                                 >
                                     <i class="iconfont-mini icon-daochu"></i>
                                     导出
@@ -167,90 +167,90 @@
                             </el-col>
                         </el-row>
                         <right-toolbar
-                            v-model:showSearch="showSearch"
-                            @queryTable="getList"
-                            :columns="columns"
+                          v-model:showSearch="showSearch"
+                          :columns="columns"
+                          @queryTable="getList"
                         ></right-toolbar>
                     </div>
 
                     <el-table
-                        stripe
-                        v-loading="loading"
-                        :data="userList"
-                        @selection-change="handleSelectionChange"
+                      stripe
+                      v-loading="loading"
+                      :data="userList"
+                      @selection-change="handleSelectionChange"
                     >
                         <el-table-column type="selection" width="50" align="center" />
                         <el-table-column
-                            label="用户编号"
-                            align="center"
-                            key="userId"
-                            prop="userId"
-                            v-if="columns[0].visible"
+                          key="userId"
+                          v-if="columns[0].visible"
+                          label="用户编号"
+                          align="center"
+                          prop="userId"
                         />
                         <el-table-column
-                            label="用户名称"
-                            align="center"
-                            key="userName"
-                            prop="userName"
-                            v-if="columns[1].visible"
-                            :show-overflow-tooltip="true"
+                          key="userName"
+                          v-if="columns[1].visible"
+                          label="用户名称"
+                          align="center"
+                          prop="userName"
+                          :show-overflow-tooltip="true"
                         />
                         <el-table-column
-                            label="用户昵称"
-                            align="center"
-                            key="nickName"
-                            prop="nickName"
-                            v-if="columns[2].visible"
-                            :show-overflow-tooltip="true"
+                          key="nickName"
+                          v-if="columns[2].visible"
+                          label="用户昵称"
+                          align="center"
+                          prop="nickName"
+                          :show-overflow-tooltip="true"
                         />
                         <el-table-column
-                            label="部门"
-                            align="center"
-                            key="deptName"
-                            prop="dept.deptName"
-                            v-if="columns[3].visible"
-                            :show-overflow-tooltip="true"
+                          key="deptName"
+                          v-if="columns[3].visible"
+                          label="部门"
+                          align="center"
+                          prop="dept.deptName"
+                          :show-overflow-tooltip="true"
                         />
                         <el-table-column
-                            label="手机号码"
-                            align="center"
-                            key="phonenumber"
-                            prop="phonenumber"
-                            v-if="columns[4].visible"
-                            width="120"
+                          key="phonenumber"
+                          v-if="columns[4].visible"
+                          label="手机号码"
+                          align="center"
+                          prop="phonenumber"
+                          width="120"
                         />
                         <el-table-column
-                            label="状态"
-                            align="center"
-                            key="status"
-                            v-if="columns[5].visible"
+                          key="status"
+                          v-if="columns[5].visible"
+                          label="状态"
+                          align="center"
                         >
                             <template #default="scope">
                                 <el-switch
-                                    v-model="scope.row.status"
-                                    active-value="0"
-                                    inactive-value="1"
-                                    @change="handleStatusChange(scope.row)"
+                                  v-model="scope.row.status"
+                                  active-value="0"
+                                  inactive-value="1"
+                                  @change="handleStatusChange(scope.row)"
                                 ></el-switch>
                             </template>
                         </el-table-column>
                         <el-table-column
-                            label="创建时间"
-                            align="center"
-                            prop="createTime"
-                            v-if="columns[6].visible"
-                            width="160"
+                          v-if="columns[6].visible"
+                          label="创建时间"
+                          align="center"
+                          prop="createTime"
+                          width="160"
                         >
                             <template #default="scope">
                                 <span>{{ parseTime(scope.row.createTime) }}</span>
                             </template>
                         </el-table-column>
                         <el-table-column
-                            label="操作"
-                            align="center"
-                            class-name="small-padding fixed-width"
-                            fixed="right"
-                            width="240"
+                          label="操作"
+                          align="center"
+                          class-name="small-padding fixed-width"
+                          fixed="right"
+                          width="240"
                         >
                             <template #default="scope">
                                 <!-- <el-tooltip content="修改" placement="top" v-if="scope.row.userId !== 1">
@@ -266,55 +266,53 @@
                    <el-button link type="primary" icon="CircleCheck" @click="handleAuthRole(scope.row)" v-hasPermi="['system:user:edit']"></el-button>
                 </el-tooltip> -->
                                 <el-button
-                                    link
-                                    type="primary"
-                                    @click="handleUpdate(scope.row)"
-                                    v-hasPermi="['system:user:edit']"
-                                    v-if="scope.row.userId !== 1"
+                                  v-if="scope.row.userId !== 1"
+                                  link
+                                  type="primary"
+                                  v-hasPermi="['system:user:edit']"
+                                  @click="handleUpdate(scope.row)"
                                 >
                                     <i class="iconfont-mini icon-a-xiugaixianxing"></i>
                                     修改
                                 </el-button>
                                 <el-button
-                                    link
-                                    type="danger"
-                                    @click="handleDelete(scope.row)"
-                                    v-hasPermi="['system:user:remove']"
-                                    v-if="scope.row.userId !== 1"
+                                  v-if="scope.row.userId !== 1"
+                                  link
+                                  type="danger"
+                                  v-hasPermi="['system:user:remove']"
+                                  @click="handleDelete(scope.row)"
                                 >
                                     <i class="iconfont-mini icon-a-shanchuxianxing"></i>
                                     删除
                                 </el-button>
                                 <el-popover
-                                    placement="bottom"
-                                    :width="150"
-                                    trigger="click"
-                                    v-if="scope.row.userId !== 1"
+                                  v-if="scope.row.userId !== 1"
+                                  placement="bottom"
+                                  :width="150"
+                                  trigger="click"
                                 >
                                     <template #reference>
                                         <el-button link type="primary" icon="More">更多</el-button>
                                     </template>
                                     <div style="width: 90px" class="butgdlist">
                                         <el-button
-                                            style="padding-left: 14px"
-                                            link
-                                            type="primary"
-                                            @click="handleResetPwd(scope.row)"
-                                            v-hasPermi="['system:user:resetPwd']"
+                                          link
+                                          type="primary"
+                                          v-hasPermi="['system:user:resetPwd']"
+                                          @click="handleResetPwd(scope.row)"
+                                          style="padding-left: 14px"
                                         >
-                                            <i class="iconfont-mini icon-a-mimaxianxing"></i
-                                            >重置密码
+                                            <i class="iconfont-mini icon-a-mimaxianxing"></i>重置密码
                                         </el-button>
                                         <el-button
-                                            link
-                                            type="primary"
-                                            @click="handleAuthRole(scope.row)"
-                                            v-hasPermi="['system:user:edit']"
+                                          link
+                                          type="primary"
+                                          v-hasPermi="['system:user:edit']"
+                                          @click="handleAuthRole(scope.row)"
                                         >
                                             <i
-                                                class="iconfont-mini icon-a-yonghuzhanghaoxianxing"
-                                            ></i
-                                            >分配角色
+                                              class="iconfont-mini icon-a-yonghuzhanghaoxianxing"
+                                            ></i>分配角色
                                         </el-button>
                                     </div>
                                 </el-popover>
@@ -322,11 +320,11 @@
                         </el-table-column>
                     </el-table>
                     <pagination
-                        v-show="total > 0"
-                        :total="total"
-                        v-model:page="queryParams.pageNum"
-                        v-model:limit="queryParams.pageSize"
-                        @pagination="getList"
+                      v-show="total > 0"
+                      :total="total"
+                      v-model:page="queryParams.pageNum"
+                      v-model:limit="queryParams.pageSize"
+                      @pagination="getList"
                     />
                 </div>
             </el-main>
@@ -334,33 +332,38 @@
 
         <!-- 添加或修改用户配置对话框 -->
         <el-dialog
-            :title="title"
-            v-model="open"
-            width="58vh"
-            :append-to="$refs['app-container']"
-            draggable
-            destroy-on-close
+          :title="title"
+          v-model="open"
+          width="58vh"
+          :append-to="$refs['app-container']"
+          draggable
+          destroy-on-close
         >
-            <el-form :model="form" :rules="rules" ref="userRef" label-width="80px">
+            <el-form
+              :model="form"
+              :rules="rules"
+              ref="userRef"
+              label-width="80px"
+            >
                 <el-row :gutter="20">
                     <el-col :span="12">
                         <el-form-item label="用户昵称" prop="nickName">
                             <el-input
-                                v-model="form.nickName"
-                                placeholder="请输入用户昵称"
-                                maxlength="30"
+                              v-model="form.nickName"
+                              placeholder="请输入用户昵称"
+                              maxlength="30"
                             />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="归属部门" prop="deptId">
                             <el-tree-select
-                                v-model="form.deptId"
-                                :data="deptOptions"
-                                :props="{ value: 'id', label: 'label', children: 'children' }"
-                                value-key="id"
-                                placeholder="请选择归属部门"
-                                check-strictly
+                              v-model="form.deptId"
+                              :data="deptOptions"
+                              :props="{ value: 'id', label: 'label', children: 'children' }"
+                              value-key="id"
+                              placeholder="请选择归属部门"
+                              check-strictly
                             />
                             <!--                     <treeselect v-model="form.deptId" :options="deptOptions" :flat="true" :show-count="true" placeholder="请选择归属部门"-->
                             <!--                                 noResultsText="暂无数据" :multiple="true"-->
@@ -372,18 +375,18 @@
                     <el-col :span="12">
                         <el-form-item label="手机号码" prop="phonenumber">
                             <el-input
-                                v-model="form.phonenumber"
-                                placeholder="请输入手机号码"
-                                maxlength="11"
+                              v-model="form.phonenumber"
+                              placeholder="请输入手机号码"
+                              maxlength="11"
                             />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="邮箱" prop="email">
                             <el-input
-                                v-model="form.email"
-                                placeholder="请输入邮箱"
-                                maxlength="50"
+                              v-model="form.email"
+                              placeholder="请输入邮箱"
+                              maxlength="50"
                             />
                         </el-form-item>
                     </el-col>
@@ -391,29 +394,29 @@
                 <el-row :gutter="20">
                     <el-col :span="12">
                         <el-form-item
-                            v-if="form.userId == undefined"
-                            label="用户名称"
-                            prop="userName"
+                          v-if="form.userId == undefined"
+                          label="用户名称"
+                          prop="userName"
                         >
                             <el-input
-                                v-model="form.userName"
-                                placeholder="请输入用户名称"
-                                maxlength="30"
+                              v-model="form.userName"
+                              placeholder="请输入用户名称"
+                              maxlength="30"
                             />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item
-                            v-if="form.userId == undefined"
-                            label="用户密码"
-                            prop="password"
+                          v-if="form.userId == undefined"
+                          label="用户密码"
+                          prop="password"
                         >
                             <el-input
-                                v-model="form.password"
-                                placeholder="请输入用户密码"
-                                type="password"
-                                maxlength="20"
-                                show-password
+                              v-model="form.password"
+                              placeholder="请输入用户密码"
+                              type="password"
+                              maxlength="20"
+                              show-password
                             />
                         </el-form-item>
                     </el-col>
@@ -423,10 +426,10 @@
                         <el-form-item label="用户性别">
                             <el-select v-model="form.sex" placeholder="请选择">
                                 <el-option
-                                    v-for="dict in sys_user_sex"
-                                    :key="dict.value"
-                                    :label="dict.label"
-                                    :value="dict.value"
+                                  v-for="dict in sys_user_sex"
+                                  :key="dict.value"
+                                  :label="dict.label"
+                                  :value="dict.value"
                                 ></el-option>
                             </el-select>
                         </el-form-item>
@@ -435,10 +438,10 @@
                         <el-form-item label="状态">
                             <el-radio-group v-model="form.status">
                                 <el-radio
-                                    v-for="dict in sys_normal_disable"
-                                    :key="dict.value"
-                                    :value="dict.value"
-                                    >{{ dict.label }}
+                                  v-for="dict in sys_normal_disable"
+                                  :key="dict.value"
+                                  :value="dict.value"
+                                >{{ dict.label }}
                                 </el-radio>
                             </el-radio-group>
                         </el-form-item>
@@ -448,17 +451,17 @@
                     <el-col :span="12">
                         <el-form-item label="岗位">
                             <el-select
-                                v-model="form.postIds"
-                                multiple
-                                placeholder="请选择"
-                                class="selectlist"
+                              v-model="form.postIds"
+                              multiple
+                              placeholder="请选择"
+                              class="selectlist"
                             >
                                 <el-option
-                                    v-for="item in postOptions"
-                                    :key="item.postId"
-                                    :label="item.postName"
-                                    :value="item.postId"
-                                    :disabled="item.status == 1"
+                                  v-for="item in postOptions"
+                                  :key="item.postId"
+                                  :label="item.postName"
+                                  :value="item.postId"
+                                  :disabled="item.status == 1"
                                 ></el-option>
                             </el-select>
                         </el-form-item>
@@ -466,17 +469,17 @@
                     <el-col :span="12">
                         <el-form-item label="角色">
                             <el-select
-                                v-model="form.roleIds"
-                                multiple
-                                placeholder="请选择"
-                                class="selectlist"
+                              v-model="form.roleIds"
+                              multiple
+                              placeholder="请选择"
+                              class="selectlist"
                             >
                                 <el-option
-                                    v-for="item in roleOptions"
-                                    :key="item.roleId"
-                                    :label="item.roleName"
-                                    :value="item.roleId"
-                                    :disabled="item.status == 1"
+                                  v-for="item in roleOptions"
+                                  :key="item.roleId"
+                                  :label="item.roleName"
+                                  :value="item.roleId"
+                                  :disabled="item.status == 1"
                                 ></el-option>
                             </el-select>
                         </el-form-item>
@@ -486,9 +489,9 @@
                     <el-col :span="24">
                         <el-form-item label="备注">
                             <el-input
-                                v-model="form.remark"
-                                type="textarea"
-                                placeholder="请输入内容"
+                              v-model="form.remark"
+                              type="textarea"
+                              placeholder="请输入内容"
                             ></el-input>
                         </el-form-item>
                     </el-col>
@@ -504,24 +507,24 @@
 
         <!-- 用户导入对话框 -->
         <el-dialog
-            :title="upload.title"
-            v-model="upload.open"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
-            destroy-on-close
+          :title="upload.title"
+          v-model="upload.open"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
+          destroy-on-close
         >
             <el-upload
-                ref="uploadRef"
-                :limit="1"
-                accept=".xlsx, .xls"
-                :headers="upload.headers"
-                :action="upload.url + '?updateSupport=' + upload.updateSupport"
-                :disabled="upload.isUploading"
-                :on-progress="handleFileUploadProgress"
-                :on-success="handleFileSuccess"
-                :auto-upload="false"
-                drag
+              ref="uploadRef"
+              :limit="1"
+              accept=".xlsx, .xls"
+              :headers="upload.headers"
+              :action="upload.url + '?updateSupport=' + upload.updateSupport"
+              :disabled="upload.isUploading"
+              :on-progress="handleFileUploadProgress"
+              :on-success="handleFileSuccess"
+              :auto-upload="false"
+              drag
             >
                 <el-icon class="el-icon--upload">
                     <upload-filled />
@@ -535,11 +538,11 @@
                         </div>
                         <span>仅允许导入xls、xlsx格式文件。</span>
                         <el-link
-                            type="primary"
-                            :underline="false"
-                            style="font-size: 12px; vertical-align: baseline"
-                            @click="importTemplate"
-                            >下载模板
+                          type="primary"
+                          :underline="false"
+                          @click="importTemplate"
+                          style="font-size: 12px; vertical-align: baseline"
+                        >下载模板
                         </el-link>
                     </div>
                 </template>
@@ -976,6 +979,7 @@
     getDeptTree();
     getList();
 </script>
+
 <style scoped lang="scss">
     .pagecont-bottom {
         flex: 1;

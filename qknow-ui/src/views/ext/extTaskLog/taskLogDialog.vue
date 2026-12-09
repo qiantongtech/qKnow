@@ -31,33 +31,33 @@
             <div class="justify-between mb15">
                 <div class="justify-end top-right-btn">
                     <right-toolbar
-                        v-model:showSearch="showSearch"
-                        @queryTable="getList"
-                        :columns="columns"
-                        :search="false"
+                      v-model:showSearch="showSearch"
+                      :columns="columns"
+                      :search="false"
+                      @queryTable="getList"
                     ></right-toolbar>
                 </div>
             </div>
             <el-table
-                stripe
-                v-loading="loading"
-                :data="taskLogList"
-                :default-sort="defaultSort"
-                :tooltip-options="tooltipOptions"
-                @selection-change="handleSelectionChange"
-                @sort-change="handleSortChange"
+              stripe
+              v-loading="loading"
+              :data="taskLogList"
+              :default-sort="defaultSort"
+              :tooltip-options="tooltipOptions"
+              @selection-change="handleSelectionChange"
+              @sort-change="handleSortChange"
             >
                 <el-table-column
-                    v-if="getColumnVisibility(0)"
-                    label="编号"
-                    align="center"
-                    prop="id"
+                  v-if="getColumnVisibility(0)"
+                  label="编号"
+                  align="center"
+                  prop="id"
                 />
                 <el-table-column
-                    v-if="getColumnVisibility(3)"
-                    label="执行状态"
-                    align="center"
-                    prop="status"
+                  v-if="getColumnVisibility(3)"
+                  label="执行状态"
+                  align="center"
+                  prop="status"
                 >
                     <template #default="scope">
                         <div>
@@ -66,49 +66,53 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(5)"
-                    label="执行开始时间"
-                    align="center"
-                    prop="startTime"
-                    width="180"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
+                  v-if="getColumnVisibility(5)"
+                  label="执行开始时间"
+                  align="center"
+                  prop="startTime"
+                  width="180"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
                 >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.startTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(6)"
-                    label="执行结束时间"
-                    align="center"
-                    prop="endTime"
-                    width="180"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
+                  v-if="getColumnVisibility(6)"
+                  label="执行结束时间"
+                  align="center"
+                  prop="endTime"
+                  width="180"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
                 >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    label="操作"
-                    align="center"
-                    class-name="small-padding fixed-width"
-                    width="240"
+                  label="操作"
+                  align="center"
+                  class-name="small-padding fixed-width"
+                  width="240"
                 >
                     <template #default="scope">
                         <el-button
-                            link
-                            type="primary"
-                            icon="view"
-                            @click="handleDetail(scope.row)"
-                            v-if="scope.row.errorMsg"
-                            >查看错误日志
+                          v-if="scope.row.errorMsg"
+                          link
+                          type="primary"
+                          icon="view"
+                          @click="handleDetail(scope.row)"
+                        >查看错误日志
                         </el-button>
 
-                        <el-button link type="primary" icon="view" @click="showLogDetail(scope.row)"
-                            >查看具体步骤
+                        <el-button
+                          link
+                          type="primary"
+                          icon="view"
+                          @click="showLogDetail(scope.row)"
+                        >查看具体步骤
                         </el-button>
                     </template>
                 </el-table-column>
@@ -121,11 +125,11 @@
                 </template>
             </el-table>
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </div>
         <template #footer>
@@ -135,44 +139,49 @@
         </template>
 
         <!-- 查看具体步骤 -->
-        <el-dialog v-model="open" width="800px" :append-to="$refs['app-container']" draggable>
+        <el-dialog
+          v-model="open"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
+        >
             <template #header="{ close, titleId, titleClass }">
                 <span role="heading" aria-level="2" class="el-dialog__title"> 操作步骤 </span>
             </template>
             <div class="justify-between mb15">
                 <div class="justify-end top-right-btn">
                     <right-toolbar
-                        v-model:showSearch="showSearch"
-                        @queryTable="showLogDetail()"
-                        :columns="detailColumns"
-                        :search="false"
+                      v-model:showSearch="showSearch"
+                      :columns="detailColumns"
+                      :search="false"
+                      @queryTable="showLogDetail()"
                     ></right-toolbar>
                 </div>
             </div>
 
             <el-table
-                stripe
-                v-loading="detailPageLoading"
-                :data="taskLogDetailList"
-                @sort-change="handleLogDetailSortChange"
+              stripe
+              v-loading="detailPageLoading"
+              :data="taskLogDetailList"
+              @sort-change="handleLogDetailSortChange"
             >
                 <el-table-column
-                    v-if="getDetailColumnVisibility(10)"
-                    label="执行步骤"
-                    align="center"
-                    prop="step"
+                  v-if="getDetailColumnVisibility(10)"
+                  label="执行步骤"
+                  align="center"
+                  prop="step"
                 >
                     <template #default="scope">
                         <span>{{ scope.row.step || '-' }}</span>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getDetailColumnVisibility(11)"
-                    label="执行时间"
-                    align="center"
-                    prop="createTime"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
+                  v-if="getDetailColumnVisibility(11)"
+                  label="执行时间"
+                  align="center"
+                  prop="createTime"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
                 >
                     <template #default="scope">
                         <span>{{
@@ -189,11 +198,11 @@
                 </template>
             </el-table>
             <pagination
-                v-show="detailPageTotal > 0"
-                :total="detailPageTotal"
-                v-model:page="logDetailParams.pageNum"
-                v-model:limit="logDetailParams.pageSize"
-                @pagination="showLogDetail()"
+              v-show="detailPageTotal > 0"
+              :total="detailPageTotal"
+              v-model:page="logDetailParams.pageNum"
+              v-model:limit="logDetailParams.pageSize"
+              @pagination="showLogDetail()"
             />
             <template #footer>
                 <div class="dialog-footer">
@@ -212,9 +221,11 @@
             </div>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button type="primary" size="mini" @click="centerDialogVisible = false"
-                        >关 闭</el-button
-                    >
+                    <el-button
+                      type="primary"
+                      size="mini"
+                      @click="centerDialogVisible = false"
+                    >关 闭</el-button>
                 </div>
             </template>
         </el-dialog>

@@ -31,17 +31,16 @@
     >
       <el-input
         v-model="treeKeyword"
-        class="filter-tree"
         size="large"
         placeholder="请输入目录名称"
         clearable
         :prefix-icon="Search"
+        class="filter-tree"
       />
-      <div class="directory-tree" v-loading="treeLoading">
+      <div v-loading="treeLoading" class="directory-tree">
         <el-tree
-          ref="treeRef"
-          class="dept-tree"
           :key="treeKey"
+          ref="treeRef"
           node-key="path"
           lazy
           highlight-current
@@ -50,47 +49,53 @@
           :filter-node-method="filterTreeNode"
           :default-expanded-keys="['/']"
           @node-click="handleTreeNodeClick"
+          class="dept-tree"
         >
           <template #default="{ data }">
             <span class="custom-tree-node">
               <img :src="folderIcon" alt="" class="node-icon" />
-              <span class="treelable" :title="data.name">{{ data.name }}</span>
+              <span :title="data.name" class="treelable">{{ data.name }}</span>
             </span>
           </template>
         </el-tree>
       </div>
     </aside>
 
-    <div class="resize-bar" @mousedown="startResize">
+    <div @mousedown="startResize" class="resize-bar">
       <div class="resize-handle-sx">
-        <el-icon class="collapse-icon" @mousedown.stop @click.stop="toggleCollapse">
-          <ArrowRight v-if="leftPaneWidth === 0" />
-          <ArrowLeft v-else />
+        <el-icon @mousedown.stop @click.stop="toggleCollapse" class="collapse-icon">
+          <arrow-right v-if="leftPaneWidth === 0" />
+          <arrow-left v-else />
         </el-icon>
       </div>
     </div>
 
     <section class="file-pane">
       <div v-show="showSearch" class="file-search-panel">
-      
-        <el-form class="btn-style file-search-form" :inline="true" label-width="68px" @submit.prevent>
+
+        <el-form
+          :inline="true"
+          label-width="68px"
+          @submit.prevent
+          class="btn-style file-search-form"
+        >
           <el-form-item label="文件名称">
             <el-input
               v-model="fileKeyword"
-              class="el-form-input-width"
               placeholder="请输入文件名称"
               clearable
               @keyup.enter="handleSearch"
               @clear="handleSearch"
+              class="el-form-input-width"
             />
           </el-form-item>
           <el-form-item>
             <el-button
-                plain
-                type="primary"
-                :loading="fileLoading"
-                @click="handleQuery"
-                @mousedown="(e) => e.preventDefault()"
+              plain
+              type="primary"
+              :loading="fileLoading"
+              @click="handleQuery"
+              @mousedown="(e) => e.preventDefault()"
             >
                 <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
             </el-button>
@@ -130,14 +135,19 @@
             <template #default="{ row }">
               <button
                 type="button"
-                :class="['file-name', row.directory ? 'is-link' : 'is-text']"
                 @click="handleNameClick(row)"
+                :class="['file-name', row.directory ? 'is-link' : 'is-text']"
               >
                 <span>{{ row.name }}</span>
               </button>
             </template>
           </el-table-column>
-          <el-table-column v-if="getColumnVisibility(3)" label="文件类型" width="95" align="center">
+          <el-table-column
+            v-if="getColumnVisibility(3)"
+            label="文件类型"
+            width="95"
+            align="center"
+          >
             <template #default="{ row }">
               <el-tag :type="row.directory ? 'warning' : 'primary'" effect="light">
                 {{ row.directory ? '文件夹' : row.fileType || '文件' }}

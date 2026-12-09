@@ -25,66 +25,66 @@
 <template>
     <div>
         <el-tabs type="border-card">
-            <el-tab-pane label="秒" v-if="shouldHide('second')">
-                <CrontabSecond
-                    @update="updateCrontabValue"
-                    :check="checkNumber"
-                    :cron="crontabValueObj"
-                    ref="cronsecond"
+            <el-tab-pane v-if="shouldHide('second')" label="秒">
+                <crontab-second
+                  :check="checkNumber"
+                  :cron="crontabValueObj"
+                  ref="cronsecond"
+                  @update="updateCrontabValue"
                 />
             </el-tab-pane>
 
-            <el-tab-pane label="分钟" v-if="shouldHide('min')">
-                <CrontabMin
-                    @update="updateCrontabValue"
-                    :check="checkNumber"
-                    :cron="crontabValueObj"
-                    ref="cronmin"
+            <el-tab-pane v-if="shouldHide('min')" label="分钟">
+                <crontab-min
+                  :check="checkNumber"
+                  :cron="crontabValueObj"
+                  ref="cronmin"
+                  @update="updateCrontabValue"
                 />
             </el-tab-pane>
 
-            <el-tab-pane label="小时" v-if="shouldHide('hour')">
-                <CrontabHour
-                    @update="updateCrontabValue"
-                    :check="checkNumber"
-                    :cron="crontabValueObj"
-                    ref="cronhour"
+            <el-tab-pane v-if="shouldHide('hour')" label="小时">
+                <crontab-hour
+                  :check="checkNumber"
+                  :cron="crontabValueObj"
+                  ref="cronhour"
+                  @update="updateCrontabValue"
                 />
             </el-tab-pane>
 
-            <el-tab-pane label="日" v-if="shouldHide('day')">
-                <CrontabDay
-                    @update="updateCrontabValue"
-                    :check="checkNumber"
-                    :cron="crontabValueObj"
-                    ref="cronday"
+            <el-tab-pane v-if="shouldHide('day')" label="日">
+                <crontab-day
+                  :check="checkNumber"
+                  :cron="crontabValueObj"
+                  ref="cronday"
+                  @update="updateCrontabValue"
                 />
             </el-tab-pane>
 
-            <el-tab-pane label="月" v-if="shouldHide('month')">
-                <CrontabMonth
-                    @update="updateCrontabValue"
-                    :check="checkNumber"
-                    :cron="crontabValueObj"
-                    ref="cronmonth"
+            <el-tab-pane v-if="shouldHide('month')" label="月">
+                <crontab-month
+                  :check="checkNumber"
+                  :cron="crontabValueObj"
+                  ref="cronmonth"
+                  @update="updateCrontabValue"
                 />
             </el-tab-pane>
 
-            <el-tab-pane label="周" v-if="shouldHide('week')">
-                <CrontabWeek
-                    @update="updateCrontabValue"
-                    :check="checkNumber"
-                    :cron="crontabValueObj"
-                    ref="cronweek"
+            <el-tab-pane v-if="shouldHide('week')" label="周">
+                <crontab-week
+                  :check="checkNumber"
+                  :cron="crontabValueObj"
+                  ref="cronweek"
+                  @update="updateCrontabValue"
                 />
             </el-tab-pane>
 
-            <el-tab-pane label="年" v-if="shouldHide('year')">
-                <CrontabYear
-                    @update="updateCrontabValue"
-                    :check="checkNumber"
-                    :cron="crontabValueObj"
-                    ref="cronyear"
+            <el-tab-pane v-if="shouldHide('year')" label="年">
+                <crontab-year
+                  :check="checkNumber"
+                  :cron="crontabValueObj"
+                  ref="cronyear"
+                  @update="updateCrontabValue"
                 />
             </el-tab-pane>
         </el-tabs>
@@ -102,70 +102,86 @@
                             <span v-if="crontabValueObj.second.length < 10">{{
                                 crontabValueObj.second
                             }}</span>
-                            <el-tooltip v-else :content="crontabValueObj.second" placement="top"
-                                ><span>{{ crontabValueObj.second }}</span></el-tooltip
-                            >
+                            <el-tooltip
+                              v-else
+                              :content="crontabValueObj.second"
+                              placement="top"
+                            ><span>{{ crontabValueObj.second }}</span></el-tooltip>
                         </td>
                         <td>
                             <span v-if="crontabValueObj.min.length < 10">{{
                                 crontabValueObj.min
                             }}</span>
-                            <el-tooltip v-else :content="crontabValueObj.min" placement="top"
-                                ><span>{{ crontabValueObj.min }}</span></el-tooltip
-                            >
+                            <el-tooltip
+                              v-else
+                              :content="crontabValueObj.min"
+                              placement="top"
+                            ><span>{{ crontabValueObj.min }}</span></el-tooltip>
                         </td>
                         <td>
                             <span v-if="crontabValueObj.hour.length < 10">{{
                                 crontabValueObj.hour
                             }}</span>
-                            <el-tooltip v-else :content="crontabValueObj.hour" placement="top"
-                                ><span>{{ crontabValueObj.hour }}</span></el-tooltip
-                            >
+                            <el-tooltip
+                              v-else
+                              :content="crontabValueObj.hour"
+                              placement="top"
+                            ><span>{{ crontabValueObj.hour }}</span></el-tooltip>
                         </td>
                         <td>
                             <span v-if="crontabValueObj.day.length < 10">{{
                                 crontabValueObj.day
                             }}</span>
-                            <el-tooltip v-else :content="crontabValueObj.day" placement="top"
-                                ><span>{{ crontabValueObj.day }}</span></el-tooltip
-                            >
+                            <el-tooltip
+                              v-else
+                              :content="crontabValueObj.day"
+                              placement="top"
+                            ><span>{{ crontabValueObj.day }}</span></el-tooltip>
                         </td>
                         <td>
                             <span v-if="crontabValueObj.month.length < 10">{{
                                 crontabValueObj.month
                             }}</span>
-                            <el-tooltip v-else :content="crontabValueObj.month" placement="top"
-                                ><span>{{ crontabValueObj.month }}</span></el-tooltip
-                            >
+                            <el-tooltip
+                              v-else
+                              :content="crontabValueObj.month"
+                              placement="top"
+                            ><span>{{ crontabValueObj.month }}</span></el-tooltip>
                         </td>
                         <td>
                             <span v-if="crontabValueObj.week.length < 10">{{
                                 crontabValueObj.week
                             }}</span>
-                            <el-tooltip v-else :content="crontabValueObj.week" placement="top"
-                                ><span>{{ crontabValueObj.week }}</span></el-tooltip
-                            >
+                            <el-tooltip
+                              v-else
+                              :content="crontabValueObj.week"
+                              placement="top"
+                            ><span>{{ crontabValueObj.week }}</span></el-tooltip>
                         </td>
                         <td>
                             <span v-if="crontabValueObj.year.length < 10">{{
                                 crontabValueObj.year
                             }}</span>
-                            <el-tooltip v-else :content="crontabValueObj.year" placement="top"
-                                ><span>{{ crontabValueObj.year }}</span></el-tooltip
-                            >
+                            <el-tooltip
+                              v-else
+                              :content="crontabValueObj.year"
+                              placement="top"
+                            ><span>{{ crontabValueObj.year }}</span></el-tooltip>
                         </td>
                         <td class="result">
                             <span v-if="crontabValueString.length < 90">{{
                                 crontabValueString
                             }}</span>
-                            <el-tooltip v-else :content="crontabValueString" placement="top"
-                                ><span>{{ crontabValueString }}</span></el-tooltip
-                            >
+                            <el-tooltip
+                              v-else
+                              :content="crontabValueString"
+                              placement="top"
+                            ><span>{{ crontabValueString }}</span></el-tooltip>
                         </td>
                     </tbody>
                 </table>
             </div>
-            <CrontabResult :ex="crontabValueString"></CrontabResult>
+            <crontab-result :ex="crontabValueString"></crontab-result>
 
             <div class="popover-button">
                 <el-button type="primary" @click="submitFill">确定</el-button>

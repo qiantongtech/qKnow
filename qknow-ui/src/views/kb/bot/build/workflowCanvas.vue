@@ -23,44 +23,44 @@
 -->
 <template>
     <div
-        ref="canvasRef"
-        class="loop-workflow-canvas"
-        :class="{ compact, 'is-empty': isEmptyBody }"
-        :style="canvasStyle"
-        @pointerdown.stop
-        @click.stop
+      ref="canvasRef"
+      @pointerdown.stop
+      @click.stop
+      class="loop-workflow-canvas"
+      :class="{ compact, 'is-empty': isEmptyBody }"
+      :style="canvasStyle"
     >
-        <VueFlow
-            :nodes="localNodes"
-            :edges="localEdges"
-            :id="flowInstanceId"
-            class="loop-workflow-stage"
-            :style="stageStyle"
-            :fit-view-on-init="false"
-            :min-zoom="1"
-            :max-zoom="1"
-            :default-zoom="1"
-            :snap-to-grid="false"
-            :snap-grid="[20, 20]"
-            :pan-on-drag="false"
-            :pan-on-scroll="false"
-            :zoom-on-scroll="false"
-            :zoom-on-double-click="false"
-            :prevent-scrolling="false"
-            :nodes-draggable="false"
-            :node-drag-threshold="0"
-            :no-drag-class-name="'loop-mini-no-drag'"
-            :no-pan-class-name="'loop-mini-no-pan'"
-            :default-edge-options="defaultEdgeOptions"
-            :connection-line-type="ConnectionLineType.Bezier"
-            @connect="onInnerConnect"
-            @node-click="onInnerNodeClick"
-            @pane-click="onPaneClick"
+        <vue-flow
+          :nodes="localNodes"
+          :edges="localEdges"
+          :id="flowInstanceId"
+          :fit-view-on-init="false"
+          :min-zoom="1"
+          :max-zoom="1"
+          :default-zoom="1"
+          :snap-to-grid="false"
+          :snap-grid="[20, 20]"
+          :pan-on-drag="false"
+          :pan-on-scroll="false"
+          :zoom-on-scroll="false"
+          :zoom-on-double-click="false"
+          :prevent-scrolling="false"
+          :nodes-draggable="false"
+          :node-drag-threshold="0"
+          :no-drag-class-name="'loop-mini-no-drag'"
+          :no-pan-class-name="'loop-mini-no-pan'"
+          :default-edge-options="defaultEdgeOptions"
+          :connection-line-type="ConnectionLineType.Bezier"
+          @connect="onInnerConnect"
+          @node-click="onInnerNodeClick"
+          @pane-click="onPaneClick"
+          class="loop-workflow-stage"
+          :style="stageStyle"
         >
             <template #node-loop-start="nodeProps">
                 <div class="loop-mini-start">
                     <div class="loop-mini-start-lock">
-                        <el-icon><Lock /></el-icon>
+                        <el-icon><lock /></el-icon>
                     </div>
                     <div v-if="!compact" class="loop-mini-start-text">
                         <div class="loop-mini-start-title">
@@ -68,38 +68,38 @@
                         </div>
                         <div class="loop-mini-start-tip">寰幆鍏ュ彛鑺傜偣</div>
                     </div>
-                    <Handle
-                        type="source"
-                        :position="Position.Right"
-                        :connectable-start="false"
-                        class="loop-mini-handle source loop-mini-source-handle"
+                    <handle
+                      type="source"
+                      :position="Position.Right"
+                      :connectable-start="false"
+                      class="loop-mini-handle source loop-mini-source-handle"
                     />
                     <button
-                        class="loop-mini-add-btn loop-mini-no-drag loop-mini-no-pan"
-                        type="button"
-                        @click.stop.prevent="showAddNodeMenuFromNode(nodeProps.id, $event)"
-                        @pointerdown.stop.prevent="
+                      type="button"
+                      @click.stop.prevent="showAddNodeMenuFromNode(nodeProps.id, $event)"
+                      @pointerdown.stop.prevent="
                             onInnerSourceActionPointerDown($event, nodeProps.id)
                         "
+                      class="loop-mini-add-btn loop-mini-no-drag loop-mini-no-pan"
                     >
-                        <el-icon><Plus /></el-icon>
+                        <el-icon><plus /></el-icon>
                     </button>
                 </div>
             </template>
 
             <template #node-llm="nodeProps">
                 <div
-                    class="custom-node llm-node loop-inner-drag-handle"
-                    :class="{ selected: selectedNodeId === nodeProps.id }"
-                    @pointerdown.stop.prevent="onInnerNodePointerDown($event, nodeProps.id)"
+                  @pointerdown.stop.prevent="onInnerNodePointerDown($event, nodeProps.id)"
+                  class="custom-node llm-node loop-inner-drag-handle"
+                  :class="{ selected: selectedNodeId === nodeProps.id }"
                 >
                     <button
-                        type="button"
-                        class="node-delete-btn loop-mini-no-drag loop-mini-no-pan"
-                        @click.stop.prevent="emitDeleteNode(nodeProps.id)"
-                        @pointerdown.stop.prevent
+                      type="button"
+                      @click.stop.prevent="emitDeleteNode(nodeProps.id)"
+                      @pointerdown.stop.prevent
+                      class="node-delete-btn loop-mini-no-drag loop-mini-no-pan"
                     >
-                        <el-icon><Delete /></el-icon>
+                        <el-icon><delete /></el-icon>
                     </button>
                     <div class="node-top">
                         <span class="node-type-label">LLM</span>
@@ -107,60 +107,60 @@
                     <div class="node-body">
                         <div class="node-header">
                             <div class="node-icon-wrapper">
-                                <LlmNodeIcon class="node-svg llm-node-svg" />
+                                <llm-node-icon class="node-svg llm-node-svg" />
                             </div>
                             <div class="node-title">
                                 {{ getNodeLabel(nodeProps.data, 'LLM') }}
                             </div>
                         </div>
                         <div
-                            class="node-subtitle"
-                            v-if="getNodeConfigValue(nodeProps.data, 'model', '')"
+                          v-if="getNodeConfigValue(nodeProps.data, 'model', '')"
+                          class="node-subtitle"
                         >
                             {{ getNodeConfigValue(nodeProps.data, 'model', '') }}
                         </div>
                     </div>
-                    <Handle
-                        type="target"
-                        :position="Position.Left"
-                        :class="[
+                    <handle
+                      type="target"
+                      :position="Position.Left"
+                      :class="[
                             'loop-inner-handle',
                             {
                                 'loop-inner-handle-drop-target': dragHoverTargetId === nodeProps.id
                             }
                         ]"
                     />
-                    <Handle
-                        type="source"
-                        :position="Position.Right"
-                        :connectable-start="false"
-                        class="loop-inner-handle loop-inner-source-handle"
+                    <handle
+                      type="source"
+                      :position="Position.Right"
+                      :connectable-start="false"
+                      class="loop-inner-handle loop-inner-source-handle"
                     />
                     <div
-                        class="node-add-btn loop-inner-node-add-btn"
-                        @click.stop.prevent
-                        @pointerdown.stop.prevent="
+                      @click.stop.prevent
+                      @pointerdown.stop.prevent="
                             onInnerSourceActionPointerDown($event, nodeProps.id)
                         "
+                      class="node-add-btn loop-inner-node-add-btn"
                     >
-                        <el-icon><Plus /></el-icon>
+                        <el-icon><plus /></el-icon>
                     </div>
                 </div>
             </template>
 
             <template #node-reply="nodeProps">
                 <div
-                    class="custom-node reply-node loop-inner-drag-handle"
-                    :class="{ selected: selectedNodeId === nodeProps.id }"
-                    @pointerdown.stop.prevent="onInnerNodePointerDown($event, nodeProps.id)"
+                  @pointerdown.stop.prevent="onInnerNodePointerDown($event, nodeProps.id)"
+                  class="custom-node reply-node loop-inner-drag-handle"
+                  :class="{ selected: selectedNodeId === nodeProps.id }"
                 >
                     <button
-                        type="button"
-                        class="node-delete-btn loop-mini-no-drag loop-mini-no-pan"
-                        @click.stop.prevent="emitDeleteNode(nodeProps.id)"
-                        @pointerdown.stop.prevent
+                      type="button"
+                      @click.stop.prevent="emitDeleteNode(nodeProps.id)"
+                      @pointerdown.stop.prevent
+                      class="node-delete-btn loop-mini-no-drag loop-mini-no-pan"
                     >
-                        <el-icon><Delete /></el-icon>
+                        <el-icon><delete /></el-icon>
                     </button>
                     <div class="node-top">
                         <span class="node-type-label">输出</span>
@@ -170,7 +170,7 @@
                             <div class="node-icon-wrapper">
                                 <svg viewBox="0 0 24 24" fill="currentColor" class="node-svg">
                                     <path
-                                        d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"
+                                      d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"
                                     />
                                 </svg>
                             </div>
@@ -179,70 +179,70 @@
                             </div>
                         </div>
                         <div
-                            class="node-preview"
-                            v-if="getLoopReplyPreviewList(nodeProps.data, 3).length"
+                          v-if="getLoopReplyPreviewList(nodeProps.data, 3).length"
+                          class="node-preview"
                         >
                             <span
-                                v-for="(previewItem, previewIndex) in getLoopReplyPreviewList(
+                              v-for="(previewItem, previewIndex) in getLoopReplyPreviewList(
                                     nodeProps.data,
                                     3
                                 )"
-                                :key="`loop-reply-preview-${nodeProps.id}-${previewIndex}`"
-                                class="preview-tag"
+                              :key="`loop-reply-preview-${nodeProps.id}-${previewIndex}`"
+                              class="preview-tag"
                             >
                                 {{ previewItem }}
                             </span>
                             <div
-                                v-if="getLoopReplyPreviewOverflowCount(nodeProps.data, 3) > 0"
-                                class="reply-node-preview-more"
+                              v-if="getLoopReplyPreviewOverflowCount(nodeProps.data, 3) > 0"
+                              class="reply-node-preview-more"
                             >
                                 +{{ getLoopReplyPreviewOverflowCount(nodeProps.data, 3) }}
                                 个输出字段
                             </div>
                         </div>
                     </div>
-                    <Handle
-                        type="target"
-                        :position="Position.Left"
-                        :class="[
+                    <handle
+                      type="target"
+                      :position="Position.Left"
+                      :class="[
                             'loop-inner-handle',
                             {
                                 'loop-inner-handle-drop-target': dragHoverTargetId === nodeProps.id
                             }
                         ]"
                     />
-                    <Handle
-                        type="source"
-                        :position="Position.Right"
-                        :connectable-start="false"
-                        class="loop-inner-handle loop-inner-source-handle"
+                    <handle
+                      type="source"
+                      :position="Position.Right"
+                      :connectable-start="false"
+                      class="loop-inner-handle loop-inner-source-handle"
                     />
                     <div
-                        class="node-add-btn loop-inner-node-add-btn"
-                        @click.stop.prevent
-                        @pointerdown.stop.prevent="
+                      @click.stop.prevent
+                      @pointerdown.stop.prevent="
                             onInnerSourceActionPointerDown($event, nodeProps.id)
                         "
+                      class="node-add-btn loop-inner-node-add-btn"
                     >
-                        <el-icon><Plus /></el-icon>
+                        <el-icon><plus /></el-icon>
                     </div>
                 </div>
             </template>
 
             <template #node-loop="nodeProps">
                 <div
-                    class="custom-node loop-node loop-inner-drag-handle"
-                    :class="{ selected: selectedNodeId === nodeProps.id }"
-                    :style="getRegularLoopNodeStyle(nodeProps.data)"
-                    @pointerdown.stop.prevent="onInnerNodePointerDown($event, nodeProps.id)"
+                  @pointerdown.stop.prevent="onInnerNodePointerDown($event, nodeProps.id)"
+                  class="custom-node loop-node loop-inner-drag-handle"
+                  :class="{ selected: selectedNodeId === nodeProps.id }"
+                  :style="getRegularLoopNodeStyle(nodeProps.data)"
                 >
                     <button
-                        type="button"
-                        class="node-delete-btn loop-mini-no-drag loop-mini-no-pan"
-                        @click.stop.prevent="emitDeleteNode(nodeProps.id)"
-                        @pointerdown.stop.prevent
+                      type="button"
+                      @click.stop.prevent="emitDeleteNode(nodeProps.id)"
+                      @pointerdown.stop.prevent
+                      class="node-delete-btn loop-mini-no-drag loop-mini-no-pan"
                     >
-                        <el-icon><Delete /></el-icon>
+                        <el-icon><delete /></el-icon>
                     </button>
                     <div class="loop-node-shell">
                         <div class="loop-node-header">
@@ -255,65 +255,65 @@
                         </div>
 
                         <div
-                            class="loop-editor-surface loop-mini-no-drag loop-mini-no-pan"
-                            :style="getRegularLoopEditorSurfaceStyle(nodeProps.data)"
-                            @pointerdown.stop
-                            @click.stop
+                          @pointerdown.stop
+                          @click.stop
+                          class="loop-editor-surface loop-mini-no-drag loop-mini-no-pan"
+                          :style="getRegularLoopEditorSurfaceStyle(nodeProps.data)"
                         >
-                            <LoopWorkflowCanvas
-                                :workflow-data="nodeProps.data"
-                                :compact="true"
-                                :loop-path="[...props.loopPath, nodeProps.id]"
-                                @update:workflow-data="
+                            <loop-workflow-canvas
+                              :workflow-data="nodeProps.data"
+                              :compact="true"
+                              :loop-path="[...props.loopPath, nodeProps.id]"
+                              @update:workflow-data="
                                     updateNestedLoopNodeData(nodeProps.id, $event)
                                 "
-                                @selectNode="emit('selectNode', $event)"
-                                @clearSelection="emit('clearSelection', $event)"
-                                @deleteNode="emit('deleteNode', $event)"
+                              @selectNode="emit('selectNode', $event)"
+                              @clearSelection="emit('clearSelection', $event)"
+                              @deleteNode="emit('deleteNode', $event)"
                             />
                         </div>
                     </div>
-                    <Handle
-                        type="target"
-                        :position="Position.Left"
-                        :class="[
+                    <handle
+                      type="target"
+                      :position="Position.Left"
+                      :class="[
                             'loop-inner-handle',
                             {
                                 'loop-inner-handle-drop-target': dragHoverTargetId === nodeProps.id
                             }
                         ]"
                     />
-                    <Handle
-                        type="source"
-                        :position="Position.Right"
-                        :connectable-start="false"
-                        class="loop-inner-handle loop-inner-source-handle"
+                    <handle
+                      type="source"
+                      :position="Position.Right"
+                      :connectable-start="false"
+                      class="loop-inner-handle loop-inner-source-handle"
                     />
                     <div
-                        class="node-add-btn loop-inner-node-add-btn"
-                        @click.stop.prevent
-                        @pointerdown.stop.prevent="
+                      @click.stop.prevent
+                      @pointerdown.stop.prevent="
                             onInnerSourceActionPointerDown($event, nodeProps.id)
                         "
+                      class="node-add-btn loop-inner-node-add-btn"
                     >
-                        <el-icon><Plus /></el-icon>
+                        <el-icon><plus /></el-icon>
                     </div>
                 </div>
             </template>
 
             <template #node-condition="nodeProps">
                 <div
-                    class="custom-node condition-node loop-inner-drag-handle"
-                    :class="{ selected: selectedNodeId === nodeProps.id }"
-                    @pointerdown.stop.prevent="onInnerNodePointerDown($event, nodeProps.id)"
+                  @pointerdown.stop.prevent="onInnerNodePointerDown($event, nodeProps.id)"
+                  class="custom-node condition-node loop-inner-drag-handle"
+                  :class="{ selected: selectedNodeId === nodeProps.id }"
                 >
                     <button
-                        type="button"
-                        class="node-delete-btn loop-mini-no-drag loop-mini-no-pan"
-                        @click.stop.prevent="emitDeleteNode(nodeProps.id)"
-                        @pointerdown.stop.prevent
+                      type="button"
+                      @click.stop.prevent="emitDeleteNode(nodeProps.id)"
+                      @pointerdown.stop.prevent
+                      class="node-delete-btn loop-mini-no-drag loop-mini-no-pan"
                     >
-                        <el-icon><Delete /></el-icon>
+                        <el-icon><delete /></el-icon>
                     </button>
                     <div class="node-top">
                         <span class="node-type-label">鏉′欢鍒嗘敮</span>
@@ -323,7 +323,7 @@
                             <div class="node-icon-wrapper">
                                 <svg viewBox="0 0 24 24" fill="currentColor" class="node-svg">
                                     <path
-                                        d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 9h-2V5h2v7zM7 9h2v7H7V9zm10 7h-2V9h2v7z"
+                                      d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 9h-2V5h2v7zM7 9h2v7H7V9zm10 7h-2V9h2v7z"
                                     />
                                 </svg>
                             </div>
@@ -339,9 +339,9 @@
 
                         <div class="condition-branch-list">
                             <div
-                                v-for="(caseItem, index) in getConditionCases(nodeProps.data)"
-                                :key="caseItem.id"
-                                class="condition-branch-row"
+                              v-for="(caseItem, index) in getConditionCases(nodeProps.data)"
+                              :key="caseItem.id"
+                              class="condition-branch-row"
                             >
                                 <span class="condition-branch-name">鍒嗘敮 {{ index + 1 }}</span>
                                 <div class="condition-branch-output">
@@ -354,35 +354,35 @@
                                         }}
                                     </span>
                                     <div class="condition-branch-action">
-                                        <Handle
-                                            type="source"
-                                            :id="getConditionHandleId(caseItem.id)"
-                                            :position="Position.Right"
-                                            :connectable-start="false"
-                                            class="loop-inner-handle condition-branch-handle loop-inner-source-handle"
+                                        <handle
+                                          type="source"
+                                          :id="getConditionHandleId(caseItem.id)"
+                                          :position="Position.Right"
+                                          :connectable-start="false"
+                                          class="loop-inner-handle condition-branch-handle loop-inner-source-handle"
                                         />
                                         <div
-                                            class="condition-branch-add-btn"
-                                            @click.stop.prevent
-                                            @pointerdown.stop.prevent="
+                                          @click.stop.prevent
+                                          @pointerdown.stop.prevent="
                                                 onInnerSourceActionPointerDown(
                                                     $event,
                                                     nodeProps.id,
                                                     getConditionHandleId(caseItem.id)
                                                 )
                                             "
+                                          class="condition-branch-add-btn"
                                         >
-                                            <el-icon><Plus /></el-icon>
+                                            <el-icon><plus /></el-icon>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <Handle
-                        type="target"
-                        :position="Position.Left"
-                        :class="[
+                    <handle
+                      type="target"
+                      :position="Position.Left"
+                      :class="[
                             'loop-inner-handle',
                             {
                                 'loop-inner-handle-drop-target': dragHoverTargetId === nodeProps.id
@@ -394,57 +394,57 @@
 
             <template #edge-default="edgeProps">
                 <g class="loop-inner-edge-wrapper">
-                    <BezierEdge v-bind="edgeProps" />
+                    <bezier-edge v-bind="edgeProps" />
                     <foreignObject
-                        v-if="edgeProps.sourceX && edgeProps.targetX"
-                        class="loop-inner-edge-add"
-                        :x="(edgeProps.sourceX + edgeProps.targetX) / 2 - 12"
-                        :y="(edgeProps.sourceY + edgeProps.targetY) / 2 - 12"
-                        width="24"
-                        height="24"
+                      v-if="edgeProps.sourceX && edgeProps.targetX"
+                      :x="(edgeProps.sourceX + edgeProps.targetX) / 2 - 12"
+                      :y="(edgeProps.sourceY + edgeProps.targetY) / 2 - 12"
+                      width="24"
+                      height="24"
+                      class="loop-inner-edge-add"
                     >
                         <div xmlns="http://www.w3.org/1999/xhtml" class="loop-inner-edge-add-shell">
                             <button
-                                type="button"
-                                class="loop-mini-add-btn loop-inner-edge-add-btn loop-mini-no-drag loop-mini-no-pan"
-                                @click.stop="showAddNodeMenuOnEdge(edgeProps)"
+                              type="button"
+                              @click.stop="showAddNodeMenuOnEdge(edgeProps)"
+                              class="loop-mini-add-btn loop-inner-edge-add-btn loop-mini-no-drag loop-mini-no-pan"
                             >
-                                <el-icon><Plus /></el-icon>
+                                <el-icon><plus /></el-icon>
                             </button>
                         </div>
                     </foreignObject>
                 </g>
             </template>
 
-            <Background :pattern-color="compact ? '#d7dee8' : '#dbe3ef'" :gap="compact ? 18 : 20" />
-        </VueFlow>
+            <background :pattern-color="compact ? '#d7dee8' : '#dbe3ef'" :gap="compact ? 18 : 20" />
+        </vue-flow>
 
         <div
-            v-if="addNodeMenuVisible"
-            class="loop-inner-add-menu"
-            :style="{
+          v-if="addNodeMenuVisible"
+          class="loop-inner-add-menu"
+          :style="{
                 left: `${addNodeMenuPosition.x}px`,
                 top: `${addNodeMenuPosition.y}px`
             }"
         >
             <div class="loop-inner-add-header">
                 <span>娣诲姞鑺傜偣</span>
-                <button type="button" class="loop-inner-close" @click="hideAddNodeMenu">
-                    <el-icon><Close /></el-icon>
+                <button type="button" @click="hideAddNodeMenu" class="loop-inner-close">
+                    <el-icon><close /></el-icon>
                 </button>
             </div>
             <div class="loop-inner-add-list">
                 <button
-                    v-for="nodeType in innerAddableNodeTypes"
-                    :key="nodeType.type"
-                    type="button"
-                    class="loop-inner-add-item"
-                    @click="addNodeAndConnect(nodeType.type)"
+                  v-for="nodeType in innerAddableNodeTypes"
+                  :key="nodeType.type"
+                  type="button"
+                  @click="addNodeAndConnect(nodeType.type)"
+                  class="loop-inner-add-item"
                 >
-                    <NodeTypeIcon
-                        class="loop-inner-add-icon"
-                        :type="nodeType.type"
-                        :fallback="nodeType.icon"
+                    <node-type-icon
+                      :type="nodeType.type"
+                      :fallback="nodeType.icon"
+                      class="loop-inner-add-icon"
                     />
                     <span class="loop-inner-add-text">
                         <span class="loop-inner-add-label">{{ nodeType.label }}</span>
@@ -455,9 +455,9 @@
         </div>
 
         <div
-            v-if="addNodeMenuVisible"
-            class="loop-inner-add-overlay"
-            @click="hideAddNodeMenu"
+          v-if="addNodeMenuVisible"
+          @click="hideAddNodeMenu"
+          class="loop-inner-add-overlay"
         ></div>
     </div>
 </template>

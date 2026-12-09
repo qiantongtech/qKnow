@@ -24,12 +24,12 @@
 
 <template>
     <el-aside
-        :style="{
+      :style="{
             width: `${leftWidth}px`,
             marginLeft: leftWidth == 0 ? '-15px' : '0px',
             '--qt-wrap-height': qtWrapheight
         }"
-        class="left-pane"
+      class="left-pane"
     >
         <div class="left-tree">
             <!-- <div class="tree-header">
@@ -38,130 +38,116 @@
       </div> -->
             <div class="head-container mb10">
                 <el-input
-                    class="filter-tree"
-                    size="large"
-                    v-model="deptName"
-                    :placeholder="placeholder"
-                    clearable
-                    prefix-icon="Search"
+                  size="large"
+                  v-model="deptName"
+                  :placeholder="placeholder"
+                  clearable
+                  prefix-icon="Search"
+                  class="filter-tree"
                 />
             </div>
             <div class="head-container">
                 <el-tree
-                    class="dept-tree"
-                    :data="processedData"
-                    :props="{ label: 'name', children: 'children' }"
-                    :filter-node-method="filterNode"
-                    ref="deptTreeRef"
-                    node-key="id"
-                    highlight-current
-                    :default-expanded-keys="expandedKeys"
-                    @node-click="handleNodeClick"
-                    @node-expand="handleNodeExpand"
-                    @node-collapse="handleNodeCollapse"
-                    :default-expand-all="defaultExpand"
+                  :data="processedData"
+                  :props="{ label: 'name', children: 'children' }"
+                  :filter-node-method="filterNode"
+                  ref="deptTreeRef"
+                  node-key="id"
+                  highlight-current
+                  :default-expanded-keys="expandedKeys"
+                  :default-expand-all="defaultExpand"
+                  @node-click="handleNodeClick"
+                  @node-expand="handleNodeExpand"
+                  @node-collapse="handleNodeCollapse"
+                  class="dept-tree"
                 >
                     <template #default="{ node, data }">
                         <span class="custom-tree-node">
                             <!-- 第一级 -->
                             <el-icon
-                                class="iconimg colorxz"
-                                v-if="node.expanded && node.level === 1"
+                              v-if="node.expanded && node.level === 1"
+                              class="iconimg colorxz"
                             >
-                                <FolderOpened />
+                                <folder-opened />
                             </el-icon>
                             <el-icon
-                                class="iconimg colorxz"
-                                v-if="!node.expanded && node.level === 1"
+                              v-if="!node.expanded && node.level === 1"
+                              class="iconimg colorxz"
                             >
-                                <Folder />
+                                <folder />
                             </el-icon>
 
                             <!-- 有子节点的所有层级 -->
                             <el-icon
-                                class="iconimg colorxz"
-                                v-if="node.expanded && node.childNodes.length && node.level > 1"
+                              v-if="node.expanded && node.childNodes.length && node.level > 1"
+                              class="iconimg colorxz"
                             >
-                                <FolderOpened />
+                                <folder-opened />
                             </el-icon>
                             <el-icon
-                                class="iconimg colorxz"
-                                v-if="!node.expanded && node.childNodes.length && node.level > 1"
+                              v-if="!node.expanded && node.childNodes.length && node.level > 1"
+                              class="iconimg colorxz"
                             >
-                                <Folder />
+                                <folder />
                             </el-icon>
 
                             <!-- 无子节点的节点 -->
                             <el-icon
-                                class="zjiconimg colorwxz"
-                                v-show="
-                                    !node.isCurrent &&
-                                    node.level != 1 &&
-                                    (!node.childNodes.length || node.childNodes.length === 0)
-                                "
-                                :data-node="getNode(node)"
+                              v-if="node.level !== 1 && !node.childNodes.length"
+                              class="zjiconimg"
+                              :class="node.isCurrent ? 'colorxz' : 'colorwxz'"
                             >
-                                <Tickets />
-                            </el-icon>
-                            <el-icon
-                                class="zjiconimg colorxz"
-                                v-show="
-                                    node.isCurrent &&
-                                    node.level != 1 &&
-                                    (!node.childNodes.length || node.childNodes.length === 0)
-                                "
-                            >
-                                <Tickets />
+                                <tickets />
                             </el-icon>
 
                             <el-tooltip
-                                class="box-item"
-                                effect="dark"
-                                :content="node.label"
-                                placement="top-start"
-                                :disabled="node.label.length < 10"
+                              effect="dark"
+                              :content="node.label"
+                              placement="top-start"
+                              :disabled="node.label.length < 10"
+                              class="box-item"
                             >
-                                <span class="treelabel" @click="getNode(node)">
+                                <span @click="getNode(node)" class="treelabel">
                                     {{ node.label }}
                                 </span>
                             </el-tooltip>
 
                             <!-- 操作入口 -->
                             <el-dropdown
-                                v-if="editable"
-                                trigger="click"
-                                @command="(cmd) => handleCommand(cmd, data)"
-                                @visible-change="(v) => handleDropdownVisibleChange(v, data.id)"
+                              v-if="editable"
+                              trigger="click"
+                              @command="(cmd) => handleCommand(cmd, data)"
+                              @visible-change="(v) => handleDropdownVisibleChange(v, data.id)"
                             >
                                 <span
-                                    class="operation-trigger"
-                                    :class="{ 'is-active': activeDropdownNodeId === data.id }"
-                                    @click.stop
+                                  @click.stop
+                                  class="operation-trigger"
+                                  :class="{ 'is-active': activeDropdownNodeId === data.id }"
                                 >
                                     <el-icon class="action-icon">
-                                        <MoreFilled />
+                                        <more-filled />
                                     </el-icon>
                                 </span>
                                 <template #dropdown>
                                     <el-dropdown-menu class="dept-tree-dropdown">
-                                        <el-dropdown-item :icon="Plus" command="add"
-                                            >新增子级</el-dropdown-item
-                                        >
+                                        <el-dropdown-item
+                                          :icon="Plus"
+                                          command="add"
+                                        >新增子级</el-dropdown-item>
                                         <template v-if="data.id != '0'">
                                             <el-dropdown-item
-                                                :icon="CopyDocument"
-                                                command="addSibling"
-                                                >新增同级</el-dropdown-item
-                                            >
-                                            <el-dropdown-item :icon="Edit" command="edit"
-                                                >编辑</el-dropdown-item
-                                            >
+                                              :icon="CopyDocument"
+                                              command="addSibling"
+                                            >新增同级</el-dropdown-item>
                                             <el-dropdown-item
-                                                :icon="Delete"
-                                                command="delete"
-                                                class="delete-item"
-                                                >删除</el-dropdown-item
-                                            >
+                                              :icon="Edit"
+                                              command="edit"
+                                            >编辑</el-dropdown-item>
+                                            <el-dropdown-item
+                                              :icon="Delete"
+                                              command="delete"
+                                              class="delete-item"
+                                            >删除</el-dropdown-item>
                                         </template>
                                     </el-dropdown-menu>
                                 </template>
@@ -174,13 +160,13 @@
     </el-aside>
 
     <!-- 拖拽栏 -->
-    <div class="resize-bar" @mousedown="startResize">
+    <div @mousedown="startResize" class="resize-bar">
         <div class="resize-handle-sx">
             <el-icon v-if="leftWidth == 0" @click.stop="toggleCollapse" class="collapse-icon">
-                <ArrowRight />
+                <arrow-right />
             </el-icon>
-            <el-icon v-else class="collapse-icon" @click.stop="toggleCollapse">
-                <ArrowLeft />
+            <el-icon v-else @click.stop="toggleCollapse" class="collapse-icon">
+                <arrow-left />
             </el-icon>
         </div>
     </div>
@@ -668,6 +654,7 @@
     }
 </style>
 
+<!-- 部门操作菜单可传送到 body，使用专用类匹配其内部节点。 -->
 <style lang="scss">
     .dept-tree-dropdown {
         background-color: #ffffff !important;

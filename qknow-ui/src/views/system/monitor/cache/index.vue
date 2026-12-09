@@ -27,10 +27,10 @@
         <el-row>
             <el-col :span="24" class="card-box">
                 <el-card>
-                    <template #header
-                        ><Monitor style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">基本信息</span></template
-                    >
+                    <template
+                      #header
+                    ><monitor style="width: 1em; height: 1em; vertical-align: middle" />
+                        <span style="vertical-align: middle">基本信息</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
                         <table cellspacing="0" style="width: 100%">
                             <tbody>
@@ -39,7 +39,7 @@
                                         <div class="cell">Redis版本</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="cache.info">
+                                        <div v-if="cache.info" class="cell">
                                             {{ cache.info.redis_version }}
                                         </div>
                                     </td>
@@ -47,7 +47,7 @@
                                         <div class="cell">运行模式</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="cache.info">
+                                        <div v-if="cache.info" class="cell">
                                             {{
                                                 cache.info.redis_mode == 'standalone'
                                                     ? '单机'
@@ -59,7 +59,7 @@
                                         <div class="cell">端口</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="cache.info">
+                                        <div v-if="cache.info" class="cell">
                                             {{ cache.info.tcp_port }}
                                         </div>
                                     </td>
@@ -67,7 +67,7 @@
                                         <div class="cell">客户端数</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="cache.info">
+                                        <div v-if="cache.info" class="cell">
                                             {{ cache.info.connected_clients }}
                                         </div>
                                     </td>
@@ -77,7 +77,7 @@
                                         <div class="cell">运行时间(天)</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="cache.info">
+                                        <div v-if="cache.info" class="cell">
                                             {{ cache.info.uptime_in_days }}
                                         </div>
                                     </td>
@@ -85,7 +85,7 @@
                                         <div class="cell">使用内存</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="cache.info">
+                                        <div v-if="cache.info" class="cell">
                                             {{ cache.info.used_memory_human }}
                                         </div>
                                     </td>
@@ -93,7 +93,7 @@
                                         <div class="cell">使用CPU</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="cache.info">
+                                        <div v-if="cache.info" class="cell">
                                             {{
                                                 parseFloat(
                                                     cache.info.used_cpu_user_children
@@ -105,7 +105,7 @@
                                         <div class="cell">内存配置</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="cache.info">
+                                        <div v-if="cache.info" class="cell">
                                             {{ cache.info.maxmemory_human }}
                                         </div>
                                     </td>
@@ -115,7 +115,7 @@
                                         <div class="cell">AOF是否开启</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="cache.info">
+                                        <div v-if="cache.info" class="cell">
                                             {{ cache.info.aof_enabled == '0' ? '否' : '是' }}
                                         </div>
                                     </td>
@@ -123,7 +123,7 @@
                                         <div class="cell">RDB是否成功</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="cache.info">
+                                        <div v-if="cache.info" class="cell">
                                             {{ cache.info.rdb_last_bgsave_status }}
                                         </div>
                                     </td>
@@ -131,7 +131,7 @@
                                         <div class="cell">Key数量</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="cache.dbSize">
+                                        <div v-if="cache.dbSize" class="cell">
                                             {{ cache.dbSize }}
                                         </div>
                                     </td>
@@ -139,7 +139,7 @@
                                         <div class="cell">网络入口/出口</div>
                                     </td>
                                     <td class="el-table__cell is-leaf">
-                                        <div class="cell" v-if="cache.info">
+                                        <div v-if="cache.info" class="cell">
                                             {{ cache.info.instantaneous_input_kbps }}kps/{{
                                                 cache.info.instantaneous_output_kbps
                                             }}kps
@@ -154,10 +154,10 @@
 
             <el-col :span="12" class="card-box">
                 <el-card>
-                    <template #header
-                        ><PieChart style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">命令统计</span></template
-                    >
+                    <template
+                      #header
+                    ><pie-chart style="width: 1em; height: 1em; vertical-align: middle" />
+                        <span style="vertical-align: middle">命令统计</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
                         <div ref="commandstats" style="height: 420px" />
                     </div>
@@ -166,10 +166,10 @@
 
             <el-col :span="12" class="card-box">
                 <el-card>
-                    <template #header
-                        ><Odometer style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">内存信息</span></template
-                    >
+                    <template
+                      #header
+                    ><odometer style="width: 1em; height: 1em; vertical-align: middle" />
+                        <span style="vertical-align: middle">内存信息</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
                         <div ref="usedmemory" style="height: 420px" />
                     </div>

@@ -23,48 +23,48 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
-        <GuideTip tip-id="kg/dm/dmDatasource.list" />
-        <div class="pagecont-top" v-show="showSearch">
+    <div ref="app-container" class="app-container">
+        <guide-tip tip-id="kg/dm/dmDatasource.list" />
+        <div v-show="showSearch" class="pagecont-top">
             <el-form
-                class="btn-style"
-                :model="queryParams"
-                ref="queryRef"
-                :inline="true"
-                label-width="100px"
-                v-show="showSearch"
-                @submit.prevent
+              v-show="showSearch"
+              :model="queryParams"
+              ref="queryRef"
+              :inline="true"
+              label-width="100px"
+              @submit.prevent
+              class="btn-style"
             >
                 <el-form-item label="数据连接名称" prop="datasourceName">
                     <el-input
-                        class="el-form-input-width"
-                        v-model="queryParams.datasourceName"
-                        placeholder="请输入数据连接名称"
-                        clearable
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.datasourceName"
+                      placeholder="请输入数据连接名称"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
                 <el-form-item label="数据连接类型" prop="datasourceType">
                     <el-select
-                        class="el-form-input-width"
-                        v-model="queryParams.datasourceType"
-                        placeholder="请选择数据连接类型"
-                        clearable
+                      v-model="queryParams.datasourceType"
+                      placeholder="请选择数据连接类型"
+                      clearable
+                      class="el-form-input-width"
                     >
                         <el-option
-                            v-for="dict in datasource_type"
-                            :key="dict.value"
-                            :label="dict.label"
-                            :value="dict.value"
+                          v-for="dict in datasource_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
                         />
                     </el-select>
                 </el-form-item>
                 <el-form-item>
                     <el-button
-                        plain
-                        type="primary"
-                        @click="handleQuery"
-                        @mousedown="(e) => e.preventDefault()"
+                      plain
+                      type="primary"
+                      @click="handleQuery"
+                      @mousedown="(e) => e.preventDefault()"
                     >
                         <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                     </el-button>
@@ -80,11 +80,11 @@
                 <el-row :gutter="15" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
-                            type="primary"
-                            plain
-                            @click="handleAdd"
-                            v-hasPermi="['dm:datasource:datasource:add']"
-                            @mousedown="(e) => e.preventDefault()"
+                          type="primary"
+                          plain
+                          v-hasPermi="['dm:datasource:datasource:add']"
+                          @click="handleAdd"
+                          @mousedown="(e) => e.preventDefault()"
                         >
                             <i class="iconfont-mini icon-xinzeng mr5"></i>新增
                         </el-button>
@@ -104,185 +104,185 @@
                 </el-row>
                 <div class="justify-end top-right-btn">
                     <right-toolbar
-                        v-model:showSearch="showSearch"
-                        @queryTable="getList"
-                        :columns="columns"
+                      v-model:showSearch="showSearch"
+                      :columns="columns"
+                      @queryTable="getList"
                     ></right-toolbar>
                 </div>
             </div>
             <el-table
-                stripe
-                v-loading="loading"
-                :data="daDatasourceList"
-                @selection-change="handleSelectionChange"
-                :default-sort="defaultSort"
-                @sort-change="handleSortChange"
-                :tooltip-options="{ effect: 'light' }"
+              stripe
+              v-loading="loading"
+              :data="daDatasourceList"
+              :default-sort="defaultSort"
+              :tooltip-options="{ effect: 'light' }"
+              @selection-change="handleSelectionChange"
+              @sort-change="handleSortChange"
             >
                 <el-table-column
-                    v-if="getColumnVisibility(1)"
-                    label="编号"
-                    align="center"
-                    prop="id"
-                    width="80"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
-                    show-overflow-tooltip
+                  v-if="getColumnVisibility(1)"
+                  label="编号"
+                  align="center"
+                  prop="id"
+                  width="80"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
+                  show-overflow-tooltip
                 >
                     <template #default="scope">
                         {{ scope.row.id || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(2)"
-                    label="数据连接名称"
-                    align="left"
-                    prop="datasourceName"
-                    width="240"
-                    show-overflow-tooltip
+                  v-if="getColumnVisibility(2)"
+                  label="数据连接名称"
+                  align="left"
+                  prop="datasourceName"
+                  width="240"
+                  show-overflow-tooltip
                 >
                     <template #default="scope">
                         {{ scope.row.datasourceName || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(3)"
-                    label="描述"
-                    align="left"
-                    prop="description"
-                    width="240"
-                    show-overflow-tooltip
+                  v-if="getColumnVisibility(3)"
+                  label="描述"
+                  align="left"
+                  prop="description"
+                  width="240"
+                  show-overflow-tooltip
                 >
                     <template #default="scope">
                         {{ scope.row.description || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(4)"
-                    label="数据连接类型"
-                    align="center"
-                    prop="datasourceType"
+                  v-if="getColumnVisibility(4)"
+                  label="数据连接类型"
+                  align="center"
+                  prop="datasourceType"
                 >
                     <template #default="scope">
                         <dict-tag :options="datasource_type" :value="scope.row.datasourceType" />
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(5)"
-                    label="状态"
-                    align="center"
-                    prop="validFlag"
+                  v-if="getColumnVisibility(5)"
+                  label="状态"
+                  align="center"
+                  prop="validFlag"
                 >
                     <template #default="scope">
                         <el-switch
-                            v-model="scope.row.validFlag"
-                            :active-value="true"
-                            :inactive-value="false"
-                            @change="handleStatusChange(scope.row)"
+                          v-model="scope.row.validFlag"
+                          :active-value="true"
+                          :inactive-value="false"
+                          @change="handleStatusChange(scope.row)"
                         />
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(6)"
-                    label="备注"
-                    align="left"
-                    prop="remark"
-                    width="240"
-                    show-overflow-tooltip
+                  v-if="getColumnVisibility(6)"
+                  label="备注"
+                  align="left"
+                  prop="remark"
+                  width="240"
+                  show-overflow-tooltip
                 >
                     <template #default="scope">
                         {{ scope.row.remark || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(7)"
-                    label="创建人"
-                    align="center"
-                    prop="description"
-                    show-overflow-tooltip
+                  v-if="getColumnVisibility(7)"
+                  label="创建人"
+                  align="center"
+                  prop="description"
+                  show-overflow-tooltip
                 >
                     <template #default="scope">
                         {{ scope.row.createBy || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(8)"
-                    label="创建时间"
-                    align="center"
-                    prop="createTime"
-                    width="160"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
+                  v-if="getColumnVisibility(8)"
+                  label="创建时间"
+                  align="center"
+                  prop="createTime"
+                  width="160"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
                 >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(9)"
-                    label="操作"
-                    align="center"
-                    class-name="small-padding fixed-width"
-                    fixed="right"
-                    width="280"
+                  v-if="getColumnVisibility(9)"
+                  label="操作"
+                  align="center"
+                  class-name="small-padding fixed-width"
+                  fixed="right"
+                  width="280"
                 >
                     <template #default="scope">
                         <el-button
-                            link
-                            type="primary"
-                            @click="handleTestConnection(scope.row, 'table')"
-                            v-hasPermi="['dm:datasource:datasource:edit']"
+                          link
+                          type="primary"
+                          v-hasPermi="['dm:datasource:datasource:edit']"
+                          @click="handleTestConnection(scope.row, 'table')"
                         >
-                            <template #icon
-                                ><el-icon :size="14"><Connection /></el-icon
-                            ></template>
+                            <template
+                              #icon
+                            ><el-icon :size="14"><connection /></el-icon></template>
                             测试连接
                         </el-button>
                         <el-button
-                            link
-                            type="primary"
-                            @click="handleDetail(scope.row)"
-                            v-hasPermi="['dm:datasource:datasource:edit']"
+                          link
+                          type="primary"
+                          v-hasPermi="['dm:datasource:datasource:edit']"
+                          @click="handleDetail(scope.row)"
                         >
-                            <template #icon
-                                ><el-icon :size="14"><View /></el-icon
-                            ></template>
+                            <template #icon>
+                                <el-icon :size="14"><view-icon /></el-icon>
+                            </template>
                             详情
                         </el-button>
                         <el-popover placement="bottom" :width="150" trigger="click">
                             <template #reference>
                                 <el-button type="primary" link @click.stop>
-                                    <template #icon
-                                        ><el-icon :size="14"><ArrowDown /></el-icon
-                                    ></template>
+                                    <template
+                                      #icon
+                                    ><el-icon :size="14"><arrow-down /></el-icon></template>
                                     更多
                                 </el-button>
                             </template>
                             <div class="card-button-group">
                                 <el-button
-                                    link
-                                    type="primary"
-                                    @click="handleUpdate(scope.row)"
-                                    v-hasPermi="['dm:datasource:datasource:edit']"
-                                    style="margin-left: 28px"
-                                    :disabled="scope.row.validFlag"
+                                  link
+                                  type="primary"
+                                  v-hasPermi="['dm:datasource:datasource:edit']"
+                                  :disabled="scope.row.validFlag"
+                                  @click="handleUpdate(scope.row)"
+                                  style="margin-left: 28px"
                                 >
-                                    <template #icon
-                                        ><el-icon :size="14"><Edit /></el-icon
-                                    ></template>
+                                    <template
+                                      #icon
+                                    ><el-icon :size="14"><edit /></el-icon></template>
                                     修改
                                 </el-button>
                                 <el-button
-                                    link
-                                    type="danger"
-                                    @click="handleDelete(scope.row)"
-                                    v-hasPermi="['dm:datasource:datasource:remove']"
-                                    style="margin-left: 28px"
-                                    :disabled="scope.row.validFlag"
+                                  link
+                                  type="danger"
+                                  v-hasPermi="['dm:datasource:datasource:remove']"
+                                  :disabled="scope.row.validFlag"
+                                  @click="handleDelete(scope.row)"
+                                  style="margin-left: 28px"
                                 >
-                                    <template #icon
-                                        ><el-icon :size="14"><Delete /></el-icon
-                                    ></template>
+                                    <template
+                                      #icon
+                                    ><el-icon :size="14"><delete /></el-icon></template>
                                     删除
                                 </el-button>
                             </div>
@@ -299,21 +299,21 @@
             </el-table>
 
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </div>
 
         <!-- 新增或修改数据源对话框 -->
         <el-dialog
-            :title="title"
-            v-model="open"
-            width="1000px"
-            :append-to="$refs['app-container']"
-            draggable
+          :title="title"
+          v-model="open"
+          width="1000px"
+          :append-to="$refs['app-container']"
+          draggable
         >
             <template #header="{ close, titleId, titleClass }">
                 <span role="heading" aria-level="2" class="el-dialog__title">
@@ -321,18 +321,18 @@
                 </span>
             </template>
             <el-form
-                ref="daDatasourceRef"
-                :model="form"
-                :rules="rules"
-                label-width="110px"
-                @submit.prevent
+              ref="daDatasourceRef"
+              :model="form"
+              :rules="rules"
+              label-width="110px"
+              @submit.prevent
             >
                 <el-row :gutter="20">
                     <el-col :span="12">
                         <el-form-item label="数据连接名称" prop="datasourceName">
                             <el-input
-                                v-model="form.datasourceName"
-                                placeholder="请输入数据连接名称"
+                              v-model="form.datasourceName"
+                              placeholder="请输入数据连接名称"
                             />
                         </el-form-item>
                     </el-col>
@@ -340,14 +340,14 @@
                     <el-col :span="12">
                         <el-form-item label="数据连接类型" prop="datasourceType">
                             <el-select
-                                v-model="form.datasourceType"
-                                placeholder="请选择数据连接类型"
+                              v-model="form.datasourceType"
+                              placeholder="请选择数据连接类型"
                             >
                                 <el-option
-                                    v-for="dict in datasource_type"
-                                    :key="dict.value"
-                                    :label="dict.label"
-                                    :value="dict.value"
+                                  v-for="dict in datasource_type"
+                                  :key="dict.value"
+                                  :label="dict.label"
+                                  :value="dict.value"
                                 ></el-option>
                             </el-select>
                         </el-form-item>
@@ -375,32 +375,32 @@
                     <el-col :span="12">
                         <el-form-item label="密码" prop="password">
                             <el-input
-                                v-model="form.password"
-                                placeholder="请输入密码"
-                                v-if="title === '新增数据源'"
+                              v-if="title === '新增数据源'"
+                              v-model="form.password"
+                              placeholder="请输入密码"
                             />
                             <el-input
-                                type="password"
-                                v-model="form.password"
-                                placeholder="请输入密码"
-                                v-if="title !== '新增数据源'"
+                              v-if="title !== '新增数据源'"
+                              type="password"
+                              v-model="form.password"
+                              placeholder="请输入密码"
                             />
                         </el-form-item>
                     </el-col>
                 </el-row>
                 <el-row :gutter="20">
-                    <el-col :span="12" v-if="form.datasourceType !== null">
+                    <el-col v-if="form.datasourceType !== null" :span="12">
                         <el-form-item label="数据库名称" prop="dbname">
                             <el-input v-model="form.dbname" placeholder="请输入数据库名称" />
                         </el-form-item>
                     </el-col>
                     <el-col
-                        :span="12"
-                        v-if="
+                      v-if="
                             form.datasourceType !== null &&
                             form.datasourceType !== 'DM8' &&
                             form.datasourceType !== 'MySql'
                         "
+                      :span="12"
                     >
                         <el-form-item label="模式" prop="sid">
                             <el-input v-model="form.sid" placeholder="请输入模式" />
@@ -423,12 +423,12 @@
                     <el-col :span="24">
                         <el-form-item label="描述" prop="description">
                             <el-input
-                                type="textarea"
-                                :min-height="192"
-                                v-model="form.description"
-                                placeholder="请输入描述"
-                                :maxlength="512"
-                                show-word-limit
+                              type="textarea"
+                              :min-height="192"
+                              v-model="form.description"
+                              placeholder="请输入描述"
+                              :maxlength="512"
+                              show-word-limit
                             />
                         </el-form-item>
                     </el-col>
@@ -438,12 +438,12 @@
                     <el-col :span="24">
                         <el-form-item label="备注">
                             <el-input
-                                type="textarea"
-                                v-model="form.remark"
-                                placeholder="请输入备注"
-                                :min-height="192"
-                                :maxlength="512"
-                                show-word-limit
+                              type="textarea"
+                              v-model="form.remark"
+                              placeholder="请输入备注"
+                              :min-height="192"
+                              :maxlength="512"
+                              show-word-limit
                             />
                         </el-form-item>
                     </el-col>
@@ -452,11 +452,10 @@
             <template #footer>
                 <div class="dialog-footer">
                     <el-button
-                        type="primary"
-                        size="mini"
-                        @click="handleTestConnection(form.value, 'dialog')"
-                        >测试连接</el-button
-                    >
+                      type="primary"
+                      size="mini"
+                      @click="handleTestConnection(form.value, 'dialog')"
+                    >测试连接</el-button>
                     <el-button size="mini" @click="cancel">取 消</el-button>
                     <el-button type="primary" size="mini" @click="submitForm">确 定</el-button>
                 </div>
@@ -465,11 +464,11 @@
 
         <!-- 数据源详情对话框 -->
         <el-dialog
-            :title="title"
-            v-model="openDetail"
-            width="1000px"
-            :append-to="$refs['app-container']"
-            draggable
+          :title="title"
+          v-model="openDetail"
+          width="1000px"
+          :append-to="$refs['app-container']"
+          draggable
         >
             <template #header="{ close, titleId, titleClass }">
                 <span role="heading" aria-level="2" class="el-dialog__title">
@@ -486,7 +485,7 @@
                     <el-col :span="12">
                         <el-form-item label="数据源类型" prop="datasourceType">
                             <div
-                                style="
+                              style="
                                     display: flex;
                                     align-items: center;
                                     border: 1px solid var(--el-input-border-color, #e4e7ed);
@@ -529,18 +528,18 @@
                     </el-col>
                 </el-row>
                 <el-row :gutter="20">
-                    <el-col :span="12" v-if="form.datasourceType !== null">
+                    <el-col v-if="form.datasourceType !== null" :span="12">
                         <el-form-item label="数据库名称" prop="dbname">
                             <el-input :value="form.dbname" disabled />
                         </el-form-item>
                     </el-col>
                     <el-col
-                        :span="12"
-                        v-if="
+                      v-if="
                             form.datasourceType !== null &&
                             form.datasourceType !== 'DM8' &&
                             form.datasourceType !== 'MySql'
                         "
+                      :span="12"
                     >
                         <el-form-item label="模式" prop="sid">
                             <el-input :value="form.sid" disabled />
@@ -560,10 +559,10 @@
                     <el-col :span="24">
                         <el-form-item label="描述" prop="description">
                             <el-input
-                                type="textarea"
-                                :value="form.description || '-'"
-                                disabled
-                                class="no-resize-textarea"
+                              type="textarea"
+                              :value="form.description || '-'"
+                              disabled
+                              class="no-resize-textarea"
                             />
                         </el-form-item>
                     </el-col>
@@ -572,10 +571,10 @@
                     <el-col :span="24">
                         <el-form-item label="备注" prop="remark">
                             <el-input
-                                type="textarea"
-                                :value="form.remark || '-'"
-                                disabled
-                                class="no-resize-textarea"
+                              type="textarea"
+                              :value="form.remark || '-'"
+                              disabled
+                              class="no-resize-textarea"
                             />
                         </el-form-item>
                     </el-col>
@@ -590,24 +589,24 @@
 
         <!-- 用户导入对话框 -->
         <el-dialog
-            :title="upload.title"
-            v-model="upload.open"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
-            destroy-on-close
+          :title="upload.title"
+          v-model="upload.open"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
+          destroy-on-close
         >
             <el-upload
-                ref="uploadRef"
-                :limit="1"
-                accept=".xlsx, .xls"
-                :headers="upload.headers"
-                :action="upload.url + '?updateSupport=' + upload.updateSupport"
-                :disabled="upload.isUploading"
-                :on-progress="handleFileUploadProgress"
-                :on-success="handleFileSuccess"
-                :auto-upload="false"
-                drag
+              ref="uploadRef"
+              :limit="1"
+              accept=".xlsx, .xls"
+              :headers="upload.headers"
+              :action="upload.url + '?updateSupport=' + upload.updateSupport"
+              :disabled="upload.isUploading"
+              :on-progress="handleFileUploadProgress"
+              :on-success="handleFileSuccess"
+              :auto-upload="false"
+              drag
             >
                 <el-icon class="el-icon--upload"><upload-filled /></el-icon>
                 <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
@@ -615,17 +614,16 @@
                     <div class="el-upload__tip text-center">
                         <div class="el-upload__tip">
                             <el-checkbox
-                                v-model="upload.updateSupport"
+                              v-model="upload.updateSupport"
                             />是否更新已经存在的数据源数据
                         </div>
                         <span>仅允许导入xls、xlsx格式文件。</span>
                         <el-link
-                            type="primary"
-                            :underline="false"
-                            style="font-size: 12px; vertical-align: baseline"
-                            @click="importTemplate"
-                            >下载模板</el-link
-                        >
+                          type="primary"
+                          :underline="false"
+                          @click="importTemplate"
+                          style="font-size: 12px; vertical-align: baseline"
+                        >下载模板</el-link>
                     </div>
                 </template>
             </el-upload>
@@ -640,6 +638,8 @@
 </template>
 
 <script setup name="DaDatasource">
+    import { View as ViewIcon } from '@element-plus/icons-vue';
+
     import {
         listDaDatasource,
         getDaDatasource,
@@ -1031,6 +1031,7 @@
     queryParams.value.isAsc = defaultSort.value.order;
     getList();
 </script>
+
 <style scoped lang="scss">
     .card-button-group {
         width: 100px;

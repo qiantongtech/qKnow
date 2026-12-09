@@ -31,10 +31,10 @@
             <template #dropdown>
                 <el-dropdown-menu>
                     <el-dropdown-item
-                        v-for="item of sizeOptions"
-                        :key="item.value"
-                        :disabled="size === item.value"
-                        :command="item.value"
+                      v-for="item of sizeOptions"
+                      :key="item.value"
+                      :disabled="size === item.value"
+                      :command="item.value"
                     >
                         {{ item.label }}
                     </el-dropdown-item>

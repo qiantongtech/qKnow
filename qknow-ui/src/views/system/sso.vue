@@ -31,63 +31,47 @@
     </div>
 </template>
 
-<script>
+<script setup>
+    import { useRouter } from 'vue-router';
+
     import { codeLogin } from '@/api/system/ssoAuth.js';
     import useUserStore from '@/store/system/user.js';
 
-    const userStore = useUserStore();
-    export default {
+    defineOptions({
         name: 'sso',
-        components: {},
-        data() {
-            return {
-                code: null,
-                fullPath: ''
-            };
-        },
-        created() {},
-        mounted() {},
-        beforeRouteEnter(to, from, next) {
-            const code = to.query.code;
-            const fullPath = to.query.state;
-            next((vm) => {
-                vm.code = code;
-                vm.fullPath = fullPath;
-                vm.checkCode();
-            });
-        },
-        methods: {
-            // 检测code值
-            checkCode() {
-                if (this.code != null && this.code !== '') {
-                    // todo 使用授权码去获取Token
-                    codeLogin(this.code)
-                        .then((res) => {
-                            console.log('Token :' + res.msg);
-
-                            // 调用 action 的登录方法
-                            userStore.setToken(res.msg).then(() => {
-                                this.$router.push({
-                                    path: this.fullPath === '' ? '/index' : this.fullPath
-                                });
-                            });
-                        })
-                        .catch((err) => {
-                            console.log(err);
-                            // 退出本系统的状态
-                            if (confirm(err)) {
-                                // 执行注销逻辑
-                                useUserStore()
-                                    .logOut()
-                                    .then(() => {
-                                        location.href = '/index';
-                                    });
-                            }
-                        });
-                }
-            }
+        beforeRouteEnter(to, _from, next) {
+            const { code, state: fullPath } = to.query;
+            next((instance) => instance.checkCode(code, fullPath));
         }
-    };
+    });
+
+    const router = useRouter();
+    const userStore = useUserStore();
+
+    // 用授权码换取登录令牌，再返回发起认证时的页面。
+    function checkCode(code, fullPath) {
+        if (code == null || code === '') {
+            return;
+        }
+
+        codeLogin(code)
+            .then((res) => {
+                console.log('Token :' + res.msg);
+                userStore.setToken(res.msg).then(() => {
+                    router.push({ path: fullPath === '' ? '/index' : fullPath });
+                });
+            })
+            .catch((err) => {
+                console.log(err);
+                if (confirm(err)) {
+                    userStore.logOut().then(() => {
+                        location.href = '/index';
+                    });
+                }
+            });
+    }
+
+    defineExpose({ checkCode });
 </script>
 
 <style scoped lang="scss">

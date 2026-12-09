@@ -24,9 +24,9 @@
 
 <template>
     <!-- 上次登录用户登录页面登录页面样式二 -->
-    <div class="login-two sys-info sys-info-wrap" ref="app-container">
+    <div ref="app-container" class="login-two sys-info sys-info-wrap">
         <div class="left-content">
-            <div class="swiper left-swiper" ref="bannerStageRef">
+            <div ref="bannerStageRef" class="swiper left-swiper">
                 <div class="swiper-wrapper">
                     <!--          <el-carousel  style="width:100%;heght:100%;" arrow="never" autoplay>-->
                     <!--            <el-carousel-item v-for="(item,index) in loginimglist" :key="index">-->
@@ -35,17 +35,17 @@
                     <!--          </el-carousel>-->
 
                     <el-carousel
-                        style="width: 100%; height: 100%"
-                        arrow="never"
-                        autoplay
-                        indicator-position="none"
+                      arrow="never"
+                      autoplay
+                      indicator-position="none"
+                      style="width: 100%; height: 100%"
                     >
-                        <el-carousel-item v-for="(item, index) in loginimglist" :key="index">
+                        <el-carousel-item v-for="item in loginimglist" :key="item.id">
                             <div class="swiper-slide" :style="getBackgroundStyle(item)"></div>
                         </el-carousel-item>
                     </el-carousel>
 
-                    <div class="benefit-icons-layer" aria-hidden="true">
+                    <div aria-hidden="true" class="benefit-icons-layer">
                         <div class="benefit-icon benefit-icon-efficiency">
                             <img :src="benefitEfficiencyIcon" alt="" />
                         </div>
@@ -57,7 +57,7 @@
                         </div>
                     </div>
 
-                    <div class="login-effects-layer" aria-hidden="true">
+                    <div aria-hidden="true" class="login-effects-layer">
                         <div class="effect-stage effect-dev">
                             <div class="dev-code dev-code-a">
                                 <span></span>
@@ -162,10 +162,10 @@
                         <div class="titles-bar"></div>
                         <el-form-item prop="username">
                             <el-input
-                                v-model="loginForm.username"
-                                type="text"
-                                auto-complete="off"
-                                placeholder="账号"
+                              v-model="loginForm.username"
+                              type="text"
+                              auto-complete="off"
+                              placeholder="账号"
                             >
                                 <template #prefix>
                                     <i class="iconfont">&#xeb44;</i>
@@ -174,24 +174,24 @@
                         </el-form-item>
                         <el-form-item prop="password">
                             <el-input
-                                v-model="loginForm.password"
-                                type="password"
-                                auto-complete="off"
-                                placeholder="密码"
-                                @keyup.enter="handleLogin"
+                              v-model="loginForm.password"
+                              type="password"
+                              auto-complete="off"
+                              placeholder="密码"
+                              @keyup.enter="handleLogin"
                             >
                                 <template #prefix>
                                     <i class="iconfont">&#xeb6f;</i>
                                 </template>
                             </el-input>
                         </el-form-item>
-                        <el-form-item prop="code" v-if="captchaEnabled">
+                        <el-form-item v-if="captchaEnabled" prop="code">
                             <el-input
-                                v-model="loginForm.code"
-                                auto-complete="off"
-                                placeholder="验证码"
-                                class="code-class"
-                                @keyup.enter="handleLogin"
+                              v-model="loginForm.code"
+                              auto-complete="off"
+                              placeholder="验证码"
+                              @keyup.enter="handleLogin"
+                              class="code-class"
                             >
                                 <template #prefix>
                                     <i class="iconfont">&#xeb4a;</i>
@@ -204,10 +204,10 @@
 
                         <el-form-item style="width: 100%">
                             <el-button
-                                :loading="loading"
-                                type="primary"
-                                style="width: 100%"
-                                @click.prevent="handleLogin"
+                              :loading="loading"
+                              type="primary"
+                              @click.prevent="handleLogin"
+                              style="width: 100%"
                             >
                                 <span v-if="!loading">登 录</span>
                                 <span v-else>登 录 中...</span>
@@ -260,16 +260,16 @@
                 </div>
                 <div class="chrome-wrap">
                     <img src="@/assets/system/images/login/goge-icon.png" style="height: 20px" />
-                    <span style="color: #888; font-size: 12px; line-height: 0; margin-left: 10px"
-                        >为保证最佳浏览效果，请使用</span
-                    >
+                    <span
+                      style="color: #888; font-size: 12px; line-height: 0; margin-left: 10px"
+                    >为保证最佳浏览效果，请使用</span>
                     <span style="color: #ee2223; font-size: 12px; line-height: 0">Chrome</span>
-                    <span style="color: #888; font-size: 12px; line-height: 0"
-                        >浏览器，点击下载安装</span
-                    >
+                    <span
+                      style="color: #888; font-size: 12px; line-height: 0"
+                    >浏览器，点击下载安装</span>
                     <a href="https://www.google.cn/chrome/" target="_blank">
                         <div
-                            style="
+                          style="
                                 margin-left: 15px;
                                 display: flex;
                                 flex-direction: column;
@@ -277,24 +277,23 @@
                             "
                         >
                             <img
-                                id="window_img"
-                                src="@/assets/system/images/login/window-icon.svg"
-                                style="height: 25px"
+                              id="window_img"
+                              src="@/assets/system/images/login/window-icon.svg"
+                              style="height: 25px"
                             />
                             <span
-                                style="
+                              style="
                                     color: #888;
                                     font-size: 12px;
                                     line-height: 0;
                                     margin-top: 7px;
                                 "
-                                >Window</span
-                            >
+                            >Window</span>
                         </div>
                     </a>
                     <a href="https://www.google.cn/chrome/" target="_blank">
                         <div
-                            style="
+                          style="
                                 margin-left: 15px;
                                 display: flex;
                                 flex-direction: column;
@@ -302,19 +301,18 @@
                             "
                         >
                             <img
-                                id="mac_img"
-                                src="@/assets/system/images/login/mac-icon.svg"
-                                style="height: 25px"
+                              id="mac_img"
+                              src="@/assets/system/images/login/mac-icon.svg"
+                              style="height: 25px"
                             />
                             <span
-                                style="
+                              style="
                                     color: #888;
                                     font-size: 12px;
                                     line-height: 0;
                                     margin-top: 7px;
                                 "
-                                >Mac</span
-                            >
+                            >Mac</span>
                         </div>
                     </a>
                 </div>
@@ -324,7 +322,7 @@
                             {{ contentDetail?.copyright || 'Copyright© 2026 江苏千桐科技有限公司 版权所有' }}
                         </a>
                     </div>
-                    <div class="record" @click="goKtPage()">
+                    <div @click="goKtPage()" class="record">
                         <img src="https://www.asktempo.com/statics/images/an.png" alt="" />
                         <!--            &nbsp;&nbsp; 苏ICP备2022008519号-3-->
                         &nbsp;&nbsp;
@@ -340,13 +338,13 @@
     </div>
 
     <el-dialog
-        v-model="dialogVisible"
-        title="忘记密码"
-        class="fp-form-dialog"
-        width="650px"
-        :append-to="$refs['app-container']"
-        draggable
-        destroy-on-close
+      v-model="dialogVisible"
+      title="忘记密码"
+      width="650px"
+      :append-to="$refs['app-container']"
+      draggable
+      destroy-on-close
+      class="fp-form-dialog"
     >
         <el-form :model="fpForm" label-width="auto" style="padding: 10px 60px 0">
             <el-row :gutter="20">
@@ -360,10 +358,10 @@
                         <div class="wrapper">
                             <el-input v-model="fpForm.code" placeholder="请输入验证码" />
                             <el-button
-                                type="primary"
-                                :disabled="codeFlag"
-                                style="margin-left: 10px"
-                                @click="handleFPCodeClick"
+                              type="primary"
+                              :disabled="codeFlag"
+                              @click="handleFPCodeClick"
+                              style="margin-left: 10px"
                             >
                                 {{ codeFlag ? `${codeTime}s` : '获取验证码' }}
                             </el-button>
@@ -667,11 +665,14 @@
     }
 </script>
 
-<style lang="scss">
-    .el-carousel__button {
+<style scoped lang="scss">
+    .login-two :deep(.el-carousel__button) {
         background-color: #2666fb;
     }
+</style>
 
+<!-- 忘记密码弹窗使用专用类设置 Element Plus 生成的内容区。 -->
+<style lang="scss">
     .fp-form-dialog {
         .wrapper {
             width: 100%;
@@ -1015,6 +1016,7 @@
         }
     }
 </style>
+
 <style lang="scss" scoped>
     @media screen and (max-width: 1280px) {
     }

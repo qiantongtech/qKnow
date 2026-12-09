@@ -1,25 +1,25 @@
 <template>
   <el-footer class="chat-input-footer">
-    <form class="prompt-form" @submit.prevent>
+    <form @submit.prevent class="prompt-form">
       <el-input
         type="textarea"
-        class="prompt-input"
         :autosize="{ minRows: 2, maxRows: 2 }"
         v-model="inputValue"
         :placeholder="placeholder"
+        resize="none"
         @keydown.enter.prevent="handleEnter"
         @keydown.shift.enter="handleShiftEnter"
-        resize="none"
+        class="prompt-input"
       />
       <div class="prompt-btns">
         <el-button
           type="primary"
           size="default"
-          class="send-btn"
-          @click="handleSend"
           :loading="loading"
+          @click="handleSend"
+          class="send-btn"
         >
-          <el-icon><Promotion /></el-icon>
+          <el-icon><promotion /></el-icon>
           {{ sendButtonText }}
         </el-button>
       </div>

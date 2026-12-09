@@ -25,37 +25,37 @@
 <template>
     <!-- 结构化抽取任务 数据映射 -->
     <el-dialog
-        :title="title"
-        v-model="visible"
-        width="1300px"
-        top="5vh"
-        :append-to="$refs['app-container']"
-        draggable
-        destroy-on-close
-        @close="handleClose"
-        class="custom-dialog"
+      :title="title"
+      v-model="visible"
+      width="1300px"
+      top="5vh"
+      :append-to="$refs['app-container']"
+      draggable
+      destroy-on-close
+      @close="handleClose"
+      class="custom-dialog"
     >
         <div class="pagecont-top">
             <el-form
-                ref="mappingRef"
-                :model="form"
-                :rules="rules"
-                label-width="110px"
-                @submit.prevent
+              ref="mappingRef"
+              :model="form"
+              :rules="rules"
+              label-width="110px"
+              @submit.prevent
             >
                 <el-row :gutter="20">
                     <el-col :span="12">
                         <el-form-item label="概念" prop="concept">
                             <el-select
-                                @change="conceptChange"
-                                v-model="form.concept"
-                                placeholder="请选择概念"
+                              v-model="form.concept"
+                              placeholder="请选择概念"
+                              @change="conceptChange"
                             >
                                 <el-option
-                                    v-for="item in conceptList"
-                                    :key="item.id"
-                                    :label="item.name"
-                                    :value="item.id"
+                                  v-for="item in conceptList"
+                                  :key="item.id"
+                                  :label="item.name"
+                                  :value="item.id"
                                 >
                                 </el-option>
                             </el-select>
@@ -66,14 +66,14 @@
                     <el-col :span="12">
                         <el-form-item label="实体名称字段" prop="entityNameField">
                             <el-select
-                                v-model="form.entityNameField"
-                                placeholder="请选择实体名称字段"
+                              v-model="form.entityNameField"
+                              placeholder="请选择实体名称字段"
                             >
                                 <el-option
-                                    v-for="item in attributeMappingList"
-                                    :key="item.field"
-                                    :label="item.field"
-                                    :value="item.field"
+                                  v-for="item in attributeMappingList"
+                                  :key="item.field"
+                                  :label="item.field"
+                                  :value="item.field"
                                 >
                                 </el-option>
                             </el-select>
@@ -85,28 +85,28 @@
                         <el-form-item label="主键" prop="primaryKey">
                             <el-select v-model="form.primaryKey" placeholder="请选择主键">
                                 <el-option
-                                    v-for="item in attributeMappingList"
-                                    :key="item.field"
-                                    :label="item.field"
-                                    :value="item.field"
+                                  v-for="item in attributeMappingList"
+                                  :key="item.field"
+                                  :label="item.field"
+                                  :value="item.field"
                                 >
                                 </el-option>
                             </el-select>
                         </el-form-item>
                     </el-col>
                 </el-row>
-                <el-row :gutter="20" v-if="timeFieldShow">
+                <el-row v-if="timeFieldShow" :gutter="20">
                     <el-col :span="12">
                         <el-form-item label="增量依据字段" prop="entityTimeField">
                             <el-select
-                                v-model="form.entityTimeField"
-                                placeholder="请选择增量依据字段"
+                              v-model="form.entityTimeField"
+                              placeholder="请选择增量依据字段"
                             >
                                 <el-option
-                                    v-for="item in timeMappingList"
-                                    :key="item.field"
-                                    :label="item.field"
-                                    :value="item.field"
+                                  v-for="item in timeMappingList"
+                                  :key="item.field"
+                                  :label="item.field"
+                                  :value="item.field"
                                 >
                                 </el-option>
                             </el-select>
@@ -118,30 +118,30 @@
                         <el-form-item label="属性映射" prop="attributeMapping">
                             <el-table :data="attributeMappingList" style="height: 330px">
                                 <el-table-column
-                                    prop="field"
-                                    label="数据表字段"
-                                    show-overflow-tooltip
+                                  prop="field"
+                                  label="数据表字段"
+                                  show-overflow-tooltip
                                 >
                                 </el-table-column>
                                 <el-table-column
-                                    prop="fieldDescription"
-                                    label="字段描述"
-                                    show-overflow-tooltip
+                                  prop="fieldDescription"
+                                  label="字段描述"
+                                  show-overflow-tooltip
                                 >
                                 </el-table-column>
                                 <el-table-column prop="conceptId" label="概念属性">
                                     <template #default="scope">
                                         <el-select
-                                            @change="rowConceptClick(scope.row)"
-                                            v-model="scope.row.conceptId"
-                                            placeholder="请选择概念属性"
-                                            clearable
+                                          v-model="scope.row.conceptId"
+                                          placeholder="请选择概念属性"
+                                          clearable
+                                          @change="rowConceptClick(scope.row)"
                                         >
                                             <el-option
-                                                v-for="item in conceptualAttributeList"
-                                                :key="item.id"
-                                                :label="item.name"
-                                                :value="item.id"
+                                              v-for="item in conceptualAttributeList"
+                                              :key="item.id"
+                                              :label="item.name"
+                                              :value="item.id"
                                             >
                                             </el-option>
                                         </el-select>
@@ -461,6 +461,7 @@
         show
     });
 </script>
+
 <style scoped lang="scss">
     /*:deep(.custom-dialog) {*/
     /*    .el-dialog__body {*/

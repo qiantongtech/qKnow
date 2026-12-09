@@ -25,28 +25,28 @@
 <template>
     <div class="icon-body">
         <el-input
-            v-model="iconName"
-            class="icon-search"
-            clearable
-            placeholder="请输入图标名称"
-            @clear="filterIcons"
-            @input="filterIcons"
+          v-model="iconName"
+          clearable
+          placeholder="请输入图标名称"
+          @clear="filterIcons"
+          @input="filterIcons"
+          class="icon-search"
         >
             <template #suffix><i class="el-icon-search el-input__icon" /></template>
         </el-input>
         <div class="icon-list">
             <div class="list-container">
                 <div
-                    v-for="(item, index) in iconList"
-                    class="icon-item-wrapper"
-                    :key="index"
-                    @click="selectedIcon(item)"
+                  v-for="item in iconList"
+                  :key="item"
+                  @click="selectedIcon(item)"
+                  class="icon-item-wrapper"
                 >
                     <div :class="['icon-item', { active: activeIcon === item }]">
                         <svg-icon
-                            :icon-class="item"
-                            class-name="icon"
-                            style="height: 25px; width: 16px"
+                          :icon-class="item"
+                          class-name="icon"
+                          style="height: 25px; width: 16px"
                         />
                         <span>{{ item }}</span>
                     </div>

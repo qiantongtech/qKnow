@@ -30,8 +30,8 @@
             <el-row :gutter="15">
                 <el-col :span="1.5" class="header-actions">
                     <el-button type="primary" plain @click="onImportTable"> 导入表 </el-button>
-                    <el-icon class="tip-icon" size="20">
-                        <InfoFilled />
+                    <el-icon size="20" class="tip-icon">
+                        <info-filled />
                     </el-icon>
                     <span class="tip-text">注：导入表之前需确保数据库连接信息正确</span>
                 </el-col>
@@ -49,17 +49,37 @@
                     {{ scope.row.operate || '-' }}
                 </template>
             </el-table-column>
-            <el-table-column prop="status" label="状态" align="center" width="180">
+            <el-table-column
+              prop="status"
+              label="状态"
+              align="center"
+              width="180"
+            >
                 <template #default="scope">
                     <dict-tag :options="ext_mapping_status" :value="scope.row.status" />
                 </template>
             </el-table-column>
-            <el-table-column prop="operate" align="center" label="操作" width="180">
+            <el-table-column
+              prop="operate"
+              align="center"
+              label="操作"
+              width="180"
+            >
                 <template #default="scope">
-                    <el-button link type="primary" icon="Edit" @click="onMappingClick(scope.row)">
+                    <el-button
+                      link
+                      type="primary"
+                      icon="Edit"
+                      @click="onMappingClick(scope.row)"
+                    >
                         映射
                     </el-button>
-                    <el-button link type="danger" icon="Delete" @click="onDeleteClick(scope.row)">
+                    <el-button
+                      link
+                      type="danger"
+                      icon="Delete"
+                      @click="onDeleteClick(scope.row)"
+                    >
                         删除
                     </el-button>
                 </template>

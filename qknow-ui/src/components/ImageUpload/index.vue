@@ -24,22 +24,22 @@
 <template>
     <div class="component-upload-image">
         <el-upload
-            multiple
-            :action="uploadImgUrl"
-            list-type="picture-card"
-            :on-success="handleUploadSuccess"
-            :before-upload="handleBeforeUpload"
-            :limit="limit"
-            :on-error="handleUploadError"
-            :on-exceed="handleExceed"
-            ref="imageUpload"
-            :before-remove="handleDelete"
-            :show-file-list="true"
-            :headers="headers"
-            :file-list="fileList"
-            :on-preview="handlePictureCardPreview"
-            :class="{ hide: fileList.length >= limit }"
-            :data="uploadData"
+          multiple
+          :action="uploadImgUrl"
+          list-type="picture-card"
+          :on-success="handleUploadSuccess"
+          :before-upload="handleBeforeUpload"
+          :limit="limit"
+          :on-error="handleUploadError"
+          :on-exceed="handleExceed"
+          ref="imageUpload"
+          :before-remove="handleDelete"
+          :show-file-list="true"
+          :headers="headers"
+          :file-list="fileList"
+          :on-preview="handlePictureCardPreview"
+          :data="uploadData"
+          :class="{ hide: fileList.length >= limit }"
         >
             <el-icon class="avatar-uploader-icon"><plus /></el-icon>
         </el-upload>
@@ -56,12 +56,12 @@
     </div> -->
 
         <el-dialog
-            v-model="dialogVisible"
-            title="预览"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
-            destroy-on-close
+          v-model="dialogVisible"
+          title="预览"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
+          destroy-on-close
         >
             <img :src="dialogImageUrl" style="display: block; max-width: 100%; margin: 0 auto" />
         </el-dialog>

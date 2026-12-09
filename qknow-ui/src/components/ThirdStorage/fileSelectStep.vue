@@ -23,13 +23,13 @@
 -->
 
 <template>
-  <div  class="app-container" ref="app-container">
+  <div  ref="app-container" class="app-container">
     <div class="selected-file-panel">
       <div class="section-heading">文件选择</div>
 
       <div class="selected-file-toolbar">
         <el-button type="primary" plain @click="openFileDialog">选择文件</el-button>
-        <el-icon class="toolbar-tip-icon"><InfoFilled /></el-icon>
+        <el-icon class="toolbar-tip-icon"><info-filled /></el-icon>
         <span class="toolbar-tip-text">{{ fileTypeTip }}</span>
       </div>
 
@@ -41,12 +41,22 @@
         element-loading-text="正在展开文件夹，请稍候..."
         element-loading-background="rgba(255, 255, 255, 0.6)"
       >
-        <el-table-column type="index" label="编号" width="70" align="center">
+        <el-table-column
+          type="index"
+          label="编号"
+          width="70"
+          align="center"
+        >
           <template #default="scope">
             {{ (pageNum - 1) * pageSize + scope.$index + 1 }}
           </template>
         </el-table-column>
-        <el-table-column label="文件名" prop="name" min-width="220" show-overflow-tooltip />
+        <el-table-column
+          label="文件名"
+          prop="name"
+          min-width="220"
+          show-overflow-tooltip
+        />
         <el-table-column label="文件类型" width="110" align="center">
           <template #default="{ row }">
             <el-tag type="primary" effect="light">
@@ -66,13 +76,18 @@
         <el-table-column label="更新时间" width="165" align="center">
           <template #default="{ row }">{{ formatLastModified(row.lastModified) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right" align="center">
+        <el-table-column
+          label="操作"
+          width="120"
+          fixed="right"
+          align="center"
+        >
           <template #default="{ row }">
             <el-button
-                link
-                type="danger"
-                icon="Delete"
-                @click="removeSelectedFile(row)"
+              link
+              type="danger"
+              icon="Delete"
+              @click="removeSelectedFile(row)"
             >
               删除
             </el-button>
@@ -99,7 +114,7 @@
       class="storage-file-select-dialog"
     >
       <div class="file-browser-container">
-        <StorageFileStep
+        <storage-file-step
           ref="browserRef"
           :connection="connection"
           page-mode
@@ -395,6 +410,7 @@ defineExpose({
 }
 </style>
 
+<!-- 选择文件的弹窗可挂载到 body，使用专用类匹配其内部节点。 -->
 <style lang="scss">
 .storage-file-select-dialog {
   .el-dialog__body {

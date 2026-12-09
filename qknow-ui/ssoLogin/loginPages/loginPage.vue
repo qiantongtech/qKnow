@@ -29,8 +29,8 @@
             <div class="swiper left-swiper">
                 <div class="swiper-wrapper">
                     <div class="swiper-slide swiper-slide-1"></div>
-                    <el-carousel style="width: 100%; heght: 100%" arrow="never" autoplay>
-                        <el-carousel-item v-for="(item, index) in loginimglist" :key="index">
+                    <el-carousel arrow="never" autoplay style="width: 100%; heght: 100%">
+                        <el-carousel-item v-for="item in loginimglist" :key="item.id">
                             <div :class="'swiper-slide swiper-slide-' + item.id"></div>
                         </el-carousel-item>
                     </el-carousel>
@@ -55,10 +55,10 @@
                         <div class="titles-bar"></div>
                         <el-form-item prop="username">
                             <el-input
-                                v-model="loginForm.username"
-                                type="text"
-                                auto-complete="off"
-                                placeholder="账号"
+                              v-model="loginForm.username"
+                              type="text"
+                              auto-complete="off"
+                              placeholder="账号"
                             >
                                 <template #prefix>
                                     <i class="iconfont">&#xebc0;</i>
@@ -67,24 +67,24 @@
                         </el-form-item>
                         <el-form-item prop="password">
                             <el-input
-                                v-model="loginForm.password"
-                                type="password"
-                                auto-complete="off"
-                                placeholder="密码"
-                                @keyup.enter="handleLogin"
+                              v-model="loginForm.password"
+                              type="password"
+                              auto-complete="off"
+                              placeholder="密码"
+                              @keyup.enter="handleLogin"
                             >
                                 <template #prefix>
                                     <i class="iconfont">&#xeb8d;</i>
                                 </template>
                             </el-input>
                         </el-form-item>
-                        <el-form-item prop="code" v-if="captchaEnabled">
+                        <el-form-item v-if="captchaEnabled" prop="code">
                             <el-input
-                                v-model="loginForm.code"
-                                auto-complete="off"
-                                placeholder="验证码"
-                                class="code-class"
-                                @keyup.enter="handleLogin"
+                              v-model="loginForm.code"
+                              auto-complete="off"
+                              placeholder="验证码"
+                              @keyup.enter="handleLogin"
+                              class="code-class"
                             >
                                 <template #prefix>
                                     <i class="iconfont">&#xeb9e;</i>
@@ -97,10 +97,10 @@
 
                         <el-form-item style="width: 100%">
                             <el-button
-                                :loading="loading"
-                                type="primary"
-                                style="width: 100%"
-                                @click.prevent="handleLogin"
+                              :loading="loading"
+                              type="primary"
+                              @click.prevent="handleLogin"
+                              style="width: 100%"
                             >
                                 <span v-if="!loading">登 录</span>
                                 <span v-else>登 录 中...</span>
@@ -133,16 +133,16 @@
                 </div>
                 <div class="chrome-wrap">
                     <img src="@/assets/system/images/ssoLogin/chrome.png" style="height: 20px" />
-                    <span style="color: #999999; font-size: 12px; line-height: 0; margin-left: 10px"
-                        >为保证最佳浏览效果，请使用</span
-                    >
+                    <span
+                      style="color: #999999; font-size: 12px; line-height: 0; margin-left: 10px"
+                    >为保证最佳浏览效果，请使用</span>
                     <span style="color: #ee2223; font-size: 12px; line-height: 0">Chrome</span>
-                    <span style="color: #999999; font-size: 12px; line-height: 0"
-                        >浏览器，点击下载安装</span
-                    >
+                    <span
+                      style="color: #999999; font-size: 12px; line-height: 0"
+                    >浏览器，点击下载安装</span>
                     <a href="https://ikm.yonyou.com/chromepath/ChromeStandaloneSetup64.exe">
                         <div
-                            style="
+                          style="
                                 margin-left: 15px;
                                 display: flex;
                                 flex-direction: column;
@@ -150,24 +150,23 @@
                             "
                         >
                             <img
-                                id="window_img"
-                                src="@/assets/system/images/ssoLogin/win.svg"
-                                style="height: 25px"
+                              id="window_img"
+                              src="@/assets/system/images/ssoLogin/win.svg"
+                              style="height: 25px"
                             />
                             <span
-                                style="
+                              style="
                                     color: #999999;
                                     font-size: 12px;
                                     line-height: 0;
                                     margin-top: 7px;
                                 "
-                                >Window</span
-                            >
+                            >Window</span>
                         </div>
                     </a>
                     <a href="https://ikm.yonyou.com/chromepath/GoogleChromeForMac.dmg">
                         <div
-                            style="
+                          style="
                                 margin-left: 15px;
                                 display: flex;
                                 flex-direction: column;
@@ -175,25 +174,24 @@
                             "
                         >
                             <img
-                                id="mac_img"
-                                src="@/assets/system/images/ssoLogin/ios.svg"
-                                style="height: 25px"
+                              id="mac_img"
+                              src="@/assets/system/images/ssoLogin/ios.svg"
+                              style="height: 25px"
                             />
                             <span
-                                style="
+                              style="
                                     color: #999999;
                                     font-size: 12px;
                                     line-height: 0;
                                     margin-top: 7px;
                                 "
-                                >Mac</span
-                            >
+                            >Mac</span>
                         </div>
                     </a>
                 </div>
                 <div class="bottom-info">
                     <div class="copy-right">Copyright© 2024 江苏千桐科技有限公司 版权所有</div>
-                    <div class="record" @click="goKtPage()">
+                    <div @click="goKtPage()" class="record">
                         <img src="@/assets/system/images/ssoLogin/an.png" alt="" />
                         &nbsp;&nbsp; 苏ICP备2022008519号-1
                     </div>
@@ -203,11 +201,11 @@
     </div>
 
     <el-dialog
-        v-model="dialogVisible"
-        title="忘记密码"
-        class="fp-form-dialog"
-        width="650px"
-        :append-to="$refs['app-container']"
+      v-model="dialogVisible"
+      title="忘记密码"
+      width="650px"
+      :append-to="$refs['app-container']"
+      class="fp-form-dialog"
     >
         <el-form :model="fpForm" label-width="auto" style="padding: 10px 60px 0">
             <el-form-item label="用户名">
@@ -218,12 +216,11 @@
                 <div class="wrapper">
                     <el-input v-model="fpForm.code" placeholder="请输入验证码" />
                     <el-button
-                        type="primary"
-                        :disabled="codeFlag"
-                        style="margin-left: 10px"
-                        @click="handleFPCodeClick"
-                        >{{ codeFlag ? `${codeTime}s` : '获取验证码' }}</el-button
-                    >
+                      type="primary"
+                      :disabled="codeFlag"
+                      @click="handleFPCodeClick"
+                      style="margin-left: 10px"
+                    >{{ codeFlag ? `${codeTime}s` : '获取验证码' }}</el-button>
                 </div>
             </el-form-item>
 
@@ -397,6 +394,7 @@
     }
 </script>
 
+<!-- 忘记密码弹窗使用专用类设置 Element Plus 生成的内容区。 -->
 <style lang="scss">
     .fp-form-dialog {
         .wrapper {
@@ -681,6 +679,7 @@
         }
     }
 </style>
+
 <style lang="scss" scoped>
     @media screen and (max-width: 1280px) {
     }

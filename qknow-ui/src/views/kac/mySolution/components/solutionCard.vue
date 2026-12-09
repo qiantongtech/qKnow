@@ -24,52 +24,52 @@
 
 <template>
     <div
-        class="card-container"
-        :class="{ 'card-container--overview': props.variant === 'overview' }"
+      class="card-container"
+      :class="{ 'card-container--overview': props.variant === 'overview' }"
     >
         <div
-            v-for="(item, index) in data"
-            :key="item.id || index"
-            class="card"
-            @click="handleDetail(item)"
+          v-for="(item, index) in data"
+          :key="item.id || index"
+          @click="handleDetail(item)"
+          class="card"
         >
             <div class="card-cover">
                 <img :src="getImage(item)" alt="解决方案封面" class="card-cover-image" />
 
-                <div class="card-top" v-if="props.source === 'myApp'">
+                <div v-if="props.source === 'myApp'" class="card-top">
                     <div class="card-title-button">
                         <el-popover placement="bottom" trigger="click">
                             <template #reference>
                                 <el-button
-                                    type="primary"
-                                    link
-                                    @click.stop
-                                    class="custom-more-button"
+                                  type="primary"
+                                  link
+                                  @click.stop
+                                  class="custom-more-button"
                                 >
-                                    <el-icon class="more-icon"><More /></el-icon>
+                                    <el-icon class="more-icon"><more /></el-icon>
                                 </el-button>
                             </template>
                             <div class="card-button-group">
                                 <el-button
-                                    style="margin-left: 12px"
-                                    text
-                                    type="primary"
-                                    @click.stop="handleUpdate(item)"
-                                    v-hasPermi="['kac:solution:solution:edit']"
+                                  text
+                                  type="primary"
+                                  v-hasPermi="['kac:solution:solution:edit']"
+                                  @click.stop="handleUpdate(item)"
+                                  style="margin-left: 12px"
                                 >
                                     <i
-                                        class="iconfont-mini icon-a-xiugaixianxing mr5"
-                                        style="margin-right: 8px"
+                                      class="iconfont-mini icon-a-xiugaixianxing mr5"
+                                      style="margin-right: 8px"
                                     ></i>
                                     修改
                                 </el-button>
                                 <el-button
-                                    text
-                                    type="danger"
-                                    icon="Delete"
-                                    style="margin-left: 12px"
-                                    @click.stop="handleDelete(item)"
-                                    v-hasPermi="['kac:solution:solution:remove']"
+                                  text
+                                  type="danger"
+                                  icon="Delete"
+                                  v-hasPermi="['kac:solution:solution:remove']"
+                                  @click.stop="handleDelete(item)"
+                                  style="margin-left: 12px"
                                 >
                                     删除
                                 </el-button>
@@ -83,19 +83,19 @@
                 <div class="card-title-row">
                     <div class="card-title">{{ item.name || '' }}</div>
                     <div
-                        class="card-date"
-                        v-if="props.variant !== 'overview' && getDisplayDate(item.createTime)"
+                      v-if="props.variant !== 'overview' && getDisplayDate(item.createTime)"
+                      class="card-date"
                     >
-                        <el-icon class="card-date-icon"><Clock /></el-icon>
+                        <el-icon class="card-date-icon"><clock /></el-icon>
                         <span>{{ getDisplayDate(item.createTime) }}</span>
                     </div>
                 </div>
 
                 <div class="card-tags">
                     <el-tag
-                        v-for="(tag, tagIndex) in getTags(item)"
-                        :key="tagIndex"
-                        class="card-tag"
+                      v-for="(tag, tagIndex) in getTags(item)"
+                      :key="tagIndex"
+                      class="card-tag"
                     >
                         {{ tag.name }}
                     </el-tag>
@@ -103,21 +103,21 @@
 
                 <div class="card-description">
                     <el-text
-                        :ref="(el) => setDescriptionRef(index, el)"
-                        class="description-text"
-                        :line-clamp="2"
+                      :ref="(el) => setDescriptionRef(index, el)"
+                      :line-clamp="2"
+                      class="description-text"
                     >
                         {{ item.description || '' }}
                     </el-text>
                 </div>
 
-                <div class="card-meta" v-if="props.variant === 'overview'">
+                <div v-if="props.variant === 'overview'" class="card-meta">
                     <span class="card-heat">
-                        <img class="card-heat-icon" :src="heatFlameIcon" alt="" />
+                        <img :src="heatFlameIcon" alt="" class="card-heat-icon" />
                         <span>{{ formatCount(getHeatValue(item)) }}</span>
                     </span>
                     <span class="card-date">
-                        <el-icon class="card-date-icon"><Clock /></el-icon>
+                        <el-icon class="card-date-icon"><clock /></el-icon>
                         <span>{{ getDisplayDate(item.createTime) || '-' }}</span>
                     </span>
                 </div>
@@ -125,26 +125,31 @@
         </div>
 
         <el-dialog :title="title" v-model="open" width="800px">
-            <el-form ref="solutionRef" :model="form" :rules="rules" label-width="80px">
+            <el-form
+              ref="solutionRef"
+              :model="form"
+              :rules="rules"
+              label-width="80px"
+            >
                 <el-form-item label="名称" prop="name">
                     <el-input v-model="form.name" placeholder="请输入名称" />
                 </el-form-item>
                 <el-form-item label="描述" prop="description">
                     <el-input
-                        v-model="form.description"
-                        type="textarea"
-                        placeholder="请输入描述"
-                        maxlength="512"
-                        show-word-limit
+                      v-model="form.description"
+                      type="textarea"
+                      placeholder="请输入描述"
+                      maxlength="512"
+                      show-word-limit
                     />
                 </el-form-item>
                 <el-form-item label="备注" prop="remark">
                     <el-input
-                        v-model="form.remark"
-                        type="textarea"
-                        placeholder="请输入备注"
-                        maxlength="512"
-                        show-word-limit
+                      v-model="form.remark"
+                      type="textarea"
+                      placeholder="请输入备注"
+                      maxlength="512"
+                      show-word-limit
                     />
                 </el-form-item>
             </el-form>

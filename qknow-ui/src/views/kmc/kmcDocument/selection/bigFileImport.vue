@@ -26,19 +26,18 @@
 
   <div>
     <el-upload
-        ref="uploadRef"
-        class="my-big-json-upload"
-        :limit="5"
-        :disabled="upload.isUploading"
-        :http-request="handleUpload"
-        :file-list="fileList"
-        :auto-upload="true"
-        :show-file-list="false"
-        :on-change="handleChange"
-        accept=".json,.jsonl"
-        drag
-        multiple
-        show-file-list
+      ref="uploadRef"
+      :limit="5"
+      :disabled="upload.isUploading"
+      :http-request="handleUpload"
+      :file-list="fileList"
+      :auto-upload="true"
+      :show-file-list="false"
+      :on-change="handleChange"
+      accept=".json,.jsonl"
+      drag
+      multiple
+      class="my-big-json-upload"
     >
       <el-icon class="el-icon--upload">
         <upload-filled/>
@@ -53,19 +52,19 @@
 
     <!-- 文件列表 -->
     <transition-group
-        class="upload-file-list el-upload-list el-upload-list--text"
-        name="el-fade-in-linear"
-        tag="ul"
+      name="el-fade-in-linear"
+      tag="ul"
+      class="upload-file-list el-upload-list el-upload-list--text"
     >
-      <li :key="file.uid" class="filelistcont" v-for="(file, index) in fileList">
+      <li :key="file.uid" v-for="(file, index) in fileList" class="filelistcont">
         <div class="filelistcont-name">
           <span class="el-icon-document"> {{ file.name }} </span>
         </div>
         <div class="ele-upload-list__item-content-action">
-          <el-link :underline="false" @click="handleDelete(index)" type="danger">删除</el-link>
+          <el-link :underline="false" type="danger" @click="handleDelete(index)">删除</el-link>
         </div>
         <div style="margin-left:10px ">
-          <el-text class="mx-1" :type="uploadProgressMap[file.uid]?.status">
+          <el-text :type="uploadProgressMap[file.uid]?.status" class="mx-1">
             {{ uploadProgressMap[file.uid]?.msg }}
           </el-text>
         </div>

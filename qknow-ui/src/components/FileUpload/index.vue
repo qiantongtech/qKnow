@@ -25,26 +25,31 @@
 <template>
     <div class="upload-file">
         <el-upload
-            multiple
-            :action="uploadFileUrl"
-            :before-upload="handleBeforeUpload"
-            :file-list="fileList"
-            :limit="limit"
-            :on-error="handleUploadError"
-            :on-exceed="handleExceed"
-            :on-success="handleUploadSuccess"
-            :show-file-list="false"
-            :headers="headers"
-            class="upload-file-uploader"
-            ref="fileUpload"
-            :data="uploadData"
-            :drag="dragFlag"
+          multiple
+          :action="uploadFileUrl"
+          :before-upload="handleBeforeUpload"
+          :file-list="fileList"
+          :limit="limit"
+          :on-error="handleUploadError"
+          :on-exceed="handleExceed"
+          :on-success="handleUploadSuccess"
+          :show-file-list="false"
+          :headers="headers"
+          ref="fileUpload"
+          :data="uploadData"
+          :drag="dragFlag"
+          class="upload-file-uploader"
         >
             <!-- 上传按钮 -->
-            <el-button type="primary" size="mini" icon="Upload" plain>上传附件</el-button>
+            <el-button
+              type="primary"
+              size="mini"
+              icon="Upload"
+              plain
+            >上传附件</el-button>
         </el-upload>
         <!-- 上传提示 -->
-        <div class="el-upload__tip" v-if="showTip">
+        <div v-if="showTip" class="el-upload__tip">
             请上传
             <template v-if="fileSize">
                 大小不超过 <b style="color: #f56c6c">{{ fileSize }}MB</b>
@@ -56,9 +61,9 @@
         </div>
         <!-- 文件列表 -->
         <transition-group
-            class="upload-file-list el-upload-list el-upload-list--text"
-            name="el-fade-in-linear"
-            tag="ul"
+          name="el-fade-in-linear"
+          tag="ul"
+          class="upload-file-list el-upload-list el-upload-list--text"
         >
             <!-- <li :key="file.uid" class="el-upload-list__item ele-upload-list__item-content" v-for="(file, index) in fileList">
         <el-link :href="`${baseUrl}${file.url}`" :underline="false" target="_blank">
@@ -69,14 +74,16 @@
           <el-link :underline="false" @click="handleDelete(index)" type="danger">删除</el-link>
         </div>
       </li> -->
-            <li :key="file.uid" class="filelistcont" v-for="(file, index) in fileList">
+            <li :key="file.uid" v-for="(file, index) in fileList" class="filelistcont">
                 <div class="filelistcont-name">
                     <span class="el-icon-document"> {{ getFileName(file.name) }} </span>
                 </div>
                 <div class="ele-upload-list__item-content-action">
-                    <el-link :underline="false" @click="handleDelete(index)" type="danger"
-                        >删除</el-link
-                    >
+                    <el-link
+                      :underline="false"
+                      type="danger"
+                      @click="handleDelete(index)"
+                    >删除</el-link>
                 </div>
             </li>
         </transition-group>

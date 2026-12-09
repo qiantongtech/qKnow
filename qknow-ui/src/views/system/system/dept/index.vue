@@ -23,44 +23,44 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
-        <div class="pagecont-top" v-show="showSearch">
+    <div ref="app-container" class="app-container">
+        <div v-show="showSearch" class="pagecont-top">
             <el-form
-                class="btn-style"
-                :model="queryParams"
-                ref="queryRef"
-                :inline="true"
-                label-width="68px"
+              :model="queryParams"
+              ref="queryRef"
+              :inline="true"
+              label-width="68px"
+              class="btn-style"
             >
                 <el-form-item label="部门名称" prop="deptName">
                     <el-input
-                        v-model="queryParams.deptName"
-                        placeholder="请输入部门名称"
-                        clearable
-                        class="el-form-input-width"
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.deptName"
+                      placeholder="请输入部门名称"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
                 <el-form-item label="状态" prop="status">
                     <el-select
-                        v-model="queryParams.status"
-                        placeholder="部门状态"
-                        clearable
-                        class="el-form-input-width"
+                      v-model="queryParams.status"
+                      placeholder="部门状态"
+                      clearable
+                      class="el-form-input-width"
                     >
                         <el-option
-                            v-for="dict in sys_normal_disable"
-                            :key="dict.value"
-                            :label="dict.label"
-                            :value="dict.value"
+                          v-for="dict in sys_normal_disable"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
                         />
                     </el-select>
                 </el-form-item>
                 <el-form-item>
                     <el-button
-                        type="primary"
-                        @click="handleQuery"
-                        @mousedown="(e) => e.preventDefault()"
+                      type="primary"
+                      @click="handleQuery"
+                      @mousedown="(e) => e.preventDefault()"
                     >
                         <i class="iconfont-mini icon-a-chaxunxianxing mr5"></i>查询
                     </el-button>
@@ -75,39 +75,37 @@
                 <el-row :gutter="10" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
-                            type="primary"
-                            plain
-                            @click="handleAdd"
-                            v-hasPermi="['system:dept:add']"
+                          type="primary"
+                          plain
+                          v-hasPermi="['system:dept:add']"
+                          @click="handleAdd"
                         >
                             <i class="iconfont-mini icon-xinzeng"></i>
-                            新增</el-button
-                        >
+                            新增</el-button>
                     </el-col>
                     <el-col :span="1.5">
                         <el-button type="info" plain @click="toggleExpandAll">
-                            <i class="iconfont-mini icon-paixubiaozhi"></i>展开/折叠</el-button
-                        >
+                            <i class="iconfont-mini icon-paixubiaozhi"></i>展开/折叠</el-button>
                     </el-col>
                 </el-row>
                 <right-toolbar
-                    v-model:showSearch="showSearch"
-                    @queryTable="getList"
+                  v-model:showSearch="showSearch"
+                  @queryTable="getList"
                 ></right-toolbar>
             </div>
 
             <el-table
-                v-if="refreshTable"
-                v-loading="loading"
-                :data="deptList"
-                row-key="deptId"
-                :default-expand-all="isExpandAll"
-                :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
+              v-if="refreshTable"
+              v-loading="loading"
+              :data="deptList"
+              row-key="deptId"
+              :default-expand-all="isExpandAll"
+              :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
             >
                 <el-table-column
-                    prop="deptName"
-                    label="部门名称"
-                    :show-overflow-tooltip="true"
+                  prop="deptName"
+                  label="部门名称"
+                  :show-overflow-tooltip="true"
                 ></el-table-column>
                 <el-table-column prop="orderNum" label="排序"></el-table-column>
                 <el-table-column prop="status" label="状态">
@@ -115,47 +113,49 @@
                         <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
                     </template>
                 </el-table-column>
-                <el-table-column label="创建时间" align="center" prop="createTime" width="160">
+                <el-table-column
+                  label="创建时间"
+                  align="center"
+                  prop="createTime"
+                  width="160"
+                >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.createTime) }}</span>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    label="操作"
-                    align="center"
-                    class-name="small-padding fixed-width"
-                    fixed="right"
-                    width="240"
+                  label="操作"
+                  align="center"
+                  class-name="small-padding fixed-width"
+                  fixed="right"
+                  width="240"
                 >
                     <template #default="scope">
                         <el-button
-                            link
-                            type="primary"
-                            @click="handleUpdate(scope.row)"
-                            v-hasPermi="['system:dept:edit']"
+                          link
+                          type="primary"
+                          v-hasPermi="['system:dept:edit']"
+                          @click="handleUpdate(scope.row)"
                         >
                             <i class="iconfont-mini icon-a-xiugaixianxing"></i>
-                            修改</el-button
-                        >
+                            修改</el-button>
                         <el-button
-                            link
-                            type="primary"
-                            @click="handleAdd(scope.row)"
-                            v-hasPermi="['system:dept:add']"
+                          link
+                          type="primary"
+                          v-hasPermi="['system:dept:add']"
+                          @click="handleAdd(scope.row)"
                         >
                             <i class="iconfont-mini icon-xinzeng"></i>
-                            新增</el-button
-                        >
+                            新增</el-button>
                         <el-button
-                            v-if="scope.row.parentId != 0"
-                            link
-                            type="danger"
-                            @click="handleDelete(scope.row)"
-                            v-hasPermi="['system:dept:remove']"
+                          v-if="scope.row.parentId != 0"
+                          link
+                          type="danger"
+                          v-hasPermi="['system:dept:remove']"
+                          @click="handleDelete(scope.row)"
                         >
                             <i class="iconfont-mini icon-a-shanchuxianxing"></i>
-                            删除</el-button
-                        >
+                            删除</el-button>
                     </template>
                 </el-table-column>
             </el-table>
@@ -163,28 +163,33 @@
 
         <!-- 添加或修改部门对话框 -->
         <el-dialog
-            :title="title"
-            v-model="open"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
-            destroy-on-close
+          :title="title"
+          v-model="open"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
+          destroy-on-close
         >
-            <el-form ref="deptRef" :model="form" :rules="rules" label-width="80px">
+            <el-form
+              ref="deptRef"
+              :model="form"
+              :rules="rules"
+              label-width="80px"
+            >
                 <el-row :gutter="20">
-                    <el-col :span="24" v-if="form.parentId !== 0">
+                    <el-col v-if="form.parentId !== 0" :span="24">
                         <el-form-item label="上级部门" prop="parentId">
                             <el-tree-select
-                                v-model="form.parentId"
-                                :data="deptOptions"
-                                :props="{
+                              v-model="form.parentId"
+                              :data="deptOptions"
+                              :props="{
                                     value: 'deptId',
                                     label: 'deptName',
                                     children: 'children'
                                 }"
-                                value-key="deptId"
-                                placeholder="选择上级部门"
-                                check-strictly
+                              value-key="deptId"
+                              placeholder="选择上级部门"
+                              check-strictly
                             />
                         </el-form-item>
                     </el-col>
@@ -196,37 +201,37 @@
                     <el-col :span="12">
                         <el-form-item label="显示排序" prop="orderNum">
                             <el-input-number
-                                style="width: 100%"
-                                v-model="form.orderNum"
-                                controls-position="right"
-                                :min="0"
+                              v-model="form.orderNum"
+                              controls-position="right"
+                              :min="0"
+                              style="width: 100%"
                             />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="负责人" prop="leader">
                             <el-input
-                                v-model="form.leader"
-                                placeholder="请输入负责人"
-                                maxlength="20"
+                              v-model="form.leader"
+                              placeholder="请输入负责人"
+                              maxlength="20"
                             />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="联系电话" prop="phone">
                             <el-input
-                                v-model="form.phone"
-                                placeholder="请输入联系电话"
-                                maxlength="11"
+                              v-model="form.phone"
+                              placeholder="请输入联系电话"
+                              maxlength="11"
                             />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="邮箱" prop="email">
                             <el-input
-                                v-model="form.email"
-                                placeholder="请输入邮箱"
-                                maxlength="50"
+                              v-model="form.email"
+                              placeholder="请输入邮箱"
+                              maxlength="50"
                             />
                         </el-form-item>
                     </el-col>
@@ -234,11 +239,10 @@
                         <el-form-item label="部门状态">
                             <el-radio-group v-model="form.status">
                                 <el-radio
-                                    v-for="dict in sys_normal_disable"
-                                    :key="dict.value"
-                                    :value="dict.value"
-                                    >{{ dict.label }}</el-radio
-                                >
+                                  v-for="dict in sys_normal_disable"
+                                  :key="dict.value"
+                                  :value="dict.value"
+                                >{{ dict.label }}</el-radio>
                             </el-radio-group>
                         </el-form-item>
                     </el-col>

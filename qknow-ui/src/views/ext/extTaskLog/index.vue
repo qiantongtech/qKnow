@@ -23,24 +23,24 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
-        <div class="pagecont-top" v-show="showSearch">
+    <div ref="app-container" class="app-container">
+        <div v-show="showSearch" class="pagecont-top">
             <el-form
-                class="btn-style"
-                :model="queryParams"
-                ref="queryRef"
-                :inline="true"
-                label-width="75px"
-                v-show="showSearch"
-                @submit.prevent
+              v-show="showSearch"
+              :model="queryParams"
+              ref="queryRef"
+              :inline="true"
+              label-width="75px"
+              @submit.prevent
+              class="btn-style"
             >
                 <el-form-item label="任务名称" prop="taskName">
                     <el-input
-                        class="el-form-input-width"
-                        v-model="queryParams.taskName"
-                        placeholder="请输入任务名称"
-                        clearable
-                        @keyup.enter="handleQuery"
+                      v-model="queryParams.taskName"
+                      placeholder="请输入任务名称"
+                      clearable
+                      @keyup.enter="handleQuery"
+                      class="el-form-input-width"
                     />
                 </el-form-item>
 
@@ -57,26 +57,26 @@
 
                 <el-form-item label="执行状态" prop="status">
                     <el-select
-                        v-model="queryParams.status"
-                        style="width: 200px"
-                        placeholder="请选择执行状态"
-                        clearable
+                      v-model="queryParams.status"
+                      placeholder="请选择执行状态"
+                      clearable
+                      style="width: 200px"
                     >
                         <el-option
-                            v-for="dict in ext_log_status"
-                            :key="dict.value"
-                            :label="dict.label"
-                            :value="parseInt(dict.value)"
+                          v-for="dict in ext_log_status"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="parseInt(dict.value)"
                         ></el-option>
                     </el-select>
                 </el-form-item>
 
                 <el-form-item>
                     <el-button
-                        plain
-                        type="primary"
-                        @click="handleQuery"
-                        @mousedown="(e) => e.preventDefault()"
+                      plain
+                      type="primary"
+                      @click="handleQuery"
+                      @mousedown="(e) => e.preventDefault()"
                     >
                         <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                     </el-button>
@@ -92,12 +92,12 @@
                 <el-row :gutter="15" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
-                            type="danger"
-                            plain
-                            :disabled="multiple"
-                            @click="handleDelete"
-                            icon="Delete"
-                            @mousedown="(e) => e.preventDefault()"
+                          type="danger"
+                          plain
+                          :disabled="multiple"
+                          icon="Delete"
+                          @click="handleDelete"
+                          @mousedown="(e) => e.preventDefault()"
                         >
                             删除
                         </el-button>
@@ -105,49 +105,49 @@
                 </el-row>
                 <div class="justify-end top-right-btn">
                     <right-toolbar
-                        v-model:showSearch="showSearch"
-                        @queryTable="getList"
-                        :columns="columns"
+                      v-model:showSearch="showSearch"
+                      :columns="columns"
+                      @queryTable="getList"
                     ></right-toolbar>
                 </div>
             </div>
             <el-table
-                stripe
-                v-loading="loading"
-                :data="taskLogList"
-                @selection-change="handleSelectionChange"
-                :default-sort="defaultSort"
-                @sort-change="handleSortChange"
-                :tooltip-options="tooltipOptions"
+              stripe
+              v-loading="loading"
+              :data="taskLogList"
+              :default-sort="defaultSort"
+              :tooltip-options="tooltipOptions"
+              @selection-change="handleSelectionChange"
+              @sort-change="handleSortChange"
             >
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column
-                    v-if="getColumnVisibility(1)"
-                    label="编号"
-                    align="center"
-                    prop="id"
-                    width="100"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
-                    show-overflow-tooltip
+                  v-if="getColumnVisibility(1)"
+                  label="编号"
+                  align="center"
+                  prop="id"
+                  width="100"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
+                  show-overflow-tooltip
                 />
                 <el-table-column
-                    v-if="getColumnVisibility(2)"
-                    label="任务名称"
-                    align="left"
-                    prop="taskName"
-                    width="260"
+                  v-if="getColumnVisibility(2)"
+                  label="任务名称"
+                  align="left"
+                  prop="taskName"
+                  width="260"
                 >
                     <template #default="scope">
                         {{ scope.row.taskName || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(3)"
-                    label="执行类型"
-                    align="center"
-                    prop="taskType"
-                    width="150"
+                  v-if="getColumnVisibility(3)"
+                  label="执行类型"
+                  align="center"
+                  prop="taskType"
+                  width="150"
                 >
                     <template #default="scope">
                         <div>
@@ -156,10 +156,10 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(4)"
-                    label="执行状态"
-                    align="center"
-                    prop="status"
+                  v-if="getColumnVisibility(4)"
+                  label="执行状态"
+                  align="center"
+                  prop="status"
                 >
                     <template #default="scope">
                         <div>
@@ -168,62 +168,62 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(5)"
-                    label="开始时间"
-                    align="center"
-                    prop="startTime"
-                    width="160"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
+                  v-if="getColumnVisibility(5)"
+                  label="开始时间"
+                  align="center"
+                  prop="startTime"
+                  width="160"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
                 >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.startTime, '{y}-{m}-{d} {h}:{i}') }}</span>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(6)"
-                    label="结束时间"
-                    align="center"
-                    prop="endTime"
-                    width="160"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
+                  v-if="getColumnVisibility(6)"
+                  label="结束时间"
+                  align="center"
+                  prop="endTime"
+                  width="160"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
                 >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d} {h}:{i}') }}</span>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(7)"
-                    label="创建人"
-                    align="center"
-                    prop="createBy"
-                    width="160"
+                  v-if="getColumnVisibility(7)"
+                  label="创建人"
+                  align="center"
+                  prop="createBy"
+                  width="160"
                 >
                     <template #default="scope">
                         {{ scope.row.createBy || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(8)"
-                    label="创建时间"
-                    align="center"
-                    prop="createTime"
-                    width="160"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
+                  v-if="getColumnVisibility(8)"
+                  label="创建时间"
+                  align="center"
+                  prop="createTime"
+                  width="160"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
                 >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(9)"
-                    label="操作"
-                    align="center"
-                    class-name="small-padding fixed-width"
-                    fixed="right"
-                    width="200"
+                  v-if="getColumnVisibility(9)"
+                  label="操作"
+                  align="center"
+                  class-name="small-padding fixed-width"
+                  fixed="right"
+                  width="200"
                 >
                     <template #default="scope">
                         <!-- <el-button link type="primary" icon="view"
@@ -232,8 +232,12 @@
             >查看错误日志
             </el-button> -->
 
-                        <el-button link type="primary" icon="view" @click="showLogDetail(scope.row)"
-                            >查看步骤
+                        <el-button
+                          link
+                          type="primary"
+                          icon="view"
+                          @click="showLogDetail(scope.row)"
+                        >查看步骤
                         </el-button>
                     </template>
                 </el-table-column>
@@ -247,28 +251,39 @@
             </el-table>
 
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </div>
 
         <!-- 查看具体步骤 -->
-        <el-dialog v-model="open" width="800px" :append-to="$refs['app-container']" draggable>
+        <el-dialog
+          v-model="open"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
+        >
             <template #header="{ close, titleId, titleClass }">
                 <span role="heading" aria-level="2" class="el-dialog__title"> 抽取步骤 </span>
             </template>
 
             <el-table
-                stripe
-                height="48vh"
-                v-loading="detailPageLoading"
-                :data="taskLogDetailList"
-                @sort-change="handleLogDetailSortChange"
+              stripe
+              height="48vh"
+              v-loading="detailPageLoading"
+              :data="taskLogDetailList"
+              @sort-change="handleLogDetailSortChange"
             >
-                <el-table-column type="index" label="编号" align="center" prop="id" width="60">
+                <el-table-column
+                  type="index"
+                  label="编号"
+                  align="center"
+                  prop="id"
+                  width="60"
+                >
                     <template #default="scope">
                         {{ scope.$index + 1 || '-' }}
                     </template>
@@ -279,11 +294,11 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                    label="执行时间"
-                    align="center"
-                    prop="createTime"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
+                  label="执行时间"
+                  align="center"
+                  prop="createTime"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
                 >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
@@ -298,11 +313,11 @@
                 </template>
             </el-table>
             <pagination
-                v-show="detailPageTotal > 0"
-                :total="detailPageTotal"
-                v-model:page="logDetailParams.pageNum"
-                v-model:limit="logDetailParams.pageSize"
-                @pagination="showLogDetail()"
+              v-show="detailPageTotal > 0"
+              :total="detailPageTotal"
+              v-model:page="logDetailParams.pageNum"
+              v-model:limit="logDetailParams.pageSize"
+              @pagination="showLogDetail()"
             />
             <template #footer>
                 <div class="dialog-footer">

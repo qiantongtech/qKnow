@@ -22,18 +22,19 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
-<template>
-    <!--   <i-frame v-model:src="url"></i-frame>-->
-</template>
-
 <script setup>
-    import iFrame from '@/components/IFrameView/index.vue';
+    import { getCurrentInstance } from 'vue';
+
+    defineOptions({
+        render() {
+            return null;
+        }
+    });
+
     const { proxy } = getCurrentInstance();
 
-    const url = ref(import.meta.env.VITE_APP_BASE_API + '/doc.html');
-
     // 打开外链 URL 在新的标签页中
-    window.open(url.value, '_blank');
+    window.open(import.meta.env.VITE_APP_BASE_API + '/doc.html', '_blank');
 
     proxy.$tab.closePage();
 </script>

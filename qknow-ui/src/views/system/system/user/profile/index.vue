@@ -27,7 +27,7 @@
         <el-row :gutter="15">
             <el-col :span="6" :xs="24">
                 <el-card class="box-card">
-                    <template v-slot:header>
+                    <template #header>
                         <div class="head-container">
                             <span class="head-title"></span>
                             <span>个人信息</span>
@@ -35,7 +35,7 @@
                     </template>
                     <div>
                         <div class="text-center">
-                            <userAvatar />
+                            <user-avatar />
                         </div>
                         <ul class="list-group list-group-striped">
                             <li class="list-group-item vertical-center">
@@ -58,7 +58,7 @@
                             <li class="list-group-item vertical-center">
                                 <i class="iconfont icon-bumen margin-right-5 mr5"></i>
                                 所属部门
-                                <div class="pull-right label-text" v-if="state.user.dept">
+                                <div v-if="state.user.dept" class="pull-right label-text">
                                     {{ state.user.dept.deptName }} /
                                     {{ state.postGroup }}
                                 </div>
@@ -79,7 +79,7 @@
             </el-col>
             <el-col :span="18" :xs="24">
                 <el-card>
-                    <template v-slot:header>
+                    <template #header>
                         <div class="head-container">
                             <span class="head-title"></span>
                             <span>基本资料</span>
@@ -87,10 +87,10 @@
                     </template>
                     <el-tabs v-model="activeTab">
                         <el-tab-pane label="基本资料" name="userinfo">
-                            <userInfo :user="state.user" />
+                            <user-info :user="state.user" />
                         </el-tab-pane>
                         <el-tab-pane label="修改密码" name="resetPwd">
-                            <resetPwd />
+                            <reset-pwd />
                         </el-tab-pane>
                     </el-tabs>
                 </el-card>
@@ -122,6 +122,7 @@
 
     getUser();
 </script>
+
 <style scoped lang="scss">
     .label-text {
         color: #888888;

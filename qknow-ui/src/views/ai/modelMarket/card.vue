@@ -23,7 +23,7 @@
 -->
 <template>
     <div class="card-container">
-        <div v-for="(item, index) in data" :key="index" class="card">
+        <div v-for="(item, index) in data" :key="item.id" class="card">
             <!-- 头部 -->
             <div class="card-top">
                 <div class="card-top-left">
@@ -38,21 +38,21 @@
 
                         <div class="card-title-tags">
                             <el-tooltip
-                                effect="light"
-                                placement="top"
-                                :content="
+                              effect="light"
+                              placement="top"
+                              :content="
                                     getTags(item)
                                         .map((tag) => tag)
                                         .join(' ｜ ')
                                 "
-                                popper-class="no-border-tooltip"
+                              popper-class="no-border-tooltip"
                             >
                                 <div class="card-title-tags">
                                     <el-tag
-                                        v-for="tag in getTags(item)"
-                                        size="medium"
-                                        class="card-tag"
-                                        :key="tag"
+                                      v-for="tag in getTags(item)"
+                                      :key="tag"
+                                      size="medium"
+                                      class="card-tag"
                                     >
                                         {{ tag }}
                                     </el-tag>
@@ -70,11 +70,11 @@
             <!--      底部-->
             <div class="card-bottom">
                 <el-tooltip
-                    class="desc-tooltip"
-                    effect="light"
-                    placement="top"
-                    :disabled="!isTextOverflow(index)"
-                    popper-class="no-border-tooltip"
+                  effect="light"
+                  placement="top"
+                  :disabled="!isTextOverflow(index)"
+                  popper-class="no-border-tooltip"
+                  class="desc-tooltip"
                 >
                     <!-- 具名插槽 #content 替代 content 属性，这里写tooltip的弹窗内容 -->
                     <template #content>
@@ -84,16 +84,16 @@
                     </template>
 
                     <!-- 触发tooltip的原内容不变 -->
-                    <div class="card-bottom-desc" :ref="(el) => (descRefs[index] = el)">
+                    <div :ref="(el) => (descRefs[index] = el)" class="card-bottom-desc">
                         {{ item.description }}
                     </div>
                 </el-tooltip>
                 <div class="card-bottom-button">
                     <el-button
-                        class="card-bottom-operation"
-                        type="primary"
-                        @click="handleUpdate(item)"
-                        v-hasPermi="['ai:modelMarket:key:edit']"
+                      type="primary"
+                      v-hasPermi="['ai:modelMarket:key:edit']"
+                      @click="handleUpdate(item)"
+                      class="card-bottom-operation"
                     >
                         <div class="card-bottom-icon">
                             <img src="@/assets/ai/set.svg" alt="图标" />
@@ -102,11 +102,11 @@
                     </el-button>
 
                     <el-button
-                        class="card-bottom-operation"
-                        type="primary"
-                        @click="routeTo('', item)"
-                        :disabled="item.status === 0"
-                        v-hasPermi="['ai:modelMarket:key:query']"
+                      type="primary"
+                      :disabled="item.status === 0"
+                      v-hasPermi="['ai:modelMarket:key:query']"
+                      @click="routeTo('', item)"
+                      class="card-bottom-operation"
                     >
                         <div class="card-bottom-icon">
                             <img src="@/assets/ai/info.svg" alt="图标" />
@@ -409,6 +409,7 @@
     }
 </style>
 
+<!-- Tooltip 挂载到 body，通过 popper-class 应用此样式。 -->
 <style>
     /* 这是tooltip的根容器，箭头就在这个容器上，所有外层样式写这里！ */
     .no-border-tooltip {

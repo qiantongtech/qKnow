@@ -24,37 +24,37 @@
 
 <template>
     <el-dialog
-        title="关系配置-多选"
-        v-model="visible"
-        width="1200px"
-        :append-to="$refs['app-container']"
-        draggable
-        destroy-on-close
-        @close="cancel"
+      title="关系配置-多选"
+      v-model="visible"
+      width="1200px"
+      :append-to="$refs['app-container']"
+      draggable
+      destroy-on-close
+      @close="cancel"
     >
         <el-form
-            class="btn-style"
-            :model="queryParams"
-            ref="queryRef"
-            :inline="true"
-            v-show="showSearch"
-            label-width="68px"
+          v-show="showSearch"
+          :model="queryParams"
+          ref="queryRef"
+          :inline="true"
+          label-width="68px"
+          class="btn-style"
         >
             <el-form-item label="关系" prop="relation">
                 <el-input
-                    style="width: 240px"
-                    v-model="queryParams.relation"
-                    placeholder="请输入关系"
-                    clearable
-                    @keyup.enter="handleQuery"
+                  v-model="queryParams.relation"
+                  placeholder="请输入关系"
+                  clearable
+                  @keyup.enter="handleQuery"
+                  style="width: 240px"
                 />
             </el-form-item>
             <el-form-item>
                 <el-button
-                    plain
-                    type="primary"
-                    @click="handleQuery"
-                    @mousedown="(e) => e.preventDefault()"
+                  plain
+                  type="primary"
+                  @click="handleQuery"
+                  @mousedown="(e) => e.preventDefault()"
                 >
                     <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                 </el-button>
@@ -65,14 +65,14 @@
         </el-form>
 
         <el-table
-            ref="multipletableRef"
-            stripe
-            height="300px"
-            v-loading="loading"
-            :data="dataList"
-            reserve-selection
-            row-key="id"
-            @selection-change="handleSelectionChange"
+          ref="multipletableRef"
+          stripe
+          height="300px"
+          v-loading="loading"
+          :data="dataList"
+          reserve-selection
+          row-key="id"
+          @selection-change="handleSelectionChange"
         >
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column label="起点" align="center" prop="startSchemaId">
@@ -104,11 +104,11 @@
         </el-table>
 
         <pagination
-            v-show="total > 0"
-            :total="total"
-            v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize"
-            @pagination="getList"
+          v-show="total > 0"
+          :total="total"
+          v-model:page="queryParams.pageNum"
+          v-model:limit="queryParams.pageSize"
+          @pagination="getList"
         />
         <template #footer>
             <div class="dialog-footer">

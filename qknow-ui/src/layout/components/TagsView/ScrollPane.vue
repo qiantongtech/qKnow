@@ -24,10 +24,10 @@
 
 <template>
     <el-scrollbar
-        ref="scrollContainer"
-        :vertical="false"
-        class="scroll-container"
-        @wheel.prevent="handleScroll"
+      ref="scrollContainer"
+      :vertical="false"
+      @wheel.prevent="handleScroll"
+      class="scroll-container"
     >
         <slot />
     </el-scrollbar>

@@ -26,28 +26,29 @@
     <div ref="contentRef" class="markdown-view markdown-body">
         <!-- 深度思考   -->
         <div
-            v-html="deepThinking"
-            v-if="deepThinking !== ''"
-            style="background-color: #ddd; padding: 5px; border-radius: 5px"
+          v-if="deepThinking !== ''"
+          v-html="deepThinking"
+          style="background-color: #ddd; padding: 5px; border-radius: 5px"
         ></div>
         <!-- 对话输出 -->
         <div v-html="renderedMarkdown"></div>
         <!-- 文章引用 -->
-        <div class="quote" v-if="documentIdList != null && documentIdList.length > 0">
+        <div v-if="documentEntries.length" class="quote">
             <el-divider content-position="left">引用</el-divider>
             <el-popover
-                placement="top"
-                :width="400"
-                trigger="click"
-                popper-class="popover"
-                popper-style="padding: 0;border-radius: 4px"
+              placement="top"
+              :width="400"
+              trigger="click"
+              popper-class="popover"
+              popper-style="padding: 0;border-radius: 4px"
             >
                 <template #reference>
                     <div
-                        class="content"
-                        ref="quoteRef"
-                        v-for="(item, index) in documentIdList"
-                        @click="showDetail(item)"
+                      v-for="({ item, key }, index) in documentEntries"
+                      :key="key"
+                      ref="quoteRef"
+                      @click="showDetail(item)"
+                      class="content"
                     >
                         <img :src="getFileType(documentNameList[index])" />
                         <span>{{ documentNameList[index] }}</span>
@@ -58,7 +59,11 @@
                     <span>{{ title }}</span>
                 </div>
                 <div class="content-body">
-                    <div class="item" v-for="(item, index) in resourcesList">
+                    <div
+                      v-for="({ item, key }, index) in resourceEntries"
+                      :key="key"
+                      class="item"
+                    >
                         <div class="segment"># {{ item.segmentPosition }}</div>
                         <div class="content">
                             {{ item.content }}
@@ -117,6 +122,12 @@
     const { copy } = useClipboard(); // 初始化 copy 到粘贴板
     const title = ref('');
     const resourcesList = ref([]);
+    const documentEntries = computed(() => {
+        return getEntriesWithKeys(props.documentIdList ?? [], (id) => id);
+    });
+    const resourceEntries = computed(() => {
+        return getEntriesWithKeys(resourcesList.value, (item) => item.id ?? item.segmentPosition);
+    });
 
     const contentRef = ref();
     const popoverRef = ref();
@@ -131,6 +142,17 @@
         pdf: pdf,
         txt: tet
     };
+
+    // 同一文档或分段重复出现时，保留原顺序并为每次引用分配独立的键。
+    function getEntriesWithKeys(items, getId) {
+        const occurrences = new Map();
+        return items.map((item) => {
+            const id = String(getId(item) ?? '');
+            const occurrence = occurrences.get(id) ?? 0;
+            occurrences.set(id, occurrence + 1);
+            return { item, key: JSON.stringify([id, occurrence]) };
+        });
+    }
 
     const md = new MarkdownIt({
         highlight: function (str, lang) {

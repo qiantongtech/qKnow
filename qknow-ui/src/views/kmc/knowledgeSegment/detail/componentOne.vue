@@ -27,22 +27,22 @@
         <el-row :gutter="15" class="btn-style">
             <el-col :span="1.5">
                 <el-button
-                    type="primary"
-                    plain
-                    @click="handleAdd"
-                    v-hasPermi="['knowledgeSegment:knowledgeSegment:add']"
-                    @mousedown="(e) => e.preventDefault()"
+                  type="primary"
+                  plain
+                  v-hasPermi="['knowledgeSegment:knowledgeSegment:add']"
+                  @click="handleAdd"
+                  @mousedown="(e) => e.preventDefault()"
                 >
                     <i class="iconfont-mini icon-xinzeng mr5"></i>新增
                 </el-button>
             </el-col>
             <el-col :span="1.5">
                 <el-button
-                    type="warning"
-                    plain
-                    @click="handleExport"
-                    v-hasPermi="['knowledgeSegment:knowledgeSegment:export']"
-                    @mousedown="(e) => e.preventDefault()"
+                  type="warning"
+                  plain
+                  v-hasPermi="['knowledgeSegment:knowledgeSegment:export']"
+                  @click="handleExport"
+                  @mousedown="(e) => e.preventDefault()"
                 >
                     <i class="iconfont-mini icon-download-line mr5"></i>导出
                 </el-button>
@@ -50,118 +50,130 @@
         </el-row>
         <div class="justify-end top-right-btn">
             <right-toolbar
-                v-model:showSearch="showSearch"
-                @queryTable="getList"
-                :columns="columns"
+              v-model:showSearch="showSearch"
+              :columns="columns"
+              @queryTable="getList"
             ></right-toolbar>
         </div>
     </div>
     <el-table
-        stripe
-        height="374px"
-        v-loading="loading"
-        :data="knowledgeSegmentList"
-        @selection-change="handleSelectionChange"
-        :default-sort="defaultSort"
-        @sort-change="handleSortChange"
+      stripe
+      height="374px"
+      v-loading="loading"
+      :data="knowledgeSegmentList"
+      :default-sort="defaultSort"
+      @selection-change="handleSelectionChange"
+      @sort-change="handleSortChange"
     >
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column v-if="columns[0].visible" label="ID" align="center" prop="id" />
         <el-table-column
-            v-if="columns[7].visible"
-            label="分段内容文本"
-            align="center"
-            prop="content"
+          v-if="columns[0].visible"
+          label="ID"
+          align="center"
+          prop="id"
+        />
+        <el-table-column
+          v-if="columns[7].visible"
+          label="分段内容文本"
+          align="center"
+          prop="content"
         >
             <template #default="scope">
                 {{ scope.row.content || '-' }}
             </template>
         </el-table-column>
         <el-table-column
-            v-if="columns[9].visible"
-            label="答案内容(如果有)"
-            align="center"
-            prop="answer"
+          v-if="columns[9].visible"
+          label="答案内容(如果有)"
+          align="center"
+          prop="answer"
         >
             <template #default="scope">
                 {{ scope.row.answer || '-' }}
             </template>
         </el-table-column>
         <el-table-column
-            v-if="columns[10].visible"
-            label="内容长度"
-            align="center"
-            prop="wordCount"
+          v-if="columns[10].visible"
+          label="内容长度"
+          align="center"
+          prop="wordCount"
         >
             <template #default="scope">
                 {{ scope.row.wordCount || '-' }}
             </template>
         </el-table-column>
-        <el-table-column v-if="columns[12].visible" label="关键词" align="center" prop="keywords">
+        <el-table-column
+          v-if="columns[12].visible"
+          label="关键词"
+          align="center"
+          prop="keywords"
+        >
             <template #default="scope">
                 {{ scope.row.keywords || '-' }}
             </template>
         </el-table-column>
-        <el-table-column v-if="columns[15].visible" label="访问次数" align="center" prop="hitCount">
+        <el-table-column
+          v-if="columns[15].visible"
+          label="访问次数"
+          align="center"
+          prop="hitCount"
+        >
             <template #default="scope">
                 {{ scope.row.hitCount || '-' }}
             </template>
         </el-table-column>
         <el-table-column
-            v-if="columns[21].visible"
-            label="分段添加dify状态"
-            align="center"
-            prop="syncStatus"
+          v-if="columns[21].visible"
+          label="分段添加dify状态"
+          align="center"
+          prop="syncStatus"
         >
             <template #default="scope">
                 <dict-tag :options="sync_status" :value="scope.row.syncStatus" />
             </template>
         </el-table-column>
         <el-table-column
-            v-if="columns[28].visible"
-            label="创建时间"
-            align="center"
-            prop="createTime"
-            width="180"
-            sortable="custom"
-            :sort-orders="['descending', 'ascending']"
+          v-if="columns[28].visible"
+          label="创建时间"
+          align="center"
+          prop="createTime"
+          width="180"
+          sortable="custom"
+          :sort-orders="['descending', 'ascending']"
         >
             <template #default="scope">
                 <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
             </template>
         </el-table-column>
         <el-table-column
-            label="操作"
-            align="center"
-            class-name="small-padding fixed-width"
-            fixed="right"
-            width="240"
+          label="操作"
+          align="center"
+          class-name="small-padding fixed-width"
+          fixed="right"
+          width="240"
         >
             <template #default="scope">
                 <el-button
-                    link
-                    type="primary"
-                    icon="Edit"
-                    @click="handleUpdate(scope.row)"
-                    v-hasPermi="['knowledgeSegment:knowledgeSegment:edit']"
-                    >修改</el-button
-                >
+                  link
+                  type="primary"
+                  icon="Edit"
+                  v-hasPermi="['knowledgeSegment:knowledgeSegment:edit']"
+                  @click="handleUpdate(scope.row)"
+                >修改</el-button>
                 <el-button
-                    link
-                    type="danger"
-                    icon="Delete"
-                    @click="handleDelete(scope.row)"
-                    v-hasPermi="['knowledgeSegment:knowledgeSegment:remove']"
-                    >删除</el-button
-                >
+                  link
+                  type="danger"
+                  icon="Delete"
+                  v-hasPermi="['knowledgeSegment:knowledgeSegment:remove']"
+                  @click="handleDelete(scope.row)"
+                >删除</el-button>
                 <el-button
-                    link
-                    type="primary"
-                    icon="view"
-                    @click="handleDetail(scope.row)"
-                    v-hasPermi="['knowledgeSegment:knowledgeSegment:edit']"
-                    >详情</el-button
-                >
+                  link
+                  type="primary"
+                  icon="view"
+                  v-hasPermi="['knowledgeSegment:knowledgeSegment:edit']"
+                  @click="handleDetail(scope.row)"
+                >详情</el-button>
             </template>
         </el-table-column>
 
@@ -174,39 +186,44 @@
     </el-table>
 
     <pagination
-        v-show="total > 0"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        @pagination="getList"
+      v-show="total > 0"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
     />
 
     <!-- 添加或修改文件分段对话框 -->
     <el-dialog
-        :title="title"
-        v-model="open"
-        width="800px"
-        :append-to="$refs['app-container']"
-        draggable
+      :title="title"
+      v-model="open"
+      width="800px"
+      :append-to="$refs['app-container']"
+      draggable
     >
         <template #header="{ close, titleId, titleClass }">
             <span role="heading" aria-level="2" class="el-dialog__title">
                 {{ title }}
                 <el-icon size="20" style="color: #909399; font-size: 16px">
-                    <InfoFilled />
+                    <info-filled />
                 </el-icon>
             </span>
-            <button aria-label="el.dialog.close" class="el-dialog__headerbtn" type="button">
-                <i class="el-icon el-dialog__close"
-                    ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+            <button aria-label="el.dialog.close" type="button" class="el-dialog__headerbtn">
+                <i
+                  class="el-icon el-dialog__close"
+                ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
                         <path
-                            fill="currentColor"
-                            d="M764.288 214.592 512 466.88 259.712 214.592a31.936 31.936 0 0 0-45.12 45.12L466.752 512 214.528 764.224a31.936 31.936 0 1 0 45.12 45.184L512 557.184l252.288 252.288a31.936 31.936 0 0 0 45.12-45.12L557.12 512.064l252.288-252.352a31.936 31.936 0 1 0-45.12-45.184z"
-                        ></path></svg
-                ></i>
+                          fill="currentColor"
+                          d="M764.288 214.592 512 466.88 259.712 214.592a31.936 31.936 0 0 0-45.12 45.12L466.752 512 214.528 764.224a31.936 31.936 0 1 0 45.12 45.184L512 557.184l252.288 252.288a31.936 31.936 0 0 0 45.12-45.12L557.12 512.064l252.288-252.352a31.936 31.936 0 1 0-45.12-45.184z"
+                        ></path></svg></i>
             </button>
         </template>
-        <el-form ref="knowledgeSegmentRef" :model="form" :rules="rules" label-width="80px">
+        <el-form
+          ref="knowledgeSegmentRef"
+          :model="form"
+          :rules="rules"
+          label-width="80px"
+        >
             <el-row :gutter="20">
                 <el-col :span="24">
                     <el-form-item label="分段内容文本">
@@ -223,9 +240,9 @@
                 <el-col :span="24">
                     <el-form-item label="关键词" prop="keywords">
                         <el-input
-                            v-model="form.keywords"
-                            type="textarea"
-                            placeholder="请输入内容"
+                          v-model="form.keywords"
+                          type="textarea"
+                          placeholder="请输入内容"
                         />
                     </el-form-item>
                 </el-col>
@@ -246,27 +263,27 @@
 
     <!-- 文件分段详情对话框 -->
     <el-dialog
-        :title="title"
-        v-model="openDetail"
-        width="800px"
-        :append-to="$refs['app-container']"
-        draggable
+      :title="title"
+      v-model="openDetail"
+      width="800px"
+      :append-to="$refs['app-container']"
+      draggable
     >
         <template #header="{ close, titleId, titleClass }">
             <span role="heading" aria-level="2" class="el-dialog__title">
                 {{ title }}
                 <el-icon size="20" style="color: #909399; font-size: 16px">
-                    <InfoFilled />
+                    <info-filled />
                 </el-icon>
             </span>
-            <button aria-label="el.dialog.close" class="el-dialog__headerbtn" type="button">
-                <i class="el-icon el-dialog__close"
-                    ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+            <button aria-label="el.dialog.close" type="button" class="el-dialog__headerbtn">
+                <i
+                  class="el-icon el-dialog__close"
+                ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
                         <path
-                            fill="currentColor"
-                            d="M764.288 214.592 512 466.88 259.712 214.592a31.936 31.936 0 0 0-45.12 45.12L466.752 512 214.528 764.224a31.936 31.936 0 1 0 45.12 45.184L512 557.184l252.288 252.288a31.936 31.936 0 0 0 45.12-45.12L557.12 512.064l252.288-252.352a31.936 31.936 0 1 0-45.12-45.184z"
-                        ></path></svg
-                ></i>
+                          fill="currentColor"
+                          d="M764.288 214.592 512 466.88 259.712 214.592a31.936 31.936 0 0 0-45.12 45.12L466.752 512 214.528 764.224a31.936 31.936 0 1 0 45.12 45.184L512 557.184l252.288 252.288a31.936 31.936 0 0 0 45.12-45.12L557.12 512.064l252.288-252.352a31.936 31.936 0 1 0-45.12-45.184z"
+                        ></path></svg></i>
             </button>
         </template>
         <el-form ref="knowledgeSegmentRef" :model="form" label-width="80px">

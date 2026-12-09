@@ -32,21 +32,21 @@
 
         <div v-else class="chatflow-debug-conversation__list">
             <div
-                v-for="message in normalizedMessages"
-                :key="message.id"
-                class="chatflow-debug-conversation__item"
-                :class="[`is-${message.role}`]"
+              v-for="message in normalizedMessages"
+              :key="message.id"
+              class="chatflow-debug-conversation__item"
+              :class="[`is-${message.role}`]"
             >
                 <div
-                    class="chatflow-debug-conversation__avatar"
-                    :class="{ 'is-image': Boolean(getAvatarImage(message)) }"
+                  class="chatflow-debug-conversation__avatar"
+                  :class="{ 'is-image': Boolean(getAvatarImage(message)) }"
                 >
                     <img
-                        v-if="getAvatarImage(message)"
-                        class="chatflow-debug-conversation__avatar-image"
-                        :class="{ 'is-cover': message.role === 'user' }"
-                        :src="getAvatarImage(message)"
-                        :alt="message.role === 'assistant' ? 'AI' : '用户'"
+                      v-if="getAvatarImage(message)"
+                      :src="getAvatarImage(message)"
+                      :alt="message.role === 'assistant' ? 'AI' : '用户'"
+                      class="chatflow-debug-conversation__avatar-image"
+                      :class="{ 'is-cover': message.role === 'user' }"
                     />
                     <template v-else>
                         {{ getRoleAvatarText(message) }}
@@ -55,15 +55,15 @@
 
                 <div class="chatflow-debug-conversation__body">
                     <div
-                        class="chatflow-debug-conversation__meta"
-                        :class="{ 'is-placeholder': message.role !== 'assistant' }"
+                      class="chatflow-debug-conversation__meta"
+                      :class="{ 'is-placeholder': message.role !== 'assistant' }"
                     >
                         <!-- <span class="chatflow-debug-conversation__name">
               {{ message.role === "assistant" ? getRoleLabel(message) : "" }}
             </span> -->
                         <span
-                            v-if="message.role === 'assistant' && message.status === 'streaming'"
-                            class="chatflow-debug-conversation__status"
+                          v-if="message.role === 'assistant' && message.status === 'streaming'"
+                          class="chatflow-debug-conversation__status"
                         >
                             生成中...
                         </span>
@@ -71,10 +71,10 @@
 
                     <div class="chatflow-debug-conversation__bubble">
                         <div
-                            v-if="
+                          v-if="
                                 message.role !== 'assistant' || !`${message.content || ''}`.trim()
                             "
-                            class="chatflow-debug-conversation__text"
+                          class="chatflow-debug-conversation__text"
                         >
                             {{
                                 message.role === 'assistant' && message.status === 'streaming'
@@ -82,10 +82,10 @@
                                     : message.content || '暂无内容'
                             }}
                         </div>
-                        <MarkdownView
-                            v-else
-                            class="chatflow-debug-conversation__markdown"
-                            :content="message.content"
+                        <markdown-view
+                          v-else
+                          :content="message.content"
+                          class="chatflow-debug-conversation__markdown"
                         />
                     </div>
                 </div>

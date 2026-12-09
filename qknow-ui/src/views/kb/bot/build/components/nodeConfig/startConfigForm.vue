@@ -37,12 +37,12 @@
             </div>
 
             <el-table
-                :data="fields"
-                row-key="id"
-                class="start-field-table"
-                table-layout="fixed"
-                stripe
-                empty-text="当前没有输入变量，请添加。"
+              :data="fields"
+              row-key="id"
+              table-layout="fixed"
+              stripe
+              empty-text="当前没有输入变量，请添加。"
+              class="start-field-table"
             >
                 <el-table-column prop="name" label="变量名称" align="center" />
 

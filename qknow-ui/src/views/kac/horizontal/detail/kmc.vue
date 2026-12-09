@@ -31,104 +31,111 @@
     <!--    </div>-->
     <!--  </div>-->
     <el-table
-        stripe
-        height="58vh"
-        v-loading="loading"
-        :data="knowledgeList"
-        :default-sort="defaultSort"
-        @sort-change="handleSortChange"
+      stripe
+      height="58vh"
+      v-loading="loading"
+      :data="knowledgeList"
+      :default-sort="defaultSort"
+      @sort-change="handleSortChange"
     >
-        <el-table-column v-if="getColumnVisibility(1)" label="编号" align="center" width="55">
+        <el-table-column
+          v-if="getColumnVisibility(1)"
+          label="编号"
+          align="center"
+          width="55"
+        >
             <template #default="scope">
                 <span>{{ scope.$index + 1 }}</span>
             </template>
         </el-table-column>
         <el-table-column
-            v-if="getColumnVisibility(2)"
-            label="名称"
-            align="center"
-            prop="knowledgeId"
-            width="250"
+          v-if="getColumnVisibility(2)"
+          label="名称"
+          align="center"
+          prop="knowledgeId"
+          width="250"
         >
             <template #default="scope">
                 {{ getKnowledgeInfo(scope.row.knowledgeId, 'name') }}
             </template>
         </el-table-column>
         <el-table-column
-            v-if="getColumnVisibility(3)"
-            label="挂载说明"
-            align="left"
-            prop="description"
-            width="350"
+          v-if="getColumnVisibility(3)"
+          label="挂载说明"
+          align="left"
+          prop="description"
+          width="350"
         >
             <template #default="scope">
                 {{ scope.row.description || '-' }}
             </template>
         </el-table-column>
         <el-table-column
-            v-if="getColumnVisibility(4)"
-            label="标签"
-            align="center"
-            prop="knowledgeId"
+          v-if="getColumnVisibility(4)"
+          label="标签"
+          align="center"
+          prop="knowledgeId"
         >
             <template #default="scope">
                 <div class="multiline-ellipsis">
                     <el-tag
-                        v-for="(tag, tagIndex) in getTags(
+                      v-for="(tag, tagIndex) in getTags(
                             getKnowledgeInfo(scope.row.knowledgeId, 'tags')
                         )"
-                        :key="tagIndex"
-                        class="card-tag"
+                      :key="tagIndex"
+                      class="card-tag"
                     >
                         {{ tag.name }}
                     </el-tag>
                     <span
-                        v-if="getTags(getKnowledgeInfo(scope.row.knowledgeId, 'tags')).length <= 0"
-                        >-</span
-                    >
+                      v-if="getTags(getKnowledgeInfo(scope.row.knowledgeId, 'tags')).length <= 0"
+                    >-</span>
                 </div>
             </template>
         </el-table-column>
         <el-table-column
-            v-if="getColumnVisibility(7)"
-            label="创建人"
-            align="center"
-            prop="createBy"
+          v-if="getColumnVisibility(7)"
+          label="创建人"
+          align="center"
+          prop="createBy"
         />
         <el-table-column
-            v-if="getColumnVisibility(8)"
-            label="创建时间"
-            align="center"
-            prop="createTime"
-            sortable="custom"
-            :sort-orders="['descending', 'ascending']"
+          v-if="getColumnVisibility(8)"
+          label="创建时间"
+          align="center"
+          prop="createTime"
+          sortable="custom"
+          :sort-orders="['descending', 'ascending']"
         >
             <template #default="scope">
                 <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
             </template>
         </el-table-column>
         <el-table-column
-            v-if="getColumnVisibility(8)"
-            label="最后更新时间"
-            align="center"
-            prop="updateTime"
-            sortable="custom"
-            :sort-orders="['descending', 'ascending']"
+          v-if="getColumnVisibility(8)"
+          label="最后更新时间"
+          align="center"
+          prop="updateTime"
+          sortable="custom"
+          :sort-orders="['descending', 'ascending']"
         >
             <template #default="scope">
                 <span>{{ parseTime(scope.row.updateTime, '{y}-{m}-{d} {h}:{i}') }}</span>
             </template>
         </el-table-column>
         <el-table-column
-            label="操作"
-            align="center"
-            class-name="small-padding fixed-width"
-            v-if="props.source === 'myApp'"
+          v-if="props.source === 'myApp'"
+          label="操作"
+          align="center"
+          class-name="small-padding fixed-width"
         >
             <template #default="scope">
-                <el-button link type="primary" icon="Switch" @click="handleUpdate(scope.row)"
-                    >替换</el-button
-                >
+                <el-button
+                  link
+                  type="primary"
+                  icon="Switch"
+                  @click="handleUpdate(scope.row)"
+                >替换</el-button>
             </template>
         </el-table-column>
 
@@ -141,20 +148,20 @@
     </el-table>
 
     <pagination
-        v-show="total > 0"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        @pagination="getList"
+      v-show="total > 0"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
     />
 
     <!-- 选择知识库对话框 -->
     <el-dialog
-        :title="knowledgeDialogTitle"
-        v-model="knowledgeDialogOpen"
-        width="1000px"
-        :append-to="$refs['app-container']"
-        draggable
+      :title="knowledgeDialogTitle"
+      v-model="knowledgeDialogOpen"
+      width="1000px"
+      :append-to="$refs['app-container']"
+      draggable
     >
         <template #header="{ close, titleId, titleClass }">
             <span role="heading" aria-level="2" class="el-dialog__title">
@@ -163,26 +170,26 @@
         </template>
         <!--知识库数据-->
         <el-form
-            class="btn-style"
-            :model="queryParamsKnowledge"
-            ref="queryKnowledgeRef"
-            :inline="true"
+          :model="queryParamsKnowledge"
+          ref="queryKnowledgeRef"
+          :inline="true"
+          class="btn-style"
         >
             <el-form-item label="知识库名称" prop="name">
                 <el-input
-                    class="el-form-input-width"
-                    v-model="queryParamsKnowledge.name"
-                    placeholder="请输入知识库名称"
-                    clearable
-                    @keyup.enter="handleQueryKnowledge"
+                  v-model="queryParamsKnowledge.name"
+                  placeholder="请输入知识库名称"
+                  clearable
+                  @keyup.enter="handleQueryKnowledge"
+                  class="el-form-input-width"
                 />
             </el-form-item>
             <el-form-item>
                 <el-button
-                    plain
-                    type="primary"
-                    @click="handleQueryKnowledge"
-                    @mousedown="(e) => e.preventDefault()"
+                  plain
+                  type="primary"
+                  @click="handleQueryKnowledge"
+                  @mousedown="(e) => e.preventDefault()"
                 >
                     <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                 </el-button>
@@ -192,55 +199,60 @@
             </el-form-item>
         </el-form>
         <el-table
-            stripe
-            ref="knowledgeTableRef"
-            v-loading="knowledgeLoading"
-            :data="knowledgeSelectList"
-            row-key="id"
-            :row-class-name="getTableRowClassName"
-            highlight-current-row
-            @row-click="handleKnowledgeRowClick"
-            style="width: 1000px"
+          stripe
+          ref="knowledgeTableRef"
+          v-loading="knowledgeLoading"
+          :data="knowledgeSelectList"
+          row-key="id"
+          :row-class-name="getTableRowClassName"
+          highlight-current-row
+          @row-click="handleKnowledgeRowClick"
+          style="width: 1000px"
         >
             <el-table-column
-                label="知识库名称"
-                prop="name"
-                align="center"
-                :show-overflow-tooltip="true"
-                width="200"
+              label="知识库名称"
+              prop="name"
+              align="center"
+              :show-overflow-tooltip="true"
+              width="200"
             />
             <el-table-column
-                label="描述"
-                prop="description"
-                align="left"
-                :show-overflow-tooltip="true"
-                width="280"
+              label="描述"
+              prop="description"
+              align="left"
+              :show-overflow-tooltip="true"
+              width="280"
             />
             <el-table-column
-                label="标签"
-                prop="tags"
-                align="center"
-                :show-overflow-tooltip="true"
-                width="180"
+              label="标签"
+              prop="tags"
+              align="center"
+              :show-overflow-tooltip="true"
+              width="180"
             >
                 <template #default="scope">
                     <el-tag
-                        v-for="(tag, index) in getTags(scope.row.tags)"
-                        :key="index"
-                        class="card-tag"
+                      v-for="(tag, index) in getTags(scope.row.tags)"
+                      :key="index"
+                      class="card-tag"
                     >
                         {{ tag.name }}
                     </el-tag>
                 </template>
             </el-table-column>
             <el-table-column
-                label="创建人"
-                prop="createBy"
-                align="center"
-                :show-overflow-tooltip="true"
-                width="100"
+              label="创建人"
+              prop="createBy"
+              align="center"
+              :show-overflow-tooltip="true"
+              width="100"
             />
-            <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+            <el-table-column
+              label="创建时间"
+              align="center"
+              prop="createTime"
+              width="180"
+            >
                 <template #default="scope">
                     <span>{{
                         scope.row.createTime
@@ -249,7 +261,12 @@
                     }}</span>
                 </template>
             </el-table-column>
-            <el-table-column label="最后更新时间" align="center" prop="updateTime" width="180">
+            <el-table-column
+              label="最后更新时间"
+              align="center"
+              prop="updateTime"
+              width="180"
+            >
                 <template #default="scope">
                     <span>{{
                         scope.row.updateTime
@@ -260,11 +277,11 @@
             </el-table-column>
         </el-table>
         <pagination
-            v-show="knowledgeTotal > 0"
-            :total="knowledgeTotal"
-            v-model:page="queryParamsKnowledge.pageNum"
-            v-model:limit="queryParamsKnowledge.pageSize"
-            @pagination="getKnowledgeSelectList"
+          v-show="knowledgeTotal > 0"
+          :total="knowledgeTotal"
+          v-model:page="queryParamsKnowledge.pageNum"
+          v-model:limit="queryParamsKnowledge.pageSize"
+          @pagination="getKnowledgeSelectList"
         />
         <template #footer>
             <div class="dialog-footer">

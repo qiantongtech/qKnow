@@ -23,30 +23,30 @@
 -->
 <template>
     <el-table
-        stripe
-        v-loading="loading"
-        :data="modelList"
-        @sort-change="handleSortChange"
-        :default-sort="defaultSort"
+      stripe
+      v-loading="loading"
+      :data="modelList"
+      :default-sort="defaultSort"
+      @sort-change="handleSortChange"
     >
         <el-table-column
-            label="编号"
-            align="center"
-            prop="id"
-            width="85"
-            sortable="custom"
-            :sort-orders="['descending', 'ascending']"
+          label="编号"
+          align="center"
+          prop="id"
+          width="85"
+          sortable="custom"
+          :sort-orders="['descending', 'ascending']"
         >
             <template #default="scope">
                 {{ scope.row.id || '-' }}
             </template>
         </el-table-column>
         <el-table-column
-            label="模型名称"
-            align="center"
-            prop="name"
-            sortable="custom"
-            :sort-orders="['descending', 'ascending']"
+          label="模型名称"
+          align="center"
+          prop="name"
+          sortable="custom"
+          :sort-orders="['descending', 'ascending']"
         >
             <template #default="scope">
                 {{ scope.row.name || '-' }}
@@ -60,24 +60,34 @@
         <el-table-column label="启用/禁用" align="center" prop="isEnable">
             <template #default="scope">
                 <el-switch
-                    v-model="scope.row.status"
-                    :active-value="1"
-                    :inactive-value="0"
-                    @change="changeModel(scope.row.status, scope.row)"
+                  v-model="scope.row.status"
+                  :active-value="1"
+                  :inactive-value="0"
+                  @change="changeModel(scope.row.status, scope.row)"
                 />
             </template>
         </el-table-column>
         <el-table-column
-            label="操作"
-            align="center"
-            class-name="small-padding fixed-width"
-            fixed="right"
-            width="240"
+          label="操作"
+          align="center"
+          class-name="small-padding fixed-width"
+          fixed="right"
+          width="240"
         >
             <template #default="scope">
-                <el-button link type="primary" icon="Edit" :disabled="true">编辑 </el-button>
+                <el-button
+                  link
+                  type="primary"
+                  icon="Edit"
+                  :disabled="true"
+                >编辑 </el-button>
 
-                <el-button link type="danger" icon="Delete" :disabled="true">删除 </el-button>
+                <el-button
+                  link
+                  type="danger"
+                  icon="Delete"
+                  :disabled="true"
+                >删除 </el-button>
             </template>
         </el-table-column>
         <template #empty>
@@ -89,11 +99,11 @@
     </el-table>
 
     <pagination
-        v-show="total > 0"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        @pagination="showModelList"
+      v-show="total > 0"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="showModelList"
     />
 </template>
 
@@ -195,5 +205,3 @@
         { immediate: true }
     );
 </script>
-
-<style scoped lang="scss"></style>

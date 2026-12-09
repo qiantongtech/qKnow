@@ -23,8 +23,8 @@
 -->
 
 <template>
-  <div class="app-container" ref="app-container">
-    <div class="pagecont-top" v-show="showSearch" style="padding-bottom:15px">
+  <div ref="app-container" class="app-container">
+    <div v-show="showSearch" class="pagecont-top" style="padding-bottom:15px">
       <div class="infotop">
         <div class="infotop-title mb15">
           <el-tag size="medium" class="id-tag">
@@ -36,14 +36,14 @@
           <el-row :gutter="15" class="btn-style" style="margin-left: auto">
             <el-col :span="1.5">
               <el-button
-                  type="primary"
-                  size="small"
-                  class="fhbtn"
-                  plain
-                  @click="handleReturn"
-                  @mousedown="(e) => e.preventDefault()"
+                type="primary"
+                size="small"
+                plain
+                @click="handleReturn"
+                @mousedown="(e) => e.preventDefault()"
+                class="fhbtn"
               >
-                <svg-icon style="width: 1em;height: 1em; margin-right: 3px;" :iconClass="'fhs'"/>
+                <svg-icon :iconClass="'fhs'" style="width: 1em;height: 1em; margin-right: 3px;"/>
                 返回
               </el-button>
             </el-col>

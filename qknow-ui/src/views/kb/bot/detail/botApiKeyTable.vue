@@ -27,35 +27,35 @@
         <el-row :gutter="15" class="btn-style">
             <el-col :span="1.5">
                 <el-button
-                    type="primary"
-                    plain
-                    @click="genApiKey"
-                    icon="Plus"
-                    @mousedown="(e) => e.preventDefault()"
-                    class="custom-btn-padding"
+                  type="primary"
+                  plain
+                  icon="Plus"
+                  @click="genApiKey"
+                  @mousedown="(e) => e.preventDefault()"
+                  class="custom-btn-padding"
                 >
                     创建密钥
                 </el-button>
             </el-col>
         </el-row>
         <div class="justify-end top-right-btn">
-            <right-toolbar :search="false" @queryTable="getList" :columns="columns"></right-toolbar>
+            <right-toolbar :search="false" :columns="columns" @queryTable="getList"></right-toolbar>
         </div>
     </div>
     <el-table
-        stripe
-        height="58vh"
-        v-loading="loading"
-        :data="botApiKeyList"
-        @sort-change="handleSortChange"
+      stripe
+      height="58vh"
+      v-loading="loading"
+      :data="botApiKeyList"
+      @sort-change="handleSortChange"
     >
         <el-table-column
-            label="编号"
-            prop="id"
-            align="center"
-            width="85"
-            sortable="custom"
-            :sort-orders="sortOrders"
+          label="编号"
+          prop="id"
+          align="center"
+          width="85"
+          sortable="custom"
+          :sort-orders="sortOrders"
         >
             <template #default="scope">
                 <span>{{ scope.row.id }}</span>
@@ -66,48 +66,60 @@
                 {{ origin + '/v1' }}
             </template>
         </el-table-column>
-        <el-table-column label="访问密钥" align="center" prop="status" width="350">
+        <el-table-column
+          label="访问密钥"
+          align="center"
+          prop="status"
+          width="350"
+        >
             <template #default="scope">
                 {{ scope.row.apiKey || '-' }}
             </template>
         </el-table-column>
         <el-table-column
-            label="创建人"
-            align="center"
-            prop="createBy"
-            width="200"
-            sortable="custom"
-            :sort-orders="sortOrders"
+          label="创建人"
+          align="center"
+          prop="createBy"
+          width="200"
+          sortable="custom"
+          :sort-orders="sortOrders"
         >
             <template #default="scope">
                 {{ scope.row.createBy || '-' }}
             </template>
         </el-table-column>
         <el-table-column
-            label="创建时间"
-            align="center"
-            prop="createTime"
-            width="250"
-            sortable="custom"
-            :sort-orders="sortOrders"
+          label="创建时间"
+          align="center"
+          prop="createTime"
+          width="250"
+          sortable="custom"
+          :sort-orders="sortOrders"
         >
             <template #default="scope">
                 {{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}
             </template>
         </el-table-column>
         <el-table-column
-            label="操作"
-            align="center"
-            width="300"
-            class-name="small-padding fixed-width"
+          label="操作"
+          align="center"
+          width="300"
+          class-name="small-padding fixed-width"
         >
             <template #default="scope">
-                <el-button link type="primary" icon="CopyDocument" @click="handleCopy(scope.row)"
-                    >复制密钥</el-button
+                <el-button
+                  link
+                  type="primary"
+                  icon="CopyDocument"
+                  @click="handleCopy(scope.row)"
+                >复制密钥</el-button>
+                <el-button
+                  link
+                  type="danger"
+                  icon="Delete"
+                  @click="handleDelete(scope.row)"
                 >
-                <el-button link type="danger" icon="Delete" @click="handleDelete(scope.row)">
-                    删除</el-button
-                >
+                    删除</el-button>
             </template>
         </el-table-column>
 
@@ -120,11 +132,11 @@
     </el-table>
 
     <pagination
-        v-show="total > 0"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        @pagination="queryApiKeyPage"
+      v-show="total > 0"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="queryApiKeyPage"
     />
 </template>
 

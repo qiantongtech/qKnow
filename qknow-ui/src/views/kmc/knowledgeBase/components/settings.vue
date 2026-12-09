@@ -42,11 +42,11 @@
             <!-- 基础设置表单区 -->
             <div class="form-div">
                 <el-form
-                    ref="knowledgeBaseRef"
-                    :model="form"
-                    :rules="rules"
-                    label-width="auto"
-                    @submit.prevent
+                  ref="knowledgeBaseRef"
+                  :model="form"
+                  :rules="rules"
+                  label-width="auto"
+                  @submit.prevent
                 >
                     <el-row :gutter="20">
                         <el-col :span="13">
@@ -60,11 +60,11 @@
                         <el-col :span="24">
                             <el-form-item label="封面图" prop="coverImage" class="image-form-item">
                                 <image-upload
-                                    v-model="form.coverImage"
-                                    :limit="1"
-                                    :fileSize="10"
-                                    :isShowTip="true"
-                                    :platForm="platForm"
+                                  v-model="form.coverImage"
+                                  :limit="1"
+                                  :fileSize="10"
+                                  :isShowTip="true"
+                                  :platForm="platForm"
                                 />
                             </el-form-item>
                         </el-col>
@@ -75,28 +75,28 @@
                             <el-form-item label="标签" prop="tags" class="tag-form-item">
                                 <div class="flex gap-2">
                                     <el-tag
-                                        v-for="(tag, index) in form.items.row"
-                                        :key="index"
-                                        closable
-                                        :disable-transitions="false"
-                                        @close="handleClose(tag)"
+                                      v-for="(tag, index) in form.items.row"
+                                      :key="index"
+                                      closable
+                                      :disable-transitions="false"
+                                      @close="handleClose(tag)"
                                     >
                                         {{ tag.name }}
                                     </el-tag>
                                     <el-input
-                                        v-if="inputVisible"
-                                        ref="InputRef"
-                                        v-model="inputValue"
-                                        class="w-20"
-                                        size="small"
-                                        @keyup.enter="handleInputConfirm"
-                                        @blur="handleInputConfirm"
+                                      v-if="inputVisible"
+                                      ref="InputRef"
+                                      v-model="inputValue"
+                                      size="small"
+                                      @keyup.enter="handleInputConfirm"
+                                      @blur="handleInputConfirm"
+                                      class="w-20"
                                     />
                                     <el-button
-                                        v-else
-                                        class="button-new-tag"
-                                        size="small"
-                                        @click="showInput"
+                                      v-else
+                                      size="small"
+                                      @click="showInput"
+                                      class="button-new-tag"
                                     >
                                         + 添加标签
                                     </el-button>
@@ -108,16 +108,16 @@
                     <el-row :gutter="20">
                         <el-col :span="24">
                             <el-form-item
-                                class="status-form-item"
-                                label="状态"
-                                prop="validFlag"
-                                style="display: flex; align-items: center"
+                              label="状态"
+                              prop="validFlag"
+                              class="status-form-item"
+                              style="display: flex; align-items: center"
                             >
                                 <el-radio-group v-model="form.validFlag">
                                     <el-radio
-                                        v-for="item in kmc_know_valid"
-                                        :key="item.value"
-                                        :label="item.value === 'true'"
+                                      v-for="item in kmc_know_valid"
+                                      :key="item.value"
+                                      :label="item.value === 'true'"
                                     >
                                         {{ item.label }}
                                     </el-radio>
@@ -130,11 +130,11 @@
                         <el-col :span="24">
                             <el-form-item label="描述" prop="description" class="desc-form-item">
                                 <el-input
-                                    type="textarea"
-                                    v-model="form.description"
-                                    placeholder="请输入描述"
-                                    maxlength="256"
-                                    show-word-limit
+                                  type="textarea"
+                                  v-model="form.description"
+                                  placeholder="请输入描述"
+                                  maxlength="256"
+                                  show-word-limit
                                 />
                             </el-form-item>
                         </el-col>
@@ -146,62 +146,61 @@
                     <el-row :gutter="20">
                         <el-col :span="24">
                             <el-form-item
-                                label="索引方式"
-                                prop="indexingTechnique"
-                                class="index-form-item"
+                              label="索引方式"
+                              prop="indexingTechnique"
+                              class="index-form-item"
                             >
                                 <div class="indexing-container">
                                     <div
-                                        :class="[
+                                      @click="form.indexingTechnique = 'high_quality'"
+                                      :class="[
                                             'indexing-item',
                                             form.indexingTechnique === 'high_quality' ? 'act' : ''
                                         ]"
-                                        @click="form.indexingTechnique = 'high_quality'"
                                     >
                                         <div class="indexing-title">
-                                            <el-icon class="icon"><Trophy /></el-icon>
+                                            <el-icon class="icon"><trophy /></el-icon>
                                             <span>高质量</span>
                                             <el-tag
-                                                size="small"
-                                                type="primary"
-                                                class="recommend-tag"
-                                                >推荐</el-tag
-                                            >
+                                              size="small"
+                                              type="primary"
+                                              class="recommend-tag"
+                                            >推荐</el-tag>
                                         </div>
                                         <p class="indexing-desc">
                                             调用高级模型来处理文本以实现更精确的检索，可以相对大语言模型生成高质量的回答。
                                         </p>
                                     </div>
                                     <el-tooltip
-                                        class="item"
-                                        effect="dark"
-                                        content="无法从高质量降级为经济"
-                                        placement="top"
-                                        :disabled="!isDisabled"
+                                      effect="dark"
+                                      content="无法从高质量降级为经济"
+                                      placement="top"
+                                      :disabled="!isDisabled"
+                                      class="item"
                                     >
                                         <div
-                                            :class="[
-                                                'indexing-item',
-                                                form.indexingTechnique === 'economy' ? 'act' : '',
-                                                isDisabled ? 'disabled' : ''
-                                            ]"
-                                            @click="
+                                          @click="
                                                 isDisabled
                                                     ? null
                                                     : (form.indexingTechnique = 'economy')
                                             "
+                                          :class="[
+                                                'indexing-item',
+                                                form.indexingTechnique === 'economy' ? 'act' : '',
+                                                isDisabled ? 'disabled' : ''
+                                            ]"
                                         >
                                             <div class="indexing-title">
                                                 <el-icon class="icon">
                                                     <img
-                                                        src="@/assets/kmc/money-icon.png"
-                                                        alt=""
-                                                        v-if="form.indexingTechnique !== 'economy'"
+                                                      v-if="form.indexingTechnique !== 'economy'"
+                                                      src="@/assets/kmc/money-icon.png"
+                                                      alt=""
                                                     />
                                                     <img
-                                                        src="@/assets/kmc/money-2-icon.png"
-                                                        alt=""
-                                                        v-if="form.indexingTechnique == 'economy'"
+                                                      v-if="form.indexingTechnique == 'economy'"
+                                                      src="@/assets/kmc/money-2-icon.png"
+                                                      alt=""
                                                     />
                                                 </el-icon>
                                                 <span>经济</span>
@@ -221,24 +220,24 @@
                     <el-row :gutter="20">
                         <el-col :span="13">
                             <el-form-item
-                                label="Embedding模型"
-                                prop="embeddingModel"
-                                class="emdedding-form-item"
+                              label="Embedding模型"
+                              prop="embeddingModel"
+                              class="emdedding-form-item"
                             >
                                 <el-select
-                                    v-model="form.embeddingModel"
-                                    placeholder="请选择Embedding模型"
+                                  v-model="form.embeddingModel"
+                                  placeholder="请选择Embedding模型"
                                 >
                                     <el-option-group
-                                        v-for="group in embeddingModel"
-                                        :key="group.label.zh_Hans"
-                                        :label="group.label.zh_Hans"
+                                      v-for="group in embeddingModel"
+                                      :key="group.label.zh_Hans"
+                                      :label="group.label.zh_Hans"
                                     >
                                         <el-option
-                                            v-for="item in group.models"
-                                            :key="item.model"
-                                            :label="item.model"
-                                            :value="item.model"
+                                          v-for="item in group.models"
+                                          :key="item.model"
+                                          :label="item.model"
+                                          :value="item.model"
                                         />
                                     </el-option-group>
                                 </el-select>
@@ -247,7 +246,7 @@
                     </el-row>
 
                     <div
-                        :class="['underline-base', isAdd ? 'underline-add' : 'underline-edit']"
+                      :class="['underline-base', isAdd ? 'underline-add' : 'underline-edit']"
                     ></div>
 
                     <!-- 检索设置 -->
@@ -713,7 +712,12 @@
 
             <!-- 底部操作按钮 -->
             <div class="dialog-footer">
-                <el-button type="default" size="small" plain @click="back"> 取消 </el-button>
+                <el-button
+                  type="default"
+                  size="small"
+                  plain
+                  @click="back"
+                > 取消 </el-button>
                 <el-button type="primary" @click="submitForm"> 保存 </el-button>
             </div>
         </div>

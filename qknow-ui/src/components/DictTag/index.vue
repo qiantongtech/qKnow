@@ -27,22 +27,20 @@
         <template v-for="(item, index) in options" :key="item.value">
             <template v-if="values.includes(item.value)">
                 <span
-                    v-if="
+                  v-if="
                         (item.elTagType == 'default' || item.elTagType == '') &&
                         (item.elTagClass == '' || item.elTagClass == null)
                     "
-                    :index="index"
-                    :class="item.elTagClass"
-                    >{{ item.label + ' ' }}</span
-                >
+                  :index="index"
+                  :class="item.elTagClass"
+                >{{ item.label + ' ' }}</span>
                 <el-tag
-                    v-else
-                    :disable-transitions="true"
-                    :index="index"
-                    :type="item.elTagType"
-                    :class="item.elTagClass"
-                    >{{ item.label + ' ' }}</el-tag
-                >
+                  v-else
+                  :disable-transitions="true"
+                  :index="index"
+                  :type="item.elTagType"
+                  :class="item.elTagClass"
+                >{{ item.label + ' ' }}</el-tag>
                 <!-- item.elTagType === 'primary' ? '' : item.elTagType 不知道为什么改？ -->
             </template>
         </template>

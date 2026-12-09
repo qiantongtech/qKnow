@@ -23,33 +23,33 @@
 -->
 
 <template>
-  <div class="app-container" ref="app-container">
-    <GuideTip tip-id="kg/ext/structTask.list" />
-    <div class="pagecont-top" v-show="showSearch">
+  <div ref="app-container" class="app-container">
+    <guide-tip tip-id="kg/ext/structTask.list" />
+    <div v-show="showSearch" class="pagecont-top">
       <el-form
-        class="btn-style"
+        v-show="showSearch"
         :model="queryParams"
         ref="queryRef"
         :inline="true"
         label-width="75px"
-        v-show="showSearch"
         @submit.prevent
+        class="btn-style"
       >
         <el-form-item label="任务名称" prop="name">
           <el-input
-            class="el-form-input-width"
             v-model="queryParams.name"
             placeholder="请输入任务名称"
             clearable
             @keyup.enter="handleQuery"
+            class="el-form-input-width"
           />
         </el-form-item>
         <el-form-item label="任务状态" prop="status">
           <el-select
             v-model="queryParams.status"
-            style="width: 200px"
             placeholder="任务状态"
             clearable
+            style="width: 200px"
           >
             <el-option
               v-for="dict in ext_task_status"
@@ -63,9 +63,9 @@
         <el-form-item label="发布状态" prop="publishStatus">
           <el-select
             v-model="queryParams.publishStatus"
-            style="width: 200px"
             placeholder="发布状态"
             clearable
+            style="width: 200px"
           >
             <el-option
               v-for="dict in publish_status"
@@ -78,7 +78,6 @@
 
         <el-form-item label="创建时间" prop="reportTime">
           <el-date-picker
-            class="el-form-input-width"
             v-model="daterangeCreateTime"
             value-format="YYYY-MM-DD"
             type="daterange"
@@ -86,6 +85,7 @@
             start-placeholder="开始日期"
             end-placeholder="结束日期"
             :clearable="false"
+            class="el-form-input-width"
           ></el-date-picker>
         </el-form-item>
 
@@ -112,8 +112,8 @@
             <el-button
               type="primary"
               plain
-              @click="routeTo(`/kg/ext/addStructTask`)"
               v-hasPermi="['ext:extStructTask:struct:add']"
+              @click="routeTo(`/kg/ext/addStructTask`)"
               @mousedown="(e) => e.preventDefault()"
             >
               <i class="iconfont-mini icon-xinzeng mr5"></i>新增
@@ -121,8 +121,8 @@
             <el-button
               type="danger"
               plain
-              @click="handleDelete()"
               :disabled="ids.length == 0"
+              @click="handleDelete()"
               @mousedown="(e) => e.preventDefault()"
             >
               <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
@@ -130,19 +130,19 @@
           </el-col>
           <div class="hint-style">
             <el-icon class="icon">
-              <InfoFilled />
+              <info-filled />
             </el-icon>
-            <span class="text"
-              >当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
-              Key）来开启使用。</span
-            >
+            <span
+              class="text"
+            >当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
+              Key）来开启使用。</span>
           </div>
         </el-row>
         <div class="justify-end top-right-btn">
           <right-toolbar
             v-model:showSearch="showSearch"
-            @queryTable="getList"
             :columns="columns"
+            @queryTable="getList"
           ></right-toolbar>
         </div>
       </div>
@@ -303,8 +303,8 @@
           </template>
         </el-table-column>
         <el-table-column
-          label="操作"
           v-if="getColumnVisibility(15)"
+          label="操作"
           align="center"
           class-name="small-padding fixed-width"
           fixed="right"
@@ -312,35 +312,38 @@
         >
           <template #default="scope">
             <el-button
+              v-if="scope.row.publishStatus != 1"
               link
               type="primary"
-              v-if="scope.row.publishStatus != 1"
               icon="VideoPlay"
-              @click="extraction(scope.row)"
               v-hasPermi="['ext:extStructTask:struct:edit']"
-              >执行
+              @click="extraction(scope.row)"
+            >执行
             </el-button>
             <el-button
+              v-if="scope.row.status == 2"
               link
               type="primary"
-              v-if="scope.row.status == 2"
               icon="view"
               @click="handleResult(scope.row)"
-              >抽取结果
+            >抽取结果
             </el-button>
             <template
               v-if="scope.row.publishStatus != 1 && scope.row.status == 2"
             >
               <el-popover
+                v-if="scope.row.publishStatus != 1"
                 placement="bottom"
                 :width="150"
                 trigger="click"
-                v-if="scope.row.publishStatus != 1"
               >
                 <template #reference>
-                  <el-button type="primary" icon="ArrowDown" link @click.stop
-                    >更多</el-button
-                  >
+                  <el-button
+                    type="primary"
+                    icon="ArrowDown"
+                    link
+                    @click.stop
+                  >更多</el-button>
                 </template>
                 <div class="card-button-group">
                   <!-- <el-button
@@ -353,55 +356,55 @@
                     >执行一次
                   </el-button> -->
                   <el-button
+                    v-if="scope.row.publishStatus != 1"
                     link
                     type="primary"
-                    v-if="scope.row.publishStatus != 1"
                     icon="Edit"
-                    @click="routeTo(`/kg/ext/editStructTask`, scope.row)"
                     v-hasPermi="['ext:extStructTask:struct:edit']"
+                    @click="routeTo(`/kg/ext/editStructTask`, scope.row)"
                     style="padding-left: 30px"
-                    >修改
+                  >修改
                   </el-button>
                   <el-button
+                    v-if="scope.row.publishStatus != 1"
                     link
                     type="danger"
-                    v-if="scope.row.publishStatus != 1"
                     icon="Delete"
-                    @click="handleDelete(scope.row)"
                     v-hasPermi="['ext:extStructTask:struct:remove']"
+                    @click="handleDelete(scope.row)"
                     style="padding-left: 18px"
-                    >删除
+                  >删除
                   </el-button>
                 </div>
               </el-popover>
             </template>
             <template v-else>
               <el-button
+                v-if="scope.row.status == 2"
                 link
                 type="primary"
-                style="margin-left: 12px"
-                v-if="scope.row.status == 2"
                 icon="VideoPlay"
                 @click="handleRun(scope.row)"
-                >执行一次
+                style="margin-left: 12px"
+              >执行一次
               </el-button>
               <el-button
+                v-if="scope.row.publishStatus != 1"
                 link
                 type="primary"
-                v-if="scope.row.publishStatus != 1"
                 icon="Edit"
-                @click="handleUpdate(scope.row)"
                 v-hasPermi="['ext:extStructTask:struct:edit']"
-                >编辑
+                @click="handleUpdate(scope.row)"
+              >编辑
               </el-button>
               <el-button
+                v-if="scope.row.publishStatus != 1"
                 link
                 type="danger"
-                v-if="scope.row.publishStatus != 1"
                 icon="Delete"
-                @click="handleDelete(scope.row)"
                 v-hasPermi="['ext:extStructTask:struct:remove']"
-                >删除
+                @click="handleDelete(scope.row)"
+              >删除
               </el-button>
             </template>
           </template>
@@ -423,7 +426,7 @@
       />
     </div>
     <!-- 引入子组件 -->
-    <StructTask class="custom-struck" ref="extStructRef" @ok="struckOk" />
+    <struct-task ref="extStructRef" @ok="struckOk" class="custom-struck" />
   </div>
 </template>
 
@@ -993,6 +996,7 @@ function routeTo(link, row) {
 
 getList();
 </script>
+
 <style scoped lang="scss">
 :deep(.custom-struck .el-dialog__body) {
   height: 700px;

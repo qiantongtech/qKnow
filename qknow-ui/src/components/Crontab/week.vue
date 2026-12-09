@@ -37,24 +37,22 @@
                 周期从
                 <el-select clearable v-model="cycle01">
                     <el-option
-                        v-for="(item, index) of weekList"
-                        :key="index"
-                        :label="item.value"
-                        :value="item.key"
-                        :disabled="item.key === 7"
-                        >{{ item.value }}</el-option
-                    >
+                      v-for="item in weekList"
+                      :key="item.key"
+                      :label="item.value"
+                      :value="item.key"
+                      :disabled="item.key === 7"
+                    >{{ item.value }}</el-option>
                 </el-select>
                 -
                 <el-select clearable v-model="cycle02">
                     <el-option
-                        v-for="(item, index) of weekList"
-                        :key="index"
-                        :label="item.value"
-                        :value="item.key"
-                        :disabled="item.key <= cycle01"
-                        >{{ item.value }}</el-option
-                    >
+                      v-for="item in weekList"
+                      :key="item.key"
+                      :label="item.value"
+                      :value="item.key"
+                      :disabled="item.key <= cycle01"
+                    >{{ item.value }}</el-option>
                 </el-select>
             </el-radio>
         </el-form-item>
@@ -65,10 +63,10 @@
                 <el-input-number v-model="average01" :min="1" :max="4" /> 周的
                 <el-select clearable v-model="average02">
                     <el-option
-                        v-for="item in weekList"
-                        :key="item.key"
-                        :label="item.value"
-                        :value="item.key"
+                      v-for="item in weekList"
+                      :key="item.key"
+                      :label="item.value"
+                      :value="item.key"
                     />
                 </el-select>
             </el-radio>
@@ -79,10 +77,10 @@
                 本月最后一个
                 <el-select clearable v-model="weekday">
                     <el-option
-                        v-for="item in weekList"
-                        :key="item.key"
-                        :label="item.value"
-                        :value="item.key"
+                      v-for="item in weekList"
+                      :key="item.key"
+                      :label="item.value"
+                      :value="item.key"
                     />
                 </el-select>
             </el-radio>
@@ -92,18 +90,18 @@
             <el-radio v-model="radioValue" :value="6">
                 指定
                 <el-select
-                    class="multiselect"
-                    clearable
-                    v-model="checkboxList"
-                    placeholder="可多选"
-                    multiple
-                    :multiple-limit="6"
+                  clearable
+                  v-model="checkboxList"
+                  placeholder="可多选"
+                  multiple
+                  :multiple-limit="6"
+                  class="multiselect"
                 >
                     <el-option
-                        v-for="item in weekList"
-                        :key="item.key"
-                        :label="item.value"
-                        :value="item.key"
+                      v-for="item in weekList"
+                      :key="item.key"
+                      :label="item.value"
+                      :value="item.key"
                     />
                 </el-select>
             </el-radio>

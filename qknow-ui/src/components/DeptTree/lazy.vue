@@ -24,75 +24,75 @@
 
 <template>
     <el-aside
-        :style="{ width: `${leftWidth}px`, marginLeft: leftWidth == 0 ? '-15px' : '0px' }"
-        class="left-pane"
+      :style="{ width: `${leftWidth}px`, marginLeft: leftWidth == 0 ? '-15px' : '0px' }"
+      class="left-pane"
     >
-        <div class="left-tree" v-loading="loading">
+        <div v-loading="loading" class="left-tree">
             <!-- 搜索框 -->
             <el-input
-                class="filter-tree"
-                size="large"
-                v-model="deptName"
-                :placeholder="placeholder"
-                clearable
-                prefix-icon="Search"
+              size="large"
+              v-model="deptName"
+              :placeholder="placeholder"
+              clearable
+              prefix-icon="Search"
+              class="filter-tree"
             />
 
             <!-- 树 -->
             <el-tree
-                class="dept-tree"
-                ref="deptTreeRef"
-                :data="deptOptions"
-                node-key="id"
-                highlight-current
-                :props="{ label: 'name', children: 'children', isLeaf: 'isLeaf' }"
-                :lazy="true"
-                :load="handleNodeLoad"
-                :default-expand-all="defaultExpand"
-                :filter-node-method="filterNode"
-                @node-contextmenu="onNodeContextMenu"
+              ref="deptTreeRef"
+              :data="deptOptions"
+              node-key="id"
+              highlight-current
+              :props="{ label: 'name', children: 'children', isLeaf: 'isLeaf' }"
+              :lazy="true"
+              :load="handleNodeLoad"
+              :default-expand-all="defaultExpand"
+              :filter-node-method="filterNode"
+              @node-contextmenu="onNodeContextMenu"
+              class="dept-tree"
             >
                 <template #default="{ node, data }">
                     <span
-                        class="custom-tree-node"
-                        @dblclick.stop="handleNodeClick(data, node, 'node')"
+                      @dblclick.stop="handleNodeClick(data, node, 'node')"
+                      class="custom-tree-node"
                     >
                         <!-- 数据源/层级图标 -->
                         <img
-                            v-if="node.level === 1"
-                            :src="getDatasourceIcon(data.datasourceType)"
-                            class="node-icon"
+                          v-if="node.level === 1"
+                          :src="getDatasourceIcon(data.datasourceType)"
+                          class="node-icon"
                         />
                         <img
-                            v-if="node.level === 2"
-                            src="@/assets/system/images/dpp/sr.png"
-                            class="node-icon"
+                          v-if="node.level === 2"
+                          src="@/assets/system/images/dpp/sr.png"
+                          class="node-icon"
                         />
                         <img
-                            v-if="node.level === 3"
-                            src="@/assets/system/images/dpp/zt.png"
-                            class="node-icon"
+                          v-if="node.level === 3"
+                          src="@/assets/system/images/dpp/zt.png"
+                          class="node-icon"
                         />
                         <!-- label -->
                         <span class="treelable">{{ node.label }}</span>
 
                         <!-- 状态图标 -->
                         <el-icon
-                            v-if="data.loadSuccess"
-                            style="color: #22c55e; margin-left: 6px"
-                            class="iconimg"
-                            title="加载成功"
+                          v-if="data.loadSuccess"
+                          title="加载成功"
+                          style="color: #22c55e; margin-left: 6px"
+                          class="iconimg"
                         >
-                            <CircleCheckFilled />
+                            <circle-check-filled />
                         </el-icon>
                         <el-icon
-                            v-if="data.loadError"
-                            style="color: #facc15; margin-left: 6px; cursor: pointer"
-                            class="iconimg"
-                            @click.stop="retryLoad(node)"
-                            title="加载失败，点击重试"
+                          v-if="data.loadError"
+                          title="加载失败，点击重试"
+                          @click.stop="retryLoad(node)"
+                          style="color: #facc15; margin-left: 6px; cursor: pointer"
+                          class="iconimg"
                         >
-                            <WarnTriangleFilled />
+                            <warn-triangle-filled />
                         </el-icon>
                     </span>
                 </template>
@@ -100,10 +100,10 @@
 
             <!-- 右键菜单 -->
             <div
-                v-if="contextMenuVisible"
-                :style="{ top: `${contextMenuY}px`, left: `${contextMenuX}px` }"
-                class="context-menu"
-                @click.stop
+              v-if="contextMenuVisible"
+              @click.stop
+              :style="{ top: `${contextMenuY}px`, left: `${contextMenuX}px` }"
+              class="context-menu"
             >
                 <ul>
                     <li @click="generateSQL('SELECT')">SELECT</li>
@@ -113,13 +113,13 @@
     </el-aside>
 
     <!-- 拖拽栏 -->
-    <div class="resize-bar" @mousedown="startResize">
+    <div @mousedown="startResize" class="resize-bar">
         <div class="resize-handle-sx">
             <el-icon v-if="leftWidth == 0" @click.stop="toggleCollapse" class="collapse-icon">
-                <ArrowRight />
+                <arrow-right />
             </el-icon>
-            <el-icon v-else class="collapse-icon" @click.stop="toggleCollapse">
-                <ArrowLeft />
+            <el-icon v-else @click.stop="toggleCollapse" class="collapse-icon">
+                <arrow-left />
             </el-icon>
         </div>
     </div>

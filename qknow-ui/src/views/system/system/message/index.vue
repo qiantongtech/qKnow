@@ -24,47 +24,47 @@
 
 <template>
     <div class="app-container">
-        <div class="pagecont-top" v-show="showSearch">
+        <div v-show="showSearch" class="pagecont-top">
             <el-form
-                class="btn-style"
-                :model="queryParams"
-                ref="queryRef"
-                :inline="true"
-                label-width="68px"
+              :model="queryParams"
+              ref="queryRef"
+              :inline="true"
+              label-width="68px"
+              class="btn-style"
             >
                 <el-form-item label="消息类型" prop="category">
                     <el-select
-                        v-model="queryParams.category"
-                        placeholder="消息类型"
-                        clearable
-                        class="el-form-input-width"
+                      v-model="queryParams.category"
+                      placeholder="消息类型"
+                      clearable
+                      class="el-form-input-width"
                     >
                         <el-option
-                            v-for="dict in message_category"
-                            :key="dict.value"
-                            :label="dict.label"
-                            :value="dict.value"
+                          v-for="dict in message_category"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
                         />
                     </el-select>
                 </el-form-item>
 
                 <el-form-item label="创建时间">
                     <el-date-picker
-                        class="el-form-input-width"
-                        v-model="queryParams.dateRange"
-                        value-format="YYYY-MM-DD"
-                        type="daterange"
-                        range-separator="-"
-                        start-placeholder="开始日期"
-                        end-placeholder="结束日期"
+                      v-model="queryParams.dateRange"
+                      value-format="YYYY-MM-DD"
+                      type="daterange"
+                      range-separator="-"
+                      start-placeholder="开始日期"
+                      end-placeholder="结束日期"
+                      class="el-form-input-width"
                     ></el-date-picker>
                 </el-form-item>
                 <el-form-item>
                     <el-button
-                        plain
-                        type="primary"
-                        @click="handleQuery"
-                        @mousedown="(e) => e.preventDefault()"
+                      plain
+                      type="primary"
+                      @click="handleQuery"
+                      @mousedown="(e) => e.preventDefault()"
                     >
                         <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                     </el-button>
@@ -78,56 +78,71 @@
             <div class="justify-between mb15">
                 <el-row :gutter="10" class="btn-style">
                     <el-col :span="1.5">
-                        <el-button @click="readAllMsg" plain>
+                        <el-button plain @click="readAllMsg">
                             <i class="iconfont-mini icon-a-zu22378 mr5"></i>全部设为已读
                         </el-button>
                     </el-col>
                 </el-row>
                 <right-toolbar
-                    v-model:showSearch="showSearch"
-                    @queryTable="getList"
+                  v-model:showSearch="showSearch"
+                  @queryTable="getList"
                 ></right-toolbar>
             </div>
 
             <el-table stripe v-loading="loading" :data="msgList">
-                <el-table-column label="消息标题" align="center" key="title" prop="title" />
-                <el-table-column label="消息类型" align="center" key="category">
+                <el-table-column
+                  key="title"
+                  label="消息标题"
+                  align="center"
+                  prop="title"
+                />
+                <el-table-column key="category" label="消息类型" align="center">
                     <template #default="scope">
                         <dict-tag :options="message_category" :value="scope.row.category" />
                     </template>
                 </el-table-column>
-                <el-table-column label="是否已读" align="center" key="hasRead">
+                <el-table-column key="hasRead" label="是否已读" align="center">
                     <template #default="scope">
                         <el-tag :type="scope.row.hasRead ? 'success' : 'danger'">
                             {{ scope.row.hasRead ? '已读' : '未读' }}
                         </el-tag>
                     </template>
                 </el-table-column>
-                <el-table-column label="消息内容" align="center" key="content" prop="content" />
-
                 <el-table-column
-                    label="创建时间"
-                    align="center"
-                    key="createTime"
-                    prop="createTime"
+                  key="content"
+                  label="消息内容"
+                  align="center"
+                  prop="content"
                 />
 
                 <el-table-column
-                    label="操作"
-                    align="center"
-                    class-name="small-padding fixed-width"
-                    fixed="right"
-                    width="240"
+                  key="createTime"
+                  label="创建时间"
+                  align="center"
+                  prop="createTime"
+                />
+
+                <el-table-column
+                  label="操作"
+                  align="center"
+                  class-name="small-padding fixed-width"
+                  fixed="right"
+                  width="240"
                 >
                     <template #default="scope">
-                        <el-button link type="primary" icon="View" @click="handleView(scope.row)">
+                        <el-button
+                          link
+                          type="primary"
+                          icon="View"
+                          @click="handleView(scope.row)"
+                        >
                             详情
                         </el-button>
                         <el-button
-                            link
-                            type="danger"
-                            icon="Delete"
-                            @click="deleteMsg(scope.row.id)"
+                          link
+                          type="danger"
+                          icon="Delete"
+                          @click="deleteMsg(scope.row.id)"
                         >
                             删除
                         </el-button>
@@ -135,21 +150,21 @@
                 </el-table-column>
             </el-table>
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </div>
 
         <el-dialog
-            title="消息详情"
-            v-model="openView"
-            width="800px"
-            draggable
-            destroy-on-close
-            class="msg-dialog"
+          title="消息详情"
+          v-model="openView"
+          width="800px"
+          draggable
+          destroy-on-close
+          class="msg-dialog"
         >
             <el-form label-width="100px">
                 <el-row :gutter="20">
@@ -309,6 +324,7 @@
     // }
 </script>
 
+<!-- 消息页面与导航栏共用此弹窗样式。 -->
 <style lang="scss">
     .msg-dialog {
         .el-dialog__body {

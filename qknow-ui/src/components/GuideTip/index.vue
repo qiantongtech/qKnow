@@ -24,27 +24,29 @@
 <template>
     <div v-if="visible" :class="['guide-tip', config.type]">
         <div class="tip-header">
-            <span class="tip-title" ref="titleRef">
+            <span ref="titleRef" class="tip-title">
                 <svg-icon
-                    v-if="config.type === 'warning' || config.type === 'danger'"
-                    iconClass="warning"
-                    class="tip-icon"
+                  v-if="config.type === 'warning' || config.type === 'danger'"
+                  iconClass="warning"
+                  class="tip-icon"
                 />
                 <svg-icon v-if="config.type === 'remind'" iconClass="remind" class="tip-icon" />
                 <span v-html="config.title"></span>
             </span>
             <div class="header-buttons">
-                <el-button v-if="config.type !== 'danger'" class="btn-never-show" @click="neverShow"
-                    >不再展示</el-button
-                >
-                <el-button :class="['btn-close', config.type]" @click="close">关闭</el-button>
+                <el-button
+                  v-if="config.type !== 'danger'"
+                  @click="neverShow"
+                  class="btn-never-show"
+                >不再展示</el-button>
+                <el-button @click="close" :class="['btn-close', config.type]">关闭</el-button>
             </div>
         </div>
         <div
-            v-if="config.content"
-            class="tip-content"
-            v-html="config.content"
-            @click="handleClick"
+          v-if="config.content"
+          v-html="config.content"
+          @click="handleClick"
+          class="tip-content"
         ></div>
     </div>
 </template>
@@ -159,6 +161,7 @@
         }
     };
 </script>
+
 <style lang="less" scoped>
     @font-title: 'PingFang SC', 'Microsoft YaHei';
     @font-content: 'Microsoft YaHei';
@@ -262,15 +265,15 @@
             margin-top: 0px;
             padding-left: 23px;
             cursor: default;
+
+            :deep(a) {
+                color: var(--el-color-primary);
+            }
+
+            :deep(.clickable) {
+                color: var(--el-color-primary);
+                cursor: pointer;
+            }
         }
-    }
-</style>
-<style>
-    .tip-content a {
-        color: var(--el-color-primary);
-    }
-    .clickable {
-        color: var(--el-color-primary);
-        cursor: pointer;
     }
 </style>

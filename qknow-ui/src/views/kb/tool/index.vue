@@ -23,56 +23,56 @@
 -->
 
 <template>
-  <div class="app-container" ref="app-container">
+  <div ref="app-container" class="app-container">
     <el-container>
-      <DeptTree
-          ref="deptTreeRef"
-          :deptOptions="KcOptions"
-          :leftWidth="leftWidth"
-          :placeholder="'请输入分类名称'"
-          @node-click="handleNodeClick"
+      <dept-tree
+        ref="deptTreeRef"
+        :deptOptions="KcOptions"
+        :leftWidth="leftWidth"
+        :placeholder="'请输入分类名称'"
+        @node-click="handleNodeClick"
       />
       <el-main>
-        <div class="pagecont-top" v-show="showSearch">
+        <div v-show="showSearch" class="pagecont-top">
           <el-form
-              class="btn-style"
-              :model="queryParams"
-              ref="queryRef"
-              :inline="true"
-              v-show="showSearch"
-              @submit.prevent
+            v-show="showSearch"
+            :model="queryParams"
+            ref="queryRef"
+            :inline="true"
+            @submit.prevent
+            class="btn-style"
           >
             <el-form-item label="名称" prop="name">
               <el-input
-                  class="el-form-input-width"
-                  v-model="queryParams.name"
-                  placeholder="请输入名称"
-                  clearable
-                  @keyup.enter="handleQuery"
+                v-model="queryParams.name"
+                placeholder="请输入名称"
+                clearable
+                @keyup.enter="handleQuery"
+                class="el-form-input-width"
               />
             </el-form-item>
             <el-form-item label="状态" prop="status">
               <el-select
-                  v-model="queryParams.status"
-                  placeholder="状态"
-                  clearable
-                  class="el-form-input-width"
+                v-model="queryParams.status"
+                placeholder="状态"
+                clearable
+                class="el-form-input-width"
               >
                 <el-option
-                    v-for="dict in statusDict"
-                    :key="dict.value"
-                    :label="dict.label"
-                    :value="dict.value"
+                  v-for="dict in statusDict"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
                 />
               </el-select>
             </el-form-item>
 
             <el-form-item>
               <el-button
-                  plain
-                  type="primary"
-                  @click="handleQuery"
-                  @mousedown="(e) => e.preventDefault()"
+                plain
+                type="primary"
+                @click="handleQuery"
+                @mousedown="(e) => e.preventDefault()"
               >
                 <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
               </el-button>
@@ -88,74 +88,104 @@
             <el-row :gutter="15" class="btn-style">
               <el-col :span="1.5">
                 <el-button
-                    type="primary"
-                    plain
-                    @click="handleAdd"
-                    v-hasPermi="['kb:tool:tool:add']"
-                    @mousedown="(e) => e.preventDefault()"
+                  type="primary"
+                  plain
+                  v-hasPermi="['kb:tool:tool:add']"
+                  @click="handleAdd"
+                  @mousedown="(e) => e.preventDefault()"
                 >
                   <i class="iconfont-mini icon-xinzeng mr5"></i>新增
                 </el-button>
               </el-col>
               <el-col :span="1.5">
                 <el-button
-                    type="danger"
-                    icon="Delete"
-                    plain
-                    :disabled="multiple"
-                    @click="handleDelete"
-                    v-hasPermi="['kb:tool:tool:remove']"
-                    @mousedown="(e) => e.preventDefault()"
+                  type="danger"
+                  icon="Delete"
+                  plain
+                  :disabled="multiple"
+                  v-hasPermi="['kb:tool:tool:remove']"
+                  @click="handleDelete"
+                  @mousedown="(e) => e.preventDefault()"
                 >删除
                 </el-button>
               </el-col>
             </el-row>
             <div class="justify-end top-right-btn">
               <right-toolbar
-                  v-model:showSearch="showSearch"
-                  @queryTable="getList"
-                  :columns="columns"
+                v-model:showSearch="showSearch"
+                :columns="columns"
+                @queryTable="getList"
               ></right-toolbar>
             </div>
           </div>
           <el-table
-              stripe
-              v-loading="loading"
-              :data="toolList"
-              @selection-change="handleSelectionChange"
-              :default-sort="defaultSort"
-              @sort-change="handleSortChange"
+            stripe
+            v-loading="loading"
+            :data="toolList"
+            :default-sort="defaultSort"
+            @selection-change="handleSelectionChange"
+            @sort-change="handleSortChange"
           >
             <el-table-column type="selection" width="55" align="center"/>
-            <el-table-column v-if="getColumnVisibility(0)" label="编号" prop="id" align="center" width="80"
-                             sortable="custom" :sort-orders="['descending', 'ascending']"/>
-            <el-table-column v-if="getColumnVisibility(1)" label="名称" prop="name" align="left" width="160"
-                             :show-overflow-tooltip="{ effect: 'light' }">
+            <el-table-column
+              v-if="getColumnVisibility(0)"
+              label="编号"
+              prop="id"
+              align="center"
+              width="80"
+              sortable="custom"
+              :sort-orders="['descending', 'ascending']"
+            />
+            <el-table-column
+              v-if="getColumnVisibility(1)"
+              label="名称"
+              prop="name"
+              align="left"
+              width="160"
+              :show-overflow-tooltip="{ effect: 'light' }"
+            >
               <template #default="scope">
                 {{ scope.row.name || '-' }}
               </template>
             </el-table-column>
-            <el-table-column v-if="getColumnVisibility(2)" label="描述" prop="description" width="300" align="left"
-                             :show-overflow-tooltip="{ effect: 'light' }">
+            <el-table-column
+              v-if="getColumnVisibility(2)"
+              label="描述"
+              prop="description"
+              width="300"
+              align="left"
+              :show-overflow-tooltip="{ effect: 'light' }"
+            >
               <template #default="scope">
                 {{ scope.row.description || '-' }}
               </template>
             </el-table-column>
-            <el-table-column v-if="getColumnVisibility(3)" label="分类" prop="categoryName" width="160" align="center"
-                             :show-overflow-tooltip="{ effect: 'light' }">
+            <el-table-column
+              v-if="getColumnVisibility(3)"
+              label="分类"
+              prop="categoryName"
+              width="160"
+              align="center"
+              :show-overflow-tooltip="{ effect: 'light' }"
+            >
               <template #default="scope">
                 {{ scope.row.categoryName || '-' }}
               </template>
             </el-table-column>
-            <el-table-column v-if="getColumnVisibility(4)" label="标签" prop="tags" align="left" min-width="120"
+            <el-table-column
+              v-if="getColumnVisibility(4)"
+              label="标签"
+              prop="tags"
+              align="left"
+              min-width="120"
             >
               <template #default="scope">
                 <div class="multiline-ellipsis">
                   <el-tag
-                      v-for="(tag, tagIndex) in getTags(scope.row)"
-                      :key="tagIndex"
-                      size="medium"
-                      class="card-tag"
+                    v-for="(tag, tagIndex) in getTags(scope.row)"
+                    :key="tagIndex"
+                    size="medium"
+                    class="card-tag"
                   >
                     {{ tag.name }}
                   </el-tag>
@@ -163,53 +193,81 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column v-if="getColumnVisibility(5)" label="状态" prop="status" align="center" width="60">
+            <el-table-column
+              v-if="getColumnVisibility(5)"
+              label="状态"
+              prop="status"
+              align="center"
+              width="60"
+            >
               <template #default="scope">
                 <div>
                   <el-switch
-                      v-model="scope.row.status"
-                      :active-value="1"
-                      :inactive-value="0"
-                      @change="handleValidFlagChange(scope.row)"
+                    v-model="scope.row.status"
+                    :active-value="1"
+                    :inactive-value="0"
+                    @change="handleValidFlagChange(scope.row)"
                   ></el-switch>
                 </div>
               </template>
             </el-table-column>
-            <el-table-column v-if="getColumnVisibility(6)" label="创建人" align="center" prop="createBy" width="100">
+            <el-table-column
+              v-if="getColumnVisibility(6)"
+              label="创建人"
+              align="center"
+              prop="createBy"
+              width="100"
+            >
               <template #default="scope">
                 {{ scope.row.createBy || '-' }}
               </template>
             </el-table-column>
-            <el-table-column v-if="getColumnVisibility(7)" label="创建时间" align="center" prop="createTime" width="140"
-                             sortable="custom" :sort-orders="['descending', 'ascending']">
+            <el-table-column
+              v-if="getColumnVisibility(7)"
+              label="创建时间"
+              align="center"
+              prop="createTime"
+              width="140"
+              sortable="custom"
+              :sort-orders="['descending', 'ascending']"
+            >
               <template #default="scope">
                 <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
               </template>
             </el-table-column>
-            <el-table-column v-if="getColumnVisibility(8)" label="操作" align="center" width="240"
-                class-name="small-padding fixed-width" fixed="right">
+            <el-table-column
+              v-if="getColumnVisibility(8)"
+              label="操作"
+              align="center"
+              width="240"
+              class-name="small-padding fixed-width"
+              fixed="right"
+            >
               <template #default="scope">
-                <el-button link icon="VideoPlay" type="primary" @click="handleDebug">调试</el-button>
                 <el-button
-                    link
-                    type="primary"
-                    icon="Edit"
-                    @click="handleUpdate(scope.row)"
-                    v-hasPermi="['kb:tool:tool:edit']"
-                    :disabled="scope.row.status === 1"
+                  link
+                  icon="VideoPlay"
+                  type="primary"
+                  @click="handleDebug"
+                >调试</el-button>
+                <el-button
+                  link
+                  type="primary"
+                  icon="Edit"
+                  v-hasPermi="['kb:tool:tool:edit']"
+                  :disabled="scope.row.status === 1"
+                  @click="handleUpdate(scope.row)"
                 >修改
-                </el-button
-                >
+                </el-button>
                 <el-button
-                    link
-                    type="danger"
-                    icon="Delete"
-                    @click="handleDelete(scope.row)"
-                    v-hasPermi="['kb:tool:tool:remove']"
-                    :disabled="scope.row.status === 1"
+                  link
+                  type="danger"
+                  icon="Delete"
+                  v-hasPermi="['kb:tool:tool:remove']"
+                  :disabled="scope.row.status === 1"
+                  @click="handleDelete(scope.row)"
                 >删除
-                </el-button
-                >
+                </el-button>
               </template>
             </el-table-column>
 
@@ -222,11 +280,11 @@
           </el-table>
 
           <pagination
-              v-show="total > 0"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="getList"
+            v-show="total > 0"
+            :total="total"
+            v-model:page="queryParams.pageNum"
+            v-model:limit="queryParams.pageSize"
+            @pagination="getList"
           />
         </div>
       </el-main>
@@ -234,20 +292,26 @@
 
     <!-- 添加或修改工具管理对话框 -->
     <el-dialog
-        :title="title"
-        v-model="open"
-        width="1000px"
-        height="700px"
-        :append-to="$refs['app-container']"
-        draggable
+      :title="title"
+      v-model="open"
+      width="1000px"
+      height="700px"
+      :append-to="$refs['app-container']"
+      draggable
     >
       <template #header="{ close, titleId, titleClass }">
                 <span role="heading" aria-level="2" class="el-dialog__title">
                     {{ title }}
                 </span>
       </template>
-      <el-scrollbar max-height="600px" class="only-y-scroll" :noresize="true">
-        <el-form ref="toolRef" :model="form" :rules="rules" label-width="80px" @submit.prevent>
+      <el-scrollbar max-height="600px" :noresize="true" class="only-y-scroll">
+        <el-form
+          ref="toolRef"
+          :model="form"
+          :rules="rules"
+          label-width="80px"
+          @submit.prevent
+        >
           <el-row :gutter="20">
             <el-col :span="24">
               <el-form-item label="名称" prop="name">
@@ -260,28 +324,28 @@
               <el-form-item label="标签" prop="tags">
                 <div class="flex gap-2">
                   <el-tag
-                      v-for="tag in form.items.row"
-                      :key="tag"
-                      closable
-                      :disable-transitions="false"
-                      @close="handleClose(tag)"
+                    v-for="tag in form.items.row"
+                    :key="tag"
+                    closable
+                    :disable-transitions="false"
+                    @close="handleClose(tag)"
                   >
                     {{ tag.name }}
                   </el-tag>
                   <el-input
-                      v-if="inputVisible"
-                      ref="InputRef"
-                      v-model="inputValue"
-                      class="w-20"
-                      size="small"
-                      @keyup.enter="handleInputConfirm"
-                      @blur="handleInputConfirm"
+                    v-if="inputVisible"
+                    ref="InputRef"
+                    v-model="inputValue"
+                    size="small"
+                    @keyup.enter="handleInputConfirm"
+                    @blur="handleInputConfirm"
+                    class="w-20"
                   />
                   <el-button
-                      v-else
-                      class="button-new-tag"
-                      size="small"
-                      @click="showInput"
+                    v-else
+                    size="small"
+                    @click="showInput"
+                    class="button-new-tag"
                   >
                     + 添加标签
                   </el-button>
@@ -294,13 +358,13 @@
             <el-col :span="24">
               <el-form-item label="分类" prop="categoryId">
                 <el-tree-select
-                    v-model="form.categoryId"
-                    :data="categoryOptions"
-                    :props="{ value: 'id', label: 'name', children: 'children' }"
-                    value-key="id"
-                    placeholder="选择分类"
-                    check-strictly
-                    clearable
+                  v-model="form.categoryId"
+                  :data="categoryOptions"
+                  :props="{ value: 'id', label: 'name', children: 'children' }"
+                  value-key="id"
+                  placeholder="选择分类"
+                  check-strictly
+                  clearable
                 />
               </el-form-item>
             </el-col>
@@ -309,11 +373,11 @@
             <el-col :span="24">
               <el-form-item label="描述" prop="description">
                 <el-input
-                    v-model="form.description"
-                    placeholder="请输入描述"
-                    type="textarea"
-                    maxlength="512个字符"
-                    show-word-limit
+                  v-model="form.description"
+                  placeholder="请输入描述"
+                  type="textarea"
+                  maxlength="512个字符"
+                  show-word-limit
                 />
               </el-form-item>
             </el-col>
@@ -321,28 +385,43 @@
           <el-row :gutter="20">
             <el-col :span="24">
               <el-form-item label="输入参数" prop="url">
-                <el-button type="primary" style="margin-bottom: 15px" @click="addItem" plain>
+                <el-button
+                  type="primary"
+                  plain
+                  @click="addItem"
+                  style="margin-bottom: 15px"
+                >
                   <i class="iconfont-mini icon-xinzeng mr5"></i>新增
                 </el-button>
                 <el-table :data="form.paramList" style="width: 100%">
-                  <el-table-column label="参数名" width="150" align="left" prop="name">
+                  <el-table-column
+                    label="参数名"
+                    width="150"
+                    align="left"
+                    prop="name"
+                  >
                     <template #default="scope">
                       <el-input v-model="scope.row.name" type="text" placeholder="请输入参数名"/>
                     </template>
                   </el-table-column>
-                  <el-table-column label="数据类型" width="120" align="center" prop="type">
+                  <el-table-column
+                    label="数据类型"
+                    width="120"
+                    align="center"
+                    prop="type"
+                  >
                     <template #default="scope">
                       <el-select
-                          v-model="scope.row.type"
-                          :filterable="true"
-                          style="width: 100%"
-                          placeholder="请选择类型"
+                        v-model="scope.row.type"
+                        :filterable="true"
+                        placeholder="请选择类型"
+                        style="width: 100%"
                       >
                         <el-option
-                            v-for="dict in param_data_type"
-                            :key="dict.value"
-                            :label="dict.label"
-                            :value="dict.value"
+                          v-for="dict in param_data_type"
+                          :key="dict.value"
+                          :label="dict.label"
+                          :value="dict.value"
                         />
                       </el-select>
                     </template>
@@ -352,18 +431,30 @@
                       <el-input v-model="scope.row.description" type="text" placeholder="请输入描述"/>
                     </template>
                   </el-table-column>
-                  <el-table-column label="是否必填" width="100" align="center" prop="isRequired">
+                  <el-table-column
+                    label="是否必填"
+                    width="100"
+                    align="center"
+                    prop="isRequired"
+                  >
                     <template #default="scope">
                       <el-switch
-                          v-model="scope.row.isRequired"
-                          :active-value="true"
-                          :inactive-value="false"
+                        v-model="scope.row.isRequired"
+                        :active-value="true"
+                        :inactive-value="false"
                       ></el-switch>
                     </template>
                   </el-table-column>
                   <el-table-column align="center" width="120" label="操作">
                     <template #default="scope">
-                      <el-button link icon="Delete" size="mini" type="danger" @click="deleteItem(scope.$index, scope.row)" plain>删除
+                      <el-button
+                        link
+                        icon="Delete"
+                        size="mini"
+                        type="danger"
+                        plain
+                        @click="deleteItem(scope.$index, scope.row)"
+                      >删除
                       </el-button>
                     </template>
                   </el-table-column>
@@ -378,18 +469,30 @@
 
 
                   <div
-                      style="height: 3vh;display: flex;width: 100%;flex-direction: row;align-items: center;justify-content: space-between;">
+                    style="height: 3vh;display: flex;width: 100%;flex-direction: row;align-items: center;justify-content: space-between;"
+                  >
                     <div class="tip-content">
                       <el-icon>
-                        <InfoFilled/>
+                        <info-filled/>
                       </el-icon>
                       <span>添加 Groovy 执行脚本，Groovy 语法可以参考</span>
-                      <el-button link type="primary" @click="showGtoovyDoc" plain>
+                      <el-button
+                        link
+                        type="primary"
+                        plain
+                        @click="showGtoovyDoc"
+                      >
                         <p style="font-size: 12px;">官方文档</p>
                       </el-button>
                     </div>
 
-                    <el-button link icon="MagicStick" type="primary" @click="aiGenGroovy" plain>AI 生成</el-button>
+                    <el-button
+                      link
+                      icon="MagicStick"
+                      type="primary"
+                      plain
+                      @click="aiGenGroovy"
+                    >AI 生成</el-button>
                   </div>
 
 

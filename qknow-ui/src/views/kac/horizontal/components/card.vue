@@ -24,8 +24,8 @@
 
 <template>
     <div
-        class="card-container"
-        :class="{ 'card-container--overview': props.variant === 'overview' }"
+      class="card-container"
+      :class="{ 'card-container--overview': props.variant === 'overview' }"
     >
         <div v-for="(item, index) in data" :key="item.id || index" class="card">
             <div class="card-inner">
@@ -37,13 +37,13 @@
                         <div class="card-title-text">
                             <div class="card-title">{{ item.name || '-' }}</div>
                             <div
-                                class="card-tags card-tags--title"
-                                v-if="props.variant === 'overview' && getTags(item).length > 0"
+                              v-if="props.variant === 'overview' && getTags(item).length > 0"
+                              class="card-tags card-tags--title"
                             >
                                 <el-tag
-                                    v-for="(tag, tagIndex) in getTags(item)"
-                                    :key="tagIndex"
-                                    class="card-tag"
+                                  v-for="(tag, tagIndex) in getTags(item)"
+                                  :key="tagIndex"
+                                  class="card-tag"
                                 >
                                     {{ tag.name }}
                                 </el-tag>
@@ -53,27 +53,27 @@
 
                     <div class="card-title-extra">
                         <span
-                            v-if="props.source !== 'myApp'"
-                            class="status-pill"
-                            :class="getStatusClass(item.status)"
+                          v-if="props.source !== 'myApp'"
+                          class="status-pill"
+                          :class="getStatusClass(item.status)"
                         >
                             {{ getStatusLabel(item.status) }}
                         </span>
 
-                        <div class="card-top" v-if="props.source === 'myApp'">
+                        <div v-if="props.source === 'myApp'" class="card-top">
                             <div class="card-title-button">
                                 <el-popover
-                                    placement="bottom"
-                                    trigger="click"
-                                    :width="96"
-                                    popper-class="card-more-popper"
+                                  placement="bottom"
+                                  trigger="click"
+                                  :width="96"
+                                  popper-class="card-more-popper"
                                 >
                                     <template #reference>
                                         <el-button
-                                            type="primary"
-                                            link
-                                            @click.stop
-                                            :class="[
+                                          type="primary"
+                                          link
+                                          @click.stop
+                                          :class="[
                                                 'custom-more-button',
                                                 {
                                                     'custom-more-button--plain':
@@ -81,28 +81,28 @@
                                                 }
                                             ]"
                                         >
-                                            <el-icon class="more-icon"><More /></el-icon>
+                                            <el-icon class="more-icon"><more /></el-icon>
                                         </el-button>
                                     </template>
                                     <div class="card-button-group">
                                         <el-button
-                                            text
-                                            type="primary"
-                                            class="card-menu-btn"
-                                            @click.stop="handleUpdate(item)"
-                                            v-hasPermi="['kac:apply:apply:edit']"
+                                          text
+                                          type="primary"
+                                          v-hasPermi="['kac:apply:apply:edit']"
+                                          @click.stop="handleUpdate(item)"
+                                          class="card-menu-btn"
                                         >
-                                            <el-icon class="card-menu-icon"><EditPen /></el-icon>
+                                            <el-icon class="card-menu-icon"><edit-pen /></el-icon>
                                             修改
                                         </el-button>
                                         <el-button
-                                            text
-                                            type="danger"
-                                            class="card-menu-btn"
-                                            @click.stop="handleDelete(item)"
-                                            v-hasPermi="['kac:apply:apply:remove']"
+                                          text
+                                          type="danger"
+                                          v-hasPermi="['kac:apply:apply:remove']"
+                                          @click.stop="handleDelete(item)"
+                                          class="card-menu-btn"
                                         >
-                                            <el-icon class="card-menu-icon"><Delete /></el-icon>
+                                            <el-icon class="card-menu-icon"><delete /></el-icon>
                                             删除
                                         </el-button>
                                     </div>
@@ -118,22 +118,22 @@
                     <div class="card-body-main">
                         <div class="card-description">
                             <el-text
-                                :ref="(el) => setDescriptionRef(index, el)"
-                                class="description-text"
-                                :line-clamp="props.variant === 'overview' ? 2 : 3"
+                              :ref="(el) => setDescriptionRef(index, el)"
+                              :line-clamp="props.variant === 'overview' ? 2 : 3"
+                              class="description-text"
                             >
                                 {{ item.description || '-' }}
                             </el-text>
                         </div>
 
                         <div
-                            class="card-tags"
-                            v-if="props.variant !== 'overview' && getTags(item).length > 0"
+                          v-if="props.variant !== 'overview' && getTags(item).length > 0"
+                          class="card-tags"
                         >
                             <el-tag
-                                v-for="(tag, tagIndex) in getTags(item)"
-                                :key="tagIndex"
-                                class="card-tag"
+                              v-for="(tag, tagIndex) in getTags(item)"
+                              :key="tagIndex"
+                              class="card-tag"
                             >
                                 {{ tag.name }}
                             </el-tag>
@@ -143,19 +143,19 @@
 
                 <div class="card-actions">
                     <el-button
-                        type="primary"
-                        class="card-action-btn"
-                        @click.stop="handleExperience(item)"
+                      type="primary"
+                      @click.stop="handleExperience(item)"
+                      class="card-action-btn"
                     >
-                        <el-icon class="card-action-icon"><VideoPlay /></el-icon>
+                        <el-icon class="card-action-icon"><video-play /></el-icon>
                         立即体验
                     </el-button>
                     <el-button
-                        type="primary"
-                        class="card-action-btn card-action-btn--detail"
-                        @click.stop="handleDetail(item)"
+                      type="primary"
+                      @click.stop="handleDetail(item)"
+                      class="card-action-btn card-action-btn--detail"
                     >
-                        <el-icon class="card-action-icon"><View /></el-icon>
+                        <el-icon class="card-action-icon"><view-icon /></el-icon>
                         查看详情
                     </el-button>
                 </div>
@@ -163,7 +163,12 @@
         </div>
 
         <el-dialog :title="title" v-model="open" width="800px">
-            <el-form ref="applyRef" :model="form" :rules="rules" label-width="80px">
+            <el-form
+              ref="applyRef"
+              :model="form"
+              :rules="rules"
+              label-width="80px"
+            >
                 <el-form-item label="来源应用" prop="source">
                     <el-input v-model="form.source" placeholder="请输入来源应用名称" disabled />
                 </el-form-item>
@@ -172,20 +177,20 @@
                 </el-form-item>
                 <el-form-item label="描述" prop="description">
                     <el-input
-                        v-model="form.description"
-                        type="textarea"
-                        placeholder="请输入描述"
-                        maxlength="512"
-                        show-word-limit
+                      v-model="form.description"
+                      type="textarea"
+                      placeholder="请输入描述"
+                      maxlength="512"
+                      show-word-limit
                     />
                 </el-form-item>
                 <el-form-item label="备注" prop="remark">
                     <el-input
-                        v-model="form.remark"
-                        type="textarea"
-                        placeholder="请输入备注"
-                        maxlength="512"
-                        show-word-limit
+                      v-model="form.remark"
+                      type="textarea"
+                      placeholder="请输入备注"
+                      maxlength="512"
+                      show-word-limit
                     />
                 </el-form-item>
             </el-form>
@@ -211,7 +216,7 @@
         watch
     } from 'vue';
     import { ElMessage } from 'element-plus';
-    import { Delete, EditPen, More, View, VideoPlay } from '@element-plus/icons-vue';
+    import { Delete, EditPen, More, View as ViewIcon, VideoPlay } from '@element-plus/icons-vue';
     import { useRouter } from 'vue-router';
 
     import GraphCover from '@/assets/kac/wzbx.png';

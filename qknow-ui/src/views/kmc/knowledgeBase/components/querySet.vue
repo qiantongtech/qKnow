@@ -25,12 +25,12 @@
 <template>
     <div class="app-container">
         <el-form
-            ref="knowledgeBaseRef"
-            :model="form"
-            :rules="rules"
-            label-width="auto"
-            @submit.prevent
-            v-if="!loading"
+          v-if="!loading"
+          ref="knowledgeBaseRef"
+          :model="form"
+          :rules="rules"
+          label-width="auto"
+          @submit.prevent
         >
             <!-- 1. 检索方式区块 -->
             <div class="section-block">
@@ -42,17 +42,17 @@
                 </div>
                 <div class="search-method-group">
                     <!-- 向量检索 -->
-                    <div class="search-method-row" v-if="form.indexingTechnique !== 'economy'">
+                    <div v-if="form.indexingTechnique !== 'economy'" class="search-method-row">
                         <div
-                            class="search-method-item"
-                            @click="form.searchMethod = 'semantic_search'"
-                            v-show="form.indexingTechnique !== 'economy'"
-                            style="display: inline-flex"
+                          v-show="form.indexingTechnique !== 'economy'"
+                          @click="form.searchMethod = 'semantic_search'"
+                          class="search-method-item"
+                          style="display: inline-flex"
                         >
                             <el-radio
-                                v-model="form.searchMethod"
-                                label="semantic_search"
-                                class="radio-label-hidden"
+                              v-model="form.searchMethod"
+                              label="semantic_search"
+                              class="radio-label-hidden"
                             />
                             <div class="search-title">
                                 <span>向量检索</span>
@@ -60,22 +60,22 @@
                         </div>
                         <div v-show="form.indexingTechnique !== 'economy'" class="search-desc">
                             <el-icon class="desc-icon">
-                                <WarningFilled />
+                                <warning-filled />
                             </el-icon>
                             通过生成查询嵌入并查询与其向量表示最相似的文本分段。
                         </div>
                     </div>
-                    <div class="search-method-row" v-if="form.indexingTechnique !== 'economy'">
+                    <div v-if="form.indexingTechnique !== 'economy'" class="search-method-row">
                         <!-- 全文检索 -->
                         <div
-                            class="search-method-item"
-                            @click="form.searchMethod = 'full_text_search'"
-                            v-show="form.indexingTechnique !== 'economy'"
+                          v-show="form.indexingTechnique !== 'economy'"
+                          @click="form.searchMethod = 'full_text_search'"
+                          class="search-method-item"
                         >
                             <el-radio
-                                v-model="form.searchMethod"
-                                label="full_text_search"
-                                class="radio-label-hidden"
+                              v-model="form.searchMethod"
+                              label="full_text_search"
+                              class="radio-label-hidden"
                             />
                             <div class="search-title">
                                 <span>全文检索</span>
@@ -83,23 +83,23 @@
                         </div>
                         <div v-show="form.indexingTechnique !== 'economy'" class="search-desc">
                             <el-icon class="desc-icon">
-                                <WarningFilled />
+                                <warning-filled />
                             </el-icon>
                             索引文档中的所有词汇，从而允许用户查询任意词汇，并返回包含这些词汇的文本片段。
                         </div>
                     </div>
 
-                    <div class="search-method-row" v-if="form.indexingTechnique !== 'economy'">
+                    <div v-if="form.indexingTechnique !== 'economy'" class="search-method-row">
                         <!-- 混合检索 -->
                         <div
-                            class="search-method-item"
-                            @click="form.searchMethod = 'hybrid_search'"
-                            v-show="form.indexingTechnique !== 'economy'"
+                          v-show="form.indexingTechnique !== 'economy'"
+                          @click="form.searchMethod = 'hybrid_search'"
+                          class="search-method-item"
                         >
                             <el-radio
-                                v-model="form.searchMethod"
-                                label="hybrid_search"
-                                class="radio-label-hidden"
+                              v-model="form.searchMethod"
+                              label="hybrid_search"
+                              class="radio-label-hidden"
                             />
                             <div class="search-title">
                                 <div class="search-recommend">
@@ -110,7 +110,7 @@
                         </div>
                         <div v-show="form.indexingTechnique !== 'economy'" class="search-desc">
                             <el-icon class="desc-icon">
-                                <WarningFilled />
+                                <warning-filled />
                             </el-icon>
                             同时执行全文检案和向量检索，并应用重排序步骤，从查询结果中选择匹配用户问题的最佳结果，用户可以选择设置权重或配置重新排序模型。
                         </div>
@@ -119,14 +119,14 @@
                     <div class="search-method-row">
                         <!-- 经济模式-倒排索引 -->
                         <div
-                            class="search-method-item"
-                            @click="form.searchMethod = 'full_text_search'"
-                            v-show="form.indexingTechnique == 'economy'"
+                          v-show="form.indexingTechnique == 'economy'"
+                          @click="form.searchMethod = 'full_text_search'"
+                          class="search-method-item"
                         >
                             <el-radio
-                                v-model="form.searchMethod"
-                                class="radio-label-hidden"
-                                label="full_text_search"
+                              v-model="form.searchMethod"
+                              label="full_text_search"
+                              class="radio-label-hidden"
                             />
                             <div class="search-title">
                                 <div class="search-recommend">
@@ -136,7 +136,7 @@
                         </div>
                         <div v-show="form.indexingTechnique == 'economy'" class="search-desc">
                             <el-icon class="desc-icon">
-                                <WarningFilled />
+                                <warning-filled />
                             </el-icon>
                             通过生成查询嵌入并查询与其向量表示最相似的文本分段。
                         </div>
@@ -145,7 +145,7 @@
             </div>
 
             <!-- 2. 检索规则区块 -->
-            <div class="section-block" v-if="form.indexingTechnique !== 'economy'">
+            <div v-if="form.indexingTechnique !== 'economy'" class="section-block">
                 <div class="header-text">
                     <div class="header-left">
                         <div class="blue-bar"></div>
@@ -153,8 +153,8 @@
                     </div>
                 </div>
                 <div
-                    class="search-rule-card"
-                    :class="{
+                  class="search-rule-card"
+                  :class="{
                         'no-border': form.searchMethod === 'hybrid_search',
                         'hybrid-full':
                             form.searchMethod == 'semantic_search' ||
@@ -170,21 +170,21 @@
                         <el-form-item class="form-item-inline">
                             <div class="option-label">Rerank模型:</div>
                             <el-select
-                                v-model="vectorData.rerankingModelName"
-                                placeholder="请选择Rerank模型"
-                                :disabled="!vectorData.rerankingEnable"
-                                class="select-short"
+                              v-model="vectorData.rerankingModelName"
+                              placeholder="请选择Rerank模型"
+                              :disabled="!vectorData.rerankingEnable"
+                              class="select-short"
                             >
                                 <el-option-group
-                                    v-for="group in rerankingModel"
-                                    :key="group.label.zh_Hans"
-                                    :label="group.label.zh_Hans"
+                                  v-for="group in rerankingModel"
+                                  :key="group.label.zh_Hans"
+                                  :label="group.label.zh_Hans"
                                 >
                                     <el-option
-                                        v-for="item in group.models"
-                                        :key="item.model"
-                                        :label="item.model"
-                                        :value="item.model"
+                                      v-for="item in group.models"
+                                      :key="item.model"
+                                      :label="item.model"
+                                      :value="item.model"
                                     />
                                 </el-option-group>
                             </el-select>
@@ -194,28 +194,28 @@
                             <div class="score-tran">
                                 <div class="option-label">Score阈值启用状态:</div>
                                 <el-switch
-                                    v-model="vectorData.scoreThresholdEnabled"
-                                    class="switch-margin"
+                                  v-model="vectorData.scoreThresholdEnabled"
+                                  class="switch-margin"
                                 />
                             </div>
                         </el-form-item>
 
-                        <el-form-item class="form-item-inline" prop="topK">
+                        <el-form-item prop="topK" class="form-item-inline">
                             <div class="label-input-icon">
                                 <div class="label-input">
                                     <div class="option-label">Top K:</div>
                                     <el-input
-                                        v-model="vectorData.topK"
-                                        class="select-short"
-                                        type="number"
-                                        :min="1"
-                                        :max="10"
-                                        placeholder="请输入1-10的数字"
+                                      v-model="vectorData.topK"
+                                      type="number"
+                                      :min="1"
+                                      :max="10"
+                                      placeholder="请输入1-10的数字"
+                                      class="select-short"
                                     />
                                 </div>
                                 <div class="icon-text">
                                     <el-icon class="desc-icon">
-                                        <WarningFilled />
+                                        <warning-filled />
                                     </el-icon>
                                     选择返回的相似文本数量
                                 </div>
@@ -223,26 +223,26 @@
                         </el-form-item>
 
                         <el-form-item
-                            class="form-item-inline score-rule-posi"
-                            prop="scoreThreshold"
+                          prop="scoreThreshold"
+                          class="form-item-inline score-rule-posi"
                         >
                             <div class="label-input-icon">
                                 <div class="label-input">
                                     <div class="option-label score-offset">Score阈值:</div>
                                     <el-input
-                                        v-model="vectorData.scoreThreshold"
-                                        :min="0"
-                                        :max="1"
-                                        :step="0.1"
-                                        type="number"
-                                        class="select-short"
-                                        placeholder="请输入0-1的小数"
-                                        :disabled="!vectorData.scoreThresholdEnabled"
+                                      v-model="vectorData.scoreThreshold"
+                                      :min="0"
+                                      :max="1"
+                                      :step="0.1"
+                                      type="number"
+                                      placeholder="请输入0-1的小数"
+                                      :disabled="!vectorData.scoreThresholdEnabled"
+                                      class="select-short"
                                     />
                                 </div>
                                 <div class="icon-text icon-margin">
                                     <el-icon class="desc-icon">
-                                        <WarningFilled />
+                                        <warning-filled />
                                     </el-icon>
                                     设置相似度分数的最小阈值
                                 </div>
@@ -259,21 +259,21 @@
                         <el-form-item class="form-item-inline">
                             <div class="option-label">Rerank模型:</div>
                             <el-select
-                                v-model="fullTextData.rerankingModelName"
-                                placeholder="请选择Rerank模型"
-                                :disabled="!fullTextData.rerankingEnable"
-                                class="select-short"
+                              v-model="fullTextData.rerankingModelName"
+                              placeholder="请选择Rerank模型"
+                              :disabled="!fullTextData.rerankingEnable"
+                              class="select-short"
                             >
                                 <el-option-group
-                                    v-for="group in rerankingModel"
-                                    :key="group.label.zh_Hans"
-                                    :label="group.label.zh_Hans"
+                                  v-for="group in rerankingModel"
+                                  :key="group.label.zh_Hans"
+                                  :label="group.label.zh_Hans"
                                 >
                                     <el-option
-                                        v-for="item in group.models"
-                                        :key="item.model"
-                                        :label="item.model"
-                                        :value="item.model"
+                                      v-for="item in group.models"
+                                      :key="item.model"
+                                      :label="item.model"
+                                      :value="item.model"
                                     />
                                 </el-option-group>
                             </el-select>
@@ -282,26 +282,26 @@
                             <div class="score-tran">
                                 <div class="option-label">Score阈值启用状态:</div>
                                 <el-switch
-                                    v-model="fullTextData.scoreThresholdEnabled"
-                                    class="switch-margin"
+                                  v-model="fullTextData.scoreThresholdEnabled"
+                                  class="switch-margin"
                                 />
                             </div>
                         </el-form-item>
-                        <el-form-item class="form-item-inline" prop="topK">
+                        <el-form-item prop="topK" class="form-item-inline">
                             <div class="label-input-icon">
                                 <div class="label-input">
                                     <div class="option-label">Top K:</div>
                                     <el-input
-                                        v-model="fullTextData.topK"
-                                        :min="1"
-                                        :max="10"
-                                        class="select-short"
-                                        placeholder="请输入1-10的数字"
+                                      v-model="fullTextData.topK"
+                                      :min="1"
+                                      :max="10"
+                                      placeholder="请输入1-10的数字"
+                                      class="select-short"
                                     />
                                 </div>
                                 <div class="icon-text">
                                     <el-icon class="desc-icon">
-                                        <WarningFilled />
+                                        <warning-filled />
                                     </el-icon>
                                     选择返回的相似文本数量
                                 </div>
@@ -309,26 +309,26 @@
                         </el-form-item>
 
                         <el-form-item
-                            class="form-item-inline score-rule-posi"
-                            prop="scoreThreshold"
+                          prop="scoreThreshold"
+                          class="form-item-inline score-rule-posi"
                         >
                             <div class="label-input-icon">
                                 <div class="label-input">
                                     <div class="option-label score-offset">Score阈值:</div>
                                     <el-input
-                                        v-model="fullTextData.scoreThreshold"
-                                        :min="0"
-                                        :max="1"
-                                        :step="0.1"
-                                        class="select-short"
-                                        placeholder="请输入0-1的小数"
-                                        type="number"
-                                        :disabled="!fullTextData.scoreThresholdEnabled"
+                                      v-model="fullTextData.scoreThreshold"
+                                      :min="0"
+                                      :max="1"
+                                      :step="0.1"
+                                      placeholder="请输入0-1的小数"
+                                      type="number"
+                                      :disabled="!fullTextData.scoreThresholdEnabled"
+                                      class="select-short"
                                     />
                                 </div>
                                 <div class="icon-text icon-margin">
                                     <el-icon class="desc-icon">
-                                        <WarningFilled />
+                                        <warning-filled />
                                     </el-icon>
                                     设置相似度分数的最小阈值
                                 </div>
@@ -341,22 +341,22 @@
                         <el-form-item class="form-item-inline">
                             <div class="quan-rerank">
                                 <div
-                                    @click="mixData.rerankingMode = 'weighted_score'"
-                                    class="label-input-query"
+                                  @click="mixData.rerankingMode = 'weighted_score'"
+                                  class="label-input-query"
                                 >
                                     <div class="search-method-row-mix">
                                         <div class="label-input">
                                             <el-radio
-                                                v-model="mixData.rerankingMode"
-                                                label="weighted_score"
-                                                class="radio-label-hidden"
+                                              v-model="mixData.rerankingMode"
+                                              label="weighted_score"
+                                              class="radio-label-hidden"
                                             ></el-radio>
                                             <div class="mode-title">权重设置</div>
                                         </div>
 
                                         <div class="icon-text mix-desc">
                                             <el-icon class="desc-icon">
-                                                <WarningFilled />
+                                                <warning-filled />
                                             </el-icon>
                                             通过调整分配的权重，重新排序策略确定是优先进行语义匹配还是关键字匹配。
                                         </div>
@@ -364,66 +364,66 @@
 
                                     <div class="query-rule-mix">
                                         <el-form-item
-                                            class="form-item-inline"
-                                            :prop="
+                                          :prop="
                                                 mixData.rerankingMode === 'weighted_score'
                                                     ? 'weightAllocation'
                                                     : ''
                                             "
+                                          class="form-item-inline"
                                         >
                                             <div class="option-label">权重分配:</div>
                                             <el-input
-                                                v-model="mixData.keywordWeight"
-                                                :min="0"
-                                                :max="1.0"
-                                                :step="0.1"
-                                                class="select-short"
-                                                type="number"
-                                                :disabled="
+                                              v-model="mixData.keywordWeight"
+                                              :min="0"
+                                              :max="1.0"
+                                              :step="0.1"
+                                              type="number"
+                                              :disabled="
                                                     mixData.rerankingMode === 'reranking_model'
                                                 "
+                                              class="select-short"
                                             ></el-input>
                                         </el-form-item>
 
                                         <el-form-item class="form-item-inline">
                                             <div class="option-label">Score阈值启用状态:</div>
                                             <el-switch
-                                                v-model="mixData.weightedScoreThresholdEnabled"
-                                                class="switch-margin"
-                                                :disabled="
+                                              v-model="mixData.weightedScoreThresholdEnabled"
+                                              :disabled="
                                                     mixData.rerankingMode === 'reranking_model'
                                                 "
+                                              class="switch-margin"
                                             />
                                         </el-form-item>
 
                                         <!-- 权重设置专属Top K -->
                                         <el-form-item
-                                            class="form-item-inline topk-margin-r"
-                                            :prop="
+                                          :prop="
                                                 mixData.rerankingMode === 'weighted_score'
                                                     ? 'topK'
                                                     : ''
                                             "
+                                          class="form-item-inline topk-margin-r"
                                         >
                                             <div class="label-input-icon">
                                                 <div class="label-input">
                                                     <div class="option-label">Top K:</div>
                                                     <el-input
-                                                        v-model="mixData.weightedTopK"
-                                                        :min="1"
-                                                        :max="10"
-                                                        controls-position="right"
-                                                        class="select-short"
-                                                        :disabled="
+                                                      v-model="mixData.weightedTopK"
+                                                      :min="1"
+                                                      :max="10"
+                                                      controls-position="right"
+                                                      :disabled="
                                                             mixData.rerankingMode ===
                                                             'reranking_model'
                                                         "
+                                                      class="select-short"
                                                     />
                                                 </div>
 
                                                 <div class="icon-text mix-tip">
                                                     <el-icon class="desc-icon">
-                                                        <WarningFilled />
+                                                        <warning-filled />
                                                     </el-icon>
                                                     选择返回的相似文本数量
                                                 </div>
@@ -431,12 +431,12 @@
                                         </el-form-item>
 
                                         <el-form-item
-                                            class="form-item-inline score-margin-wrap score-rule-posi-mix"
-                                            :prop="
+                                          :prop="
                                                 mixData.rerankingMode === 'weighted_score'
                                                     ? 'scoreThreshold'
                                                     : ''
                                             "
+                                          class="form-item-inline score-margin-wrap score-rule-posi-mix"
                                         >
                                             <div class="label-input-icon">
                                                 <div class="label-input">
@@ -444,25 +444,25 @@
                                                         Score阈值:
                                                     </div>
                                                     <el-input
-                                                        v-model="mixData.weightedScoreThreshold"
-                                                        :min="0"
-                                                        :max="1"
-                                                        :step="0.1"
-                                                        controls-position="right"
-                                                        class="select-short"
-                                                        placeholder="请输入0-1的小数"
-                                                        type="number"
-                                                        :disabled="
+                                                      v-model="mixData.weightedScoreThreshold"
+                                                      :min="0"
+                                                      :max="1"
+                                                      :step="0.1"
+                                                      controls-position="right"
+                                                      placeholder="请输入0-1的小数"
+                                                      type="number"
+                                                      :disabled="
                                                             !mixData.weightedScoreThresholdEnabled ||
                                                             mixData.rerankingMode ===
                                                                 'reranking_model'
                                                         "
+                                                      class="select-short"
                                                     />
                                                 </div>
 
                                                 <div class="icon-text mix-score-tip">
                                                     <el-icon class="desc-icon">
-                                                        <WarningFilled />
+                                                        <warning-filled />
                                                     </el-icon>
                                                     设置相似度分数的最小阈值
                                                 </div>
@@ -472,22 +472,22 @@
                                 </div>
 
                                 <div
-                                    @click="mixData.rerankingMode = 'reranking_model'"
-                                    class="label-input-query"
+                                  @click="mixData.rerankingMode = 'reranking_model'"
+                                  class="label-input-query"
                                 >
                                     <div class="search-method-row-mix">
                                         <div class="label-input">
                                             <el-radio
-                                                v-model="mixData.rerankingMode"
-                                                label="reranking_model"
-                                                class="radio-label-hidden"
+                                              v-model="mixData.rerankingMode"
+                                              label="reranking_model"
+                                              class="radio-label-hidden"
                                             ></el-radio>
                                             <div class="mode-title">Rerank模型</div>
                                         </div>
 
                                         <div class="icon-text mix-desc">
                                             <el-icon class="desc-icon">
-                                                <WarningFilled />
+                                                <warning-filled />
                                             </el-icon>
                                             重排序模型将根据候选文档列表与用户问题语义匹配度进行重新排序。
                                         </div>
@@ -497,24 +497,24 @@
                                         <el-form-item class="form-item-inline">
                                             <div class="option-label">Rerank模型:</div>
                                             <el-select
-                                                v-model="mixData.rerankingModelName"
-                                                placeholder="请选择模型"
-                                                :disabled="
+                                              v-model="mixData.rerankingModelName"
+                                              placeholder="请选择模型"
+                                              :disabled="
                                                     mixData.rerankingMode === 'weighted_score' ||
                                                     !mixData.rerankingEnable
                                                 "
-                                                class="select-short"
+                                              class="select-short"
                                             >
                                                 <el-option-group
-                                                    v-for="group in rerankingModel"
-                                                    :key="group.label.zh_Hans"
-                                                    :label="group.label.zh_Hans"
+                                                  v-for="group in rerankingModel"
+                                                  :key="group.label.zh_Hans"
+                                                  :label="group.label.zh_Hans"
                                                 >
                                                     <el-option
-                                                        v-for="item in group.models"
-                                                        :key="item.model"
-                                                        :label="item.model"
-                                                        :value="item.model"
+                                                      v-for="item in group.models"
+                                                      :key="item.model"
+                                                      :label="item.model"
+                                                      :value="item.model"
                                                     />
                                                 </el-option-group>
                                             </el-select>
@@ -523,40 +523,40 @@
                                         <el-form-item class="form-item-inline">
                                             <div class="option-label">Score阈值启用状态:</div>
                                             <el-switch
-                                                v-model="mixData.rerankScoreThresholdEnabled"
-                                                class="switch-margin"
-                                                :disabled="
+                                              v-model="mixData.rerankScoreThresholdEnabled"
+                                              :disabled="
                                                     mixData.rerankingMode === 'weighted_score'
                                                 "
+                                              class="switch-margin"
                                             />
                                         </el-form-item>
                                         <el-form-item
-                                            class="form-item-inline topk-margin"
-                                            :prop="
+                                          :prop="
                                                 mixData.rerankingMode === 'reranking_model'
                                                     ? 'topK'
                                                     : ''
                                             "
+                                          class="form-item-inline topk-margin"
                                         >
                                             <div class="label-input-icon">
                                                 <div class="label-input">
                                                     <div class="option-label">Top K:</div>
                                                     <el-input
-                                                        v-model="mixData.rerankTopK"
-                                                        :min="1"
-                                                        :max="10"
-                                                        controls-position="right"
-                                                        class="select-short"
-                                                        :disabled="
+                                                      v-model="mixData.rerankTopK"
+                                                      :min="1"
+                                                      :max="10"
+                                                      controls-position="right"
+                                                      :disabled="
                                                             mixData.rerankingMode ===
                                                             'weighted_score'
                                                         "
+                                                      class="select-short"
                                                     />
                                                 </div>
 
                                                 <div class="icon-text mix-tip">
                                                     <el-icon class="desc-icon">
-                                                        <WarningFilled />
+                                                        <warning-filled />
                                                     </el-icon>
                                                     选择返回的相似文本数量
                                                 </div>
@@ -564,12 +564,12 @@
                                         </el-form-item>
 
                                         <el-form-item
-                                            class="form-item-inline score-margin-wrap score-rule-posi-mix"
-                                            :prop="
+                                          :prop="
                                                 mixData.rerankingMode === 'reranking_model'
                                                     ? 'scoreThreshold'
                                                     : ''
                                             "
+                                          class="form-item-inline score-margin-wrap score-rule-posi-mix"
                                         >
                                             <div class="label-input-icon">
                                                 <div class="label-input">
@@ -577,25 +577,25 @@
                                                         Score阈值:
                                                     </div>
                                                     <el-input
-                                                        v-model="mixData.rerankScoreThreshold"
-                                                        :min="0"
-                                                        :max="1"
-                                                        :step="0.1"
-                                                        controls-position="right"
-                                                        class="select-short"
-                                                        placeholder="请输入0-1的小数"
-                                                        type="number"
-                                                        :disabled="
+                                                      v-model="mixData.rerankScoreThreshold"
+                                                      :min="0"
+                                                      :max="1"
+                                                      :step="0.1"
+                                                      controls-position="right"
+                                                      placeholder="请输入0-1的小数"
+                                                      type="number"
+                                                      :disabled="
                                                             !mixData.rerankScoreThresholdEnabled ||
                                                             mixData.rerankingMode ===
                                                                 'weighted_score'
                                                         "
+                                                      class="select-short"
                                                     />
                                                 </div>
 
                                                 <div class="icon-text mix-score-tip">
                                                     <el-icon class="desc-icon">
-                                                        <WarningFilled />
+                                                        <warning-filled />
                                                     </el-icon>
                                                     设置相似度分数的最小阈值
                                                 </div>
@@ -610,13 +610,18 @@
                 <div class="underline"></div>
                 <!-- 底部操作按钮 -->
                 <div class="dialog-footer">
-                    <el-button type="default" size="small" plain @click="back"> 取消 </el-button>
+                    <el-button
+                      type="default"
+                      size="small"
+                      plain
+                      @click="back"
+                    > 取消 </el-button>
                     <el-button type="primary" @click="submitForm"> 保存 </el-button>
                 </div>
             </div>
 
             <!-- 经济模式规则 -->
-            <div class="section-block" v-if="form.indexingTechnique == 'economy'">
+            <div v-if="form.indexingTechnique == 'economy'" class="section-block">
                 <div class="header-text">
                     <div class="header-left">
                         <div class="blue-bar"></div>
@@ -624,21 +629,21 @@
                     </div>
                 </div>
                 <div class="search-rule-card economy-card" style="padding-top: 20px">
-                    <el-form-item class="form-item-inline" prop="topK">
+                    <el-form-item prop="topK" class="form-item-inline">
                         <div class="label-input-icon">
                             <div class="label-input">
                                 <div class="option-label">Top K:</div>
                                 <el-input
-                                    v-model="form.topK"
-                                    :min="1"
-                                    :max="10"
-                                    controls-position="right"
-                                    class="select-short"
+                                  v-model="form.topK"
+                                  :min="1"
+                                  :max="10"
+                                  controls-position="right"
+                                  class="select-short"
                                 />
                             </div>
                             <div class="icon-text">
                                 <el-icon class="desc-icon">
-                                    <WarningFilled />
+                                    <warning-filled />
                                 </el-icon>
                                 选择返回的相似文本数量
                             </div>
@@ -648,7 +653,12 @@
                 <div class="underline"></div>
                 <!-- 底部操作按钮 -->
                 <div class="dialog-footer">
-                    <el-button type="default" size="small" plain @click="back"> 取消 </el-button>
+                    <el-button
+                      type="default"
+                      size="small"
+                      plain
+                      @click="back"
+                    > 取消 </el-button>
                     <el-button type="primary" @click="submitForm"> 保存 </el-button>
                 </div>
             </div>

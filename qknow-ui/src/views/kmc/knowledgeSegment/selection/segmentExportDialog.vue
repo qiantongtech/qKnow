@@ -23,8 +23,18 @@
 -->
 
 <template>
-  <el-dialog :title="title" v-model="openExport" width="800px" draggable>
-    <el-form ref="exportFormRef" :model="form" :rules="rules" label-width="80px">
+  <el-dialog
+    :title="title"
+    v-model="openExport"
+    width="800px"
+    draggable
+  >
+    <el-form
+      ref="exportFormRef"
+      :model="form"
+      :rules="rules"
+      label-width="80px"
+    >
       <el-row :gutter="20">
         <el-col :span="24">
           <el-form-item label="文件格式" prop="fileType">
@@ -217,5 +227,3 @@ function handleChange() {
 
 defineExpose({ open });
 </script>
-
-<style scoped></style>

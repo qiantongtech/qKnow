@@ -23,7 +23,7 @@
 -->
 
 <template>
-    <div class="app-container app-detail-page" ref="appContainer" v-loading="loading">
+    <div ref="appContainer" v-loading="loading" class="app-container app-detail-page">
         <section class="detail-hero" :style="{ backgroundImage: `url(${heroBg})` }">
             <div class="hero-main">
                 <div class="app-logo">
@@ -50,19 +50,19 @@
             </div>
             <div class="hero-actions">
                 <el-button
-                    type="primary"
-                    plain
-                    icon="CopyDocument"
-                    @click="showCopyDialog('copy')"
-                    @mousedown="(e) => e.preventDefault()"
+                  type="primary"
+                  plain
+                  icon="CopyDocument"
+                  @click="showCopyDialog('copy')"
+                  @mousedown="(e) => e.preventDefault()"
                 >
                     复制应用
                 </el-button>
                 <el-button
-                    type="primary"
-                    icon="Promotion"
-                    @click="handleUse(applyDetail)"
-                    @mousedown="(e) => e.preventDefault()"
+                  type="primary"
+                  icon="Promotion"
+                  @click="handleUse(applyDetail)"
+                  @mousedown="(e) => e.preventDefault()"
                 >
                     立即体验
                 </el-button>
@@ -70,12 +70,12 @@
         </section>
 
         <div
-            class="detail-content"
-            :class="{
+          class="detail-content"
+          :class="{
                 'detail-content--single': !visibleMountedResourceGroups.length
             }"
         >
-            <main class="main-panel" ref="mainPanelRef">
+            <main ref="mainPanelRef" class="main-panel">
                 <section class="content-section">
                     <div class="section-title">
                         <span></span>
@@ -99,9 +99,9 @@
                     </div>
                     <div class="ability-grid">
                         <article
-                            v-for="item in capabilityCards"
-                            :key="item.title"
-                            class="ability-card"
+                          v-for="item in capabilityCards"
+                          :key="item.title"
+                          class="ability-card"
                         >
                             <h3>{{ item.title }}</h3>
                             <p>{{ item.desc }}</p>
@@ -123,9 +123,9 @@
                                 <h3 class="scene-card-title">{{ item.title }}</h3>
                                 <div class="scene-card-tags">
                                     <el-tag
-                                        v-for="tag in item.tags"
-                                        :key="tag"
-                                        class="scene-card-tag"
+                                      v-for="tag in item.tags"
+                                      :key="tag"
+                                      class="scene-card-tag"
                                     >
                                         {{ tag }}
                                     </el-tag>
@@ -134,14 +134,14 @@
                                 <div class="scene-card-meta">
                                     <span class="scene-card-heat">
                                         <img
-                                            class="scene-card-heat-icon"
-                                            :src="heatFlameIcon"
-                                            alt=""
+                                          :src="heatFlameIcon"
+                                          alt=""
+                                          class="scene-card-heat-icon"
                                         />
                                         <span>{{ item.heatValue }}</span>
                                     </span>
                                     <span class="scene-card-date">
-                                        <el-icon class="scene-card-date-icon"><Clock /></el-icon>
+                                        <el-icon class="scene-card-date-icon"><clock /></el-icon>
                                         <span>{{ item.createTime }}</span>
                                     </span>
                                 </div>
@@ -152,18 +152,18 @@
             </main>
 
             <aside
-                v-if="visibleMountedResourceGroups.length"
-                class="resource-panel"
-                :style="mainPanelHeight ? { maxHeight: `${mainPanelHeight}px` } : undefined"
+              v-if="visibleMountedResourceGroups.length"
+              class="resource-panel"
+              :style="mainPanelHeight ? { maxHeight: `${mainPanelHeight}px` } : undefined"
             >
                 <div class="section-title resource-title">
                     <span></span>
                     挂载资源
                 </div>
                 <section
-                    v-for="group in visibleMountedResourceGroups"
-                    :key="group.type"
-                    class="resource-group"
+                  v-for="group in visibleMountedResourceGroups"
+                  :key="group.type"
+                  class="resource-group"
                 >
                     <div class="resource-group-title">
                         <span class="resource-icon-wrap" :class="group.type">
@@ -173,10 +173,10 @@
                     </div>
                     <div class="resource-list">
                         <article
-                            v-for="item in group.items"
-                            :key="`${group.type}-${item.relationId || item.id}`"
-                            class="resource-card"
-                            :class="group.type"
+                          v-for="item in group.items"
+                          :key="`${group.type}-${item.relationId || item.id}`"
+                          class="resource-card"
+                          :class="group.type"
                         >
                             <span class="resource-card-icon" :class="group.type">
                                 <img :src="group.cardIcon" alt="" />
@@ -186,11 +186,11 @@
                                 <p>{{ item.description }}</p>
                             </div>
                             <el-button
-                                v-if="isMyAppSource"
-                                type="primary"
-                                plain
-                                icon="Switch"
-                                @click="openResourceDialog(group.type)"
+                              v-if="isMyAppSource"
+                              type="primary"
+                              plain
+                              icon="Switch"
+                              @click="openResourceDialog(group.type)"
                             >
                                 切换
                             </el-button>
@@ -201,58 +201,68 @@
         </div>
 
         <el-dialog
-            :title="resourceDialogTitle"
-            v-model="resourceDialogOpen"
-            width="1100px"
-            append-to-body
-            destroy-on-close
-            class="resource-manager-dialog"
-            @closed="handleResourceDialogClosed"
+          :title="resourceDialogTitle"
+          v-model="resourceDialogOpen"
+          width="1100px"
+          append-to-body
+          destroy-on-close
+          @closed="handleResourceDialogClosed"
+          class="resource-manager-dialog"
         >
-            <Kmc
-                v-if="resourceDialogOpen && resourceDialogType === 'knowledge'"
-                :applyId="applyDetail.id"
-                :knowledgeBaseList="knowledgeBaseList"
-                :source="getSource()"
-                :key="`knowledge-${applyDetail.id}`"
+            <kmc
+              v-if="resourceDialogOpen && resourceDialogType === 'knowledge'"
+              :key="`knowledge-${applyDetail.id}`"
+              :applyId="applyDetail.id"
+              :knowledgeBaseList="knowledgeBaseList"
+              :source="getSource()"
             />
-            <Kg
-                v-if="resourceDialogOpen && resourceDialogType === 'graph'"
-                :applyId="applyDetail.id"
-                :graphList="graphList"
-                :source="getSource()"
-                :key="`graph-${applyDetail.id}`"
+            <kg
+              v-if="resourceDialogOpen && resourceDialogType === 'graph'"
+              :key="`graph-${applyDetail.id}`"
+              :applyId="applyDetail.id"
+              :graphList="graphList"
+              :source="getSource()"
             />
-            <Bot
-                v-if="resourceDialogOpen && resourceDialogType === 'bot'"
-                :applyId="applyDetail.id"
-                :botList="botList"
-                :source="getSource()"
-                :key="`bot-${applyDetail.id}`"
+            <bot
+              v-if="resourceDialogOpen && resourceDialogType === 'bot'"
+              :key="`bot-${applyDetail.id}`"
+              :applyId="applyDetail.id"
+              :botList="botList"
+              :source="getSource()"
             />
         </el-dialog>
 
-        <el-dialog :title="title" v-model="open" width="800px" draggable>
-            <el-form ref="applyRef" :model="form" :rules="rules" label-width="80px">
+        <el-dialog
+          :title="title"
+          v-model="open"
+          width="800px"
+          draggable
+        >
+            <el-form
+              ref="applyRef"
+              :model="form"
+              :rules="rules"
+              label-width="80px"
+            >
                 <el-form-item label="应用名称" prop="name">
                     <el-input v-model="form.name" placeholder="请输入应用名称" />
                 </el-form-item>
                 <el-form-item label="描述" prop="description">
                     <el-input
-                        v-model="form.description"
-                        type="textarea"
-                        placeholder="请输入描述"
-                        maxlength="512"
-                        show-word-limit
+                      v-model="form.description"
+                      type="textarea"
+                      placeholder="请输入描述"
+                      maxlength="512"
+                      show-word-limit
                     />
                 </el-form-item>
                 <el-form-item label="备注" prop="remark">
                     <el-input
-                        v-model="form.remark"
-                        type="textarea"
-                        placeholder="请输入备注"
-                        maxlength="512"
-                        show-word-limit
+                      v-model="form.remark"
+                      type="textarea"
+                      placeholder="请输入备注"
+                      maxlength="512"
+                      show-word-limit
                     />
                 </el-form-item>
             </el-form>

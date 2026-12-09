@@ -28,21 +28,21 @@
                 <span class="blue-bar"></span>输入参数
             </div>
 
-            <el-form class="chatflow-debug-run-panel__form" @submit.prevent label-width="100px">
+            <el-form label-width="100px" @submit.prevent class="chatflow-debug-run-panel__form">
                 <el-row :gutter="20">
                     <el-col :span="24">
                         <template v-if="displayFields.length">
                             <el-form-item
-                                v-for="field in displayFields"
-                                :key="getFieldKey(field)"
-                                :label="getFieldLabel(field)"
+                              v-for="field in displayFields"
+                              :key="getFieldKey(field)"
+                              :label="getFieldLabel(field)"
                             >
                                 <template #label>
-                                    <DebugOverflowTooltipLabel :text="getFieldLabel(field)" />
+                                    <debug-overflow-tooltip-label :text="getFieldLabel(field)" />
                                 </template>
                                 <el-input
-                                    v-model="formData[getFieldKey(field)]"
-                                    :placeholder="`请输入${getFieldLabel(field)}`"
+                                  v-model="formData[getFieldKey(field)]"
+                                  :placeholder="`请输入${getFieldLabel(field)}`"
                                 />
                             </el-form-item>
                         </template>
@@ -62,37 +62,37 @@
                 </div>
             </div>
 
-            <ChatflowDebugConversation ref="conversationRef" :messages="messages" />
+            <chatflow-debug-conversation ref="conversationRef" :messages="messages" />
         </section>
 
-        <form class="chatflow-debug-run-panel__composer" @submit.prevent="handleSend">
+        <form @submit.prevent="handleSend" class="chatflow-debug-run-panel__composer">
             <el-input
-                v-model="prompt"
-                class="chatflow-debug-run-panel__composer-input"
-                type="textarea"
-                resize="none"
-                :autosize="{ minRows: 2, maxRows: 6 }"
-                placeholder="问我任何问题...(Shift+Enter 换行，按 Enter 发送)"
-                @keydown.enter="handlePromptKeydown"
+              v-model="prompt"
+              type="textarea"
+              resize="none"
+              :autosize="{ minRows: 2, maxRows: 6 }"
+              placeholder="问我任何问题...(Shift+Enter 换行，按 Enter 发送)"
+              @keydown.enter="handlePromptKeydown"
+              class="chatflow-debug-run-panel__composer-input"
             />
 
             <div class="chatflow-debug-run-panel__composer-actions">
                 <div class="chatflow-debug-run-panel__composer-buttons">
                     <el-button
-                        v-if="running"
-                        type="danger"
-                        plain
-                        native-type="button"
-                        @click="stopStream()"
+                      v-if="running"
+                      type="danger"
+                      plain
+                      native-type="button"
+                      @click="stopStream()"
                     >
                         停止
                     </el-button>
                     <el-button
-                        v-else
-                        type="primary"
-                        native-type="submit"
-                        class="chatflow-debug-run-panel__send-button"
-                        :disabled="!canSend"
+                      v-else
+                      type="primary"
+                      native-type="submit"
+                      :disabled="!canSend"
+                      class="chatflow-debug-run-panel__send-button"
                     >
                         发送
                     </el-button>

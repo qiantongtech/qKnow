@@ -23,30 +23,30 @@
 -->
 
 <template>
-    <div class="app-container" ref="app-container">
-        <GuideTip tip-id="kg/relation.list" />
-        <div class="pagecont-top" v-show="showSearch">
+    <div ref="app-container" class="app-container">
+        <guide-tip tip-id="kg/relation.list" />
+        <div v-show="showSearch" class="pagecont-top">
             <el-form
-                class="btn-style"
-                :model="queryParams"
-                ref="queryRef"
-                :inline="true"
-                label-width="45px"
-                v-show="showSearch"
-                @submit.prevent
+              v-show="showSearch"
+              :model="queryParams"
+              ref="queryRef"
+              :inline="true"
+              label-width="45px"
+              @submit.prevent
+              class="btn-style"
             >
                 <el-form-item label="起点" prop="startSchemaId">
                     <el-select
-                        v-model="queryParams.startSchemaId"
-                        placeholder="请选择"
-                        filterable
-                        style="width: 200px"
+                      v-model="queryParams.startSchemaId"
+                      placeholder="请选择"
+                      filterable
+                      style="width: 200px"
                     >
                         <el-option
-                            v-for="item in selectOptions"
-                            :key="item.value"
-                            :label="item.label"
-                            :value="item.value"
+                          v-for="item in selectOptions"
+                          :key="item.value"
+                          :label="item.label"
+                          :value="item.value"
                         ></el-option>
                     </el-select>
                 </el-form-item>
@@ -61,25 +61,25 @@
                 <!--        </el-form-item>-->
                 <el-form-item label="终点" prop="endSchemaId">
                     <el-select
-                        v-model="queryParams.endSchemaId"
-                        placeholder="请选择"
-                        filterable
-                        style="width: 200px"
+                      v-model="queryParams.endSchemaId"
+                      placeholder="请选择"
+                      filterable
+                      style="width: 200px"
                     >
                         <el-option
-                            v-for="item in selectOptions"
-                            :key="item.value"
-                            :label="item.label"
-                            :value="item.value"
+                          v-for="item in selectOptions"
+                          :key="item.value"
+                          :label="item.label"
+                          :value="item.value"
                         ></el-option>
                     </el-select>
                 </el-form-item>
                 <el-form-item>
                     <el-button
-                        plain
-                        type="primary"
-                        @click="handleQuery"
-                        @mousedown="(e) => e.preventDefault()"
+                      plain
+                      type="primary"
+                      @click="handleQuery"
+                      @mousedown="(e) => e.preventDefault()"
                     >
                         <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                     </el-button>
@@ -95,20 +95,20 @@
                 <el-row :gutter="15" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
-                            type="primary"
-                            plain
-                            @click="handleAdd"
-                            v-hasPermi="['ext:extSchemaRelation:relation:add']"
-                            @mousedown="(e) => e.preventDefault()"
+                          type="primary"
+                          plain
+                          v-hasPermi="['ext:extSchemaRelation:relation:add']"
+                          @click="handleAdd"
+                          @mousedown="(e) => e.preventDefault()"
                         >
                             <i class="iconfont-mini icon-xinzeng mr5"></i>新增
                         </el-button>
                         <el-button
-                            type="danger"
-                            plain
-                            @click="handleDel"
-                            :disabled="ids.length == 0"
-                            @mousedown="(e) => e.preventDefault()"
+                          type="danger"
+                          plain
+                          :disabled="ids.length == 0"
+                          @click="handleDel"
+                          @mousedown="(e) => e.preventDefault()"
                         >
                             <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
                         </el-button>
@@ -140,30 +140,30 @@
                 </el-row>
                 <div class="justify-end top-right-btn">
                     <right-toolbar
-                        v-model:showSearch="showSearch"
-                        @queryTable="getList"
-                        :columns="columns"
+                      v-model:showSearch="showSearch"
+                      :columns="columns"
+                      @queryTable="getList"
                     ></right-toolbar>
                 </div>
             </div>
             <el-table
-                stripe
-                v-loading="loading"
-                :data="relationList"
-                @selection-change="handleSelectionChange"
-                :default-sort="defaultSort"
-                @sort-change="handleSortChange"
+              stripe
+              v-loading="loading"
+              :data="relationList"
+              :default-sort="defaultSort"
+              @selection-change="handleSelectionChange"
+              @sort-change="handleSortChange"
             >
                 <!--        <el-table-column type="selection" width="55" align="center" />-->
                 <el-table-column type="selection" :selectable="selectable" width="55" />
                 <el-table-column
-                    v-if="getColumnVisibility(0)"
-                    width="80"
-                    label="编号"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
-                    align="center"
-                    prop="id"
+                  v-if="getColumnVisibility(0)"
+                  width="80"
+                  label="编号"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
+                  align="center"
+                  prop="id"
                 />
                 <!--        <el-table-column v-if="getColumnVisibility(1)" label="工作区id" align="center" prop="workspaceId">-->
                 <!--          <template #default="scope">-->
@@ -172,53 +172,53 @@
                 <!--        </el-table-column>-->
 
                 <el-table-column
-                    v-if="getColumnVisibility(2)"
-                    label="起点"
-                    align="left"
-                    prop="startSchemaId"
+                  v-if="getColumnVisibility(2)"
+                  label="起点"
+                  align="left"
+                  prop="startSchemaId"
                 >
                     <template #default="scope">
                         {{ getLabelByValue(scope.row.startSchemaId) || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(3)"
-                    label="关系"
-                    align="left"
-                    prop="relation"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(3)"
+                  label="关系"
+                  align="left"
+                  prop="relation"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.relation || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(4)"
-                    label="终点"
-                    align="left"
-                    prop="endSchemaId"
+                  v-if="getColumnVisibility(4)"
+                  label="终点"
+                  align="left"
+                  prop="endSchemaId"
                 >
                     <template #default="scope">
                         {{ getLabelByValue(scope.row.endSchemaId) || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(8)"
-                    label="描述"
-                    width="250"
-                    align="left"
-                    prop="description"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(8)"
+                  label="描述"
+                  width="250"
+                  align="left"
+                  prop="description"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.description || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(5)"
-                    label="是否可逆"
-                    align="center"
-                    prop="inverseFlag"
+                  v-if="getColumnVisibility(5)"
+                  label="是否可逆"
+                  align="center"
+                  prop="inverseFlag"
                 >
                     <template #default="scope">
                         {{
@@ -231,65 +231,63 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(6)"
-                    label="创建人"
-                    align="center"
-                    prop="createBy"
+                  v-if="getColumnVisibility(6)"
+                  label="创建人"
+                  align="center"
+                  prop="createBy"
                 >
                     <template #default="scope">
                         {{ scope.row.createBy || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(7)"
-                    label="创建时间"
-                    align="center"
-                    prop="createTime"
-                    width="180"
-                    sortable="custom"
-                    :sort-orders="['descending', 'ascending']"
+                  v-if="getColumnVisibility(7)"
+                  label="创建时间"
+                  align="center"
+                  prop="createTime"
+                  width="180"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
                 >
                     <template #default="scope">
                         <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="getColumnVisibility(14)"
-                    label="备注"
-                    width="200"
-                    align="left"
-                    prop="remark"
-                    :show-overflow-tooltip="{ effect: 'light' }"
+                  v-if="getColumnVisibility(14)"
+                  label="备注"
+                  width="200"
+                  align="left"
+                  prop="remark"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
                         {{ scope.row.remark || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
-                    label="操作"
-                    align="center"
-                    class-name="small-padding fixed-width"
-                    fixed="right"
-                    width="200"
-                    v-if="getColumnVisibility(15)"
+                  v-if="getColumnVisibility(15)"
+                  label="操作"
+                  align="center"
+                  class-name="small-padding fixed-width"
+                  fixed="right"
+                  width="200"
                 >
                     <template #default="scope">
                         <el-button
-                            link
-                            type="primary"
-                            icon="Edit"
-                            @click="handleUpdate(scope.row)"
-                            v-hasPermi="['ext:extSchemaRelation:relation:edit']"
-                            >修改</el-button
-                        >
+                          link
+                          type="primary"
+                          icon="Edit"
+                          v-hasPermi="['ext:extSchemaRelation:relation:edit']"
+                          @click="handleUpdate(scope.row)"
+                        >修改</el-button>
                         <el-button
-                            link
-                            type="danger"
-                            icon="Delete"
-                            @click="handleDelete(scope.row)"
-                            v-hasPermi="['ext:extSchemaRelation:relation:remove']"
-                            >删除</el-button
-                        >
+                          link
+                          type="danger"
+                          icon="Delete"
+                          v-hasPermi="['ext:extSchemaRelation:relation:remove']"
+                          @click="handleDelete(scope.row)"
+                        >删除</el-button>
                         <!--            <el-button link type="primary" icon="view" @click="handleDetail(scope.row)"-->
                         <!--                       v-hasPermi="['ext:extSchemaRelation:relation:edit']">详情</el-button>-->
                         <!--            <el-button link type="primary" icon="view" @click="routeTo('/ext/extSchemaRelation/relationDetail',scope.row)"-->
@@ -306,21 +304,21 @@
             </el-table>
 
             <pagination
-                v-show="total > 0"
-                :total="total"
-                v-model:page="queryParams.pageNum"
-                v-model:limit="queryParams.pageSize"
-                @pagination="getList"
+              v-show="total > 0"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              @pagination="getList"
             />
         </div>
 
         <!-- 添加或修改关系配置对话框 -->
         <el-dialog
-            :title="title"
-            v-model="open"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
+          :title="title"
+          v-model="open"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
         >
             <template #header="{ close, titleId, titleClass }">
                 <span role="heading" aria-level="2" class="el-dialog__title">
@@ -328,11 +326,11 @@
                 </span>
             </template>
             <el-form
-                ref="relationRef"
-                :model="form"
-                :rules="rules"
-                label-width="80px"
-                @submit.prevent
+              ref="relationRef"
+              :model="form"
+              :rules="rules"
+              label-width="80px"
+              @submit.prevent
             >
                 <el-row :gutter="20">
                     <!--          <el-col :span="12">-->
@@ -343,15 +341,15 @@
                     <el-col :span="24">
                         <el-form-item label="起点" prop="startSchemaId">
                             <el-select
-                                v-model="form.startSchemaId"
-                                placeholder="请选择起点"
-                                filterable
+                              v-model="form.startSchemaId"
+                              placeholder="请选择起点"
+                              filterable
                             >
                                 <el-option
-                                    v-for="item in selectOptions"
-                                    :key="item.value"
-                                    :label="item.label"
-                                    :value="item.value"
+                                  v-for="item in selectOptions"
+                                  :key="item.value"
+                                  :label="item.label"
+                                  :value="item.value"
                                 ></el-option>
                             </el-select>
                         </el-form-item>
@@ -368,15 +366,15 @@
                     <el-col :span="24">
                         <el-form-item label="终点" prop="endSchemaId">
                             <el-select
-                                v-model="form.endSchemaId"
-                                placeholder="请选择终点"
-                                filterable
+                              v-model="form.endSchemaId"
+                              placeholder="请选择终点"
+                              filterable
                             >
                                 <el-option
-                                    v-for="item in selectOptions"
-                                    :key="item.value"
-                                    :label="item.label"
-                                    :value="item.value"
+                                  v-for="item in selectOptions"
+                                  :key="item.value"
+                                  :label="item.label"
+                                  :value="item.value"
                                 ></el-option>
                             </el-select>
                         </el-form-item>
@@ -396,11 +394,11 @@
                     <el-col :span="24">
                         <el-form-item label="备注" prop="remark">
                             <el-input
-                                v-model="form.remark"
-                                type="textarea"
-                                placeholder="请输入备注"
-                                maxlength="500"
-                                show-word-limit
+                              v-model="form.remark"
+                              type="textarea"
+                              placeholder="请输入备注"
+                              maxlength="500"
+                              show-word-limit
                             />
                         </el-form-item>
                     </el-col>
@@ -409,11 +407,11 @@
                     <el-col :span="24">
                         <el-form-item label="描述" prop="description">
                             <el-input
-                                v-model="form.description"
-                                type="textarea"
-                                placeholder="请输入描述"
-                                maxlength="1000"
-                                show-word-limit
+                              v-model="form.description"
+                              type="textarea"
+                              placeholder="请输入描述"
+                              maxlength="1000"
+                              show-word-limit
                             />
                         </el-form-item>
                     </el-col>
@@ -429,11 +427,11 @@
 
         <!-- 关系配置详情对话框 -->
         <el-dialog
-            :title="title"
-            v-model="openDetail"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
+          :title="title"
+          v-model="openDetail"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
         >
             <template #header="{ close, titleId, titleClass }">
                 <span role="heading" aria-level="2" class="el-dialog__title">
@@ -499,24 +497,24 @@
 
         <!-- 用户导入对话框 -->
         <el-dialog
-            :title="upload.title"
-            v-model="upload.open"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
-            destroy-on-close
+          :title="upload.title"
+          v-model="upload.open"
+          width="800px"
+          :append-to="$refs['app-container']"
+          draggable
+          destroy-on-close
         >
             <el-upload
-                ref="uploadRef"
-                :limit="1"
-                accept=".xlsx, .xls"
-                :headers="upload.headers"
-                :action="upload.url + '?updateSupport=' + upload.updateSupport"
-                :disabled="upload.isUploading"
-                :on-progress="handleFileUploadProgress"
-                :on-success="handleFileSuccess"
-                :auto-upload="false"
-                drag
+              ref="uploadRef"
+              :limit="1"
+              accept=".xlsx, .xls"
+              :headers="upload.headers"
+              :action="upload.url + '?updateSupport=' + upload.updateSupport"
+              :disabled="upload.isUploading"
+              :on-progress="handleFileUploadProgress"
+              :on-success="handleFileSuccess"
+              :auto-upload="false"
+              drag
             >
                 <el-icon class="el-icon--upload"><upload-filled /></el-icon>
                 <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
@@ -524,17 +522,16 @@
                     <div class="el-upload__tip text-center">
                         <div class="el-upload__tip">
                             <el-checkbox
-                                v-model="upload.updateSupport"
+                              v-model="upload.updateSupport"
                             />是否更新已经存在的关系配置数据
                         </div>
                         <span>仅允许导入xls、xlsx格式文件。</span>
                         <el-link
-                            type="primary"
-                            :underline="false"
-                            style="font-size: 12px; vertical-align: baseline"
-                            @click="importTemplate"
-                            >下载模板</el-link
-                        >
+                          type="primary"
+                          :underline="false"
+                          @click="importTemplate"
+                          style="font-size: 12px; vertical-align: baseline"
+                        >下载模板</el-link>
                     </div>
                 </template>
             </el-upload>

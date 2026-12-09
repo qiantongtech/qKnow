@@ -23,47 +23,48 @@
 -->
 <template>
     <span class="workflow-node-type-icon" :style="wrapperStyle">
-        <LlmNodeIcon
-            v-if="normalizedType === 'llm'"
-            class="workflow-node-type-icon__svg workflow-node-type-icon__svg--llm"
+        <llm-node-icon
+          v-if="normalizedType === 'llm'"
+          class="workflow-node-type-icon__svg workflow-node-type-icon__svg--llm"
         />
         <svg
-            v-else-if="normalizedType === 'reply'"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            class="workflow-node-type-icon__svg"
+          v-else-if="normalizedType === 'reply'"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          class="workflow-node-type-icon__svg"
         >
             <path
-                d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"
+              d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"
             />
         </svg>
         <svg
-            v-else-if="normalizedType === 'condition'"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            class="workflow-node-type-icon__svg"
+          v-else-if="normalizedType === 'condition'"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          class="workflow-node-type-icon__svg"
         >
             <path
-                d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 9h-2V5h2v7zM7 9h2v7H7V9zm10 7h-2V9h2v7z"
+              d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 9h-2V5h2v7zM7 9h2v7H7V9zm10 7h-2V9h2v7z"
             />
         </svg>
-        <span v-else-if="normalizedType === 'loop'" class="workflow-node-type-icon__glyph"
-            >&#8734;</span
-        >
         <span
-            v-else-if="normalizedType === 'tool' && normalizedFallback"
-            class="workflow-node-type-icon__fallback"
+          v-else-if="normalizedType === 'loop'"
+          class="workflow-node-type-icon__glyph"
+        >&#8734;</span>
+        <span
+          v-else-if="normalizedType === 'tool' && normalizedFallback"
+          class="workflow-node-type-icon__fallback"
         >
             {{ normalizedFallback }}
         </span>
         <svg
-            v-else-if="normalizedType === 'tool'"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            class="workflow-node-type-icon__svg"
+          v-else-if="normalizedType === 'tool'"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          class="workflow-node-type-icon__svg"
         >
             <path
-                d="M20.7 7.3a5.99 5.99 0 0 1-7.95 7.95l-5.02 5.02a1.5 1.5 0 1 1-2.12-2.12l5.02-5.02A6 6 0 0 1 16.7 3.3l-3.06 3.06 1 3 3 1 3.06-3.06z"
+              d="M20.7 7.3a5.99 5.99 0 0 1-7.95 7.95l-5.02 5.02a1.5 1.5 0 1 1-2.12-2.12l5.02-5.02A6 6 0 0 1 16.7 3.3l-3.06 3.06 1 3 3 1 3.06-3.06z"
             />
         </svg>
         <span v-else class="workflow-node-type-icon__fallback">
