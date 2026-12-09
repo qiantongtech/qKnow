@@ -332,7 +332,7 @@
 
             <template #empty>
               <div class="emptyBg">
-                <img src="@/assets/system/images/no_data/noData.png" alt="" />
+                <img src="@/assets/system/images/noData/noData.png" alt="" />
                 <p>暂无记录</p>
               </div>
             </template>
@@ -489,14 +489,14 @@ import { ArrowDown, Edit, Delete } from "@element-plus/icons-vue";
 import { filePreview } from "@/utils/kkFileView.js";
 import { getFileFormat } from "@/utils/app/chat/chat.js";
 import FileUpload from "@/components/FileUpload2/index.vue";
-import word from "@/assets/app/office/WORD.png";
-import excel from "@/assets/app/office/ECEL.png";
-import pdf from "@/assets/app/office/PDF.png";
-import ppt from "@/assets/app/office/PPT.png";
-import tet from "@/assets/app/office/TET.png";
-import defaultOffice from "@/assets/app/office/DEFAULT.png";
-import json from "@/assets/app/office/JSON.png";
-import jsonl from "@/assets/app/office/JSONL.png";
+import word from "@/assets/app/office/word-document.png";
+import excel from "@/assets/app/office/excel-document.png";
+import pdf from "@/assets/app/office/pdf-document.png";
+import ppt from "@/assets/app/office/powerpoint-document.png";
+import tet from "@/assets/app/office/text-document.png";
+import defaultOffice from "@/assets/app/office/default-document.png";
+import json from "@/assets/app/office/json-document.png";
+import jsonl from "@/assets/app/office/jsonl-document.png";
 
 const { proxy } = getCurrentInstance();
 const { kmc_file_type } = proxy.useDict("kmc_file_type");

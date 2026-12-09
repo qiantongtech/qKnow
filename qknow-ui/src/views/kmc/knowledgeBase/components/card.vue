@@ -134,7 +134,7 @@
 </template>
 
 <script setup>
-    import KnowledgeCover from '@/assets/kmc/knowledgeCover.png';
+    import KnowledgeCover from '@/assets/kmc/knowledge-cover.png';
 
     const { proxy } = getCurrentInstance();
     const router = useRouter();

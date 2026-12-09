@@ -32,7 +32,7 @@
 </template>
 
 <script>
-    import { codeLogin } from '@/api/system/sso-auth.js';
+    import { codeLogin } from '@/api/system/ssoAuth.js';
     import useUserStore from '@/store/system/user.js';
 
     const userStore = useUserStore();

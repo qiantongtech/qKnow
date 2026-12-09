@@ -145,7 +145,7 @@
 </template>
 
 <script setup>
-    import JavaMonacoEditor from './JavaMonacoEditor.vue';
+    import JavaMonacoEditor from './javaEditor.vue';
     import { onMounted, ref } from 'vue';
     import { useRouter, useRoute } from 'vue-router';
     import { getByBotId, submitCodeNative } from '@/api/kb/codeNative/codeNative.js';

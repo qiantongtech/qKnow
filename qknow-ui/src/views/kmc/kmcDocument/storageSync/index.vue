@@ -129,9 +129,9 @@
 import { nextTick, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { InfoFilled } from "@element-plus/icons-vue";
-import StorageConnectionStep from "@/components/ThirdStorage/StorageConnectionStep.vue";
-import StorageFileSelectStep from "@/components/ThirdStorage/StorageFileSelectStep.vue";
-import StorageDocumentStep from "@/components/ThirdStorage/StorageDocumentStep.vue";
+import StorageConnectionStep from "@/components/ThirdStorage/connectionStep.vue";
+import StorageFileSelectStep from "@/components/ThirdStorage/fileSelectStep.vue";
+import StorageDocumentStep from "@/components/ThirdStorage/documentStep.vue";
 import {
   importStorageDocuments,
   resolveStorageCandidates,

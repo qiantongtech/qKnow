@@ -177,7 +177,7 @@
             >
                 <div :class="form.mode == 'custom' ? 'titleBox xz' : 'titleBox'">
                     <div class="segmentation-title">
-                        <img src="../../../../assets/app/‌Universal.png" alt="" />
+                        <img src="../../../../assets/app/universal.png" alt="" />
                         <div>
                             <div :class="form.mode == 'custom' ? 'hbt txz' : 'hbt'">通用</div>
                             <div class="text">通用文本分块模式，检索和召回的块相同的</div>
@@ -195,7 +195,7 @@
                                     <!-- <QuestionFilled -->
                                     <img
                                         class="imgicon"
-                                        src="../../../../assets/kmc/QuestionFilled.png"
+                                        src="../../../../assets/kmc/question-filled.png"
                                         alt=""
                                     />
                                 </el-tooltip>
@@ -229,7 +229,7 @@
                                     <!-- <QuestionFilled -->
                                     <img
                                         class="imgicon"
-                                        src="../../../../assets/kmc/QuestionFilled.png"
+                                        src="../../../../assets/kmc/question-filled.png"
                                         alt=""
                                     />
                                 </el-tooltip>

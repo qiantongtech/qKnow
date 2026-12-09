@@ -215,7 +215,7 @@
 
             <template #empty>
               <div class="emptyBg">
-                <img src="@/assets/system/images/no_data/noData.png" alt=""/>
+                <img src="@/assets/system/images/noData/noData.png" alt=""/>
                 <p>暂无记录</p>
               </div>
             </template>
@@ -419,7 +419,7 @@ import {getAllList} from '@/api/kb/tool/toolCategory';
 import DeptTree from '@/components/DeptTree';
 import {ref} from "vue";
 import {categoryTree} from "@/api/kb/tool/toolCategory.js";
-import MonacoEditor from './MonacoEditor.vue'
+import MonacoEditor from './toolEditor.vue'
 import {ElMessage} from "element-plus";
 
 const {proxy} = getCurrentInstance();

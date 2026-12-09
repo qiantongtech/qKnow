@@ -194,12 +194,12 @@
                                             <div class="indexing-title">
                                                 <el-icon class="icon">
                                                     <img
-                                                        src="@/assets/kmc/Money.png"
+                                                        src="@/assets/kmc/money-icon.png"
                                                         alt=""
                                                         v-if="form.indexingTechnique !== 'economy'"
                                                     />
                                                     <img
-                                                        src="@/assets/kmc/Money2.png"
+                                                        src="@/assets/kmc/money-2-icon.png"
                                                         alt=""
                                                         v-if="form.indexingTechnique == 'economy'"
                                                     />
@@ -308,7 +308,7 @@
                     <!--                          <div class="config-label">-->
                     <!--                            <span>Top K</span>-->
                     <!--                            <el-tooltip content="选择返回的相似文本数量">-->
-                    <!--                              <img class="icon-question" src="@/assets/kmc/QuestionFilled.png" alt="" />-->
+                    <!--                              <img class="icon-question" src="@/assets/kmc/question-filled.png" alt="" />-->
                     <!--                            </el-tooltip>-->
                     <!--                          </div>-->
                     <!--                          <div class="config-content">-->
@@ -332,7 +332,7 @@
                     <!--                          <div class="config-label">-->
                     <!--                            <span>Score 阈值</span>-->
                     <!--                            <el-tooltip content="设置相似度分数的最小阈值">-->
-                    <!--                              <img class="icon-question" src="@/assets/kmc/QuestionFilled.png" alt="" />-->
+                    <!--                              <img class="icon-question" src="@/assets/kmc/question-filled.png" alt="" />-->
                     <!--                            </el-tooltip>-->
                     <!--                            <el-switch v-model="vectorData.scoreThresholdEnabled" class="switch-right"/>-->
                     <!--                          </div>-->
@@ -407,7 +407,7 @@
                     <!--                          <div class="config-label">-->
                     <!--                            <span>Top K</span>-->
                     <!--                            <el-tooltip content="选择返回的相似文本数量">-->
-                    <!--                              <img class="icon-question" src="@/assets/kmc/QuestionFilled.png" alt="" />-->
+                    <!--                              <img class="icon-question" src="@/assets/kmc/question-filled.png" alt="" />-->
                     <!--                            </el-tooltip>-->
                     <!--                          </div>-->
                     <!--                          <div class="config-content">-->
@@ -431,7 +431,7 @@
                     <!--                          <div class="config-label">-->
                     <!--                            <span>Score 阈值</span>-->
                     <!--                            <el-tooltip content="设置相似度分数的最小阈值">-->
-                    <!--                              <img class="icon-question" src="@/assets/kmc/QuestionFilled.png" alt="" />-->
+                    <!--                              <img class="icon-question" src="@/assets/kmc/question-filled.png" alt="" />-->
                     <!--                            </el-tooltip>-->
                     <!--                            <el-switch v-model="fullTextData.scoreThresholdEnabled" class="switch-right"/>-->
                     <!--                          </div>-->
@@ -575,7 +575,7 @@
                     <!--                          <div class="config-label">-->
                     <!--                            <span>Top K</span>-->
                     <!--                            <el-tooltip content="选择返回的相似文本数量">-->
-                    <!--                              <img class="icon-question" src="@/assets/kmc/QuestionFilled.png" alt="" />-->
+                    <!--                              <img class="icon-question" src="@/assets/kmc/question-filled.png" alt="" />-->
                     <!--                            </el-tooltip>-->
                     <!--                          </div>-->
                     <!--                          <div class="config-content">-->
@@ -599,7 +599,7 @@
                     <!--                          <div class="config-label">-->
                     <!--                            <span>Score 阈值</span>-->
                     <!--                            <el-tooltip content="设置相似度分数的最小阈值">-->
-                    <!--                              <img class="icon-question" src="@/assets/kmc/QuestionFilled.png" alt="" />-->
+                    <!--                              <img class="icon-question" src="@/assets/kmc/question-filled.png" alt="" />-->
                     <!--                            </el-tooltip>-->
                     <!--                            <el-switch v-model="mixData.scoreThresholdEnabled" class="switch-right"/>-->
                     <!--                          </div>-->
@@ -647,7 +647,7 @@
                     <!--                          <div class="config-label">-->
                     <!--                            <span>Top K</span>-->
                     <!--                            <el-tooltip content="选择返回的相似文本数量">-->
-                    <!--                              <img class="icon-question" src="@/assets/kmc/QuestionFilled.png" alt="" />-->
+                    <!--                              <img class="icon-question" src="@/assets/kmc/question-filled.png" alt="" />-->
                     <!--                            </el-tooltip>-->
                     <!--                          </div>-->
                     <!--                          <div class="config-content">-->

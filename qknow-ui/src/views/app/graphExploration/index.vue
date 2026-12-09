@@ -979,28 +979,28 @@
     const toolbar = ref([
         {
             id: 'zoom-out',
-            icon: 'toolbar (1).png',
+            icon: 'toolbar-icon-1.png',
             tip: '缩小'
         },
         {
             id: 'zoom-in',
-            icon: 'toolbar (9).png',
+            icon: 'toolbar-icon-9.png',
             tip: '放大'
         },
         {
             id: 'full-screen',
-            icon: 'toolbar (8).png',
+            icon: 'toolbar-icon-8.png',
             isFull: false,
             tip: '全屏'
         },
         {
             id: 'offset-left',
-            icon: 'toolbar (7).png',
+            icon: 'toolbar-icon-7.png',
             tip: '左移'
         },
         {
             id: 'offset-right',
-            icon: 'toolbar (6).png',
+            icon: 'toolbar-icon-6.png',
             tip: '右移'
         },
         //   {
@@ -1015,22 +1015,22 @@
         //   },
         {
             id: 'auto-fit',
-            icon: 'toolbar (2).png',
+            icon: 'toolbar-icon-2.png',
             tip: '恢复视角'
         },
         {
             id: 'export',
-            icon: 'toolbar (3).png',
+            icon: 'toolbar-icon-3.png',
             tip: '导出'
         },
         {
             id: 'reset',
-            icon: 'toolbar (4).png',
+            icon: 'toolbar-icon-4.png',
             tip: '重置'
         },
         {
             id: 'search',
-            icon: 'toolbar (5).png',
+            icon: 'toolbar-icon-5.png',
             tip: '搜索'
         }
     ]);

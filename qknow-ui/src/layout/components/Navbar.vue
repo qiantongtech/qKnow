@@ -23,7 +23,7 @@
 -->
 
 <template>
-  <div class="navbar" ref="navbar">
+  <div class="navbar">
     <logo
       v-if="appStore.sidebar.hide && isOnlyLogoRoute"
       :collapse="false"
@@ -94,7 +94,6 @@
             </el-form-item>
           </el-form>
         </div>
-        <!-- ---------------------------- 报工 --------------------------------- -->
         <el-popover
           trigger="hover"
           popper-style="
@@ -213,21 +212,7 @@
             </div>
           </template>
         </el-popover>
-
-        <!-- <div @click="handleRefreshClick" class="right-menu-item hover-effect">
-          <i
-            class="iconfont icon-a-shuaxinxianxing"
-            style="font-size: 20px"
-          ></i>
-        </div> -->
-
         <header-search id="header-search" class="right-menu-item" />
-
-        <!-- <screenfull id="screenfull" class="right-menu-item hover-effect" /> -->
-
-        <!-- <el-tooltip content="布局大小" effect="dark" placement="bottom">
-          <size-select id="size-select" class="right-menu-item hover-effect" />
-        </el-tooltip> -->
       </template>
       <div class="avatar-container">
         <el-dropdown
@@ -250,9 +235,6 @@
               >
                 <span>布局设置</span>
               </el-dropdown-item>
-              <!-- <el-dropdown-item command="aboutUs" v-if="settingsStore.showSettings">
-                                <span>关于我们</span>
-                            </el-dropdown-item> -->
               <el-dropdown-item divided command="logout">
                 <span>退出登录</span>
               </el-dropdown-item>
@@ -261,175 +243,6 @@
         </el-dropdown>
       </div>
     </div>
-    <!-- <MessageList></MessageList> -->
-
-    <!-- ----------------------------------  报工 ---------------------------- -->
-    <el-dialog
-      v-model="open"
-      width="800px"
-      height="600px"
-      :append-to="$refs['navbar']"
-      draggable
-    >
-      <template #header="{ close, titleId, titleClass }">
-        <div style="margin: -26px 0 0 0px">
-          <span
-            role="heading"
-            aria-level="2"
-            class="el-dialog__title"
-            style="
-              text-align: left;
-              background: rgb(248, 248, 248);
-              margin: 0px -52px 0px -20px;
-              font-size: 16px;
-              padding: 10px 690px 10px 25px !important;
-              color: rgb(63, 63, 63);
-              line-height: 1.5;
-              font-family: Microsoft YaHei, Microsoft YaHei;
-              font-size: 16px;
-              font-weight: 600;
-            "
-          >
-            {{ title }}
-          </span>
-        </div>
-      </template>
-      <el-form
-        ref="reportRef"
-        :model="form"
-        :rules="rules"
-        label-width="80px"
-        @submit.prevent
-      >
-        <el-row :gutter="20" style="margin-left: 15px; margin-right: -10px">
-          <el-col :span="24">
-            <el-form-item prop="reportExperience" label="工作心得">
-              <template #label>
-                <span
-                  style="
-                    color: red;
-                    font-weight: 100 !important;
-                    font-size: 14px;
-                  "
-                  >*&nbsp;</span
-                >
-                工作心得
-              </template>
-              <el-input
-                v-model="form.reportExperience"
-                type="textarea"
-                :rows="4"
-                placeholder="请输入内容"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="报工项目" prop="reportContent">
-              <template #label>
-                <span style="color: red; font-weight: 100">*&nbsp;</span>
-                报工项目
-              </template>
-              <el-button
-                type="primary"
-                style="margin-bottom: 15px"
-                @click="addItem"
-                plain
-                >新增报工</el-button
-              >
-              <el-table :data="tableData" style="width: 100%; height: 320px">
-                <!-- 报工项目列 -->
-                <el-table-column label="报工项目" min-width="180">
-                  <template v-slot="scope">
-                    <el-select
-                      v-model="scope.row.projectId"
-                      @change="projectIdChange(scope.row, scope.row.projectId)"
-                      filterable
-                      placeholder="请选择项目"
-                    >
-                      <el-option
-                        v-for="item in projectReportList"
-                        :key="item.id"
-                        :label="item.name"
-                        :value="item.id"
-                        :disabled="isProjectDisabled(item.id, scope.row)"
-                      />
-                    </el-select>
-                  </template>
-                </el-table-column>
-
-                <!-- 时长列 -->
-                <el-table-column label="工作时长" min-width="180">
-                  <template v-slot="scope">
-                    <el-input
-                      v-model="scope.row.duration"
-                      :disabled="scope.row.status == 1 || scope.row.status == 2"
-                      type="number"
-                      placeholder="请填写工作时长"
-                    >
-                      <template #append><span>小时</span></template>
-                    </el-input>
-                  </template>
-                </el-table-column>
-
-                <el-table-column
-                  label="审核状态"
-                  v-if="title != '新增报工'"
-                  min-width="60"
-                >
-                  <template v-slot="scope">
-                    <dict-tag
-                      :options="report_status"
-                      :value="scope.row.status"
-                    />
-                  </template>
-                </el-table-column>
-
-                <!-- 操作列 -->
-                <el-table-column label="操作" min-width="60">
-                  <template v-slot="scope">
-                    <el-button
-                      size="mini"
-                      v-if="
-                        tableData.length > 1 &&
-                        scope.row.status != 1 &&
-                        scope.row.status != 2
-                      "
-                      type="danger"
-                      @click="deleteItem(scope.$index, scope.row)"
-                      plain
-                      >删除
-                    </el-button>
-                    <!--                                        <el-button type="danger" icon="el-icon-delete" @click="deleteItem(scope.$index, scope.row)" circle></el-button>-->
-                  </template>
-                </el-table-column>
-              </el-table>
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button
-            size="mini"
-            class="rounded-button"
-            type="warning"
-            @click="offFromWork"
-            >我请假了
-          </el-button>
-          <el-button
-            class="rounded-button"
-            type="primary"
-            size="mini"
-            @click="submitForm"
-            >提交</el-button
-          >
-          <el-button class="rounded-button" size="mini" @click="cancel"
-            >取 消</el-button
-          >
-        </div>
-      </template>
-    </el-dialog>
-    <!-- ----------------------------------  报工 ---------------------------- -->
 
     <el-dialog
       title="消息详情"
@@ -474,50 +287,6 @@
       </template>
     </el-dialog>
 
-    <el-dialog
-      title="关于我们"
-      class="about-dialog"
-      v-model="activeOpen"
-      append-to-body
-      align-center
-    >
-      <div class="about-content-wrapper">
-        <img
-          src="@/assets/system/images/login/logo.png"
-          alt="qData Logo"
-          class="logo"
-        />
-        <div class="about-title">
-          版本{{ currentVersion }}
-          <!-- <span class="version-badge"></span> -->
-        </div>
-        <div class="copyright">©{{ year }}江苏千桐科技有限公司版权所有</div>
-      </div>
-
-      <template #footer>
-        <div class="about-footer">
-          <div v-if="!needUpdate" class="status-text">
-            版本{{ currentVersion }}已是最新版本。
-          </div>
-          <div v-else class="status-text">
-            版本{{ latestVersion }}
-            <a
-              href="https://gitee.com/qiantongtech/qKnow"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="update-link"
-            >
-              检查更新
-            </a>
-          </div>
-          <div class="head-btns">
-            <el-button type="primary" @click="openUpdateLog"
-              >更新日志</el-button
-            >
-          </div>
-        </div>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
@@ -526,13 +295,10 @@ import { ElMessageBox } from "element-plus";
 import Breadcrumb from "@/components/Breadcrumb";
 import TopNav from "@/components/TopNav";
 import Hamburger from "@/components/Hamburger";
-import Screenfull from "@/components/Screenfull";
-import SizeSelect from "@/components/SizeSelect";
 import HeaderSearch from "@/components/HeaderSearch";
 import useAppStore from "@/store/system/app";
 import useUserStore from "@/store/system/user";
 import useSettingsStore from "@/store/system/settings";
-import useTagsViewStore from "@/store/system/tagsView";
 import defaultSettings from "@/settings";
 import Logo from "./Sidebar/Logo";
 import {
@@ -540,14 +306,11 @@ import {
   listMessage,
   readAll,
 } from "@/api/system/system/message/message";
-import { loginOut } from "@/api/system/sso-auth.js";
-// import MessageList from "@/views/system/system/message/components/messageList.vue";
+import { loginOut } from "@/api/system/ssoAuth.js";
 import { onMounted, ref, watch } from "vue";
-import moment from "moment";
 import { listNotice } from "@/api/system/system/notice";
 import picomatch from "picomatch";
 import { getKmcKnowledgeBaseList } from "@/api/kmc/knowledgeBase/knowledgeBase.js";
-import { getCurrentAppVersion } from "@/api/system/update/update.js";
 
 // 认证模式
 const authType = import.meta.env.VITE_APP_AUTH_TYPE;
@@ -558,7 +321,6 @@ const appStore = useAppStore();
 const userStore = useUserStore();
 const settingsStore = useSettingsStore();
 const { proxy } = getCurrentInstance();
-const visitedViews = computed(() => useTagsViewStore().visitedViews);
 const isOnlyLogoRoute = computed(() => {
   const navbarLogoRoutes = defaultSettings.navbarLogoRoutes || [];
   console.log("navbarLogoRoutes", navbarLogoRoutes);
@@ -610,82 +372,13 @@ const selectorRules = ref({
   ],
 });
 
-//-----------------------以下报工内容-------------------------
-const data = reactive({
-  form: {
-    reportExperience: null,
-  },
-  rules: {
-    reportExperience: [
-      { required: true, message: "工作心得不能为空", trigger: "blur" },
-    ],
-  },
-});
-
-const open = ref(false);
-const title = ref(null);
-const form = ref({});
 const openView = ref(false);
 const viewData = ref({
   title: "",
   content: "",
   createTime: "",
 });
-const tableData = ref([{ projectId: null, duration: null }]);
 
-// 获取当前年
-const year = moment(new Date()).format("yyyy");
-// 是否最新版本
-const needUpdate = ref(false);
-// 当前版本号
-const currentVersion = ref("");
-// 最新版本号
-const latestVersion = ref("");
-
-onMounted(() => {
-  // getListProject();zs
-  //   // 获取版本更新信息
-  //   getCurrentAppVersion().then((res) => {
-  //     if (res.data != null) {
-  //       // 是否最新版本
-  //       needUpdate.value = res.data.needUpdate;
-  //       // 本地版本号
-  //       currentVersion.value = res.data.currentVersion;
-  //       // 最新版本号
-  //       latestVersion.value = res.data.latestVersion;
-  //     }
-  //   });
-});
-
-// 将 Markdown 转为 HTML，并进行安全过滤
-// const sanitizedHtml = computed(() => {
-//   if (!markdownContent.value) return '';
-//
-//   // 1. Markdown → HTML
-//   const rawHtml = marked(markdownContent.value, {
-//     breaks: true,   // 支持 \n 换行
-//     gfm: true,      // GitHub Flavored Markdown
-//   });
-//
-//   // 2. 防 XSS：净化 HTML
-//   return DOMPurify.sanitize(rawHtml);
-// });
-
-const projectList = ref([]);
-const projectReportList = ref([]);
-//项目列表
-const getListProject = async () => {
-  const projectRes = await listProject();
-  if (projectRes && projectRes.code == 200) {
-    projectList.value = projectRes.data.rows;
-    projectReportList.value = projectRes.data.rows;
-  }
-};
-
-function resetFromWork() {
-  tableData.value = [{ projectId: null, duration: null }];
-  form.value.reportExperience = null;
-}
 function clickViewMessage(msg) {
   // 通知公告使用独立详情页，保证从顶部通知和首页公告进入的内容保持一致。
   if (msg && msg.noticeId != null) {
@@ -702,8 +395,6 @@ function clickViewMessage(msg) {
   viewData.value.content = msg.noticeContent;
   viewData.value.createTime = msg.time;
 }
-
-function handleOpenNotice() {}
 
 /**
  * 检查路径是否匹配任何模式
@@ -733,185 +424,10 @@ function getRouter(path) {
   }
 }
 
-//请假了
-function offFromWork() {
-  proxy.$modal
-    .confirm("确认请假了？")
-    .then(function () {})
-    .then(() => {
-      const itemList = tableData.value;
-      const req = {
-        reportExperience: "我请假了",
-        status: 1,
-        reportTime: new Date(),
-        detailRespVOList: tableData.value,
-      };
-      console.log("---------提交-请假----req-------", req);
-      addReport(req)
-        .then((response) => {
-          proxy.$modal.msgSuccess("提交成功");
-          open.value = false;
-          getList();
-        })
-        .catch((error) => {});
-    })
-    .catch(() => {});
-  // form.value.reportExperience = '我请假了'
-}
-
-const handleDemoClick = () => {
-  router.push({ path: "/flyflow/task/demo" });
-};
-
-/** 提交按钮 */
-function submitForm() {
-  if (form.value.reportExperience == null) {
-    proxy.$modal.msgWarning("工作心得为空");
-    return;
-  }
-  proxy.$refs["reportRef"].validate((valid) => {
-    console.log("---------校验----", valid);
-    if (valid) {
-      const tempList = tableData.value;
-      if (tempList.length == 0) {
-        proxy.$modal.msgError("报工项目为空");
-        return;
-      }
-      let idStatus = false;
-      let timeStatus = false;
-      tempList.forEach((e) => {
-        if (e.projectId == null) {
-          idStatus = true;
-        }
-        if (e.duration == null) {
-          timeStatus = true;
-        }
-      });
-      if (idStatus) {
-        proxy.$modal.msgWarning("报工项目为空");
-        return;
-      }
-      if (timeStatus) {
-        proxy.$modal.msgWarning("报工项目工作时长为空");
-        return;
-      }
-      // 提取所有非空的 projectId 并用逗号连接
-      form.value.reportContent = tempList
-        .map((item) => item.projectId)
-        .filter((id) => id != null) // 过滤掉 null 或 undefined 的值
-        .join(",");
-
-      if (form.value.id != null) {
-        const tempList = tableData.value.map((e) => {
-          const date = new Date(e.reportTime);
-          return {
-            ...e,
-            reportTime: isNaN(date.getTime()) ? null : date, // 如果无效，设置为 null
-          };
-        });
-        const req = {
-          ...form.value,
-          createTime: new Date(form.value.createTime),
-          reportTime: new Date(form.value.reportTime),
-          updateTime: new Date(),
-          detailRespVOList: tempList,
-        };
-        updateReport(req)
-          .then((response) => {
-            proxy.$modal.msgSuccess("修改成功");
-            open.value = false;
-            getList();
-          })
-          .catch((error) => {});
-      } else {
-        const itemList = tableData.value;
-        const req = {
-          ...form.value,
-          status: 0,
-          reportTime: new Date(),
-          detailRespVOList: tableData.value,
-        };
-        console.log("---------提交-----req-------", req);
-        addReport(req)
-          .then((response) => {
-            proxy.$modal.msgSuccess("提交成功");
-            open.value = false;
-            getList();
-          })
-          .catch((error) => {});
-      }
-    }
-  });
-}
-
-// 删除操作
-const deleteItem = (index) => {
-  // 使用 splice 方法根据索引删除数据
-  tableData.value.splice(index, 1);
-  console.log("删除了索引为", index, "的项");
-};
-
-const addItem = () => {
-  tableData.value.push({ name: "aa" });
-};
-
-const popoverVisible = ref(false);
-
-const handleFocus = () => {
-  popoverVisible.value = true;
-};
-const handleBlur = () => {
-  popoverVisible.value = false;
-};
-const handleSelectChange = (value) => {
-  console.log("选中的选项:", value);
-};
-
-const handlePopoverClick = (value) => {
-  // 如果不想关闭 Popover，可以在这里处理额外的逻辑
-};
-
-//打开报工页面
-function openForWork() {
-  tableData.value = [{ projectId: null, duration: null }];
-  form.value.reportExperience = null;
-  title.value = "新增报工";
-  open.value = true;
-}
-
-function cancel() {
-  open.value = false;
-}
-
-//报工管理
-function reportingForWork() {
-  router.push({ path: "/project/report" });
-}
-
-const projectIdChange = (row, newValue) => {
-  const oldValue = row.projectId;
-
-  // 如果用户选择了新项目，且与之前的不同
-  if (oldValue !== newValue) {
-    // 更新已选的项目列表
-    row.projectId = newValue;
-  }
-};
-
-// 判断项目是否被禁用
-const isProjectDisabled = (projectId, currentRow) => {
-  // 判断当前项目是否已被选中，并且不是当前行
-  return tableData.value.some(
-    (row) => row.projectId === projectId && row !== currentRow
-  );
-};
-//-----------------------以上报工内容-------------------------
-
 // 消息通知数量
 const msgCount = ref(0);
 const messages = ref([]);
 const noticeList = ref([]);
-const sessionValue = ref(null);
 getMessageNum(); // 第一次主要获取消息
 
 const wsUri =
@@ -1003,7 +519,6 @@ function getMessageNum() {
 // tab-click 事件处理函数
 const handleClick = (tab) => {
   console.log("当前选中的 tab:", tab.props); // tab 是一个对象，包含当前被点击的 tab 的信息
-  const label = tab.props.label;
   activeMsg.value = tab.props.name;
 };
 
@@ -1011,22 +526,10 @@ function toggleSideBar() {
   appStore.toggleSideBar();
 }
 
-const activeOpen = ref(false);
-
-function handleAboutUs() {
-  activeOpen.value = true;
-}
-
-function openUpdateLog() {
-  window.open("https://gitee.com/qiantongtech/qKnow/releases", "_blank");
-}
 function handleCommand(command) {
   switch (command) {
     case "setLayout":
       setLayout();
-      break;
-    case "aboutUs":
-      handleAboutUs();
       break;
     case "logout":
       logout();
@@ -1061,16 +564,6 @@ const emits = defineEmits(["setLayout"]);
 
 function setLayout() {
   emits("setLayout");
-}
-
-function handleRefreshClick() {
-  const activeView = visitedViews.value.find(
-    (view) => view.path === route.path
-  );
-  proxy.$tab.refreshPage(activeView);
-  if (route.meta.link) {
-    useTagsViewStore().delIframeView(route);
-  }
 }
 
 function messageDetail() {
@@ -1150,22 +643,13 @@ function clearNotification() {
   }
 }
 
-.rwgl-item {
-  display: flex !important;
-  align-items: center;
-  img {
-    height: 18px;
-    display: block;
-  }
-}
-
 .navbar {
   height: 60px;
   overflow: hidden;
   position: relative;
   text-align: center;
   line-height: 60px;
-  background: url(@/assets/system/images/layout/navbar_bg.jpg) no-repeat center
+  background: url(@/assets/system/images/layout/navbar-background.jpg) no-repeat center
     center;
   background-size: 100% 100%;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
@@ -1197,10 +681,6 @@ function clearNotification() {
     }
   }
 
-  ::v-deep .size-icon--style {
-    line-height: 60px;
-  }
-
   .hamburger-container {
     line-height: 60px;
     height: 100%;
@@ -1226,11 +706,6 @@ function clearNotification() {
     &.has-navbar-logo {
       left: 200px;
     }
-  }
-
-  .errLog-container {
-    display: inline-block;
-    vertical-align: top;
   }
 
   .right-menu {
@@ -1326,13 +801,6 @@ function clearNotification() {
     }
   }
 
-  .item {
-    height: 60px;
-    line-height: 60px;
-    display: inline-block;
-    cursor: pointer;
-  }
-
   .badge :deep(.el-badge__content.is-fixed) {
     top: 20px;
     transform: translateY(-50%) translateX(64%);
@@ -1378,141 +846,4 @@ function clearNotification() {
   }
 }
 
-#custom-header {
-  background-color: rgb(248, 248, 248);
-}
-
-.el-dialog__header.show-close {
-  text-align: left !important;
-  padding: 9px 620px 9px 20px !important;
-  background: rgb(248, 248, 248) !important;
-}
-
-.el-dialog__body {
-  height: 500px;
-}
-
-/* 确保样式生效，增加选择器的优先级 */
-.rounded-button,
-.rounded-button .el-button {
-  border-radius: 2px !important;
-}
-
-.about-content-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  //padding: 27px 0;
-  //gap: 16px;
-
-  .logo {
-    height: 34px;
-    width: 146px;
-    margin-top: 27px;
-  }
-
-  .about-title {
-    margin-top: 20px;
-    font-size: 22px;
-    font-weight: 500;
-    color: #000000;
-
-    .version-badge {
-      background-color: #409eff;
-      color: white;
-      padding: 2px 8px;
-      border-radius: 4px;
-      margin-left: 6px;
-    }
-  }
-
-  .copyright {
-    color: #909399;
-    font-size: 16px;
-    margin-top: 27px;
-  }
-}
-
-.about-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 35px;
-  border-top: 1px solid var(--el-border-color-light); // 使用 Element Plus 主题变量
-
-  .status-text {
-    font-size: 18px;
-    color: #000000;
-  }
-  .update-link {
-    color: #126bed; // Element Plus 主色，也可以用 var(--el-color-primary)
-    text-decoration: underline;
-    cursor: pointer;
-    font-size: 18px;
-    transition: color 0.2s;
-
-    &:hover {
-      color: #66b1ff; // 鼠标悬停时颜色变亮
-    }
-
-    &:active {
-      color: #3a8ee6; // 点击时颜色更深一点
-    }
-  }
-  .head-btns {
-    img {
-      margin-right: 6px;
-    }
-    .currImg {
-      display: inline-block;
-    }
-
-    .act {
-      display: none;
-    }
-
-    .el-button {
-      height: 34px;
-      width: 114px;
-      border-radius: 4px !important;
-      font-size: 18px;
-
-      &:hover {
-        .act {
-          display: inline-block;
-        }
-
-        .currImg {
-          display: none;
-        }
-      }
-    }
-  }
-}
-.markdown-content {
-  padding: 0 15px 15px 15px;
-}
-</style>
-<style>
-.about-dialog:not(.is-fullscreen) {
-  margin: auto !important;
-  width: 600px;
-  height: 300px;
-  padding: 0;
-  .el-dialog__header {
-    height: 47px !important;
-    background: #f8f8f8 !important;
-    line-height: 47px;
-    padding-left: 27px;
-    color: #333333;
-  }
-  .el-dialog__footer {
-    padding-top: 0px;
-  }
-  .about-footer {
-    padding: 12px 32px;
-  }
-}
 </style>

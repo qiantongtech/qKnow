@@ -724,13 +724,13 @@
 import MarkdownIt from "markdown-it";
 import "highlight.js/styles/xcode.min.css";
 import hljs from "highlight.js";
-import "@/assets/app/style/dify_table_2.0.css";
+import "@/assets/app/style/dify-table-2.css";
 import useUserStore from "@/store/system/user.js";
-import word from "@/assets/app/office/WORD.png";
-import excel from "@/assets/app/office/ECEL.png";
-import pdf from "@/assets/app/office/PDF.png";
-import ppt from "@/assets/app/office/PPT.png";
-import tet from "@/assets/app/office/TET.png";
+import word from "@/assets/app/office/word-document.png";
+import excel from "@/assets/app/office/excel-document.png";
+import pdf from "@/assets/app/office/pdf-document.png";
+import ppt from "@/assets/app/office/powerpoint-document.png";
+import tet from "@/assets/app/office/text-document.png";
 import { WarningFilled, Operation } from "@element-plus/icons-vue"; // 新增导入WarningFilled
 
 import {

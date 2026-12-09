@@ -26,20 +26,20 @@
     <div class="wscn-http404-container">
         <div class="wscn-http404">
             <div class="pic-404">
-                <img class="pic-404__parent" src="@/assets/system/404_images/404.png" alt="404" />
+                <img class="pic-404__parent" src="@/assets/system/error404/not-found.png" alt="404" />
                 <img
                     class="pic-404__child left"
-                    src="@/assets/system/404_images/404_cloud.png"
+                    src="@/assets/system/error404/not-found-cloud.png"
                     alt="404"
                 />
                 <img
                     class="pic-404__child mid"
-                    src="@/assets/system/404_images/404_cloud.png"
+                    src="@/assets/system/error404/not-found-cloud.png"
                     alt="404"
                 />
                 <img
                     class="pic-404__child right"
-                    src="@/assets/system/404_images/404_cloud.png"
+                    src="@/assets/system/error404/not-found-cloud.png"
                     alt="404"
                 />
             </div>

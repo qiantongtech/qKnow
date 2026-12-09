@@ -391,11 +391,11 @@
 </template>
 
 <script setup name="Agent">
-import methodMultipleSelection from "@/views/kb/tool/selection/method-multiple-selection.vue";
+import methodMultipleSelection from "@/views/kb/tool/selection/methodMultipleSelection.vue";
 import knowledgeBaseMultiple from "@/views/kmc/knowledgeBase/selection/knowledgeBaseMultiple.vue";
-import skillsSelection from "@/views/kb/skills/selection/skills-selection.vue";
-import mcpMultipleSelection from "@/views/kb/mcp/selection/mcp-multiple-selection.vue";
-import CallableBotMultipleSelection from "./components/CallableBotMultipleSelection.vue";
+import skillsSelection from "@/views/kb/skills/selection/skillsSelection.vue";
+import mcpMultipleSelection from "@/views/kb/mcp/selection/mcpMultipleSelection.vue";
+import CallableBotMultipleSelection from "./components/callableBotSelect.vue";
 
 import { getChatModelDict } from "@/api/ai/myModel/myModel.js";
 import {
@@ -404,8 +404,8 @@ import {
   updateConfig,
 } from "@/api/kb/agent/config";
 import { debugAgent } from "@/api/kb/agent/debug";
-import AgentMessageList from "./components/MessageList.vue";
-import AgentChatInput from "./components/ChatInput.vue";
+import AgentMessageList from "./components/agentMessageList.vue";
+import AgentChatInput from "./components/agentChatInput.vue";
 import SvgIcon from "@/components/SvgIcon/index.vue";
 const { proxy } = getCurrentInstance();
 const { kg_bot_type } = proxy.useDict("kg_bot_type");

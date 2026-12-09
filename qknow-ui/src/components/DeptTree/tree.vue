@@ -45,7 +45,7 @@
                         <span class="custom-tree-node">
                             <img
                                 class="node-icon"
-                                src="@/assets/da/asset/icon (3).png"
+                                src="@/assets/da/asset/tree-branch-icon.png"
                                 alt=""
                                 v-if="node.childNodes.length"
                             />

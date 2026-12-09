@@ -134,7 +134,7 @@
 
         <template #empty>
             <div class="emptyBg">
-                <img src="@/assets/system/images/no_data/noData.png" alt="" />
+                <img src="@/assets/system/images/noData/noData.png" alt="" />
                 <p>暂无记录</p>
             </div>
         </template>

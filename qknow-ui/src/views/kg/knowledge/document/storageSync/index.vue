@@ -90,9 +90,9 @@
 <script setup name="KgKnowledgeDocumentStorageSync">
 import { nextTick, ref } from 'vue';
 import { ElMessage } from 'element-plus';
-import StorageConnectionStep from '@/components/ThirdStorage/StorageConnectionStep.vue';
-import StorageFileSelectStep from '@/components/ThirdStorage/StorageFileSelectStep.vue';
-import KgStorageDocumentStep from '@/components/ThirdStorage/KgStorageDocumentStep.vue';
+import StorageConnectionStep from '@/components/ThirdStorage/connectionStep.vue';
+import StorageFileSelectStep from '@/components/ThirdStorage/fileSelectStep.vue';
+import KgStorageDocumentStep from '@/components/ThirdStorage/knowledgeGraphStorageStep.vue';
 import {
   downloadStorageFile,
   getStorageDirectoryTree,

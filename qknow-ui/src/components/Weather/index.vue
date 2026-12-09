@@ -158,43 +158,43 @@
     });
 
     const iconNameMap = {
-        大暴雨: '特大暴雨',
-        小雨: '下雨',
-        中雨: '下雨',
-        大雨: '下雨',
-        阴: '多云',
-        小雪: '雪',
-        中雪: '雪',
-        大雪: '雪',
-        大风: '风',
-        飓风: '风',
-        热带风暴: '风',
-        龙卷风: '风'
+        大暴雨: 'torrential-rain',
+        小雨: 'rain',
+        中雨: 'rain',
+        大雨: 'rain',
+        阴: 'cloudy',
+        小雪: 'snow',
+        中雪: 'snow',
+        大雪: 'snow',
+        大风: 'wind',
+        飓风: 'wind',
+        热带风暴: 'wind',
+        龙卷风: 'wind'
     };
 
-    const knownIconNames = [
-        '晴',
-        '多云',
-        '多云转晴',
-        '暴雨',
-        '雷阵雨',
-        '雷阵雨伴有冰雹',
-        '特大暴雨',
-        '雪',
-        '阵雪',
-        '暴雪',
-        '雨夹雪',
-        '薄雾',
-        '雾',
-        '台风',
-        '下雨',
-        '大风',
-        '强阵雨',
-        '风'
-    ];
+    const knownIconNames = {
+        晴: 'sunny',
+        多云: 'cloudy',
+        多云转晴: 'partly-cloudy',
+        暴雨: 'rainstorm',
+        雷阵雨: 'thunderstorm',
+        雷阵雨伴有冰雹: 'thunderstorm-with-hail',
+        特大暴雨: 'torrential-rain',
+        雪: 'snow',
+        阵雪: 'snow-showers',
+        暴雪: 'blizzard',
+        雨夹雪: 'sleet',
+        薄雾: 'haze',
+        雾: 'fog',
+        台风: 'typhoon',
+        下雨: 'rain',
+        大风: 'wind',
+        强阵雨: 'heavy-showers',
+        风: 'wind'
+    };
 
     function getWeatherIcon(name) {
-        const iconName = iconNameMap[name] || (knownIconNames.includes(name) ? name : '晴');
+        const iconName = iconNameMap[name] || knownIconNames[name] || 'sunny';
         return new URL(`../../assets/system/images/index/weather/${iconName}.png`, import.meta.url)
             .href;
     }

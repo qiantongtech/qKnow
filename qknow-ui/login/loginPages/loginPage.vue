@@ -40,7 +40,7 @@
         </div>
         <div class="right-content">
             <div class="logo">
-                <img src="@/assets/system/images/sso_login/sso-logo.png" />
+                <img src="@/assets/system/images/ssoLogin/sso-logo.png" />
             </div>
             <div>
                 <div class="greeting">
@@ -132,7 +132,7 @@
                     </div>
                 </div>
                 <div class="chrome-wrap">
-                    <img src="@/assets/system/images/sso_login/chrome.png" style="height: 20px" />
+                    <img src="@/assets/system/images/ssoLogin/chrome.png" style="height: 20px" />
                     <span style="color: #999999; font-size: 12px; line-height: 0; margin-left: 10px"
                         >为保证最佳浏览效果，请使用</span
                     >
@@ -151,7 +151,7 @@
                         >
                             <img
                                 id="window_img"
-                                src="@/assets/system/images/sso_login/win.svg"
+                                src="@/assets/system/images/ssoLogin/win.svg"
                                 style="height: 25px"
                             />
                             <span
@@ -176,7 +176,7 @@
                         >
                             <img
                                 id="mac_img"
-                                src="@/assets/system/images/sso_login/ios.svg"
+                                src="@/assets/system/images/ssoLogin/ios.svg"
                                 style="height: 25px"
                             />
                             <span
@@ -194,7 +194,7 @@
                 <div class="bottom-info">
                     <div class="copy-right">Copyright© 2024 江苏千桐科技有限公司 版权所有</div>
                     <div class="record" @click="goKtPage()">
-                        <img src="@/assets/system/images/sso_login/an.png" alt="" />
+                        <img src="@/assets/system/images/ssoLogin/an.png" alt="" />
                         &nbsp;&nbsp; 苏ICP备2022008519号-1
                     </div>
                 </div>
@@ -246,7 +246,7 @@
 
 <script setup>
     import { ref } from 'vue';
-    import { getCodeImg, ssoLoginPage } from '@/api/system/sso-login-page.js';
+    import { getCodeImg, ssoLoginPage } from '@/api/system/ssoLoginPage.js';
     import Cookies from 'js-cookie';
     import { encrypt, decrypt } from '@/utils/jsencrypt';
     import Swiper from 'swiper';
@@ -432,7 +432,7 @@
         overflow: auto;
         display: flex;
         .swiper-slide-1 {
-            background-image: url(@/assets/system/images/sso_login/banner1.png);
+            background-image: url(@/assets/system/images/ssoLogin/banner-1.png);
             background-repeat: no-repeat;
             background-position: center center;
             background-size: cover;

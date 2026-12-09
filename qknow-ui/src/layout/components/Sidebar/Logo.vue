@@ -60,8 +60,8 @@
 <script setup>
     import variables from '@/assets/system/styles/variables.module.scss';
     import logo from '@/assets/system/logo/logo.png';
-    import logo2 from '@/assets/system/logo/logo2.png';
-    import simpLogo from '@/assets/system/logo/simpLogo.png';
+    import logo2 from '@/assets/system/logo/logo-2.png';
+    import simpLogo from '@/assets/system/logo/simp-logo.png';
     import logoK from '@/assets/system/logo/logo-k.png';
     import logoQknow from '@/assets/system/logo/logo-qknow.png';
 

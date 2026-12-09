@@ -44,7 +44,7 @@
 </template>
 
 <script setup>
-    import errImage from '@/assets/system/401_images/401.gif';
+    import errImage from '@/assets/system/error401/access-denied.gif';
 
     let { proxy } = getCurrentInstance();
 

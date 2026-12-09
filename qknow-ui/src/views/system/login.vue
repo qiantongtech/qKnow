@@ -404,7 +404,7 @@
     import defaultLogo from '@/assets/system/images/login/logo.png';
     // 使用 import 直接引入图片路径
     import banner1 from '@/assets/system/images/login/banner.png';
-    import banner2 from '@/assets/system/images/login/banner2.png';
+    import banner2 from '@/assets/system/images/login/banner-2.png';
     import banner3 from '@/assets/system/images/login/banner-gy.jpg';
     import banner4 from '@/assets/system/images/login/banner-sl.png';
     import benefitEfficiencyIcon from '@/assets/system/images/login/hj.gif';
@@ -442,7 +442,7 @@
     //   },
     //   // {
     //   //   id:2,
-    //   //   imgurl:'banner2.png',
+    //   //   imgurl:'banner-2.png',
     //   // },
     //   // {
     //   //   id:3,
@@ -715,7 +715,7 @@
       background: url(@/assets/system/images/login/banner.png) center center / cover no-repeat;
     }
     .swiper-slide-2{
-      background: url(@/assets/system/images/login/banner2.png) center center / cover no-repeat;
+      background: url(@/assets/system/images/login/banner-2.png) center center / cover no-repeat;
     }
     .swiper-slide-3{
       background: url(@/assets/system/images/login/banner-gy.jpg) center center / cover no-repeat;

@@ -27,7 +27,7 @@
 </template>
 
 <script setup>
-    import iFrame from '@/components/iFrame/index.vue';
+    import iFrame from '@/components/IFrameView/index.vue';
     const { proxy } = getCurrentInstance();
 
     const url = ref(import.meta.env.VITE_APP_BASE_API + '/doc.html');
