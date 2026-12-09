@@ -38,14 +38,28 @@
             <!-- 右侧部分 -->
             <el-main>
                 <!--用户数据-->
-                <div v-show="showSearch" class="pagecont-top">
-                    <el-form
-                      :model="queryParams"
-                      ref="queryRef"
-                      :inline="true"
-                      label-width="68px"
-                      class="btn-style"
-                    >
+                <qt-wrap
+                  v-model:show-search="showSearch"
+                  :columns="tableStore.columns"
+                  :table-ref="tableRef"
+                  :config="{
+                    layout: 'qknow',
+                    fullContent: false,
+                    searchClass: 'pagecont-top',
+                    contentClass: 'pagecont-bottom',
+                    actionsClass: 'justify-between mb15',
+                    actions: { table: { search: false, refresh: false, columns: false } }
+                  }"
+                >
+                    <template #search>
+                        <qt-search-bar
+                          ref="searchRef"
+                          :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                          :params="queryParams"
+                          @query="handleQuery"
+                          @reset="resetQuery"
+                        >
+                            <template #fields>
                         <el-form-item label="用户名称" prop="userName">
                             <el-input
                               v-model="queryParams.userName"
@@ -91,22 +105,10 @@
                             >
                             </el-date-picker>
                         </el-form-item>
-                        <el-form-item>
-                            <el-button
-                              type="primary"
-                              @click="handleQuery"
-                              @mousedown="(e) => e.preventDefault()"
-                            >
-                                <i class="iconfont-mini icon-a-chaxunxianxing mr5"></i>查询
-                            </el-button>
-                            <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-                                <i class="iconfont-mini icon-a-shuaxinxianxing mr5"></i>重置
-                            </el-button>
-                        </el-form-item>
-                    </el-form>
-                </div>
-                <div class="pagecont-bottom">
-                    <div class="justify-between mb15">
+                            </template>
+                        </qt-search-bar>
+                    </template>
+                    <template #actions-data>
                         <el-row :gutter="10" class="btn-style">
                             <el-col :span="1.5">
                                 <el-button
@@ -166,19 +168,16 @@
                                 </el-button>
                             </el-col>
                         </el-row>
+                    </template>
+                    <template #actions-table>
                         <qt-right-toolbar
                           v-model:showSearch="showSearch"
                           :columns="columns"
                           @queryTable="getList"
                         ></qt-right-toolbar>
-                    </div>
-
-                    <el-table
-                      stripe
-                      v-loading="loading"
-                      :data="userList"
-                      @selection-change="handleSelectionChange"
-                    >
+                    </template>
+                    <qt-table v-bind="tableStore" ref="tableRef">
+                        <template #columns>
                         <el-table-column type="selection" width="50" align="center" />
                         <el-table-column
                           key="userId"
@@ -318,15 +317,9 @@
                                 </el-popover>
                             </template>
                         </el-table-column>
-                    </el-table>
-                    <qt-pagination
-                      v-show="total > 0"
-                      :total="total"
-                      v-model:page="queryParams.pageNum"
-                      v-model:limit="queryParams.pageSize"
-                      @pagination="getList"
-                    />
-                </div>
+                        </template>
+                    </qt-table>
+                </qt-wrap>
             </el-main>
         </el-container>
 
@@ -580,16 +573,15 @@
     );
 
     const deptTreeRef = ref(null);
-    const userList = ref([]);
     const open = ref(false);
-    const loading = ref(true);
     const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
     const title = ref('');
     const dateRange = ref([]);
+    const tableRef = ref(null);
+    const searchRef = ref(null);
     const deptOptions = ref(undefined); // 用于表单的 el-tree-select
     const treeDeptOptions = ref(undefined); // 用于 QtTree 组件
     const initPassword = ref(undefined);
@@ -696,6 +688,24 @@
 
     const { queryParams, form, rules } = toRefs(data);
 
+    const tableStore = reactive({
+        config: {
+            sort: false,
+            pagination: { showWhenEmpty: false },
+            table: {
+                stripe: true,
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns: [],
+        func: requestUserList,
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncPaginationParams,
+            onPageSizeChange: syncPaginationParams
+        }
+    });
+
     /** 查询部门下拉树结构 */
     function getDeptTree() {
         deptTreeSelect().then((response) => {
@@ -714,14 +724,19 @@
         });
     }
 
-    /** 查询用户列表 */
+    function requestUserList(params) {
+        return listUser(proxy.addDateRange(params, dateRange.value)).then((response) => ({
+            data: { rows: response.rows, total: response.total }
+        }));
+    }
+
     function getList() {
-        loading.value = true;
-        listUser(proxy.addDateRange(queryParams.value, dateRange.value)).then((res) => {
-            loading.value = false;
-            userList.value = res.rows;
-            total.value = res.total;
-        });
+        tableRef.value?.getList();
+    }
+
+    function syncPaginationParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
     }
 
     /** 节点单击事件 */
@@ -732,19 +747,18 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
         dateRange.value = [];
-        proxy.resetForm('queryRef');
+        searchRef.value?.resetFields();
         queryParams.value.deptId = undefined;
         if (deptTreeRef.value) {
             deptTreeRef.value?.resetTree();
         }
-        handleQuery();
+        tableRef.value?.resetQuery();
     }
 
     /** 删除按钮操作 */
@@ -977,11 +991,10 @@
     }
 
     getDeptTree();
-    getList();
 </script>
 
 <style scoped lang="scss">
-    .pagecont-bottom {
+    :deep(.qt-wrap--content.pagecont-bottom) {
         flex: 1;
         min-height: calc(100vh - 250px);
         padding: 13px 15px;

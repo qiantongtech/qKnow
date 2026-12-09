@@ -7,44 +7,39 @@
     destroy-on-close
     @close="cancel"
   >
-    <el-form
-      ref="queryRef"
-      :model="queryParams"
-      :inline="true"
-      @submit.prevent
-      class="btn-style"
+    <qt-wrap
+      :config="{ layout: 'qknow', fullContent: false, search: true, actions: { show: false } }"
     >
-      <el-form-item label="名称" prop="name">
+    <template #search>
+      <div class="pagecont-top">
+      <qt-search-bar
+        :items="searchItems"
+        :params="queryParams"
+        :config="{ layout: 'qknow', form: { class: 'btn-style' } }"
+        @query="handleQuery"
+        @reset="resetQuery"
+      >
+        <template #name="{ params }">
         <el-input
-          v-model="queryParams.name"
+          v-model="params.name"
           clearable
           placeholder="请输入名称"
           @keyup.enter="handleQuery"
           style="width: 240px"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button
-          plain
-          type="primary"
-          @click="handleQuery"
-          @mousedown="(event) => event.preventDefault()"
-        >
-          <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-        </el-button>
-        <el-button
-          @click="resetQuery"
-          @mousedown="(event) => event.preventDefault()"
-        >
-          <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
-        </el-button>
-      </el-form-item>
-    </el-form>
-
-    <el-table
-      ref="multipleTableRef"
-      v-loading="loading"
+        </template>
+      </qt-search-bar>
+      </div>
+    </template>
+    <template #default>
+    <qt-table
+      ref="tableRef"
       :data="callableBotList"
+      :loading="loading"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      :refresh="loadCallableBots"
       :default-sort="defaultSort"
       reserve-selection
       row-key="id"
@@ -52,7 +47,9 @@
       @selection-change="handleSelectionChange"
       @row-click="handleRowClick"
       @sort-change="handleSortChange"
+      @pagination="loadCallableBots"
     >
+      <template #columns>
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column
         label="编码"
@@ -111,15 +108,10 @@
           <span>{{ parseTime(row.createTime, "{y}-{m}-{d} {h}:{i}") }}</span>
         </template>
       </el-table-column>
-    </el-table>
-
-    <qt-pagination
-      v-show="total > 0"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      :total="total"
-      @pagination="loadCallableBots"
-    />
+      </template>
+    </qt-table>
+    </template>
+    </qt-wrap>
 
     <template #footer>
       <div class="dialog-footer">
@@ -151,7 +143,8 @@ const loading = ref(false);
 const callableBotList = ref([]);
 const selectedCallableBots = ref([]);
 const total = ref(0);
-const multipleTableRef = ref(null);
+const tableRef = ref(null);
+const searchItems = [{ label: '名称', prop: 'name', component: { is: 'input' } }];
 const syncingSelection = ref(false);
 const ownerBotId = ref(null);
 const defaultSort = ref({ prop: "createTime", order: "descending" });
@@ -192,14 +185,14 @@ async function loadCallableBots() {
 
 async function syncTableSelection() {
   await nextTick();
-  multipleTableRef.value?.clearSelection();
+  tableRef.value?.elTableRef?.clearSelection();
   callableBotList.value.forEach((callableBot) => {
     if (
       selectedCallableBots.value.some(
         (selected) => selected.id === callableBot.id
       )
     ) {
-      multipleTableRef.value?.toggleRowSelection(callableBot, true);
+      tableRef.value?.elTableRef?.toggleRowSelection(callableBot, true);
     }
   });
 }
@@ -217,9 +210,9 @@ function handleSelectionChange(selection) {
     if (selection.length > 1) {
       syncingSelection.value = true;
       nextTick(() => {
-        multipleTableRef.value?.clearSelection();
+        tableRef.value?.elTableRef?.clearSelection();
         if (selected) {
-          multipleTableRef.value?.toggleRowSelection(selected, true);
+          tableRef.value?.elTableRef?.toggleRowSelection(selected, true);
         }
         syncingSelection.value = false;
       });
@@ -241,26 +234,27 @@ function handleRowClick(row, column) {
   const selected = selectedCallableBots.value.some(
     (item) => item.id === row.id
   );
-  multipleTableRef.value?.toggleRowSelection(row, !selected);
+  tableRef.value?.elTableRef?.toggleRowSelection(row, !selected);
 }
 
 function handleQuery() {
   queryParams.pageNum = 1;
-  loadCallableBots();
+  tableRef.value?.resetQuery();
 }
 
 function resetQuery() {
-  proxy.resetForm("queryRef");
+  queryParams.name = null;
   queryParams.pageNum = 1;
   queryParams.types = [0, 2];
   queryParams.validFlag = true;
   queryParams.excludeId = ownerBotId.value;
-  loadCallableBots();
+  tableRef.value?.resetQuery();
 }
 
-function handleSortChange(column) {
-  queryParams.orderByColumn = column.prop;
-  queryParams.isAsc = column.order === "ascending" ? "asc" : "desc";
+function handleSortChange({ prop, order }) {
+  queryParams.orderByColumn = prop;
+  queryParams.isAsc = order === "ascending" ? "asc" : "desc";
+  queryParams.pageNum = 1;
   loadCallableBots();
 }
 

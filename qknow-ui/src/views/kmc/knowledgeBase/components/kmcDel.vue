@@ -34,7 +34,7 @@
             <div class="warn-container">
                 <div class="warn-content">
                     <div class="warn-icon">
-                        <img src="@/assets/kg/danger.svg" alt="" class="circle-img" />
+                        <img src="@/assets/modules/kmc/icons/knowledge-base/danger.svg" alt="" class="circle-img" />
                     </div>
                     <div class="warn-text">此操作无法恢复！</div>
                 </div>
@@ -58,7 +58,7 @@
                         <div class="stat-card-h" style="animation-delay: 0s">
                             <div class="stat-icon-h doc-icon">
                                 <img
-                                  src="@/assets/system/images/index/knowledge-document-count.png"
+                                  src="@/assets/modules/sys/images/index/knowledge-document-count.png"
                                   class="module-item-t-r"
                                 />
                             </div>
@@ -74,7 +74,7 @@
                         <div class="stat-card-h" style="animation-delay: 0.1s">
                             <div class="stat-icon-h category-icon">
                                 <img
-                                  src="@/assets/system/images/index/knowledge-category-count.png"
+                                  src="@/assets/modules/sys/images/index/knowledge-category-count.png"
                                   class="module-item-t-r"
                                 />
                             </div>
@@ -90,7 +90,7 @@
                         <div class="stat-card-h" style="animation-delay: 0.2s">
                             <div class="stat-icon-h test-icon">
                                 <img
-                                  src="@/assets/system/images/index/recall-test-record.png"
+                                  src="@/assets/modules/sys/images/index/recall-test-record.png"
                                   class="module-item-t-r"
                                 />
                             </div>
@@ -104,7 +104,7 @@
                         <div class="stat-card-h" style="animation-delay: 0.3s">
                             <div class="stat-icon-h index-icon">
                                 <img
-                                  src="@/assets/system/images/index/knowledge-segment-count.png"
+                                  src="@/assets/modules/sys/images/index/knowledge-segment-count.png"
                                   class="module-item-t-r"
                                 />
                             </div>

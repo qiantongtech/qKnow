@@ -22,13 +22,19 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 <template>
-    <el-table
+    <qt-table
       stripe
-      v-loading="loading"
       :data="modelList"
+      :loading="loading"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      :refresh="showModelList"
       :default-sort="defaultSort"
       @sort-change="handleSortChange"
+      @pagination="showModelList"
     >
+        <template #columns>
         <el-table-column
           label="编号"
           align="center"
@@ -74,7 +80,7 @@
           fixed="right"
           width="240"
         >
-            <template #default="scope">
+            <template #default>
                 <el-button
                   link
                   type="primary"
@@ -90,21 +96,14 @@
                 >删除 </el-button>
             </template>
         </el-table-column>
+        </template>
         <template #empty>
             <div class="empty-bg">
-                <img src="@/assets/system/images/noData/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                 <p>暂无记录</p>
             </div>
         </template>
-    </el-table>
-
-    <qt-pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="showModelList"
-    />
+    </qt-table>
 </template>
 
 <script setup>
@@ -188,9 +187,10 @@
     }
 
     /** 排序触发事件 */
-    function handleSortChange(column, prop, order) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
+    function handleSortChange({ prop, order }) {
+        queryParams.value.orderByColumn = prop;
+        queryParams.value.isAsc = order;
+        queryParams.value.pageNum = 1;
         showModelList();
     }
 

@@ -101,9 +101,9 @@
 
 <script setup name="QtStorageConnectionStep">
 import { computed, reactive, ref, watch } from "vue";
-import hdfsIcon from "@/assets/kmc/storage/hdfs.svg";
-import ossIcon from "@/assets/kmc/storage/oss.svg";
-import ftpIcon from "@/assets/kmc/storage/ftp.svg";
+import hdfsIcon from "@/assets/modules/kmc/icons/storage/hdfs.svg";
+import ossIcon from "@/assets/modules/kmc/icons/storage/oss.svg";
+import ftpIcon from "@/assets/modules/kmc/icons/storage/ftp.svg";
 
 const storageTypes = [
   {

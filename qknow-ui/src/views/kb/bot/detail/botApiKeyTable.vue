@@ -42,13 +42,19 @@
             <qt-right-toolbar :search="false" :columns="columns" @queryTable="getList"></qt-right-toolbar>
         </div>
     </div>
-    <el-table
+    <qt-table
       stripe
       height="58vh"
-      v-loading="loading"
       :data="botApiKeyList"
+      :loading="loading"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      :refresh="queryApiKeyPage"
       @sort-change="handleSortChange"
+      @pagination="queryApiKeyPage"
     >
+        <template #columns>
         <el-table-column
           label="编号"
           prop="id"
@@ -123,21 +129,14 @@
             </template>
         </el-table-column>
 
+        </template>
         <template #empty>
             <div class="empty-bg">
-                <img src="@/assets/system/images/noData/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                 <p>暂无记录</p>
             </div>
         </template>
-    </el-table>
-
-    <qt-pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="queryApiKeyPage"
-    />
+    </qt-table>
 </template>
 
 <script setup name="botLogTable">
@@ -196,6 +195,7 @@
     function handleSortChange(column) {
         queryParams.value.orderByColumn = column.prop;
         queryParams.value.isAsc = column.order;
+        queryParams.value.pageNum = 1;
         queryApiKeyPage();
     }
 

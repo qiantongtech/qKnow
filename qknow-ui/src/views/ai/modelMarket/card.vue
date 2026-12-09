@@ -96,7 +96,7 @@
                       class="card-bottom-operation"
                     >
                         <div class="card-bottom-icon">
-                            <img src="@/assets/ai/set.svg" alt="图标" />
+                            <img src="@/assets/modules/ai/icons/set.svg" alt="图标" />
                         </div>
                         <div class="card-bottom-name">密钥设置</div>
                     </el-button>
@@ -109,7 +109,7 @@
                       class="card-bottom-operation"
                     >
                         <div class="card-bottom-icon">
-                            <img src="@/assets/ai/info.svg" alt="图标" />
+                            <img src="@/assets/modules/ai/icons/info.svg" alt="图标" />
                         </div>
                         <div class="card-bottom-name">模型详情</div>
                     </el-button>
@@ -120,10 +120,10 @@
 </template>
 
 <script setup>
-    import ollama from '@/assets/ai/ollama.svg';
-    import tongyi from '@/assets/ai/tongyi.svg';
-    import deepseek from '@/assets/ai/deepseek.svg';
-    import openai from '@/assets/ai/chatgpt.svg';
+    import ollama from '@/assets/modules/ai/icons/ollama.svg';
+    import tongyi from '@/assets/modules/ai/icons/tongyi.svg';
+    import deepseek from '@/assets/modules/ai/icons/deepseek.svg';
+    import openai from '@/assets/modules/ai/icons/chatgpt.svg';
 
     const { proxy } = getCurrentInstance();
 

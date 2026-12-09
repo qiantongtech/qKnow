@@ -42,7 +42,7 @@
                     <video-play class="ds" />调试
                 </el-button>
                 <el-button type="primary" @click="saveCodeNative">
-                    <img src="@/assets/icons/svg/bc.svg" alt="" class="bcimg" />保存
+                    <img src="@/assets/common/icons/svg/bc.svg" alt="" class="bcimg" />保存
                 </el-button>
             </div>
         </div>

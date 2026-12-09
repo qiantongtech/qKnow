@@ -32,77 +32,24 @@
       destroy-on-close
       @close="cancel"
     >
-        <el-form
-          v-show="showSearch"
-          :model="queryParams"
-          ref="queryRef"
-          :inline="true"
-          label-width="68px"
-          class="btn-style"
+        <qt-wrap
+          :columns="tableStore.columns"
+          :table-ref="tableRef"
+          :config="{ layout: 'qknow', fullContent: false, search: true, searchShadow: false, actions: { show: false } }"
         >
-            <el-form-item label="实体名称" prop="name">
-                <el-input
-                  v-model="queryParams.name"
-                  placeholder="请输入参数名称"
-                  clearable
-                  @keyup.enter="handleQuery"
-                  style="width: 240px"
+            <template #search>
+                <div v-show="showSearch" class="pagecont-top">
+                <qt-search-bar
+                  v-bind="searchStore"
+                  :params="queryParams"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  @query="handleQuery"
+                  @reset="resetQuery"
                 />
-            </el-form-item>
-            <el-form-item>
-                <el-button
-                  plain
-                  type="primary"
-                  @click="handleQuery"
-                  @mousedown="(e) => e.preventDefault()"
-                >
-                    <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-                </el-button>
-                <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-                    <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
-                </el-button>
-            </el-form-item>
-        </el-form>
-
-        <el-table
-          ref="tableRef"
-          stripe
-          height="400px"
-          v-loading="loading"
-          :data="dataList"
-          highlight-current-row
-          row-key="id"
-          @current-change="handleCurrentChange"
-        >
-            <el-table-column label="名称" align="center" prop="name">
-                <template #default="scope">
-                    {{ scope.row.name || '-' }}
-                </template>
-            </el-table-column>
-            <el-table-column label="描述" align="center" prop="description">
-                <template #default="scope">
-                    {{ scope.row.description || '-' }}
-                </template>
-            </el-table-column>
-            <el-table-column
-              label="创建时间"
-              align="center"
-              prop="createTime"
-              width="180"
-            >
-                <template #default="scope">
-                    <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
-                </template>
-            </el-table-column>
-        </el-table>
-
-        <qt-pagination
-          v-show="total > 0"
-          :total="total"
-          v-model:page="queryParams.pageNum"
-          v-model:limit="queryParams.pageSize"
-          @pagination="getList"
-        />
+                </div>
+            </template>
+            <qt-table v-bind="tableStore" ref="tableRef" />
+        </qt-wrap>
 
         <template #footer>
             <div class="dialog-footer">
@@ -114,14 +61,9 @@
 </template>
 
 <script setup name="ParameterSingle">
-    import { ref } from 'vue';
     import { getGraphPage } from '@/api/app/graph';
     const { proxy } = getCurrentInstance();
 
-    const dataList = ref([]);
-    const loading = ref(true);
-    const showSearch = ref(true);
-    const total = ref(0);
     const props = defineProps({
         graphId: {
             default: {}
@@ -133,7 +75,6 @@
     const id = computed(() => props.graphId.id);
     const entityType = computed(() => props.graphId.pageType);
     const data = reactive({
-        form: {},
         queryParams: {
             graphId: id.value,
             entityType: entityType.value,
@@ -143,15 +84,58 @@
         }
     });
     const { queryParams } = toRefs(data);
+    const tableRef = ref(null);
+    const searchStore = reactive({
+        items: [
+            {
+                label: '实体名称',
+                prop: 'name',
+                component: { is: 'input', placeholder: '请输入参数名称', style: { width: '240px' } }
+            }
+        ]
+    });
 
     // -------------------------------------------
     const visible = ref(false);
+    const showSearch = ref(true);
     // 定义单选数据
     const single = ref();
     // 当前界面table
-    const tableRef = ref();
-
     const emit = defineEmits(['open', 'confirm', 'cancel']);
+    const tableStore = reactive({
+        config: {
+            initResquest: false,
+            sort: false,
+            table: {
+                stripe: true,
+                height: '400px',
+                highlightCurrentRow: true,
+                rowKey: 'id',
+                onCurrentChange: handleCurrentChange
+            }
+        },
+        columns: [
+            { label: '名称', prop: 'name' },
+            { label: '描述', prop: 'description' },
+            { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180, date: '{y}-{m}-{d}' }
+        ],
+        func: requestGraphPage,
+        params: queryParams.value,
+        events: {
+            onDataLoaded: restoreCurrentRow,
+            onPageCurrentChange: syncPaginationParams,
+            onPageSizeChange: syncPaginationParams
+        }
+    });
+
+    function requestGraphPage(params) {
+        return getGraphPage(params);
+    }
+
+    function syncPaginationParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
+    }
 
     /** 单选选中事件 */
     function handleCurrentChange(selection) {
@@ -165,11 +149,16 @@
      * @param {Object} row 行对象
      * @returns 更改选中对象
      */
-    function setCurrentRow(row) {
+    function setCurrentRow(row, rows = []) {
         if (row) {
-            let data = dataList.value.filter((item) => item.id == row.id);
-            tableRef.value?.setCurrentRow(data[0]);
+            const currentRow = rows.find((item) => item.id == row.id);
+            if (currentRow) tableRef.value?.elTableRef?.setCurrentRow(currentRow);
         }
+    }
+
+    async function restoreCurrentRow(rows) {
+        await nextTick();
+        setCurrentRow(single.value, rows);
     }
 
     /**
@@ -177,10 +166,14 @@
      * @param {Array} val 选中的对象数组
      */
     function open(val) {
+        queryParams.value.graphId = id.value;
+        queryParams.value.entityType = entityType.value;
+        queryParams.value.name = null;
+        queryParams.value.pageNum = 1;
         visible.value = true;
+        showSearch.value = true;
         single.value = val;
-        resetQuery();
-        getList();
+        nextTick(() => tableRef.value?.resetQuery());
     }
 
     /**
@@ -189,7 +182,7 @@
      */
     function cancel() {
         queryParams.value.pageNum = 1;
-        proxy.resetForm('queryRef');
+        queryParams.value.name = null;
         visible.value = false;
     }
 
@@ -207,28 +200,16 @@
     }
 
     /** 查询字典类型列表 */
-    function getList() {
-        loading.value = true;
-        getGraphPage(queryParams.value).then(async (response) => {
-            dataList.value = response.data.rows;
-            total.value = response.data.total;
-            loading.value = false;
-            // 初始化及分页切换选中逻辑
-            await nextTick();
-            setCurrentRow(single.value);
-        });
-    }
-
     /** 搜索按钮操作 */
     function handleQuery() {
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
-        proxy.resetForm('queryRef');
+        queryParams.value.name = null;
         queryParams.value.pageNum = 1;
-        handleQuery();
+        tableRef.value?.resetQuery();
     }
 
     defineExpose({ open });

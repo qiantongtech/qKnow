@@ -34,8 +34,8 @@
                     </div>
                 </div>
                 <!--        <el-button type="primary" size="small" plain @click="back">-->
-                <!--          <img class="current-image" src="@/assets/kg/back.svg" alt="">-->
-                <!--          <img class="act" src="@/assets/kg/back-act.svg" alt="">返回-->
+                <!--          <img class="current-image" src="@/assets/modules/kg/icons/back.svg" alt="">-->
+                <!--          <img class="act" src="@/assets/modules/kg/icons/back-act.svg" alt="">返回-->
                 <!--        </el-button>-->
             </div>
 
@@ -194,12 +194,12 @@
                                                 <el-icon class="icon">
                                                     <img
                                                       v-if="form.indexingTechnique !== 'economy'"
-                                                      src="@/assets/kmc/money-icon.png"
+                                                      src="@/assets/modules/kmc/images/money-icon.png"
                                                       alt=""
                                                     />
                                                     <img
                                                       v-if="form.indexingTechnique == 'economy'"
-                                                      src="@/assets/kmc/money-2-icon.png"
+                                                      src="@/assets/modules/kmc/images/money-2-icon.png"
                                                       alt=""
                                                     />
                                                 </el-icon>

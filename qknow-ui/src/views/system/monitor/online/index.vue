@@ -24,14 +24,24 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <div class="pagecont-top">
-            <el-form
-              :model="queryParams"
-              ref="queryRef"
-              :inline="true"
-              label-width="68px"
-              class="btn-style"
-            >
+        <qt-wrap
+          :config="{
+            layout: 'qknow',
+            fullContent: false,
+            searchClass: 'pagecont-top',
+            contentClass: 'pagecont-bottom',
+            actions: { show: false }
+          }"
+        >
+            <template #search>
+                <qt-search-bar
+                  ref="searchRef"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :params="queryParams"
+                  @query="handleQuery"
+                  @reset="resetQuery"
+                >
+                    <template #fields>
                 <el-form-item label="登录地址" prop="ipaddr">
                     <el-input
                       v-model="queryParams.ipaddr"
@@ -50,27 +60,21 @@
                       class="el-form-input-width"
                     />
                 </el-form-item>
-                <el-form-item>
-                    <el-button
-                      type="primary"
-                      @click="handleQuery"
-                      @mousedown="(e) => e.preventDefault()"
-                    >
-                        <i class="iconfont-mini icon-a-chaxunxianxing mr5"></i>查询
-                    </el-button>
-                    <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-                        <i class="iconfont-mini icon-a-shuaxinxianxing mr5"></i>重置
-                    </el-button>
-                </el-form-item>
-            </el-form>
-        </div>
-        <div class="pagecont-bottom">
-            <el-table
-              stripe
-              v-loading="loading"
-              :data="onlineList.slice((pageNum - 1) * pageSize, pageNum * pageSize)"
-              style="width: 100%"
+                    </template>
+                </qt-search-bar>
+            </template>
+            <qt-table
+              ref="tableRef"
+              :data="visibleOnlineList"
+              :loading="loading"
+              :total="total"
+              :refresh="getList"
+              v-model:page="pageNum"
+              v-model:limit="pageSize"
+              :config="{ pagination: { showWhenEmpty: false }, table: { stripe: true } }"
+              @pagination="getList"
             >
+                <template #columns>
                 <el-table-column
                   label="序号"
                   width="80"
@@ -151,15 +155,9 @@
                             强退</el-button>
                     </template>
                 </el-table-column>
-            </el-table>
-
-            <qt-pagination
-              v-show="total > 0"
-              :total="total"
-              v-model:page="pageNum"
-              v-model:limit="pageSize"
-            />
-        </div>
+                </template>
+            </qt-table>
+        </qt-wrap>
     </div>
 </template>
 
@@ -169,10 +167,15 @@
     const { proxy } = getCurrentInstance();
 
     const onlineList = ref([]);
+    const visibleOnlineList = computed(() =>
+        onlineList.value.slice((pageNum.value - 1) * pageSize.value, pageNum.value * pageSize.value)
+    );
     const loading = ref(true);
     const total = ref(0);
     const pageNum = ref(1);
     const pageSize = ref(10);
+    const tableRef = ref(null);
+    const searchRef = ref(null);
 
     const queryParams = ref({
         ipaddr: undefined,
@@ -197,7 +200,7 @@
 
     /** 重置按钮操作 */
     function resetQuery() {
-        proxy.resetForm('queryRef');
+        searchRef.value?.resetFields();
         handleQuery();
     }
 

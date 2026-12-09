@@ -236,11 +236,11 @@
         Timer,
         Warning
     } from '@element-plus/icons-vue';
-    import articleFillIcon from '@/assets/icons/svg/article-fill.svg';
-    import alertTriangleFillIcon from '@/assets/icons/svg/alert-triangle-fill.svg';
-    import archiveStackFillIcon from '@/assets/icons/svg/archive-stack-fill.svg';
-    import chartIcon from '@/assets/icons/svg/chart.svg';
-    import progressFillIcon from '@/assets/icons/svg/progress-6-fill.svg';
+    import articleFillIcon from '@/assets/common/icons/svg/article-fill.svg';
+    import alertTriangleFillIcon from '@/assets/common/icons/svg/alert-triangle-fill.svg';
+    import archiveStackFillIcon from '@/assets/common/icons/svg/archive-stack-fill.svg';
+    import chartIcon from '@/assets/common/icons/svg/chart.svg';
+    import progressFillIcon from '@/assets/common/icons/svg/progress-6-fill.svg';
 
     const isDemo = import.meta.env.VITE_APP_MODE === 'demo';
 

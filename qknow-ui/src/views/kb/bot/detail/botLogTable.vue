@@ -23,13 +23,19 @@
 -->
 
 <template>
-    <el-table
+    <qt-table
       stripe
       height="58vh"
-      v-loading="loading"
       :data="botLogList"
+      :loading="loading"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      :refresh="queryBotLogPage"
       @sort-change="handleSortChange"
+      @pagination="queryBotLogPage"
     >
+        <template #columns>
         <el-table-column label="编号" align="center" width="55">
             <template #default="scope">
                 <span>{{ scope.row.id }}</span>
@@ -100,21 +106,14 @@
             </template>
         </el-table-column>
 
+        </template>
         <template #empty>
             <div class="empty-bg">
-                <img src="@/assets/system/images/noData/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                 <p>暂无记录</p>
             </div>
         </template>
-    </el-table>
-
-    <qt-pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="queryBotLogPage"
-    />
+    </qt-table>
 
     <el-dialog
       :title="botLogDialogTitle"
@@ -267,6 +266,7 @@
     function handleSortChange(column) {
         queryParams.value.orderByColumn = column.prop;
         queryParams.value.isAsc = column.order;
+        queryParams.value.pageNum = 1;
         queryBotLogPage();
     }
 

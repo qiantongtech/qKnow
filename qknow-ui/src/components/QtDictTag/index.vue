@@ -28,6 +28,7 @@
             <template v-if="values.includes(item.value)">
                 <span
                   v-if="
+                        !type &&
                         (item.elTagType == 'default' || item.elTagType == '') &&
                         (item.elTagClass == '' || item.elTagClass == null)
                     "
@@ -38,7 +39,8 @@
                   v-else
                   :disable-transitions="true"
                   :index="index"
-                  :type="item.elTagType"
+                  :type="type || item.elTagType"
+                  :size="size || undefined"
                   :class="item.elTagClass"
                 >{{ item.label + ' ' }}</el-tag>
                 <!-- item.elTagType === 'primary' ? '' : item.elTagType 不知道为什么改？ -->
@@ -60,7 +62,10 @@
             default: null
         },
         // 当前的值
-        value: [Number, String, Array],
+        value: {
+            type: [Number, String, Array],
+            default: null
+        },
         // 当未找到匹配的数据时，显示value
         showValue: {
             type: Boolean,
@@ -69,6 +74,14 @@
         separator: {
             type: String,
             default: ','
+        },
+        size: {
+            type: String,
+            default: ''
+        },
+        type: {
+            type: String,
+            default: ''
         }
     });
 

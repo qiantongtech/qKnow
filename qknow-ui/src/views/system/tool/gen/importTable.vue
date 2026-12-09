@@ -33,34 +33,39 @@
       draggable
       destroy-on-close
     >
-        <el-form :model="queryParams" ref="queryRef" :inline="true">
-            <el-form-item label="表名称" prop="tableName">
-                <el-input
-                  v-model="queryParams.tableName"
-                  placeholder="请输入表名称"
-                  clearable
-                  @keyup.enter="handleQuery"
-                  class="el-form-input-width"
-                />
-            </el-form-item>
-            <el-form-item>
-                <!-- <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-        <el-button icon="Refresh" @click="resetQuery">重置</el-button> -->
-                <el-button type="primary" @click="handleQuery">
-                    <i class="iconfont-mini icon-a-chaxunxianxing mr5"></i>查询
-                </el-button>
-                <el-button @click="resetQuery">
-                    <i class="iconfont-mini icon-a-shuaxinxianxing mr5"></i>重置
-                </el-button>
-            </el-form-item>
-        </el-form>
-        <el-table
-          ref="table"
-          :data="dbTableList"
-          height="380px"
-          @row-click="clickRow"
-          @selection-change="handleSelectionChange"
+        <qt-wrap
+          :table-ref="tableRef"
+          :config="{
+            layout: 'qknow',
+            fullContent: false,
+            searchShadow: false,
+            searchPadding: false,
+            actions: { show: false }
+          }"
         >
+            <template #search>
+                <qt-search-bar
+                  ref="searchRef"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :params="queryParams"
+                  @query="handleQuery"
+                  @reset="resetQuery"
+                >
+                    <template #fields>
+                        <el-form-item label="表名称" prop="tableName">
+                            <el-input
+                              v-model="queryParams.tableName"
+                              placeholder="请输入表名称"
+                              clearable
+                              @keyup.enter="handleQuery"
+                              class="el-form-input-width"
+                            />
+                        </el-form-item>
+                    </template>
+                </qt-search-bar>
+            </template>
+            <qt-table v-bind="tableStore" ref="tableRef">
+                <template #columns>
             <el-table-column type="selection" width="55"></el-table-column>
             <el-table-column
               prop="tableName"
@@ -74,14 +79,9 @@
             ></el-table-column>
             <el-table-column prop="createTime" label="创建时间"></el-table-column>
             <el-table-column prop="updateTime" label="更新时间"></el-table-column>
-        </el-table>
-        <qt-pagination
-          v-show="total > 0"
-          :total="total"
-          v-model:page="queryParams.pageNum"
-          v-model:limit="queryParams.pageSize"
-          @pagination="getList"
-        />
+                </template>
+            </qt-table>
+        </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
                 <el-button @click="visible = false">取 消</el-button>
@@ -94,11 +94,11 @@
 <script setup>
     import { listDbTable, importTable } from '@/api/system/tool/gen.js';
 
-    const total = ref(0);
     const visible = ref(false);
     const tables = ref([]);
-    const dbTableList = ref([]);
     const { proxy } = getCurrentInstance();
+    const tableRef = ref(null);
+    const searchRef = ref(null);
 
     const queryParams = reactive({
         pageNum: 1,
@@ -109,15 +109,41 @@
 
     const emit = defineEmits(['ok']);
 
+    const tableStore = reactive({
+        config: {
+            initResquest: false,
+            sort: false,
+            pagination: { showWhenEmpty: false },
+            table: {
+                height: '380px',
+                onRowClick: clickRow,
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns: [
+            { type: 'selection', width: 55, minWidth: 55 },
+            { label: '表名称', prop: 'tableName', showOverflowTooltip: true },
+            { label: '表描述', prop: 'tableComment', showOverflowTooltip: true },
+            { label: '创建时间', prop: 'createTime' },
+            { label: '更新时间', prop: 'updateTime' }
+        ],
+        func: requestDbTableList,
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncPaginationParams,
+            onPageSizeChange: syncPaginationParams
+        }
+    });
+
     /** 查询参数列表 */
     function show() {
-        getList();
         visible.value = true;
+        nextTick(() => tableRef.value?.resetQuery());
     }
 
     /** 单击选择行 */
     function clickRow(row) {
-        proxy.$refs.table.toggleRowSelection(row);
+        tableRef.value?.elTableRef?.toggleRowSelection(row);
     }
 
     /** 多选框选中数据 */
@@ -125,24 +151,26 @@
         tables.value = selection.map((item) => item.tableName);
     }
 
-    /** 查询表数据 */
-    function getList() {
-        listDbTable(queryParams).then((res) => {
-            dbTableList.value = res.rows;
-            total.value = res.total;
-        });
+    function requestDbTableList(params) {
+        return listDbTable(params).then((response) => ({
+            data: { rows: response.rows, total: response.total }
+        }));
+    }
+
+    function syncPaginationParams(params) {
+        queryParams.pageNum = params.pageNum;
+        queryParams.pageSize = params.pageSize;
     }
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
-        proxy.resetForm('queryRef');
-        handleQuery();
+        searchRef.value?.resetFields();
+        tableRef.value?.resetQuery();
     }
 
     /** 导入按钮操作 */

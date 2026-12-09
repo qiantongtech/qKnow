@@ -25,52 +25,23 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-guide-tip tip-id="kg/schema.list" />
+        <qt-wrap
+          :columns="columns"
+          :table-ref="tableRef"
+          :config="{ layout: 'qknow', fullContent: false, search: true, contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15', actions: { table: { search: false, refresh: false, columns: false } } }"
+        >
+        <template #search>
         <div v-show="showSearch" class="pagecont-top">
-            <el-form
-              v-show="showSearch"
-              :model="queryParams"
-              ref="queryRef"
-              :inline="true"
-              label-width="75px"
-              @submit.prevent
-              class="btn-style"
-            >
-                <el-form-item label="概念名称" prop="name">
-                    <el-input
-                      v-model="queryParams.name"
-                      placeholder="请输入概念名称"
-                      clearable
-                      @keyup.enter="handleQuery"
-                      class="el-form-input-width"
-                    />
-                </el-form-item>
-                <el-form-item label="创建人" prop="createBy">
-                    <el-input
-                      v-model="queryParams.createBy"
-                      placeholder="请输入创建人名称"
-                      clearable
-                      @keyup.enter="handleQuery"
-                      class="el-form-input-width"
-                    />
-                </el-form-item>
-                <el-form-item>
-                    <el-button
-                      plain
-                      type="primary"
-                      @click="handleQuery"
-                      @mousedown="(e) => e.preventDefault()"
-                    >
-                        <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-                    </el-button>
-                    <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-                        <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
-                    </el-button>
-                </el-form-item>
-            </el-form>
+            <qt-search-bar
+              v-bind="searchStore"
+              v-model:params="queryParams"
+              :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '75px' } }"
+              @query="handleQuery"
+              @reset="resetQuery"
+            />
         </div>
-
-        <div class="pagecont-bottom">
-            <div class="justify-between mb15">
+        </template>
+        <template #actions-data>
                 <el-row :gutter="15" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
@@ -93,6 +64,8 @@
                         </el-button>
                     </el-col>
                 </el-row>
+        </template>
+        <template #actions-table>
                 <div class="justify-end top-right-btn">
                     <qt-right-toolbar
                       v-model:showSearch="showSearch"
@@ -100,14 +73,22 @@
                       @queryTable="getList"
                     ></qt-right-toolbar>
                 </div>
-            </div>
-            <el-table
+        </template>
+        <template #default>
+            <qt-table
+              ref="tableRef"
               stripe
-              v-loading="loading"
               :data="schemaList"
+              :loading="loading"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              :refresh="getList"
               @selection-change="handleSelectionChange"
               @sort-change="handleSortChange"
+              @pagination="getList"
             >
+                <template #columns>
                 <el-table-column type="selection" :selectable="selectable" width="55" />
                 <el-table-column
                   v-if="getColumnVisibility(4)"
@@ -241,22 +222,16 @@
                     </template>
                 </el-table-column>
 
+                </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/system/images/noData/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
-            </el-table>
-
-            <qt-pagination
-              v-show="total > 0"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="getList"
-            />
-        </div>
+            </qt-table>
+        </template>
+        </qt-wrap>
 
         <!-- 添加或修改概念配置对话框 -->
         <el-dialog
@@ -445,6 +420,7 @@
     const { proxy } = getCurrentInstance();
 
     const schemaList = ref([]);
+    const tableRef = ref(null);
 
     // 列显隐信息
     const columns = ref([
@@ -521,6 +497,12 @@
     });
 
     const { queryParams, form, rules } = toRefs(data);
+    const searchStore = reactive({
+        items: [
+            { label: '概念名称', prop: 'name', component: { is: 'input' } },
+            { label: '创建人', prop: 'createBy', component: { is: 'input', placeholder: '请输入创建人名称' } }
+        ]
+    });
 
     /** 查询概念配置列表 */
     function getRandomCount(max = 20) {
@@ -578,13 +560,15 @@
     /** 搜索按钮操作 */
     function handleQuery() {
         queryParams.value.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
-        proxy.resetForm('queryRef');
-        handleQuery();
+        queryParams.value.name = null;
+        queryParams.value.createBy = null;
+        queryParams.value.pageNum = 1;
+        tableRef.value?.resetQuery();
     }
 
     // 多选框选中数据
@@ -595,9 +579,10 @@
     }
 
     /** 排序触发事件 */
-    function handleSortChange(column, prop, order) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
+    function handleSortChange({ prop, order }) {
+        queryParams.value.orderByColumn = prop;
+        queryParams.value.isAsc = order;
+        queryParams.value.pageNum = 1;
         getList();
     }
 

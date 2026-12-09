@@ -224,7 +224,7 @@
             <div>
                 <div class="description">
                     <div class="contact" style="float: left">
-                        <!--            <img src="@/assets/system/images/login/phone.png"/>-->
+                        <!--            <img src="@/assets/modules/sys/images/login/phone.png"/>-->
                         <div class="contact-img">
                             <i class="iconfont icon-dianhua-xianxing"></i>
                         </div>
@@ -241,7 +241,7 @@
                         </div>
                     </div>
                     <div class="contact" style="padding-left: 24px">
-                        <!--            <img src="@/assets/system/images/login/email.png"/>-->
+                        <!--            <img src="@/assets/modules/sys/images/login/email.png"/>-->
                         <div class="contact-img">
                             <i class="iconfont icon-youjian-xianxing"></i>
                         </div>
@@ -259,7 +259,7 @@
                     </div>
                 </div>
                 <div class="chrome-wrap">
-                    <img src="@/assets/system/images/login/goge-icon.png" style="height: 20px" />
+                    <img src="@/assets/modules/sys/images/login/goge-icon.png" style="height: 20px" />
                     <span
                       style="color: #888; font-size: 12px; line-height: 0; margin-left: 10px"
                     >为保证最佳浏览效果，请使用</span>
@@ -278,7 +278,7 @@
                         >
                             <img
                               id="window_img"
-                              src="@/assets/system/images/login/window-icon.svg"
+                              src="@/assets/modules/sys/images/login/window-icon.svg"
                               style="height: 25px"
                             />
                             <span
@@ -302,7 +302,7 @@
                         >
                             <img
                               id="mac_img"
-                              src="@/assets/system/images/login/mac-icon.svg"
+                              src="@/assets/modules/sys/images/login/mac-icon.svg"
                               style="height: 25px"
                             />
                             <span
@@ -399,15 +399,15 @@
     import useUserStore from '@/store/system/user.js';
     import { getContent } from '@/api/system/system/content';
     import { normalizeResourceUrl } from '@/utils/resource';
-    import defaultLogo from '@/assets/system/images/login/logo.png';
+    import defaultLogo from '@/assets/modules/sys/images/login/logo.png';
     // 使用 import 直接引入图片路径
-    import banner1 from '@/assets/system/images/login/banner.png';
-    import banner2 from '@/assets/system/images/login/banner-2.png';
-    import banner3 from '@/assets/system/images/login/banner-gy.jpg';
-    import banner4 from '@/assets/system/images/login/banner-sl.png';
-    import benefitEfficiencyIcon from '@/assets/system/images/login/hj.gif';
-    import benefitReliableIcon from '@/assets/system/images/login/kf.png';
-    import benefitOpenIcon from '@/assets/system/images/login/kk.png';
+    import banner1 from '@/assets/modules/sys/images/login/banner.png';
+    import banner2 from '@/assets/modules/sys/images/login/banner-2.png';
+    import banner3 from '@/assets/modules/sys/images/login/banner-gy.jpg';
+    import banner4 from '@/assets/modules/sys/images/login/banner-sl.png';
+    import benefitEfficiencyIcon from '@/assets/modules/sys/images/login/hj.gif';
+    import benefitReliableIcon from '@/assets/modules/sys/images/login/kf.png';
+    import benefitOpenIcon from '@/assets/modules/sys/images/login/kk.png';
 
     const userStore = useUserStore();
     const dialogVisible = ref(false);
@@ -454,9 +454,9 @@
     const defaltImglist = ref([
         {
             id: 1,
-            image: new URL('@/assets/system/images/login/banner.png', import.meta.url).href
+            image: new URL('@/assets/modules/sys/images/login/banner.png', import.meta.url).href
         }
-        // {id: 4, image: new URL('@/assets/system/images/login/banner-sl.png', import.meta.url).href}
+        // {id: 4, image: new URL('@/assets/modules/sys/images/login/banner-sl.png', import.meta.url).href}
     ]);
     const loginimglist = ref([]);
 
@@ -485,7 +485,7 @@
     };
 
     const getAssetsFile = (url) => {
-        return new URL(`@/assets/system/images/login/${url}`, import.meta.url).href;
+        return new URL(`@/assets/modules/sys/images/login/${url}`, import.meta.url).href;
     };
 
     const loginRules = {
@@ -713,16 +713,16 @@
         }
 
         /*  .swiper-slide-1{
-      background: url(@/assets/system/images/login/banner.png) center center / cover no-repeat;
+      background: url(@/assets/modules/sys/images/login/banner.png) center center / cover no-repeat;
     }
     .swiper-slide-2{
-      background: url(@/assets/system/images/login/banner-2.png) center center / cover no-repeat;
+      background: url(@/assets/modules/sys/images/login/banner-2.png) center center / cover no-repeat;
     }
     .swiper-slide-3{
-      background: url(@/assets/system/images/login/banner-gy.jpg) center center / cover no-repeat;
+      background: url(@/assets/modules/sys/images/login/banner-gy.jpg) center center / cover no-repeat;
     }
     .swiper-slide-4{
-      background: url(@/assets/system/images/login/banner-sl.png) center center / cover no-repeat;
+      background: url(@/assets/modules/sys/images/login/banner-sl.png) center center / cover no-repeat;
     }*/
 
         .form-actions {

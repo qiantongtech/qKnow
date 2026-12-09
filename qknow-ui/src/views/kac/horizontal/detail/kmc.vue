@@ -30,14 +30,28 @@
     <!--      <qt-right-toolbar v-model:showSearch="showSearch" @queryTable="getList" :columns="columns"></qt-right-toolbar>-->
     <!--    </div>-->
     <!--  </div>-->
-    <el-table
+    <qt-wrap
+      :columns="columns"
+      :table-ref="associationTableRef"
+      :config="{ layout: 'qknow', fullContent: false, actions: { show: false } }"
+    >
+    <qt-table
+      ref="associationTableRef"
+      :columns="columns"
+      :data="associationList"
+      :loading="loading"
+      :total="total"
+      :refresh="refreshAssociationList"
+      :params="queryParams"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
       stripe
       height="58vh"
-      v-loading="loading"
-      :data="knowledgeList"
       :default-sort="defaultSort"
       @sort-change="handleSortChange"
+      @pagination="getList"
     >
+        <template #columns>
         <el-table-column
           v-if="getColumnVisibility(1)"
           label="编号"
@@ -139,21 +153,15 @@
             </template>
         </el-table-column>
 
+        </template>
         <template #empty>
             <div class="empty-bg">
-                <img src="@/assets/system/images/noData/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                 <p>暂无记录</p>
             </div>
         </template>
-    </el-table>
-
-    <qt-pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    </qt-table>
+    </qt-wrap>
 
     <!-- 选择知识库对话框 -->
     <el-dialog
@@ -168,47 +176,39 @@
                 {{ knowledgeDialogTitle }}
             </span>
         </template>
-        <!--知识库数据-->
-        <el-form
-          :model="queryParamsKnowledge"
-          ref="queryKnowledgeRef"
-          :inline="true"
-          class="btn-style"
+        <qt-wrap
+          :columns="knowledgePickerColumns"
+          :table-ref="knowledgeTableRef"
+          :config="{ layout: 'qknow', fullContent: false, actions: { show: false } }"
         >
-            <el-form-item label="知识库名称" prop="name">
-                <el-input
-                  v-model="queryParamsKnowledge.name"
-                  placeholder="请输入知识库名称"
-                  clearable
-                  @keyup.enter="handleQueryKnowledge"
-                  class="el-form-input-width"
-                />
-            </el-form-item>
-            <el-form-item>
-                <el-button
-                  plain
-                  type="primary"
-                  @click="handleQueryKnowledge"
-                  @mousedown="(e) => e.preventDefault()"
-                >
-                    <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-                </el-button>
-                <el-button @click="resetQueryKnowledge" @mousedown="(e) => e.preventDefault()">
-                    <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
-                </el-button>
-            </el-form-item>
-        </el-form>
-        <el-table
-          stripe
+        <template #search>
+            <qt-search-bar
+              :items="knowledgeSearchStore.items"
+              :params="queryParamsKnowledge"
+              :config="{ layout: 'qknow', form: { class: 'btn-style' } }"
+              @query="handleQueryKnowledge"
+              @reset="resetQueryKnowledge"
+            />
+        </template>
+        <qt-table
           ref="knowledgeTableRef"
-          v-loading="knowledgeLoading"
+          :columns="knowledgePickerColumns"
           :data="knowledgeSelectList"
+          :loading="knowledgeLoading"
+          :total="knowledgeTotal"
+          :refresh="refreshKnowledgeSelectList"
+          :params="queryParamsKnowledge"
+          v-model:page="queryParamsKnowledge.pageNum"
+          v-model:limit="queryParamsKnowledge.pageSize"
+          stripe
           row-key="id"
           :row-class-name="getTableRowClassName"
           highlight-current-row
           @row-click="handleKnowledgeRowClick"
+          @pagination="getKnowledgeSelectList"
           style="width: 1000px"
         >
+            <template #columns>
             <el-table-column
               label="知识库名称"
               prop="name"
@@ -275,14 +275,9 @@
                     }}</span>
                 </template>
             </el-table-column>
-        </el-table>
-        <qt-pagination
-          v-show="knowledgeTotal > 0"
-          :total="knowledgeTotal"
-          v-model:page="queryParamsKnowledge.pageNum"
-          v-model:limit="queryParamsKnowledge.pageSize"
-          @pagination="getKnowledgeSelectList"
-        />
+            </template>
+        </qt-table>
+        </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
                 <el-button size="mini" @click="knowledgeDialogOpen = false">取 消</el-button>
@@ -302,8 +297,8 @@
 
     const { proxy } = getCurrentInstance();
 
-    const knowledgeList = ref([]);
-    const knowledgeBaseList = ref([]);
+    const associationList = ref([]);
+    const knowledgeBaseOptions = ref([]);
     const knowledgeName = ref('');
 
     const knowledgeDialogTitle = ref('');
@@ -312,6 +307,7 @@
     const knowledgeSelectList = ref([]);
     const knowledgeTotal = ref(0);
     const selectedKnowledge = ref(null);
+    const associationTableRef = ref(null);
     const knowledgeTableRef = ref(null);
     const currentEditRow = ref(null);
 
@@ -377,21 +373,47 @@
 
     const { queryParams, queryParamsKnowledge, form, rules } = toRefs(data);
 
+    const knowledgeSearchStore = reactive({
+        items: [
+            {
+                label: '知识库名称',
+                prop: 'name',
+                component: { is: 'input', placeholder: '请输入知识库名称', class: 'el-form-input-width' }
+            }
+        ]
+    });
+    const knowledgePickerColumns = [
+        { label: '知识库名称', prop: 'name', width: 200, minWidth: 200 },
+        { label: '描述', prop: 'description', width: 280, minWidth: 280 },
+        { label: '标签', prop: 'tags', width: 180, minWidth: 180 },
+        { label: '创建人', prop: 'createBy', width: 100, minWidth: 100 },
+        { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180 },
+        { label: '最后更新时间', prop: 'updateTime', width: 180, minWidth: 180 }
+    ];
+
     const getKnowledgeInfo = (id, field) => {
         if (!id) return '-';
-        const target = knowledgeBaseList.value.find((item) => item.id == id);
+        const target = knowledgeBaseOptions.value.find((item) => item.id == id);
         return target && target[field] != null && target[field] !== '' ? target[field] : '-';
     };
 
     /** 查询应用关联知识库列表 */
-    function getList() {
+    function refreshAssociationList() {
         loading.value = true;
         queryParams.value.applyId = props.applyId;
-        listKnowledge(queryParams.value).then((response) => {
-            knowledgeList.value = response.data.rows;
+        return listKnowledge(queryParams.value).then((response) => {
+            associationList.value = response.data.rows;
             total.value = response.data.total;
             loading.value = false;
         });
+    }
+
+    function getList() {
+        if (associationTableRef.value) {
+            associationTableRef.value.getList();
+            return;
+        }
+        return refreshAssociationList();
     }
 
     // 监听父组件传递的知识库列表变化
@@ -400,7 +422,7 @@
         (newList) => {
             if (newList && newList.length > 0) {
                 console.log('newList', newList);
-                knowledgeBaseList.value = newList;
+                knowledgeBaseOptions.value = newList;
                 getList();
             }
         },
@@ -431,9 +453,9 @@
     }
 
     /** 排序触发事件 */
-    function handleSortChange(column, prop, order) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
+    function handleSortChange(sortState) {
+        queryParams.value.orderByColumn = sortState.prop;
+        queryParams.value.isAsc = sortState.order;
         getList();
     }
 
@@ -485,9 +507,9 @@
         });
     }
 
-    function getKnowledgeSelectList() {
+    function refreshKnowledgeSelectList() {
         knowledgeLoading.value = true;
-        listKnowledgeBase(queryParamsKnowledge.value).then((response) => {
+        return listKnowledgeBase(queryParamsKnowledge.value).then((response) => {
             knowledgeLoading.value = false;
             knowledgeSelectList.value = response.data.rows;
             knowledgeTotal.value = response.data.total;
@@ -498,20 +520,28 @@
                     );
                     if (data) {
                         selectedKnowledge.value = data;
-                        knowledgeTableRef.value.setCurrentRow(data);
+                        knowledgeTableRef.value.elTableRef?.setCurrentRow(data);
                     } else {
-                        knowledgeTableRef.value.setCurrentRow();
+                        knowledgeTableRef.value.elTableRef?.setCurrentRow();
                     }
                 }
             });
         });
     }
 
+    function getKnowledgeSelectList() {
+        if (knowledgeTableRef.value) {
+            knowledgeTableRef.value.getList();
+            return;
+        }
+        return refreshKnowledgeSelectList();
+    }
+
     function handleKnowledgeRowClick(row) {
         if (selectedKnowledge.value && selectedKnowledge.value.id == row.id) {
             selectedKnowledge.value = null;
             if (knowledgeTableRef.value) {
-                knowledgeTableRef.value.setCurrentRow();
+                knowledgeTableRef.value.elTableRef?.setCurrentRow();
             }
         } else {
             selectedKnowledge.value = row;
@@ -537,14 +567,14 @@
 
     function handleQueryKnowledge() {
         queryParamsKnowledge.value.pageNum = 1;
-        getKnowledgeSelectList();
+        knowledgeTableRef.value?.resetQuery();
     }
 
     function resetQueryKnowledge() {
         queryParamsKnowledge.value.pageNum = 1;
         queryParamsKnowledge.value.pageSize = 10;
         queryParamsKnowledge.value.name = null;
-        getKnowledgeSelectList();
+        knowledgeTableRef.value?.resetQuery();
     }
 
     function getTableRowClassName({ row }) {

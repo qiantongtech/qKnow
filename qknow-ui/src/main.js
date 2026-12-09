@@ -34,11 +34,12 @@ import 'element-plus/dist/index.css';
 import 'element-plus/theme-chalk/base.css';
 import locale from 'element-plus/es/locale/lang/zh-cn';
 
-import '@/assets/system/styles/index.scss'; // global css
-import '@/assets/system/styles/qknow.scss'; // 自定义样式 css
-import '@/assets/system/styles/table-style-optimized.scss'; // 自定义样式 css
-import '@/assets/iconfont/iconfont.css'; // iconfont css
-import '@/assets/iconfont/fontNew/iconfont.css'; // iconfont css
+import '@/styles/index.scss'; // qData shared styles
+import '@/assets/styles/system/index.scss'; // qKnow global styles
+import '@/assets/styles/system/qknow.scss'; // qKnow theme overrides
+import '@/assets/styles/system/table-style-optimized.scss'; // qKnow table overrides
+import '@/assets/common/icons/iconfont/iconfont.css'; // iconfont css
+import '@/assets/common/icons/iconfont/fontNew/iconfont.css'; // iconfont css
 
 import App from './App';
 import store from './store';
@@ -87,6 +88,11 @@ import QtImageUpload from '@/components/QtImageUpload';
 import QtImagePreview from '@/components/QtImagePreview';
 // 自定义树选择组件
 import QtTreeSelect from '@/components/QtTreeSelect';
+import QtWrap from '@/components/QtWrap';
+import QtSearchBar from '@/components/QtSearchBar';
+import QtTable from '@/components/QtTable';
+import QtTableToolbar from '@/components/QtTableToolbar';
+import QtTagGroup from '@/components/QtTagGroup';
 // 字典标签组件
 import QtDictTag from '@/components/QtDictTag';
 // 表单提示组件
@@ -114,6 +120,11 @@ app.component('QtDictTag', QtDictTag);
 app.component('QtTag', QtTag);
 app.component('QtPagination', QtPagination);
 app.component('QtTreeSelect', QtTreeSelect);
+app.component('QtWrap', QtWrap);
+app.component('QtSearchBar', QtSearchBar);
+app.component('QtTable', QtTable);
+app.component('QtTableToolbar', QtTableToolbar);
+app.component('QtTagGroup', QtTagGroup);
 app.component('QtFileDragUpload', QtFileDragUpload);
 app.component('QtImageUpload', QtImageUpload);
 app.component('QtImagePreview', QtImagePreview);

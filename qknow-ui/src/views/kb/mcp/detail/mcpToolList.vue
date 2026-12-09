@@ -23,14 +23,19 @@
 -->
 
 <template>
-  <el-table
+  <qt-table
     stripe
-    v-loading="loading"
     :data="mcpConfigList"
+    :loading="loading"
+    :total="total"
+    v-model:page="queryParams.pageNum"
+    v-model:limit="queryParams.pageSize"
+    :refresh="queryMcpToolPage"
     :default-sort="defaultSort"
-    @selection-change="handleSelectionChange"
     @sort-change="handleSortChange"
+    @pagination="queryMcpToolPage"
   >
+    <template #columns>
     <el-table-column
       label="编号"
       align="center"
@@ -52,21 +57,14 @@
         {{ scope.row.description || '-' }}
       </template>
     </el-table-column>
+    </template>
     <template #empty>
       <div class="empty-bg">
-        <img src="@/assets/system/images/noData/noData.png" alt=""/>
+        <img src="@/assets/common/images/empty-state/noData.png" alt=""/>
         <p>暂无记录</p>
       </div>
     </template>
-  </el-table>
-
-  <qt-pagination
-    v-show="total>0"
-    :total="total"
-    v-model:page="queryParams.pageNum"
-    v-model:limit="queryParams.pageSize"
-    @pagination="queryMcpToolPage"
-  />
+  </qt-table>
 </template>
 
 <script setup name="McpToolList">
@@ -123,9 +121,8 @@ function queryMcpToolPage() {
 function handleSortChange(column, prop, order) {
   queryParams.value.orderByColumn = column.prop;
   queryParams.value.isAsc = column.order;
+  queryParams.value.pageNum = 1;
   queryMcpToolPage();
 }
-
-queryMcpToolPage();
 
 </script>

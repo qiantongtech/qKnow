@@ -40,7 +40,7 @@
         </div>
         <div class="right-content">
             <div class="logo">
-                <img src="@/assets/system/images/ssoLogin/sso-logo.png" />
+                <img src="@/assets/modules/sys/images/sso-login/sso-logo.png" />
             </div>
             <div>
                 <div class="greeting">
@@ -117,14 +117,14 @@
             <div>
                 <div class="description">
                     <div class="contact" style="float: left">
-                        <img src="@/assets/system/images/login/phone.png" />
+                        <img src="@/assets/modules/sys/images/login/phone.png" />
                         <div>
                             <p>联系电话：</p>
                             <p>400-660-8208</p>
                         </div>
                     </div>
                     <div class="contact" style="margin-left: 24px">
-                        <img src="@/assets/system/images/login/email.png" />
+                        <img src="@/assets/modules/sys/images/login/email.png" />
                         <div>
                             <p>电子邮箱：</p>
                             <p>support@qiantong.tech</p>
@@ -132,7 +132,7 @@
                     </div>
                 </div>
                 <div class="chrome-wrap">
-                    <img src="@/assets/system/images/ssoLogin/chrome.png" style="height: 20px" />
+                    <img src="@/assets/modules/sys/images/sso-login/chrome.png" style="height: 20px" />
                     <span
                       style="color: #999999; font-size: 12px; line-height: 0; margin-left: 10px"
                     >为保证最佳浏览效果，请使用</span>
@@ -151,7 +151,7 @@
                         >
                             <img
                               id="window_img"
-                              src="@/assets/system/images/ssoLogin/win.svg"
+                              src="@/assets/modules/sys/images/sso-login/win.svg"
                               style="height: 25px"
                             />
                             <span
@@ -175,7 +175,7 @@
                         >
                             <img
                               id="mac_img"
-                              src="@/assets/system/images/ssoLogin/ios.svg"
+                              src="@/assets/modules/sys/images/sso-login/ios.svg"
                               style="height: 25px"
                             />
                             <span
@@ -192,7 +192,7 @@
                 <div class="bottom-info">
                     <div class="copy-right">Copyright© 2024 江苏千桐科技有限公司 版权所有</div>
                     <div @click="goKtPage()" class="record">
-                        <img src="@/assets/system/images/ssoLogin/an.png" alt="" />
+                        <img src="@/assets/modules/sys/images/sso-login/an.png" alt="" />
                         &nbsp;&nbsp; 苏ICP备2022008519号-1
                     </div>
                 </div>
@@ -430,7 +430,7 @@
         overflow: auto;
         display: flex;
         .swiper-slide-1 {
-            background-image: url(@/assets/system/images/ssoLogin/banner-1.png);
+            background-image: url(@/assets/modules/sys/images/sso-login/banner-1.png);
             background-repeat: no-repeat;
             background-position: center center;
             background-size: cover;

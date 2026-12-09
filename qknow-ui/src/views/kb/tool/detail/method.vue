@@ -52,14 +52,20 @@
             <qt-right-toolbar :search="false" :columns="columns" @queryTable="getList"></qt-right-toolbar>
         </div>
     </div>
-    <el-table
+    <qt-table
       stripe
-      v-loading="loading"
       :data="methodList"
+      :loading="loading"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      :refresh="getList"
       :default-sort="defaultSort"
       @selection-change="handleSelectionChange"
       @sort-change="handleSortChange"
+      @pagination="getList"
     >
+        <template #columns>
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column
           v-if="getColumnVisibility(0)"
@@ -163,21 +169,14 @@
             </template>
         </el-table-column>
 
+        </template>
         <template #empty>
             <div class="empty-bg">
-                <img src="@/assets/system/images/noData/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                 <p>暂无记录</p>
             </div>
         </template>
-    </el-table>
-
-    <qt-pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    </qt-table>
 
     <!-- 添加或修改工具方法对话框 -->
     <el-dialog
@@ -380,9 +379,9 @@
     }
 
     /** 排序触发事件 */
-    function handleSortChange(column, prop, order) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
+    function handleSortChange({ prop, order }) {
+        queryParams.value.orderByColumn = prop;
+        queryParams.value.isAsc = order;
         getList();
     }
 

@@ -24,15 +24,28 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <div v-show="showSearch" class="pagecont-top">
-            <el-form
-              v-show="showSearch"
-              :model="queryParams"
-              ref="queryRef"
-              :inline="true"
-              label-width="68px"
-              class="btn-style"
-            >
+        <qt-wrap
+          v-model:show-search="showSearch"
+          :columns="tableStore.columns"
+          :table-ref="tableRef"
+          :config="{
+            layout: 'qknow',
+            fullContent: false,
+            searchClass: 'pagecont-top',
+            contentClass: 'pagecont-bottom',
+            actionsClass: 'justify-between mb15',
+            actions: { table: { search: false, refresh: false, columns: false } }
+          }"
+        >
+            <template #search>
+                <qt-search-bar
+                  ref="searchRef"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :params="queryParams"
+                  @query="handleQuery"
+                  @reset="resetQuery"
+                >
+                    <template #fields>
                 <el-form-item label="角色名称" prop="roleName">
                     <el-input
                       v-model="queryParams.roleName"
@@ -77,21 +90,10 @@
                       class="el-form-input-width"
                     ></el-date-picker>
                 </el-form-item>
-                <el-form-item>
-                    <!-- <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button> -->
-                    <el-button
-                      type="primary"
-                      @click="handleQuery"
-                      @mousedown="(e) => e.preventDefault()"
-                    >
-                        <i class="iconfont-mini icon-a-chaxunxianxing mr5"></i>查询
-                    </el-button>
-                    <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-                </el-form-item>
-            </el-form>
-        </div>
-        <div class="pagecont-bottom">
-            <div class="justify-between mb15">
+                    </template>
+                </qt-search-bar>
+            </template>
+            <template #actions-data>
                 <el-row :gutter="10" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
@@ -136,19 +138,15 @@
                             导出</el-button>
                     </el-col>
                 </el-row>
+            </template>
+            <template #actions-table>
                 <qt-right-toolbar
                   v-model:showSearch="showSearch"
                   @queryTable="getList"
                 ></qt-right-toolbar>
-            </div>
-
-            <!-- 表格数据 -->
-            <el-table
-              stripe
-              v-loading="loading"
-              :data="roleList"
-              @selection-change="handleSelectionChange"
-            >
+            </template>
+            <qt-table v-bind="tableStore" ref="tableRef">
+                <template #columns>
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column label="角色编号" prop="roleId" align="center" />
                 <el-table-column
@@ -251,16 +249,9 @@
                         </el-popover>
                     </template>
                 </el-table-column>
-            </el-table>
-
-            <qt-pagination
-              v-show="total > 0"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="getList"
-            />
-        </div>
+                </template>
+            </qt-table>
+        </qt-wrap>
 
         <!-- 添加或修改角色配置对话框 -->
         <el-dialog
@@ -442,16 +433,15 @@ import useUserStore from '@/store/system/user';
     const { proxy } = getCurrentInstance();
     const { sys_normal_disable } = proxy.useDict('sys_normal_disable');
 
-    const roleList = ref([]);
     const open = ref(false);
-    const loading = ref(true);
     const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
     const title = ref('');
     const dateRange = ref([]);
+    const tableRef = ref(null);
+    const searchRef = ref(null);
     const menuOptions = ref([]);
     const menuExpand = ref(false);
     const menuNodeAll = ref(false);
@@ -489,27 +479,49 @@ import useUserStore from '@/store/system/user';
 
     const { queryParams, form, rules } = toRefs(data);
 
-    /** 查询角色列表 */
+    const tableStore = reactive({
+        config: {
+            sort: false,
+            pagination: { showWhenEmpty: false },
+            table: {
+                stripe: true,
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns: [],
+        func: requestRoleList,
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncPaginationParams,
+            onPageSizeChange: syncPaginationParams
+        }
+    });
+
+    function requestRoleList(params) {
+        return listRole(proxy.addDateRange(params, dateRange.value)).then((response) => ({
+            data: { rows: response.rows, total: response.total }
+        }));
+    }
+
     function getList() {
-        loading.value = true;
-        listRole(proxy.addDateRange(queryParams.value, dateRange.value)).then((response) => {
-            roleList.value = response.rows;
-            total.value = response.total;
-            loading.value = false;
-        });
+        tableRef.value?.getList();
+    }
+
+    function syncPaginationParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
     }
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
         dateRange.value = [];
-        proxy.resetForm('queryRef');
-        handleQuery();
+        searchRef.value?.resetFields();
+        tableRef.value?.resetQuery();
     }
 
     /** 删除按钮操作 */
@@ -796,5 +808,4 @@ import useUserStore from '@/store/system/user';
   }
 }
 
-getList();
 </script>

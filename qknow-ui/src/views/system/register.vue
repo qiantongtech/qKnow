@@ -209,7 +209,7 @@
         justify-content: center;
         align-items: center;
         height: 100%;
-        background-image: url('../../assets/system/images/login-background.jpg');
+        background-image: url('../../assets/modules/sys/images/login-background.jpg');
         background-size: cover;
     }
     .title {

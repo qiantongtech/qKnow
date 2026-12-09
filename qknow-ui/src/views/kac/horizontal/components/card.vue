@@ -219,7 +219,7 @@
     import { Delete, EditPen, More, View as ViewIcon, VideoPlay } from '@element-plus/icons-vue';
     import { useRouter } from 'vue-router';
 
-    import GraphCover from '@/assets/kac/wzbx.png';
+    import GraphCover from '@/assets/modules/app/images/wzbx.png';
     // import {
     //   delApply,
     //   getByApplyIdId,

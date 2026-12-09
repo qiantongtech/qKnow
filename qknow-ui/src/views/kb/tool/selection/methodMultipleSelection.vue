@@ -32,126 +32,36 @@
     destroy-on-close
     @close="cancel"
   >
-    <el-form
-      v-show="showSearch"
-      :model="queryParams"
-      ref="queryRef"
-      :inline="true"
-      class="btn-style"
+    <qt-wrap
+      :columns="tableStore.columns"
+      :table-ref="tableRef"
+      :config="{ fullContent: false, searchShadow: false }"
     >
-      <el-form-item label="名称" prop="name">
-        <el-input
-          v-model="queryParams.name"
-          placeholder="请输入名称"
-          clearable
-          @keyup.enter="handleQuery"
-          style="width: 240px"
+      <template #search>
+        <qt-search-bar
+          v-bind="searchStore"
+          :config="{ layout: 'qknow' }"
+          :params="queryParams"
+          @query="handleQuery"
+          @reset="resetQuery"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button
-          plain
-          type="primary"
-          @click="handleQuery"
-          @mousedown="(e) => e.preventDefault()"
-        >
-          <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-        </el-button>
-        <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-          <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
-        </el-button>
-      </el-form-item>
-    </el-form>
-
-    <el-table
-      ref="multipletableRef"
-      stripe
-      v-loading="loading"
-      :data="dataList"
-      reserve-selection
-      row-key="id"
-      :default-sort="defaultSort"
-      @selection-change="handleSelectionChange"
-      @row-click="handleRowClick"
-      @sort-change="handleSortChange"
-    >
-      <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column
-        label="编号"
-        align="center"
-        prop="id"
-        width="80"
-        sortable="custom"
-        :sort-orders="['descending', 'ascending']"
-      />
-      <el-table-column
-        label="名称"
-        align="left"
-        prop="name"
-        min-width="150"
-      >
-        <template #default="scope">
-          {{ scope.row.name || '-' }}
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="描述"
-        align="left"
-        prop="description"
-        min-width="250"
-        :show-overflow-tooltip="{ effect: 'light' }"
-      >
-        <template #default="scope">
-          {{ scope.row.description || '-' }}
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="标签"
-        align="left"
-        prop="tags"
-        min-width="120"
-        width="250"
-      >
-        <template #default="scope">
+      </template>
+      <qt-table v-bind="tableStore" ref="tableRef">
+        <template #tags="{ row }">
           <div class="multiline-ellipsis">
             <el-tag
-              v-for="(tag, tagIndex) in getTags(scope.row)"
+              v-for="(tag, tagIndex) in getTags(row)"
               :key="tagIndex"
               size="medium"
               class="card-tag"
             >
               {{ tag.name }}
             </el-tag>
-            <span v-if="getTags(scope.row).length <= 0">-</span>
+            <span v-if="getTags(row).length <= 0">-</span>
           </div>
         </template>
-      </el-table-column>
-      <el-table-column label="创建人" align="center" prop="createBy">
-        <template #default="scope">
-          {{ scope.row.createBy || '-' }}
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="创建时间"
-        align="center"
-        prop="createTime"
-        width="180"
-        sortable="custom"
-        :sort-orders="['descending', 'ascending']"
-      >
-        <template #default="scope">
-          <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
-        </template>
-      </el-table-column>
-    </el-table>
-
-    <qt-pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+      </qt-table>
+    </qt-wrap>
     <template #footer>
       <div class="dialog-footer">
         <el-button size="mini" @click="cancel">取 消</el-button>
@@ -163,26 +73,31 @@
 
 <script setup name="MethodMultiple">
 import {listTool} from '@/api/kb/tool/tool';
-import {ref} from 'vue';
 
 const {proxy} = getCurrentInstance();
-
-const dataList = ref([]);
-const loading = ref(true);
-const showSearch = ref(true);
-const total = ref(0);
-const dateRange = ref([]);
-const defaultSort = ref({prop: 'createTime', order: 'desc'});
 const data = reactive({
-  form: {},
   queryParams: {
     pageNum: 1,
     pageSize: 10,
     code: null,
-    name: null
+    name: null,
+    status: 1,
+    orderByColumn: 'createTime',
+    isAsc: 'desc',
+    dateRange: []
   }
 });
 const {queryParams} = toRefs(data);
+const tableRef = ref(null);
+const searchStore = reactive({
+  items: [
+    {
+      label: "名称",
+      prop: "name",
+      component: { is: "input", placeholder: "请输入名称", style: { width: "240px" } }
+    }
+  ]
+});
 
 // -------------------------------------------
 const visible = ref(false);
@@ -193,12 +108,59 @@ const oldSelection = ref([]);
 // 是否分页切换
 const isAuto = ref(false);
 // 当前界面table
-const multipletableRef = ref();
+const tableStore = reactive({
+  config: {
+    initResquest: false,
+    sort: false,
+    table: {
+      stripe: true,
+      reserveSelection: true,
+      rowKey: "id",
+      defaultSort: { prop: "createTime", order: "descending" },
+      onSelectionChange: handleSelectionChange,
+      onRowClick: handleRowClick
+    }
+  },
+  columns: [
+    { type: "selection", width: 55, minWidth: 55 },
+    { label: "编号", prop: "id", width: 80, minWidth: 80, sortable: true },
+    { label: "名称", prop: "name", align: "left", minWidth: 150 },
+    { label: "描述", prop: "description", align: "left", minWidth: 250, showOverflowTooltip: { effect: "light" } },
+    { label: "标签", prop: "tags", align: "left", width: 250, minWidth: 250, slot: "tags" },
+    { label: "创建人", prop: "createBy" },
+    { label: "创建时间", prop: "createTime", width: 180, minWidth: 180, sortable: true, date: "{y}-{m}-{d} {h}:{i}" }
+  ],
+  func: requestToolList,
+  params: queryParams.value,
+  events: {
+    onDataLoaded: restorePageSelection,
+    onPageCurrentChange: syncPaginationParams,
+    onPageSizeChange: syncPaginationParams
+  }
+});
+
+function requestToolList(params) {
+  const { dateRange, ...query } = params;
+  isAuto.value = true;
+  return listTool(proxy.addDateRange(query, dateRange)).catch((error) => {
+    isAuto.value = false;
+    throw error;
+  });
+}
+
+function syncPaginationParams(params) {
+  queryParams.value.pageNum = params.pageNum;
+  queryParams.value.pageSize = params.pageSize;
+}
 
 const emit = defineEmits(['open', 'confirm', 'cancel']);
 
 /** 多选框选中事件 */
 function handleSelectionChange(selection) {
+  if (isAuto.value) {
+    oldSelection.value = selection;
+    return;
+  }
   if (selection.length > 0) {
     // 如果选中值不是空值且少选了一个值
     if (oldSelection.value.length > selection.length) {
@@ -248,7 +210,7 @@ function handleRowClick(row) {
   }
 
   // 同步更新表格的选中状态
-  multipletableRef.value.toggleRowSelection(row, index === -1);
+  tableRef.value?.elTableRef?.toggleRowSelection(row, index === -1);
 }
 
 /**
@@ -260,17 +222,23 @@ function setSelectionRow(rows, ignoreSelectable) {
   // 选中数据
   if (rows.length > 0) {
     rows.forEach((row) => {
-      let data = dataList.value.filter((item) => item.id == row.id);
-      if (data.length > 0) {
-        multipletableRef.value.toggleRowSelection(data[0], undefined, ignoreSelectable);
+      if (multiple.value.some((item) => item.id == row.id)) {
+        tableRef.value?.elTableRef?.toggleRowSelection(row, true, ignoreSelectable);
       }
     });
   }
 }
 
+async function restorePageSelection(rows) {
+  isAuto.value = true;
+  await nextTick();
+  setSelectionRow(rows);
+  isAuto.value = false;
+}
+
 function rest() {
   queryParams.value.pageNum = 1;
-  proxy.resetForm('queryRef');
+  queryParams.value.name = null;
   oldSelection.value = [];
 }
 
@@ -279,12 +247,12 @@ function rest() {
  * @param {Array} val 选中的对象数组
  */
 function open(val) {
-  if (!Array.isArray(val)) {
-    val = [val]; // 将非可迭代值转化为数组
-  }
   visible.value = true;
-  multiple.value = [...val];
-  getList();
+  multiple.value = Array.isArray(val) ? [...val] : val ? [val] : [];
+  queryParams.value.name = null;
+  queryParams.value.status = 1;
+  queryParams.value.pageNum = 1;
+  nextTick(() => tableRef.value?.resetQuery());
 }
 
 /**
@@ -311,40 +279,16 @@ function confirm() {
 }
 
 /** 查询字典类型列表 */
-function getList() {
-  loading.value = true;
-  queryParams.value.status = 1;
-  listTool(proxy.addDateRange(queryParams.value, dateRange.value)).then(
-      async (response) => {
-        dataList.value = response.data.rows;
-        total.value = response.data.total;
-        loading.value = false;
-        // 初始化及分页切换选中逻辑
-        isAuto.value = true;
-        await nextTick();
-        setSelectionRow(multiple.value);
-        isAuto.value = false;
-      }
-  );
-}
-
 /** 搜索按钮操作 */
 function handleQuery() {
-  getList();
-}
-
-/** 排序触发事件 */
-function handleSortChange(column, prop, order) {
-  queryParams.value.orderByColumn = column.prop;
-  queryParams.value.isAsc = column.order;
-  getList();
+  tableRef.value?.resetQuery();
 }
 
 /** 重置按钮操作 */
 function resetQuery() {
-  proxy.resetForm('queryRef');
+  queryParams.value.name = null;
   queryParams.value.pageNum = 1;
-  handleQuery();
+  tableRef.value?.resetQuery();
 }
 
 function getTags(row) {

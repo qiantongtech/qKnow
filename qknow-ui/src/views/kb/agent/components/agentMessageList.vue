@@ -98,7 +98,7 @@
           <!--                link-->
           <!--                @click="copyContent(item.content)"-->
           <!--            >-->
-          <!--              <img class="btn-image" src="@/assets/app/copy.png" />-->
+          <!--              <img class="btn-image" src="@/assets/modules/ai/images/copy.png" />-->
           <!--            </el-button>-->
           <!--          </div>-->
         </div>
@@ -115,8 +115,8 @@
 import QtMarkdownView from "@/components/QtMarkdownView/index.vue";
 import { ChatMessageApi } from "@/api/app/chat/message";
 import useUserStore from "@/store/system/user";
-import userAvatarDefaultImg from "@/assets/system/images/index/default-avatar.png";
-import roleAvatarDefaultImg from "@/assets/app/gpt-new.svg";
+import userAvatarDefaultImg from "@/assets/modules/sys/images/index/default-avatar.png";
+import roleAvatarDefaultImg from "@/assets/modules/ai/images/gpt-new.svg";
 import { useClipboard } from "@vueuse/core";
 import { WarningFilled } from "@element-plus/icons-vue";
 

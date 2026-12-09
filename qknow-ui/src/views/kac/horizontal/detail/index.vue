@@ -302,18 +302,18 @@
     import { listBot } from '@/api/kb/bot/bot.js';
     import { ElMessage } from 'element-plus';
 
-    import heroBg from '@/assets/kac/app-detail/hero-banner.png';
-    import valueBg from '@/assets/kac/app-detail/value-bg.png';
-    import appFeather from '@/assets/kac/app-detail/app-feather.png';
-    import sceneMedia from '@/assets/kac/app-detail/scene-media.png';
-    import sceneWriting from '@/assets/kac/app-detail/scene-writing.png';
-    import sceneTranslation from '@/assets/kac/app-detail/scene-translation.png';
-    import heatFlameIcon from '@/assets/kac/overview/heat-flame.svg';
-    import kbIcon from '@/assets/kac/app-detail/icon-kb.png';
-    import iconKbCard from '@/assets/kac/app-detail/icon-kb-card.png';
-    import graphIcon from '@/assets/kac/app-detail/icon-graph.png';
-    import botIcon from '@/assets/kac/app-detail/icon-bot.png';
-    import botCardIcon from '@/assets/kac/app-detail/icon-bot-card.png';
+    import heroBg from '@/assets/modules/app/images/app-detail/hero-banner.png';
+    import valueBg from '@/assets/modules/app/images/app-detail/value-bg.png';
+    import appFeather from '@/assets/modules/app/images/app-detail/app-feather.png';
+    import sceneMedia from '@/assets/modules/app/images/app-detail/scene-media.png';
+    import sceneWriting from '@/assets/modules/app/images/app-detail/scene-writing.png';
+    import sceneTranslation from '@/assets/modules/app/images/app-detail/scene-translation.png';
+    import heatFlameIcon from '@/assets/modules/app/images/overview/heat-flame.svg';
+    import kbIcon from '@/assets/modules/app/images/app-detail/icon-kb.png';
+    import iconKbCard from '@/assets/modules/app/images/app-detail/icon-kb-card.png';
+    import graphIcon from '@/assets/modules/app/images/app-detail/icon-graph.png';
+    import botIcon from '@/assets/modules/app/images/app-detail/icon-bot.png';
+    import botCardIcon from '@/assets/modules/app/images/app-detail/icon-bot-card.png';
 
     const route = useRoute();
     const router = useRouter();

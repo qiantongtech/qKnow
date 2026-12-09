@@ -24,14 +24,27 @@
 
 <template>
     <div class="app-container">
-        <div v-show="showSearch" class="pagecont-top">
-            <el-form
-              :model="queryParams"
-              ref="queryRef"
-              :inline="true"
-              label-width="68px"
-              class="btn-style"
-            >
+        <qt-wrap
+          v-model:show-search="showSearch"
+          :table-ref="tableRef"
+          :config="{
+            layout: 'qknow',
+            fullContent: false,
+            searchClass: 'pagecont-top',
+            contentClass: 'pagecont-bottom',
+            actionsClass: 'justify-between mb15',
+            actions: { table: { search: false, refresh: false, columns: false } }
+          }"
+        >
+            <template #search>
+                <qt-search-bar
+                  ref="searchRef"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :params="queryParams"
+                  @query="handleQuery"
+                  @reset="resetQuery"
+                >
+                    <template #fields>
                 <el-form-item label="消息类型" prop="category">
                     <el-select
                       v-model="queryParams.category"
@@ -59,23 +72,10 @@
                       class="el-form-input-width"
                     ></el-date-picker>
                 </el-form-item>
-                <el-form-item>
-                    <el-button
-                      plain
-                      type="primary"
-                      @click="handleQuery"
-                      @mousedown="(e) => e.preventDefault()"
-                    >
-                        <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-                    </el-button>
-                    <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-                        <i class="iconfont-mini icon-a-shuaxinxianxing mr5"></i>重置
-                    </el-button>
-                </el-form-item>
-            </el-form>
-        </div>
-        <div class="pagecont-bottom">
-            <div class="justify-between mb15">
+                    </template>
+                </qt-search-bar>
+            </template>
+            <template #actions-data>
                 <el-row :gutter="10" class="btn-style">
                     <el-col :span="1.5">
                         <el-button plain @click="readAllMsg">
@@ -83,13 +83,25 @@
                         </el-button>
                     </el-col>
                 </el-row>
+            </template>
+            <template #actions-table>
                 <qt-right-toolbar
                   v-model:showSearch="showSearch"
                   @queryTable="getList"
                 ></qt-right-toolbar>
-            </div>
-
-            <el-table stripe v-loading="loading" :data="msgList">
+            </template>
+            <qt-table
+              ref="tableRef"
+              :data="msgList"
+              :loading="loading"
+              :total="total"
+              :refresh="getList"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              :config="{ pagination: { showWhenEmpty: false }, table: { stripe: true } }"
+              @pagination="getList"
+            >
+                <template #columns>
                 <el-table-column
                   key="title"
                   label="消息标题"
@@ -148,15 +160,9 @@
                         </el-button>
                     </template>
                 </el-table-column>
-            </el-table>
-            <qt-pagination
-              v-show="total > 0"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="getList"
-            />
-        </div>
+                </template>
+            </qt-table>
+        </qt-wrap>
 
         <el-dialog
           title="消息详情"
@@ -223,7 +229,6 @@
     import {
         listMessage,
         delMessage,
-        read,
         readAll,
         updateMessage
     } from '@/api/system/system/message/message';
@@ -242,16 +247,24 @@
     const loading = ref(false);
     const showSearch = ref(true);
     const msgList = ref([]);
+    const tableRef = ref(null);
+    const searchRef = ref(null);
     const { proxy } = getCurrentInstance();
     const { message_category } = proxy.useDict('message_category');
 
     const handleQuery = () => {
-        console.log(queryParams.value);
+        queryParams.value.pageNum = 1;
         getList();
     };
 
     const resetQuery = () => {
-        queryParams.value = {};
+        searchRef.value?.resetFields();
+        queryParams.value.dateRange = [];
+        queryParams.value.category = undefined;
+        queryParams.value.pageNum = 1;
+        queryParams.value.pageSize = 10;
+        queryParams.value.receiverId = userStore.userId;
+        getList();
     };
 
     const handleView = (e) => {
@@ -268,8 +281,6 @@
         viewData.value = e;
     };
 
-    const startTime = ref(null);
-    const endTime = ref(null);
     const getList = () => {
         const reqData = {
             category: queryParams.value.category,

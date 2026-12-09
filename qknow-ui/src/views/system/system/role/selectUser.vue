@@ -31,67 +31,28 @@
       top="5vh"
       append-to-body
     >
-        <el-form :model="queryParams" ref="queryRef" :inline="true">
-            <el-form-item label="用户名称" prop="userName">
-                <el-input
-                  v-model="queryParams.userName"
-                  placeholder="请输入用户名称"
-                  clearable
-                  @keyup.enter="handleQuery"
-                  style="width: 180px"
+        <qt-wrap
+          :columns="tableStore.columns"
+          :table-ref="tableRef"
+          :config="{
+            layout: 'qknow',
+            fullContent: false,
+            searchShadow: false,
+            searchPadding: false,
+            actions: { show: false }
+          }"
+        >
+            <template #search>
+                <qt-search-bar
+                  v-bind="searchStore"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :params="queryParams"
+                  @query="handleQuery"
+                  @reset="resetQuery"
                 />
-            </el-form-item>
-            <el-form-item label="手机号码" prop="phonenumber">
-                <el-input
-                  v-model="queryParams.phonenumber"
-                  placeholder="请输入手机号码"
-                  clearable
-                  @keyup.enter="handleQuery"
-                  style="width: 180px"
-                />
-            </el-form-item>
-            <el-form-item>
-                <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-                <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-            </el-form-item>
-        </el-form>
-        <el-row>
-            <el-table
-              ref="refTable"
-              :data="userList"
-              height="260px"
-              @row-click="clickRow"
-              @selection-change="handleSelectionChange"
-            >
-                <el-table-column type="selection" width="55"></el-table-column>
-                <el-table-column label="用户名称" prop="userName" :show-overflow-tooltip="true" />
-                <el-table-column label="用户昵称" prop="nickName" :show-overflow-tooltip="true" />
-                <el-table-column label="邮箱" prop="email" :show-overflow-tooltip="true" />
-                <el-table-column label="手机" prop="phonenumber" :show-overflow-tooltip="true" />
-                <el-table-column label="状态" align="center" prop="status">
-                    <template #default="scope">
-                        <qt-dict-tag :options="sys_normal_disable" :value="scope.row.status" />
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  label="创建时间"
-                  align="center"
-                  prop="createTime"
-                  width="180"
-                >
-                    <template #default="scope">
-                        <span>{{ parseTime(scope.row.createTime) }}</span>
-                    </template>
-                </el-table-column>
-            </el-table>
-            <qt-pagination
-              v-show="total > 0"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="getList"
-            />
-        </el-row>
+            </template>
+            <qt-table v-bind="tableStore" ref="tableRef" />
+        </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
                 <el-button type="primary" @click="handleSelectUser">确 定</el-button>
@@ -106,17 +67,15 @@
 
     const props = defineProps({
         roleId: {
-            type: [Number, String]
+            type: [Number, String],
+            default: undefined
         }
     });
 
     const { proxy } = getCurrentInstance();
-    const { sys_normal_disable } = proxy.useDict('sys_normal_disable');
-
-    const userList = ref([]);
     const visible = ref(false);
-    const total = ref(0);
     const userIds = ref([]);
+    const tableRef = ref(null);
 
     const queryParams = reactive({
         pageNum: 1,
@@ -125,17 +84,63 @@
         userName: undefined,
         phonenumber: undefined
     });
+    const searchStore = reactive({
+        items: [
+            {
+                label: '用户名称',
+                prop: 'userName',
+                component: { is: 'input', placeholder: '请输入用户名称', style: { width: '180px' } }
+            },
+            {
+                label: '手机号码',
+                prop: 'phonenumber',
+                component: { is: 'input', placeholder: '请输入手机号码', style: { width: '180px' } }
+            }
+        ]
+    });
+    const tableStore = reactive({
+        config: {
+            initResquest: false,
+            sort: false,
+            table: {
+                height: '260px',
+                onRowClick: clickRow,
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns: [
+            { type: 'selection', width: 55, minWidth: 55 },
+            { label: '用户名称', prop: 'userName', showOverflowTooltip: true },
+            { label: '用户昵称', prop: 'nickName', showOverflowTooltip: true },
+            { label: '邮箱', prop: 'email', showOverflowTooltip: true },
+            { label: '手机', prop: 'phonenumber', showOverflowTooltip: true },
+            { label: '状态', prop: 'status', dict: 'sys_normal_disable' },
+            {
+                label: '创建时间',
+                prop: 'createTime',
+                width: 180,
+                minWidth: 180,
+                date: '{y}-{m}-{d} {h}:{i}:{s}'
+            }
+        ],
+        func: requestUserList,
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncPaginationParams,
+            onPageSizeChange: syncPaginationParams
+        }
+    });
 
     // 显示弹框
     function show() {
         queryParams.roleId = props.roleId;
-        getList();
         visible.value = true;
+        nextTick(() => tableRef.value?.resetQuery());
     }
 
     /**选择行 */
     function clickRow(row) {
-        proxy.$refs['refTable'].toggleRowSelection(row);
+        tableRef.value?.elTableRef?.toggleRowSelection(row);
     }
 
     // 多选框选中数据
@@ -144,23 +149,28 @@
     }
 
     // 查询表数据
-    function getList() {
-        unallocatedUserList(queryParams).then((res) => {
-            userList.value = res.rows;
-            total.value = res.total;
-        });
+    function requestUserList(params) {
+        return unallocatedUserList(params).then((res) => ({
+            data: { rows: res.rows, total: res.total }
+        }));
+    }
+
+    function syncPaginationParams(params) {
+        queryParams.pageNum = params.pageNum;
+        queryParams.pageSize = params.pageSize;
     }
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
-        proxy.resetForm('queryRef');
-        handleQuery();
+        queryParams.userName = undefined;
+        queryParams.phonenumber = undefined;
+        queryParams.pageNum = 1;
+        tableRef.value?.resetQuery();
     }
 
     const emit = defineEmits(['ok']);

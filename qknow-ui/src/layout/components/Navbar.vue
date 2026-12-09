@@ -139,7 +139,7 @@
                     class="msg-item"
                   >
                     <img
-                      src="@/assets/system/images/layout/msg/icon1.png"
+                      src="@/assets/common/images/layout/msg/icon1.png"
                       alt=""
                       class="icon"
                     />
@@ -167,7 +167,7 @@
                     class="msg-item"
                   >
                     <img
-                      src="@/assets/system/images/layout/msg/icon1.png"
+                      src="@/assets/common/images/layout/msg/icon1.png"
                       alt=""
                       class="icon"
                     />
@@ -189,7 +189,7 @@
                     class="msg-item"
                   >
                     <img
-                      src="@/assets/system/images/layout/msg/icon1.png"
+                      src="@/assets/common/images/layout/msg/icon1.png"
                       alt=""
                       class="icon"
                     />
@@ -644,7 +644,7 @@ function clearNotification() {
   position: relative;
   text-align: center;
   line-height: 60px;
-  background: url(@/assets/system/images/layout/navbar-background.jpg) no-repeat center
+  background: url(@/assets/common/images/layout/navbar-background.jpg) no-repeat center
     center;
   background-size: 100% 100%;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);

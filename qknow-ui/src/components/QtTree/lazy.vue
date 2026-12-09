@@ -65,12 +65,12 @@
                         />
                         <img
                           v-if="node.level === 2"
-                          src="@/assets/system/images/dpp/sr.png"
+                          src="@/assets/common/images/img-sr.png"
                           class="node-icon"
                         />
                         <img
                           v-if="node.level === 3"
-                          src="@/assets/system/images/dpp/zt.png"
+                          src="@/assets/common/images/img-zt.png"
                           class="node-icon"
                         />
                         <!-- label -->
@@ -134,6 +134,16 @@
         CircleCheckFilled,
         WarnTriangleFilled
     } from '@element-plus/icons-vue';
+    import datasourceDmIcon from '@/assets/common/images/datasource/db/type/img-dm.png';
+    import datasourceOracleIcon from '@/assets/common/images/datasource/db/type/img-oracle.png';
+    import datasourceMysqlIcon from '@/assets/common/images/datasource/db/type/img-mysql.png';
+    import datasourceHiveIcon from '@/assets/common/images/datasource/db/type/img-hive.png';
+    import datasourceSqlServerIcon from '@/assets/common/images/datasource/db/type/img-sql-server.png';
+    import datasourceKafkaIcon from '@/assets/common/images/datasource/db/type/img-kafka.png';
+    import datasourceHdfsIcon from '@/assets/common/images/datasource/db/type/img-hdfs.png';
+    import datasourceShellIcon from '@/assets/common/images/datasource/db/type/img-shell.png';
+    import datasourceKingbaseIcon from '@/assets/common/images/datasource/db/type/img-kingbase.png';
+    import datasourceDorisIcon from '@/assets/common/icons/datasource/db/type/icon-doris.svg';
 
     const { proxy } = getCurrentInstance();
 
@@ -163,36 +173,22 @@
     const contextMenuNode = ref(null);
 
     // 图标
-    const getDatasourceIcon = (type) => {
-        switch (type) {
-            case 'DM8':
-                return new URL('@/assets/system/images/dpp/DM.png', import.meta.url).href;
-            case 'Oracle11':
-                return new URL('@/assets/system/images/dpp/oracle.png', import.meta.url).href;
-            case 'MySql':
-                return new URL('@/assets/system/images/dpp/mysql.png', import.meta.url).href;
-            case 'Hive':
-                return new URL('@/assets/system/images/dpp/Hive.png', import.meta.url).href;
-            case 'Sqlerver':
-                return new URL('@/assets/system/images/dpp/sqlServer.png', import.meta.url).href;
-            case 'Kafka':
-                return new URL('@/assets/system/images/dpp/kafka.png', import.meta.url).href;
-            case 'HDFS':
-                return new URL('@/assets/system/images/dpp/hdfs.png', import.meta.url).href;
-            case 'SHELL':
-                return new URL('@/assets/system/images/dpp/SHELL.png', import.meta.url).href;
-            case 'Kingbase8':
-                return new URL('@/assets/system/images/dpp/kingBase.png', import.meta.url).href;
-            case 'SQL_Server':
-                return new URL('@/assets/system/images/dpp/SQL_Server.svg', import.meta.url).href;
-            case 'SQL_Server2008':
-                return new URL('@/assets/system/images/dpp/SQL_Server.svg', import.meta.url).href;
-            case 'Doris':
-                return new URL('@/assets/system/images/dpp/doris.svg', import.meta.url).href;
-            default:
-                return null;
-        }
+    const datasourceIcons = {
+        DM8: datasourceDmIcon,
+        Oracle11: datasourceOracleIcon,
+        MySql: datasourceMysqlIcon,
+        Hive: datasourceHiveIcon,
+        Sqlerver: datasourceSqlServerIcon,
+        Kafka: datasourceKafkaIcon,
+        HDFS: datasourceHdfsIcon,
+        SHELL: datasourceShellIcon,
+        Kingbase8: datasourceKingbaseIcon,
+        SQL_Server: datasourceSqlServerIcon,
+        SQL_Server2008: datasourceSqlServerIcon,
+        Doris: datasourceDorisIcon
     };
+
+    const getDatasourceIcon = (type) => datasourceIcons[type] || null;
 
     // 右键菜单
     const onNodeContextMenu = (event, data, node) => {

@@ -32,84 +32,34 @@
       destroy-on-close
       @close="cancel"
     >
-        <el-form
-          v-show="showSearch"
-          :model="queryParams"
-          ref="queryRef"
-          :inline="true"
-          label-width="68px"
-          class="btn-style"
+        <qt-wrap
+          :columns="tableStore.columns"
+          :table-ref="tableRef"
+          :config="{ layout: 'qknow', fullContent: false, search: true, searchShadow: false, actions: { show: false } }"
         >
-            <el-form-item label="关系" prop="relation">
-                <el-input
-                  v-model="queryParams.relation"
-                  placeholder="请输入关系"
-                  clearable
-                  @keyup.enter="handleQuery"
-                  style="width: 240px"
+            <template #search>
+                <div v-show="showSearch" class="pagecont-top">
+                <qt-search-bar
+                  v-bind="searchStore"
+                  :params="queryParams"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  @query="handleQuery"
+                  @reset="resetQuery"
                 />
-            </el-form-item>
-            <el-form-item>
-                <el-button
-                  plain
-                  type="primary"
-                  @click="handleQuery"
-                  @mousedown="(e) => e.preventDefault()"
-                >
-                    <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-                </el-button>
-                <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-                    <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
-                </el-button>
-            </el-form-item>
-        </el-form>
-
-        <el-table
-          ref="multipletableRef"
-          stripe
-          height="300px"
-          v-loading="loading"
-          :data="dataList"
-          reserve-selection
-          row-key="id"
-          @selection-change="handleSelectionChange"
-        >
-            <el-table-column type="selection" width="55" align="center" />
-            <el-table-column label="起点" align="center" prop="startSchemaId">
-                <template #default="scope">
-                    {{ getLabelByValue(scope.row.startSchemaId) || '-' }}
+                </div>
+            </template>
+            <qt-table v-bind="tableStore" ref="tableRef">
+                <template #startSchemaId="{ row }">
+                    {{ getLabelByValue(row.startSchemaId) || '-' }}
                 </template>
-            </el-table-column>
-            <el-table-column label="关系" align="center" prop="relation">
-                <template #default="scope">
-                    {{ scope.row.relation || '-' }}
+                <template #endSchemaId="{ row }">
+                    {{ getLabelByValue(row.endSchemaId) || '-' }}
                 </template>
-            </el-table-column>
-            <el-table-column label="终点" align="center" prop="endSchemaId">
-                <template #default="scope">
-                    {{ getLabelByValue(scope.row.endSchemaId) || '-' }}
+                <template #inverseFlag="{ row }">
+                    {{ row.inverseFlag === 1 ? '是' : row.inverseFlag === 0 ? '否' : '-' }}
                 </template>
-            </el-table-column>
-            <el-table-column label="是否可逆" align="center" prop="inverseFlag">
-                <template #default="scope">
-                    {{
-                        scope.row.inverseFlag === 1
-                            ? '是'
-                            : scope.row.inverseFlag === 0
-                              ? '否'
-                              : '-'
-                    }}
-                </template>
-            </el-table-column>
-        </el-table>
-
-        <qt-pagination
-          v-show="total > 0"
-          :total="total"
-          v-model:page="queryParams.pageNum"
-          v-model:limit="queryParams.pageSize"
-          @pagination="getList"
-        />
+            </qt-table>
+        </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
                 <el-button size="mini" @click="cancel">取 消</el-button>
@@ -122,16 +72,9 @@
 <script setup name="RelationMultiple">
     import { listRelation } from '@/api/ext/extSchemaRelation/relation';
     import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
-    import { ref } from 'vue';
     const { proxy } = getCurrentInstance();
 
-    const dataList = ref([]);
-    const loading = ref(true);
-    const showSearch = ref(true);
-    const total = ref(0);
-    const dateRange = ref([]);
     const data = reactive({
-        form: {},
         queryParams: {
             pageNum: 1,
             pageSize: 10,
@@ -140,22 +83,74 @@
             relation: null,
             endSchemaId: null,
             inverseFlag: null,
-            createTime: null
+            createTime: null,
+            dateRange: []
         }
     });
-    const { queryParams, form } = toRefs(data);
+    const { queryParams } = toRefs(data);
     const selectOptions = ref([]);
 
     // -------------------------------------------
     const visible = ref(false);
+    const showSearch = ref(true);
     // 定义多选数据
     const multiple = ref([]);
     // 是否分页切换
     const isAuto = ref(false);
     // 当前界面table
-    const multipletableRef = ref();
+    const tableRef = ref(null);
+    const searchStore = reactive({
+        items: [
+            {
+                label: '关系',
+                prop: 'relation',
+                component: { is: 'input', placeholder: '请输入关系', style: { width: '240px' } }
+            }
+        ]
+    });
 
     const emit = defineEmits(['open', 'confirm', 'cancel']);
+    const tableStore = reactive({
+        config: {
+            initResquest: false,
+            sort: false,
+            table: {
+                stripe: true,
+                height: '300px',
+                reserveSelection: true,
+                rowKey: 'id',
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns: [
+            { type: 'selection', width: 55, minWidth: 55 },
+            { label: '起点', prop: 'startSchemaId', slot: 'startSchemaId' },
+            { label: '关系', prop: 'relation' },
+            { label: '终点', prop: 'endSchemaId', slot: 'endSchemaId' },
+            { label: '是否可逆', prop: 'inverseFlag', slot: 'inverseFlag' }
+        ],
+        func: requestRelationList,
+        params: queryParams.value,
+        events: {
+            onDataLoaded: restorePageSelection,
+            onPageCurrentChange: syncPaginationParams,
+            onPageSizeChange: syncPaginationParams
+        }
+    });
+
+    function requestRelationList(params) {
+        const { dateRange, ...query } = params;
+        isAuto.value = true;
+        return listRelation(proxy.addDateRange(query, dateRange)).catch((error) => {
+            isAuto.value = false;
+            throw error;
+        });
+    }
+
+    function syncPaginationParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
+    }
 
     /** 查询概念全部数据 */
     function getAllList() {
@@ -174,6 +169,7 @@
 
     /** 多选框选中事件 */
     function handleSelectionChange(selection) {
+        if (isAuto.value) return;
         multiple.value = selection;
     }
 
@@ -183,20 +179,23 @@
      * @param {Boolean} ignoreSelectable 是否忽略可选
      */
     function setSelectionRow(rows, ignoreSelectable) {
-        // 选中数据
-        if (rows.length > 0) {
-            rows.forEach((row) => {
-                let data = dataList.value.filter((item) => item.id == row.id);
-                if (data.length > 0) {
-                    multipletableRef.value.toggleRowSelection(data[0], undefined, ignoreSelectable);
-                }
-            });
-        }
+        rows.forEach((row) => {
+            if (multiple.value.some((item) => item.id == row.id)) {
+                tableRef.value?.elTableRef?.toggleRowSelection(row, true, ignoreSelectable);
+            }
+        });
+    }
+
+    async function restorePageSelection(rows) {
+        isAuto.value = true;
+        await nextTick();
+        setSelectionRow(rows);
+        isAuto.value = false;
     }
 
     function rest() {
         queryParams.value.pageNum = 1;
-        proxy.resetForm('queryRef');
+        queryParams.value.relation = null;
     }
 
     /**
@@ -204,12 +203,12 @@
      * @param {Array} val 选中的对象数组
      */
     function open(val) {
-        if (!Array.isArray(val)) {
-            val = [val]; // 将非可迭代值转化为数组
-        }
         visible.value = true;
-        multiple.value = [...val];
-        getList();
+        showSearch.value = true;
+        multiple.value = Array.isArray(val) ? [...val] : val ? [val] : [];
+        queryParams.value.relation = null;
+        queryParams.value.pageNum = 1;
+        nextTick(() => tableRef.value?.resetQuery());
         getAllList();
     }
 
@@ -237,32 +236,16 @@
     }
 
     /** 查询字典类型列表 */
-    function getList() {
-        loading.value = true;
-        listRelation(proxy.addDateRange(queryParams.value, dateRange.value)).then(
-            async (response) => {
-                dataList.value = response.data.rows;
-                total.value = response.data.total;
-                loading.value = false;
-                // 初始化及分页切换选中逻辑
-                isAuto.value = true;
-                await nextTick();
-                setSelectionRow(multiple.value);
-                isAuto.value = false;
-            }
-        );
-    }
-
     /** 搜索按钮操作 */
     function handleQuery() {
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
-        proxy.resetForm('queryRef');
+        queryParams.value.relation = null;
         queryParams.value.pageNum = 1;
-        handleQuery();
+        tableRef.value?.resetQuery();
     }
 
     defineExpose({ open });

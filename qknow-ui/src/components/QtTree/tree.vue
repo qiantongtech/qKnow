@@ -45,7 +45,7 @@
                         <span class="custom-tree-node">
                             <img
                               v-if="node.childNodes.length"
-                              src="@/assets/da/asset/tree-branch-icon.png"
+                              src="@/assets/modules/da/images/asset/tree-branch-icon.png"
                               alt=""
                               class="node-icon"
                             />
@@ -295,7 +295,7 @@
                 color: transparent;
 
                 & > svg {
-                    background: url('@/assets/da/asset/arrow.png') no-repeat;
+                    background: url('@/assets/modules/da/images/asset/arrow.png') no-repeat;
                     background-size: 100% 100%;
                 }
             }

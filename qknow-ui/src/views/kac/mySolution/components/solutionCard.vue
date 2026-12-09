@@ -175,8 +175,8 @@
         watch
     } from 'vue';
     import { Clock, More } from '@element-plus/icons-vue';
-    import GraphCover from '@/assets/kac/moren.jpg';
-    import heatFlameIcon from '@/assets/kac/overview/heat-flame.svg';
+    import GraphCover from '@/assets/modules/app/images/moren.jpg';
+    import heatFlameIcon from '@/assets/modules/app/images/overview/heat-flame.svg';
     import { useRouter } from 'vue-router';
     // import { delSolution, updateSolution } from "@/api/kac/solution/solution";
 

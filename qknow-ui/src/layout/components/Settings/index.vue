@@ -34,7 +34,7 @@
         </div>
         <div class="setting-drawer-block-checbox">
             <div @click="handleTheme('theme-dark')" class="setting-drawer-block-checbox-item">
-                <img src="@/assets/system/images/dark.svg" alt="dark" />
+                <img src="@/assets/common/icons/theme/dark.svg" alt="dark" />
                 <div
                   v-if="sideTheme === 'theme-dark'"
                   class="setting-drawer-block-checkbox-select-icon"
@@ -59,7 +59,7 @@
                 </div>
             </div>
             <div @click="handleTheme('theme-light')" class="setting-drawer-block-checbox-item">
-                <img src="@/assets/system/images/light.svg" alt="light" />
+                <img src="@/assets/common/icons/theme/light.svg" alt="light" />
                 <div
                   v-if="sideTheme === 'theme-light'"
                   class="setting-drawer-block-checkbox-select-icon"
@@ -146,7 +146,7 @@
 </template>
 
 <script setup>
-    import variables from '@/assets/system/styles/variables.module.scss';
+    import variables from '@/assets/styles/system/variables.module.scss';
     import axios from 'axios';
     import { ElLoading, ElMessage } from 'element-plus';
     import { useDynamicTitle } from '@/utils/dynamicTitle';

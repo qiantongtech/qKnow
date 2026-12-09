@@ -511,7 +511,7 @@
     import { listSchema } from '@/api/ext/extSchema/schema';
 
     const getAssetsFile = (url) => {
-        return new URL(`/src/assets/ke/images/${url}`, import.meta.url).href;
+        return new URL(`/src/assets/modules/app/images/graph/${url}`, import.meta.url).href;
     };
 
     // 界面路由入参
@@ -1542,20 +1542,20 @@
                         .el-checkbox__input {
                             &.is-checked {
                                 .el-checkbox__inner {
-                                    background: url('@/assets/ke/images/check-fff.png') no-repeat;
+                                    background: url('@/assets/modules/app/images/graph/check-fff.png') no-repeat;
                                     &::after {
                                         border-color: transparent;
                                     }
                                 }
                             }
                             .el-checkbox__inner {
-                                background: url('@/assets/ke/images/check-no-fff.png') no-repeat;
+                                background: url('@/assets/modules/app/images/graph/check-no-fff.png') no-repeat;
                             }
                         }
                     }
                     .el-tree-node.is-checked {
                         .el-checkbox__inner {
-                            background: url('@/assets/ke/images/check.png') no-repeat;
+                            background: url('@/assets/modules/app/images/graph/check.png') no-repeat;
                             &::after {
                                 border-color: transparent;
                             }
@@ -1565,14 +1565,14 @@
                         .el-checkbox__input {
                             &.is-checked {
                                 .el-checkbox__inner {
-                                    background: url('@/assets/ke/images/check-fff.png') no-repeat;
+                                    background: url('@/assets/modules/app/images/graph/check-fff.png') no-repeat;
                                     &::after {
                                         border-color: transparent;
                                     }
                                 }
                             }
                             .el-checkbox__inner {
-                                background: url('@/assets/ke/images/check-no-fff.png') no-repeat;
+                                background: url('@/assets/modules/app/images/graph/check-no-fff.png') no-repeat;
                             }
                         }
                     }
@@ -1580,7 +1580,7 @@
                         background-color: var(--el-color-primary);
                     }
                     .el-checkbox__inner {
-                        background: url('@/assets/ke/images/check-no.png') no-repeat;
+                        background: url('@/assets/modules/app/images/graph/check-no.png') no-repeat;
                         border: none;
                     }
                     .el-tree-node__content > label.el-checkbox {
@@ -1638,7 +1638,7 @@
                 bottom: 10px;
                 width: 50px;
                 height: 50px;
-                background: url('@/assets/ke/images/tool.png') no-repeat;
+                background: url('@/assets/modules/app/images/graph/tool.png') no-repeat;
                 background-size: 100% 100%;
                 z-index: 1;
 
@@ -1685,7 +1685,7 @@
             .gragh-container {
                 width: 100%;
                 height: 100%;
-                background: #fff url('@/assets/ke/images/bg1.png') no-repeat;
+                background: #fff url('@/assets/modules/app/images/graph/bg1.png') no-repeat;
                 background-size: 100% 100%;
                 transition: width 0.3s;
                 &.detail-show {

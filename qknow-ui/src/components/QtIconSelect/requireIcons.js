@@ -23,9 +23,9 @@
  */
 
 let icons = [];
-const modules = import.meta.glob('./../../assets/icons/svg/*.svg');
+const modules = import.meta.glob('./../../assets/common/icons/svg/*.svg');
 for (const path in modules) {
-    const p = path.split('assets/icons/svg/')[1].split('.svg')[0];
+    const p = path.split('assets/common/icons/svg/')[1].split('.svg')[0];
     icons.push(p);
 }
 

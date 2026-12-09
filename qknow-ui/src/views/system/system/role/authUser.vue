@@ -24,14 +24,28 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <div v-show="showSearch" class="pagecont-top">
-            <el-form
-              v-show="showSearch"
-              :model="queryParams"
-              ref="queryRef"
-              :inline="true"
-              class="btn-style"
-            >
+        <qt-wrap
+          v-model:show-search="showSearch"
+          :columns="tableStore.columns"
+          :table-ref="tableRef"
+          :config="{
+            layout: 'qknow',
+            fullContent: false,
+            searchClass: 'pagecont-top',
+            contentClass: 'pagecont-bottom',
+            actionsClass: 'justify-between mb15',
+            actions: { table: { search: false, refresh: false, columns: false } }
+          }"
+        >
+            <template #search>
+                <qt-search-bar
+                  ref="searchRef"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :params="queryParams"
+                  @query="handleQuery"
+                  @reset="resetQuery"
+                >
+                    <template #fields>
                 <el-form-item label="用户名称" prop="userName">
                     <el-input
                       v-model="queryParams.userName"
@@ -48,15 +62,10 @@
                       @keyup.enter="handleQuery"
                     />
                 </el-form-item>
-                <el-form-item>
-                    <el-button type="primary" icon="Search" @click="handleQuery">查询</el-button>
-                    <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-                </el-form-item>
-            </el-form>
-        </div>
-
-        <div class="pagecont-bottom">
-            <div class="justify-between mb15">
+                    </template>
+                </qt-search-bar>
+            </template>
+            <template #actions-data>
                 <el-row :gutter="10" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
@@ -86,18 +95,15 @@
                         >关闭</el-button>
                     </el-col>
                 </el-row>
+            </template>
+            <template #actions-table>
                 <qt-right-toolbar
                   v-model:showSearch="showSearch"
                   @queryTable="getList"
                 ></qt-right-toolbar>
-            </div>
-
-            <el-table
-              stripe
-              v-loading="loading"
-              :data="userList"
-              @selection-change="handleSelectionChange"
-            >
+            </template>
+            <qt-table v-bind="tableStore" ref="tableRef">
+                <template #columns>
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column label="用户名称" prop="userName" :show-overflow-tooltip="true" />
                 <el-table-column label="用户昵称" prop="nickName" :show-overflow-tooltip="true" />
@@ -129,15 +135,9 @@
                         >取消授权</el-button>
                     </template>
                 </el-table-column>
-            </el-table>
-
-            <qt-pagination
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="getList"
-            />
-        </div>
+                </template>
+            </qt-table>
+        </qt-wrap>
         <select-user ref="selectRef" :roleId="queryParams.roleId" @ok="handleQuery" />
     </div>
 </template>
@@ -154,12 +154,11 @@
     const { proxy } = getCurrentInstance();
     const { sys_normal_disable } = proxy.useDict('sys_normal_disable');
 
-    const userList = ref([]);
-    const loading = ref(true);
     const showSearch = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
     const userIds = ref([]);
+    const tableRef = ref(null);
+    const searchRef = ref(null);
 
     const queryParams = reactive({
         pageNum: 1,
@@ -169,14 +168,37 @@
         phonenumber: undefined
     });
 
-    /** 查询授权用户列表 */
+    const tableStore = reactive({
+        config: {
+            sort: false,
+            pagination: { showWhenEmpty: true },
+            table: {
+                stripe: true,
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns: [],
+        func: requestAllocatedUserList,
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncPaginationParams,
+            onPageSizeChange: syncPaginationParams
+        }
+    });
+
+    function requestAllocatedUserList(params) {
+        return allocatedUserList(params).then((response) => ({
+            data: { rows: response.rows, total: response.total }
+        }));
+    }
+
     function getList() {
-        loading.value = true;
-        allocatedUserList(queryParams).then((response) => {
-            userList.value = response.rows;
-            total.value = response.total;
-            loading.value = false;
-        });
+        tableRef.value?.getList();
+    }
+
+    function syncPaginationParams(params) {
+        queryParams.pageNum = params.pageNum;
+        queryParams.pageSize = params.pageSize;
     }
 
     /** 返回按钮 */
@@ -187,14 +209,13 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
-        proxy.resetForm('queryRef');
-        handleQuery();
+        searchRef.value?.resetFields();
+        tableRef.value?.resetQuery();
     }
 
     /** 多选框选中数据 */
@@ -238,5 +259,4 @@
             .catch(() => {});
     }
 
-    getList();
 </script>

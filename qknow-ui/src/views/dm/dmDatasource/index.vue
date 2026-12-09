@@ -25,58 +25,29 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-guide-tip tip-id="kg/dm/dmDatasource.list" />
-        <div v-show="showSearch" class="pagecont-top">
-            <el-form
-              v-show="showSearch"
-              :model="queryParams"
-              ref="queryRef"
-              :inline="true"
-              label-width="100px"
-              @submit.prevent
-              class="btn-style"
-            >
-                <el-form-item label="数据连接名称" prop="datasourceName">
-                    <el-input
-                      v-model="queryParams.datasourceName"
-                      placeholder="请输入数据连接名称"
-                      clearable
-                      @keyup.enter="handleQuery"
-                      class="el-form-input-width"
-                    />
-                </el-form-item>
-                <el-form-item label="数据连接类型" prop="datasourceType">
-                    <el-select
-                      v-model="queryParams.datasourceType"
-                      placeholder="请选择数据连接类型"
-                      clearable
-                      class="el-form-input-width"
-                    >
-                        <el-option
-                          v-for="dict in datasource_type"
-                          :key="dict.value"
-                          :label="dict.label"
-                          :value="dict.value"
-                        />
-                    </el-select>
-                </el-form-item>
-                <el-form-item>
-                    <el-button
-                      plain
-                      type="primary"
-                      @click="handleQuery"
-                      @mousedown="(e) => e.preventDefault()"
-                    >
-                        <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-                    </el-button>
-                    <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-                        <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
-                    </el-button>
-                </el-form-item>
-            </el-form>
-        </div>
-
-        <div class="pagecont-bottom">
-            <div class="justify-between mb15">
+        <qt-wrap
+          :table-ref="tableRef"
+          :config="{
+            layout: 'qknow',
+            fullContent: false,
+            searchClass: 'pagecont-top',
+            contentClass: 'pagecont-bottom',
+            actionsClass: 'mb15',
+            actions: { table: { refresh: false, columns: false } }
+          }"
+          v-model:show-search="showSearch"
+        >
+            <template #search>
+                <qt-search-bar
+                  ref="queryRef"
+                  v-model:params="queryParams"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '100px' } }"
+                  :items="searchItems"
+                  @query="handleQuery"
+                  @reset="resetQuery"
+                />
+            </template>
+            <template #actions-data>
                 <el-row :gutter="15" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
@@ -102,23 +73,31 @@
                     <!--           </el-button>-->
                     <!--         </el-col>-->
                 </el-row>
-                <div class="justify-end top-right-btn">
-                    <qt-right-toolbar
-                      v-model:showSearch="showSearch"
-                      :columns="columns"
-                      @queryTable="getList"
-                    ></qt-right-toolbar>
-                </div>
-            </div>
-            <el-table
-              stripe
-              v-loading="loading"
+            </template>
+            <template #actions-table>
+                <qt-right-toolbar
+                  :search="false"
+                  :columns="columns"
+                  @queryTable="getList"
+                />
+            </template>
+            <qt-table
+              ref="tableRef"
               :data="daDatasourceList"
+              :loading="loading"
+              :total="total"
+              :refresh="getList"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              :config="{ table: { stripe: true }, pagination: { pageSizes: [10, 20, 30, 50] } }"
+              stripe
               :default-sort="defaultSort"
               :tooltip-options="{ effect: 'light' }"
               @selection-change="handleSelectionChange"
               @sort-change="handleSortChange"
+              @pagination="getList"
             >
+                <template #columns>
                 <el-table-column
                   v-if="getColumnVisibility(1)"
                   label="编号"
@@ -290,22 +269,15 @@
                     </template>
                 </el-table-column>
 
+                </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/system/images/noData/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
-            </el-table>
-
-            <qt-pagination
-              v-show="total > 0"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="getList"
-            />
-        </div>
+            </qt-table>
+        </qt-wrap>
 
         <!-- 新增或修改数据源对话框 -->
         <el-dialog
@@ -654,6 +626,24 @@
     const { proxy } = getCurrentInstance();
     const { datasource_type } = proxy.useDict('datasource_type');
     const daDatasourceList = ref([]);
+    const tableRef = ref(null);
+    const queryRef = ref(null);
+    const searchItems = computed(() => [
+        {
+            label: '数据连接名称',
+            prop: 'datasourceName',
+            component: { is: 'input', class: 'el-form-input-width' }
+        },
+        {
+            label: '数据连接类型',
+            prop: 'datasourceType',
+            component: {
+                is: 'select',
+                options: datasource_type.value,
+                class: 'el-form-input-width'
+            }
+        }
+    ]);
 
     const getDatasourceLabel = (value) => {
         const dict = datasource_type.value.find((item) => item.value === value);
@@ -796,7 +786,7 @@
 
     /** 重置按钮操作 */
     function resetQuery() {
-        proxy.resetForm('queryRef');
+        queryRef.value?.resetFields();
         handleQuery();
     }
 

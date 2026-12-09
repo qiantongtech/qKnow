@@ -39,7 +39,7 @@
         </template>
         <div v-else class="empty">
           <img
-            src="@/assets/system/images/noData/noData.png"
+            src="@/assets/common/images/empty-state/noData.png"
             alt="暂无公告内容"
           />
           <span>暂无公告内容</span>

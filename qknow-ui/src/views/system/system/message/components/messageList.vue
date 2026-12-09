@@ -26,7 +26,7 @@
     <div class="message-list">
         <div v-for="(msg, index) in messages" :key="index" class="msg-item">
             <div class="icon">
-                <img src="@/assets/system/images/layout/msg/icon1.png" alt="" />
+                <img src="@/assets/common/images/layout/msg/icon1.png" alt="" />
             </div>
             <div class="content">
                 <div class="title">{{ msg.title }}</div>

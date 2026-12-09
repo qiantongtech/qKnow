@@ -80,16 +80,16 @@
     import { useClipboard } from '@vueuse/core';
     import MarkdownIt from 'markdown-it';
     import 'highlight.js/styles/xcode.min.css';
-    import '@/assets/app/style/dify-table.css';
+    import '@/assets/modules/ai/styles/dify-table.css';
     import hljs from 'highlight.js';
     import { renderContent } from '@/utils/app/chat/chat.js';
     import { listByMessage } from '@/api/retriever/resources';
     import { getFileFormat } from '../../utils/app/chat/chat.js';
-    import word from '@/assets/app/office/word-document.png';
-    import excel from '@/assets/app/office/excel-document.png';
-    import pdf from '@/assets/app/office/pdf-document.png';
-    import ppt from '@/assets/app/office/powerpoint-document.png';
-    import tet from '@/assets/app/office/text-document.png';
+    import word from '@/assets/modules/ai/images/office/word-document.png';
+    import excel from '@/assets/modules/ai/images/office/excel-document.png';
+    import pdf from '@/assets/modules/ai/images/office/pdf-document.png';
+    import ppt from '@/assets/modules/ai/images/office/powerpoint-document.png';
+    import tet from '@/assets/modules/ai/images/office/text-document.png';
 
     // 定义组件属性
     const props = defineProps({

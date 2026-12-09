@@ -23,8 +23,13 @@
 -->
 
 <template>
-    <div class="justify-between mb15">
-        <el-row :gutter="15" class="btn-style">
+    <qt-wrap
+      :columns="tableStore.columns"
+      :table-ref="tableRef"
+      :config="{ layout: 'qknow', fullContent: false, actions: { show: true, table: { search: false } } }"
+    >
+        <template #actions-data>
+            <el-row :gutter="15" class="btn-style">
             <el-col :span="1.5">
                 <el-button
                   type="primary"
@@ -47,33 +52,35 @@
                     <i class="iconfont-mini icon-download-line mr5"></i>导出
                 </el-button>
             </el-col>
-        </el-row>
-        <div class="justify-end top-right-btn">
-            <qt-right-toolbar
-              v-model:showSearch="showSearch"
-              :columns="columns"
-              @queryTable="getList"
-            ></qt-right-toolbar>
-        </div>
-    </div>
-    <el-table
+            </el-row>
+        </template>
+    <qt-table
+      ref="tableRef"
+      :columns="tableStore.columns"
+      :data="knowledgeSegmentList"
+      :loading="loading"
+      :total="total"
+      :refresh="refreshSegmentList"
+      :params="queryParams"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
       stripe
       height="374px"
-      v-loading="loading"
-      :data="knowledgeSegmentList"
       :default-sort="defaultSort"
       @selection-change="handleSelectionChange"
       @sort-change="handleSortChange"
+      @pagination="getList"
     >
+        <template #columns>
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column
-          v-if="columns[0].visible"
+          v-if="getColumnVisibility(0)"
           label="ID"
           align="center"
           prop="id"
         />
         <el-table-column
-          v-if="columns[7].visible"
+          v-if="getColumnVisibility(7)"
           label="分段内容文本"
           align="center"
           prop="content"
@@ -83,7 +90,7 @@
             </template>
         </el-table-column>
         <el-table-column
-          v-if="columns[9].visible"
+          v-if="getColumnVisibility(9)"
           label="答案内容(如果有)"
           align="center"
           prop="answer"
@@ -93,7 +100,7 @@
             </template>
         </el-table-column>
         <el-table-column
-          v-if="columns[10].visible"
+          v-if="getColumnVisibility(10)"
           label="内容长度"
           align="center"
           prop="wordCount"
@@ -103,7 +110,7 @@
             </template>
         </el-table-column>
         <el-table-column
-          v-if="columns[12].visible"
+          v-if="getColumnVisibility(12)"
           label="关键词"
           align="center"
           prop="keywords"
@@ -113,7 +120,7 @@
             </template>
         </el-table-column>
         <el-table-column
-          v-if="columns[15].visible"
+          v-if="getColumnVisibility(15)"
           label="访问次数"
           align="center"
           prop="hitCount"
@@ -123,7 +130,7 @@
             </template>
         </el-table-column>
         <el-table-column
-          v-if="columns[21].visible"
+          v-if="getColumnVisibility(21)"
           label="分段添加dify状态"
           align="center"
           prop="syncStatus"
@@ -133,7 +140,7 @@
             </template>
         </el-table-column>
         <el-table-column
-          v-if="columns[28].visible"
+          v-if="getColumnVisibility(28)"
           label="创建时间"
           align="center"
           prop="createTime"
@@ -177,21 +184,15 @@
             </template>
         </el-table-column>
 
+        </template>
         <template #empty>
             <div class="empty-bg">
-                <img src="@/assets/system/images/noData/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                 <p>暂无记录</p>
             </div>
         </template>
-    </el-table>
-
-    <qt-pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    </qt-table>
+    </qt-wrap>
 
     <!-- 添加或修改文件分段对话框 -->
     <el-dialog
@@ -339,6 +340,7 @@
     const { sync_status, segment_type } = proxy.useDict('sync_status', 'segment_type');
 
     const knowledgeSegmentList = ref([]);
+    const tableRef = ref(null);
 
     // 列显隐信息
     const columns = ref([
@@ -377,10 +379,19 @@
         { key: 32, label: '备注', visible: true }
     ]);
 
+    columns.value.forEach((column) => {
+        column.prop = `column-${column.key}`;
+        column.hide = false;
+    });
+
+    function getColumnVisibility(key) {
+        const column = columns.value.find((item) => item.key === key);
+        return column ? !column.hide : true;
+    }
+
     const open = ref(false);
     const openDetail = ref(false);
     const loading = ref(true);
-    const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
@@ -410,14 +421,24 @@
 
     const { queryParams, form, knowledgeSegmentDetail, rules } = toRefs(data);
 
-    /** 查询文件分段列表 */
-    function getList() {
+    const tableStore = reactive({
+        columns: [
+            ...columns.value.filter((column) => [0, 7, 9, 10, 12, 15, 21, 28].includes(column.key))
+        ]
+    });
+
+    function refreshSegmentList() {
         loading.value = true;
-        listKnowledgeSegment(queryParams.value).then((response) => {
+        return listKnowledgeSegment(queryParams.value).then((response) => {
             knowledgeSegmentList.value = response.data.rows;
             total.value = response.data.total;
             loading.value = false;
         });
+    }
+
+    /** 查询文件分段列表 */
+    function getList() {
+        tableRef.value?.getList();
     }
 
     // 取消按钮
@@ -470,12 +491,11 @@
     /** 搜索按钮操作 */
     function handleQuery() {
         queryParams.value.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
-        proxy.resetForm('queryRef');
         handleQuery();
     }
 
@@ -573,5 +593,5 @@
         );
     }
 
-    getList();
+    onMounted(() => getList());
 </script>

@@ -97,8 +97,8 @@
 <script setup>
     import { computed, nextTick, ref, watch } from 'vue';
     import QtMarkdownView from '@/components/QtMarkdownView/index.vue';
-    import assistantAvatar from '@/assets/app/gpt-new.svg';
-    import userAvatar from '@/assets/system/images/profile.jpg';
+    import assistantAvatar from '@/assets/modules/ai/images/gpt-new.svg';
+    import userAvatar from '@/assets/common/images/profile.jpg';
 
     const props = defineProps({
         messages: {

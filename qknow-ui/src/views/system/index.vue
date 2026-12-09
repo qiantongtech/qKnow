@@ -70,7 +70,7 @@
       >
         <!-- 模块2 -->
         <!-- <div class="module-2">
-                    <img src="@/assets/system/images/index/weather.png" alt="" srcset="" />
+                    <img src="@/assets/modules/sys/images/index/weather.png" alt="" srcset="" />
                 </div> -->
         <div class="module-2">
           <!-- <iframe
@@ -405,11 +405,11 @@ const { ext_task_status, publish_status } = proxy.useDict(
 const router = useRouter();
 const { sys_notice_type } = proxy.useDict("sys_notice_type");
 const getAssetsFile = (url) => {
-  return new URL(`../../assets/system/images/index/${url}`, import.meta.url)
+  return new URL(`../../assets/modules/sys/images/index/${url}`, import.meta.url)
     .href;
 };
 const getEntranceIcon = (url) => {
-  return new URL(`../../assets/system/images/entrance/${url}`, import.meta.url)
+  return new URL(`../../assets/modules/sys/images/entrance/${url}`, import.meta.url)
     .href;
 };
 
@@ -1308,7 +1308,7 @@ onMounted(() => {
   border-radius: 2px;
   justify-content: space-between;
   align-items: center;
-  background: url(@/assets/system/images/index/content.png) no-repeat center;
+  background: url(@/assets/modules/sys/images/index/content.png) no-repeat center;
   background-size: 100% 100%;
   //   box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
 }
@@ -1402,7 +1402,7 @@ onMounted(() => {
     .icon {
       width: 15px;
       height: 15px;
-      background: url("@/assets/system/images/index/user-icon.png") no-repeat;
+      background: url("@/assets/modules/sys/images/index/user-icon.png") no-repeat;
       margin-right: 5px;
     }
   }
@@ -1416,7 +1416,7 @@ onMounted(() => {
     .icon {
       width: 16px;
       height: 13px;
-      background: url("@/assets/system/images/index/logout-icon.png") no-repeat;
+      background: url("@/assets/modules/sys/images/index/logout-icon.png") no-repeat;
     }
   }
 }

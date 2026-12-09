@@ -25,16 +25,21 @@
 <template>
   <div ref="app-container" class="app-container">
     <qt-guide-tip tip-id="kg/ext/structTask.list" />
-    <div v-show="showSearch" class="pagecont-top">
-      <el-form
-        v-show="showSearch"
-        :model="queryParams"
-        ref="queryRef"
-        :inline="true"
-        label-width="75px"
-        @submit.prevent
-        class="btn-style"
-      >
+    <qt-wrap
+      v-model:show-search="showSearch"
+      :columns="columns"
+      :table-ref="tableRef"
+      :config="{ layout: 'qknow', fullContent: false, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15', actions: { table: { search: false, refresh: false, columns: false } } }"
+    >
+      <template #search>
+        <qt-search-bar
+          v-bind="searchStore"
+          :params="queryParams"
+          :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '75px' } }"
+          @query="handleQuery"
+          @reset="resetQuery"
+        >
+        <template #fields>
         <el-form-item label="任务名称" prop="name">
           <el-input
             v-model="queryParams.name"
@@ -89,70 +94,75 @@
           ></el-date-picker>
         </el-form-item>
 
-        <el-form-item>
+        </template>
+        <template #actions>
+          <el-form-item>
+            <el-button plain type="primary" @click="handleQuery" @mousedown="(e) => e.preventDefault()">
+              <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
+            </el-button>
+            <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
+              <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
+            </el-button>
+          </el-form-item>
+        </template>
+        </qt-search-bar>
+      </template>
+      <template #actions-data>
+      <el-row :gutter="15" class="btn-style">
+        <el-col :span="1.5">
           <el-button
-            plain
             type="primary"
-            @click="handleQuery"
+            plain
+            v-hasPermi="['ext:extStructTask:struct:add']"
+            @click="routeTo(`/kg/ext/addStructTask`)"
             @mousedown="(e) => e.preventDefault()"
           >
-            <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
+            <i class="iconfont-mini icon-xinzeng mr5"></i>新增
           </el-button>
-          <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-            <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
+          <el-button
+            type="danger"
+            plain
+            :disabled="ids.length == 0"
+            @click="handleDelete()"
+            @mousedown="(e) => e.preventDefault()"
+          >
+            <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
           </el-button>
-        </el-form-item>
-      </el-form>
-    </div>
-
-    <div class="pagecont-bottom">
-      <div class="justify-between mb15">
-        <el-row :gutter="15" class="btn-style">
-          <el-col :span="1.5">
-            <el-button
-              type="primary"
-              plain
-              v-hasPermi="['ext:extStructTask:struct:add']"
-              @click="routeTo(`/kg/ext/addStructTask`)"
-              @mousedown="(e) => e.preventDefault()"
-            >
-              <i class="iconfont-mini icon-xinzeng mr5"></i>新增
-            </el-button>
-            <el-button
-              type="danger"
-              plain
-              :disabled="ids.length == 0"
-              @click="handleDelete()"
-              @mousedown="(e) => e.preventDefault()"
-            >
-              <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
-            </el-button>
-          </el-col>
-          <div class="hint-style">
-            <el-icon class="icon">
-              <info-filled />
-            </el-icon>
-            <span
-              class="text"
-            >当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
-              Key）来开启使用。</span>
-          </div>
-        </el-row>
-        <div class="justify-end top-right-btn">
-          <qt-right-toolbar
-            v-model:showSearch="showSearch"
-            :columns="columns"
-            @queryTable="getList"
-          ></qt-right-toolbar>
+        </el-col>
+        <div class="hint-style">
+          <el-icon class="icon">
+            <info-filled />
+          </el-icon>
+          <span
+            class="text"
+          >当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
+            Key）来开启使用。</span>
         </div>
-      </div>
-      <el-table
+      </el-row>
+      </template>
+      <template #actions-table>
+        <qt-right-toolbar
+          v-model:showSearch="showSearch"
+          :columns="columns"
+          @queryTable="getList"
+        ></qt-right-toolbar>
+      </template>
+      <template #default>
+      <qt-table
+        ref="tableRef"
         stripe
-        v-loading="loading"
         :data="extStructList"
+        :loading="loading"
+        :total="total"
+        v-model:page="queryParams.pageNum"
+        v-model:limit="queryParams.pageSize"
+        :refresh="getList"
+        :default-sort="defaultSort"
         @selection-change="handleSelectionChange"
         @sort-change="handleSortChange"
+        @pagination="getList"
       >
+        <template #columns>
         <el-table-column type="selection" :selectable="selectable" width="55" />
         <el-table-column
           v-if="getColumnVisibility(1)"
@@ -409,22 +419,16 @@
             </template>
           </template>
         </el-table-column>
+        </template>
         <template #empty>
           <div class="empty-bg">
-            <img src="@/assets/system/images/noData/noData.png" alt="" />
+            <img src="@/assets/common/images/empty-state/noData.png" alt="" />
             <p>暂无记录</p>
           </div>
         </template>
-      </el-table>
-
-      <qt-pagination
-        v-show="total > 0"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        @pagination="getList"
-      />
-    </div>
+      </qt-table>
+      </template>
+    </qt-wrap>
     <!-- 引入子组件 -->
     <struct-task ref="extStructRef" @ok="struckOk" class="custom-struck" />
   </div>
@@ -452,6 +456,8 @@ const { ext_task_status, publish_status, ext_update_type } = proxy.useDict(
   "ext_update_type"
 );
 const extStructList = ref([]);
+const tableRef = ref(null);
+const searchStore = reactive({ items: [] });
 const structTaskShow = ref(true);
 const taskVisible = ref(true);
 
@@ -697,15 +703,18 @@ function reset() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.value.pageNum = 1;
-  getList();
+  tableRef.value?.resetQuery();
 }
 
 /** 重置按钮操作 */
 function resetQuery() {
-  proxy.resetForm("queryRef");
+  queryParams.value.name = null;
+  queryParams.value.status = null;
+  queryParams.value.publishStatus = null;
   daterangeCreateTime.value = [];
   queryParams.value.params = {};
-  handleQuery();
+  queryParams.value.pageNum = 1;
+  tableRef.value?.resetQuery();
 }
 
 // 多选框选中数据
@@ -717,9 +726,10 @@ function handleSelectionChange(selection) {
 }
 
 /** 排序触发事件 */
-function handleSortChange(column, prop, order) {
-  queryParams.value.orderByColumn = column.prop;
-  queryParams.value.isAsc = column.order;
+function handleSortChange({ prop, order }) {
+  queryParams.value.orderByColumn = prop;
+  queryParams.value.isAsc = order;
+  queryParams.value.pageNum = 1;
   getList();
 }
 

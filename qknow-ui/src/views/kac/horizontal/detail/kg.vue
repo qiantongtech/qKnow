@@ -23,15 +23,29 @@
 -->
 
 <template>
-    <el-table
+    <qt-wrap
+      :columns="columns"
+      :table-ref="associationTableRef"
+      :config="{ layout: 'qknow', fullContent: false, actions: { show: false } }"
+    >
+    <qt-table
+      ref="associationTableRef"
+      :columns="columns"
+      :data="associationList"
+      :loading="loading"
+      :total="total"
+      :refresh="refreshAssociationList"
+      :params="queryParams"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
       stripe
       height="58vh"
-      v-loading="loading"
-      :data="graphList"
       :default-sort="defaultSort"
       @selection-change="handleSelectionChange"
       @sort-change="handleSortChange"
+      @pagination="getList"
     >
+        <template #columns>
         <el-table-column
           v-if="getColumnVisibility(1)"
           label="编号"
@@ -131,21 +145,15 @@
             </template>
         </el-table-column>
 
+        </template>
         <template #empty>
             <div class="empty-bg">
-                <img src="@/assets/system/images/noData/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                 <p>暂无记录</p>
             </div>
         </template>
-    </el-table>
-
-    <qt-pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    </qt-table>
+    </qt-wrap>
 
     <!-- 选择知识图谱对话框 -->
     <el-dialog
@@ -160,46 +168,39 @@
                 {{ graphDialogTitle }}
             </span>
         </template>
-        <!--知识图谱数据-->
-        <el-form
-          :model="queryParamsGraph"
-          ref="queryGraphRef"
-          :inline="true"
-          class="btn-style"
+        <qt-wrap
+          :columns="graphPickerColumns"
+          :table-ref="graphTableRef"
+          :config="{ layout: 'qknow', fullContent: false, actions: { show: false } }"
         >
-            <el-form-item label="知识图谱名称" prop="name">
-                <el-input
-                  v-model="queryParamsGraph.name"
-                  placeholder="请输入知识图谱名称"
-                  clearable
-                  @keyup.enter="handleQueryGraph"
-                  class="el-form-input-width"
-                />
-            </el-form-item>
-            <el-form-item>
-                <el-button
-                  plain
-                  type="primary"
-                  @click="handleQueryGraph"
-                  @mousedown="(e) => e.preventDefault()"
-                >
-                    <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-                </el-button>
-                <el-button @click="resetQueryGraph" @mousedown="(e) => e.preventDefault()">
-                    <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
-                </el-button>
-            </el-form-item>
-        </el-form>
-        <el-table
-          stripe
+        <template #search>
+            <qt-search-bar
+              :items="graphSearchStore.items"
+              :params="queryParamsGraph"
+              :config="{ layout: 'qknow', form: { class: 'btn-style' } }"
+              @query="handleQueryGraph"
+              @reset="resetQueryGraph"
+            />
+        </template>
+        <qt-table
           ref="graphTableRef"
-          v-loading="graphLoading"
+          :columns="graphPickerColumns"
           :data="graphSelectList"
+          :loading="graphLoading"
+          :total="graphTotal"
+          :refresh="refreshGraphSelectList"
+          :params="queryParamsGraph"
+          v-model:page="queryParamsGraph.pageNum"
+          v-model:limit="queryParamsGraph.pageSize"
+          stripe
           row-key="id"
           :row-class-name="getTableRowClassName"
           highlight-current-row
           @row-click="handleGraphRowClick"
+          @pagination="getGraphSelectList"
+          style="width: 1000px"
         >
+            <template #columns>
             <el-table-column
               label="知识图谱名称"
               prop="name"
@@ -259,14 +260,9 @@
                     }}</span>
                 </template>
             </el-table-column>
-        </el-table>
-        <qt-pagination
-          v-show="graphTotal > 0"
-          :total="graphTotal"
-          v-model:page="queryParamsGraph.pageNum"
-          v-model:limit="queryParamsGraph.pageSize"
-          @pagination="getGraphSelectList"
-        />
+            </template>
+        </qt-table>
+        </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
                 <el-button size="mini" @click="graphDialogOpen = false">取 消</el-button>
@@ -282,7 +278,7 @@
 
     const { proxy } = getCurrentInstance();
 
-    const graphList = ref([]);
+    const associationList = ref([]);
     const graphAllList = ref([]);
     const graphName = ref('');
 
@@ -292,7 +288,7 @@
     const graphSelectList = ref([]);
     const graphTotal = ref(0);
     const selectedGraph = ref(null);
-    // 【修复点 1】：此处不应初始化为数组，DOM ref 应初始化为 null
+    const associationTableRef = ref(null);
     const graphTableRef = ref(null);
     const currentEditRow = ref(null);
 
@@ -357,6 +353,23 @@
 
     const { queryParams, queryParamsGraph, form, rules } = toRefs(data);
 
+    const graphSearchStore = reactive({
+        items: [
+            {
+                label: '知识图谱名称',
+                prop: 'name',
+                component: { is: 'input', placeholder: '请输入知识图谱名称', class: 'el-form-input-width' }
+            }
+        ]
+    });
+    const graphPickerColumns = [
+        { label: '知识图谱名称', prop: 'name', width: 200, minWidth: 200 },
+        { label: '描述', prop: 'description', width: 280, minWidth: 280 },
+        { label: '标签', prop: 'tags', width: 180, minWidth: 180 },
+        { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180 },
+        { label: '最后更新时间', prop: 'updateTime', width: 180, minWidth: 180 }
+    ];
+
     const getGraphInfo = (id, field) => {
         if (!id) return '-';
         const target = graphAllList.value.find((item) => item.id == id);
@@ -368,14 +381,22 @@
     };
 
     /** 查询应用关联知识图谱列表 */
-    function getList() {
+    function refreshAssociationList() {
         loading.value = true;
         queryParams.value.applyId = props.applyId;
-        listKacGraph(queryParams.value).then((response) => {
-            graphList.value = response.data.rows;
+        return listKacGraph(queryParams.value).then((response) => {
+            associationList.value = response.data.rows;
             total.value = response.data.total;
             loading.value = false;
         });
+    }
+
+    function getList() {
+        if (associationTableRef.value) {
+            associationTableRef.value.getList();
+            return;
+        }
+        return refreshAssociationList();
     }
 
     // 监听父组件传递的知识图谱列表变化
@@ -421,9 +442,9 @@
     }
 
     /** 排序触发事件 */
-    function handleSortChange(column, prop, order) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
+    function handleSortChange(sortState) {
+        queryParams.value.orderByColumn = sortState.prop;
+        queryParams.value.isAsc = sortState.order;
         getList();
     }
 
@@ -473,7 +494,7 @@
         });
     }
 
-    function getGraphSelectList() {
+    function refreshGraphSelectList() {
         // graphLoading.value = true;
         // listSimple(queryParamsGraph.value).then(response => {
         //   graphLoading.value = false;
@@ -485,13 +506,21 @@
         //       const data = graphSelectList.value.find(item => item.id == selectedGraph.value.id);
         //       if (data) {
         //         selectedGraph.value = data;
-        //         graphTableRef.value.setCurrentRow(data); // 触发 Element 原生高亮
+        //         graphTableRef.value.elTableRef?.setCurrentRow(data); // 触发 Element 原生高亮
         //       } else {
-        //         graphTableRef.value.setCurrentRow(); // 未找到则清除高亮
+        //         graphTableRef.value.elTableRef?.setCurrentRow(); // 未找到则清除高亮
         //       }
         //     }
         //   });
         // });
+    }
+
+    function getGraphSelectList() {
+        if (graphTableRef.value) {
+            graphTableRef.value.getList();
+            return;
+        }
+        return refreshGraphSelectList();
     }
 
     function handleGraphRowClick(row) {
@@ -499,7 +528,7 @@
             // 【修复点 3】：反选时需要清除 el-table 的内部高亮记录
             selectedGraph.value = null;
             if (graphTableRef.value) {
-                graphTableRef.value.setCurrentRow();
+                graphTableRef.value.elTableRef?.setCurrentRow();
             }
         } else {
             selectedGraph.value = row;
@@ -525,14 +554,14 @@
 
     function handleQueryGraph() {
         queryParamsGraph.value.pageNum = 1;
-        getGraphSelectList();
+        graphTableRef.value?.resetQuery();
     }
 
     function resetQueryGraph() {
         queryParamsGraph.value.pageNum = 1;
         queryParamsGraph.value.pageSize = 10;
         queryParamsGraph.value.name = null;
-        getGraphSelectList();
+        graphTableRef.value?.resetQuery();
     }
 
     function getTableRowClassName({ row }) {

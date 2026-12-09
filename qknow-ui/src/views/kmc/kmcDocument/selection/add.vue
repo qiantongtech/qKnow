@@ -179,7 +179,7 @@
             >
                 <div :class="form.mode == 'custom' ? 'title-box xz' : 'title-box'">
                     <div class="segmentation-title">
-                        <img src="../../../../assets/app/universal.png" alt="" />
+                        <img src="../../../../assets/modules/ai/images/universal.png" alt="" />
                         <div>
                             <div :class="form.mode == 'custom' ? 'hbt txz' : 'hbt'">通用</div>
                             <div class="text">通用文本分块模式，检索和召回的块相同的</div>
@@ -196,7 +196,7 @@
                                 >
                                     <!-- <QuestionFilled -->
                                     <img
-                                      src="../../../../assets/kmc/question-filled.png"
+                                      src="@/assets/modules/kmc/images/question-filled.png"
                                       alt=""
                                       class="imgicon"
                                     />
@@ -230,7 +230,7 @@
                                 >
                                     <!-- <QuestionFilled -->
                                     <img
-                                      src="../../../../assets/kmc/question-filled.png"
+                                      src="@/assets/modules/kmc/images/question-filled.png"
                                       alt=""
                                       class="imgicon"
                                     />
@@ -247,7 +247,7 @@
                         </div>
                     </div>
                     <div class="item-a">
-                        <img src="../../../../assets/app/kmcDocumentAdd/icontitle.png" alt="" />
+                        <img src="../../../../assets/modules/ai/images/kmcDocumentAdd/icontitle.png" alt="" />
                         <span>文本预处理规则</span>
                     </div>
                     <el-checkbox

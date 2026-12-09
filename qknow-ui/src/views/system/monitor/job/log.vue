@@ -24,15 +24,28 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <div v-show="showSearch" class="pagecont-top">
-            <el-form
-              v-show="showSearch"
-              :model="queryParams"
-              ref="queryRef"
-              :inline="true"
-              label-width="68px"
-              class="btn-style"
-            >
+        <qt-wrap
+          v-model:show-search="showSearch"
+          :columns="tableStore.columns"
+          :table-ref="tableRef"
+          :config="{
+            layout: 'qknow',
+            fullContent: false,
+            searchClass: 'pagecont-top',
+            contentClass: 'pagecont-bottom',
+            actionsClass: 'justify-between mb15',
+            actions: { table: { search: false, refresh: false, columns: false } }
+          }"
+        >
+            <template #search>
+                <qt-search-bar
+                  ref="searchRef"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :params="queryParams"
+                  @query="handleQuery"
+                  @reset="resetQuery"
+                >
+                    <template #fields>
                 <el-form-item label="任务名称" prop="jobName">
                     <el-input
                       v-model="queryParams.jobName"
@@ -82,22 +95,10 @@
                       end-placeholder="结束日期"
                     ></el-date-picker>
                 </el-form-item>
-                <el-form-item>
-                    <el-button
-                      type="primary"
-                      @click="handleQuery"
-                      @mousedown="(e) => e.preventDefault()"
-                    >
-                        <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-                    </el-button>
-                    <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-                        <i class="iconfont-mini icon-a-shuaxinxianxing mr5"></i>重置
-                    </el-button>
-                </el-form-item>
-            </el-form>
-        </div>
-        <div class="pagecont-bottom">
-            <div class="justify-between mb15">
+                    </template>
+                </qt-search-bar>
+            </template>
+            <template #actions-data>
                 <el-row :gutter="10" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
@@ -136,18 +137,15 @@
                         >关闭</el-button>
                     </el-col>
                 </el-row>
+            </template>
+            <template #actions-table>
                 <qt-right-toolbar
                   v-model:showSearch="showSearch"
                   @queryTable="getList"
                 ></qt-right-toolbar>
-            </div>
-
-            <el-table
-              stripe
-              v-loading="loading"
-              :data="jobLogList"
-              @selection-change="handleSelectionChange"
-            >
+            </template>
+            <qt-table v-bind="tableStore" ref="tableRef">
+                <template #columns>
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column
                   label="日志编号"
@@ -209,16 +207,9 @@
                         >详细</el-button>
                     </template>
                 </el-table-column>
-            </el-table>
-
-            <qt-pagination
-              v-show="total > 0"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="getList"
-            />
-        </div>
+                </template>
+            </qt-table>
+        </qt-wrap>
 
         <!-- 调度日志详细 -->
         <el-dialog
@@ -293,37 +284,60 @@
         'sys_job_group'
     );
 
-    const jobLogList = ref([]);
     const open = ref(false);
-    const loading = ref(true);
     const showSearch = ref(true);
     const ids = ref([]);
     const multiple = ref(true);
-    const total = ref(0);
     const dateRange = ref([]);
     const route = useRoute();
+    const tableRef = ref(null);
+    const searchRef = ref(null);
 
     const data = reactive({
         form: {},
         queryParams: {
             pageNum: 1,
             pageSize: 10,
-            dictName: undefined,
-            dictType: undefined,
+            jobName: undefined,
+            jobGroup: undefined,
             status: undefined
         }
     });
 
     const { queryParams, form, rules } = toRefs(data);
 
-    /** 查询调度日志列表 */
+    const tableStore = reactive({
+        config: {
+            initResquest: false,
+            sort: false,
+            pagination: { showWhenEmpty: false },
+            table: {
+                stripe: true,
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns: [],
+        func: requestJobLogList,
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncPaginationParams,
+            onPageSizeChange: syncPaginationParams
+        }
+    });
+
+    function requestJobLogList(params) {
+        return listJobLog(proxy.addDateRange(params, dateRange.value)).then((response) => ({
+            data: { rows: response.rows, total: response.total }
+        }));
+    }
+
     function getList() {
-        loading.value = true;
-        listJobLog(proxy.addDateRange(queryParams.value, dateRange.value)).then((response) => {
-            jobLogList.value = response.rows;
-            total.value = response.total;
-            loading.value = false;
-        });
+        tableRef.value?.getList();
+    }
+
+    function syncPaginationParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
     }
 
     // 返回按钮
@@ -334,15 +348,14 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
         dateRange.value = [];
-        proxy.resetForm('queryRef');
-        handleQuery();
+        searchRef.value?.resetFields();
+        tableRef.value?.resetQuery();
     }
 
     // 多选框选中数据
@@ -402,10 +415,10 @@
             getJob(jobId).then((response) => {
                 queryParams.value.jobName = response.data.jobName;
                 queryParams.value.jobGroup = response.data.jobGroup;
-                getList();
+                nextTick(getList);
             });
         } else {
-            getList();
+            nextTick(getList);
         }
     })();
 </script>

@@ -127,12 +127,12 @@
     // import { listApply } from "@/api/kac/apply/apply.js";
     // import { listSolution } from "@/api/kac/solution/solution";
     import useUserStore from '@/store/system/user.js';
-    import bannerImage from '@/assets/kac/overview/banner.png';
-    import quickSolutionIcon from '@/assets/kac/overview/quick-solution.png';
-    import quickHorizontalIcon from '@/assets/kac/overview/quick-horizontal.png';
-    import quickVerticalIcon from '@/assets/kac/overview/quick-vertical.png';
-    import quickMySolutionIcon from '@/assets/kac/overview/quick-my-solution.png';
-    import quickMyAppIcon from '@/assets/kac/overview/quick-my-app.png';
+    import bannerImage from '@/assets/modules/app/images/overview/banner.png';
+    import quickSolutionIcon from '@/assets/modules/app/images/overview/quick-solution.png';
+    import quickHorizontalIcon from '@/assets/modules/app/images/overview/quick-horizontal.png';
+    import quickVerticalIcon from '@/assets/modules/app/images/overview/quick-vertical.png';
+    import quickMySolutionIcon from '@/assets/modules/app/images/overview/quick-my-solution.png';
+    import quickMyAppIcon from '@/assets/modules/app/images/overview/quick-my-app.png';
 
     const router = useRouter();
     const userStore = useUserStore();

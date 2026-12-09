@@ -24,15 +24,28 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <div v-show="showSearch" class="pagecont-top">
-            <el-form
-              v-show="showSearch"
-              :model="queryParams"
-              ref="queryRef"
-              :inline="true"
-              label-width="68px"
-              class="btn-style"
-            >
+        <qt-wrap
+          v-model:show-search="showSearch"
+          :columns="tableStore.columns"
+          :table-ref="tableRef"
+          :config="{
+            layout: 'qknow',
+            fullContent: false,
+            searchClass: 'pagecont-top',
+            contentClass: 'pagecont-bottom',
+            actionsClass: 'justify-between mb15',
+            actions: { table: { search: false, refresh: false, columns: false } }
+          }"
+        >
+            <template #search>
+                <qt-search-bar
+                  ref="searchRef"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :params="queryParams"
+                  @query="handleQuery"
+                  @reset="resetQuery"
+                >
+                    <template #fields>
                 <el-form-item label="操作地址" prop="operIp">
                     <el-input
                       v-model="queryParams.operIp"
@@ -105,22 +118,10 @@
                       class="el-form-input-width"
                     ></el-date-picker>
                 </el-form-item>
-                <el-form-item>
-                    <el-button
-                      type="primary"
-                      @click="handleQuery"
-                      @mousedown="(e) => e.preventDefault()"
-                    >
-                        <i class="iconfont-mini icon-a-chaxunxianxing mr5"></i>查询
-                    </el-button>
-                    <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-                        <i class="iconfont-mini icon-a-shuaxinxianxing mr5"></i>重置
-                    </el-button>
-                </el-form-item>
-            </el-form>
-        </div>
-        <div class="pagecont-bottom">
-            <div class="justify-between mb15">
+                    </template>
+                </qt-search-bar>
+            </template>
+            <template #actions-data>
                 <el-row :gutter="10" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
@@ -152,21 +153,15 @@
                             <i class="iconfont-mini icon-daochu"></i> 导出</el-button>
                     </el-col>
                 </el-row>
+            </template>
+            <template #actions-table>
                 <qt-right-toolbar
                   v-model:showSearch="showSearch"
                   @queryTable="getList"
                 ></qt-right-toolbar>
-            </div>
-
-            <el-table
-              stripe
-              ref="operlogRef"
-              v-loading="loading"
-              :data="operlogList"
-              :default-sort="defaultSort"
-              @selection-change="handleSelectionChange"
-              @sort-change="handleSortChange"
-            >
+            </template>
+            <qt-table v-bind="tableStore" ref="tableRef">
+                <template #columns>
                 <el-table-column type="selection" width="50" align="center" />
                 <el-table-column label="日志编号" align="center" prop="operId" />
                 <el-table-column
@@ -244,16 +239,9 @@
                             详细</el-button>
                     </template>
                 </el-table-column>
-            </el-table>
-
-            <qt-pagination
-              v-show="total > 0"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="getList"
-            />
-        </div>
+                </template>
+            </qt-table>
+        </qt-wrap>
 
         <!-- 操作日志详细 -->
         <el-dialog
@@ -356,17 +344,16 @@
         'sys_common_status'
     );
 
-    const operlogList = ref([]);
     const open = ref(false);
-    const loading = ref(true);
     const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
     const title = ref('');
     const dateRange = ref([]);
     const defaultSort = ref({ prop: 'operTime', order: 'descending' });
+    const tableRef = ref(null);
+    const searchRef = ref(null);
 
     const data = reactive({
         form: {},
@@ -383,14 +370,57 @@
 
     const { queryParams, form } = toRefs(data);
 
-    /** 查询登录日志 */
+    const tableStore = reactive({
+        config: {
+            sort: {
+                prop: 'orderByColumn',
+                order: 'isAsc',
+                orders: {
+                    ascending: 'ascending',
+                    descending: 'descending',
+                    null: undefined
+                }
+            },
+            pagination: { showWhenEmpty: false },
+            table: {
+                stripe: true,
+                defaultSort: defaultSort.value,
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns: [
+            { type: 'selection' },
+            { label: '日志编号', prop: 'operId' },
+            { label: '系统模块', prop: 'title' },
+            { label: '操作类型', prop: 'businessType' },
+            { label: '操作人员', prop: 'operName', sortable: true },
+            { label: '操作地址', prop: 'operIp' },
+            { label: '操作状态', prop: 'status' },
+            { label: '操作日期', prop: 'operTime', sortable: true },
+            { label: '消耗时间', prop: 'costTime', sortable: true },
+            { label: '操作' }
+        ],
+        func: requestOperlogList,
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncPaginationParams,
+            onPageSizeChange: syncPaginationParams
+        }
+    });
+
+    function requestOperlogList(params) {
+        return list(proxy.addDateRange(params, dateRange.value)).then((response) => ({
+            data: { rows: response.rows, total: response.total }
+        }));
+    }
+
     function getList() {
-        loading.value = true;
-        list(proxy.addDateRange(queryParams.value, dateRange.value)).then((response) => {
-            operlogList.value = response.rows;
-            total.value = response.total;
-            loading.value = false;
-        });
+        tableRef.value?.getList();
+    }
+
+    function syncPaginationParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
     }
 
     /** 操作日志类型字典翻译 */
@@ -400,29 +430,21 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
         dateRange.value = [];
-        proxy.resetForm('queryRef');
-        queryParams.value.pageNum = 1;
-        proxy.$refs['operlogRef'].sort(defaultSort.value.prop, defaultSort.value.order);
+        searchRef.value?.resetFields();
+        tableRef.value?.resetQuery();
+        tableRef.value?.elTableRef?.sort(defaultSort.value.prop, defaultSort.value.order);
     }
 
     /** 多选框选中数据 */
     function handleSelectionChange(selection) {
         ids.value = selection.map((item) => item.operId);
         multiple.value = !selection.length;
-    }
-
-    /** 排序触发事件 */
-    function handleSortChange(column, prop, order) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
-        getList();
     }
 
     /** 详细按钮操作 */
@@ -471,7 +493,6 @@
         );
     }
 
-    getList();
 </script>
 
 <style scoped lang="scss">

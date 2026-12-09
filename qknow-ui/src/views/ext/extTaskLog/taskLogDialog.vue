@@ -27,7 +27,12 @@
         <template #header="{ close, titleId, titleClass }">
             <span role="heading" aria-level="2" class="el-dialog__title"> 执行日志 </span>
         </template>
-        <div class="pagecont-bottom">
+            <qt-wrap
+          :columns="columns"
+          :table-ref="tableRef"
+              :config="{ layout: 'qknow', fullContent: false, search: false, contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15', actions: { show: false } }"
+        >
+            <template #default>
             <div class="justify-between mb15">
                 <div class="justify-end top-right-btn">
                     <qt-right-toolbar
@@ -38,15 +43,22 @@
                     ></qt-right-toolbar>
                 </div>
             </div>
-            <el-table
+            <qt-table
+              ref="tableRef"
               stripe
-              v-loading="loading"
               :data="taskLogList"
+              :loading="loading"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              :refresh="getList"
               :default-sort="defaultSort"
               :tooltip-options="tooltipOptions"
               @selection-change="handleSelectionChange"
               @sort-change="handleSortChange"
+              @pagination="getList"
             >
+                <template #columns>
                 <el-table-column
                   v-if="getColumnVisibility(0)"
                   label="编号"
@@ -117,21 +129,16 @@
                     </template>
                 </el-table-column>
 
+                </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/system/images/noData/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
-            </el-table>
-            <qt-pagination
-              v-show="total > 0"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="getList"
-            />
-        </div>
+            </qt-table>
+            </template>
+        </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
                 <el-button type="primary" size="mini" @click="logIsShow = false">关 闭</el-button>
@@ -148,23 +155,35 @@
             <template #header="{ close, titleId, titleClass }">
                 <span role="heading" aria-level="2" class="el-dialog__title"> 操作步骤 </span>
             </template>
+            <qt-wrap
+              :columns="detailColumns"
+              :table-ref="detailTableRef"
+              :config="{ layout: 'qknow', fullContent: false, search: false, actions: { show: false } }"
+            >
+            <template #default>
             <div class="justify-between mb15">
                 <div class="justify-end top-right-btn">
                     <qt-right-toolbar
                       v-model:showSearch="showSearch"
                       :columns="detailColumns"
                       :search="false"
-                      @queryTable="showLogDetail()"
+                      @queryTable="getDetailList"
                     ></qt-right-toolbar>
                 </div>
             </div>
-
-            <el-table
+            <qt-table
+              ref="detailTableRef"
               stripe
-              v-loading="detailPageLoading"
               :data="taskLogDetailList"
+              :loading="detailPageLoading"
+              :total="detailPageTotal"
+              v-model:page="logDetailParams.pageNum"
+              v-model:limit="logDetailParams.pageSize"
+              :refresh="getDetailList"
               @sort-change="handleLogDetailSortChange"
+              @pagination="getDetailList"
             >
+                <template #columns>
                 <el-table-column
                   v-if="getDetailColumnVisibility(10)"
                   label="执行步骤"
@@ -190,20 +209,16 @@
                     </template>
                 </el-table-column>
 
+                </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/system/images/noData/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
-            </el-table>
-            <qt-pagination
-              v-show="detailPageTotal > 0"
-              :total="detailPageTotal"
-              v-model:page="logDetailParams.pageNum"
-              v-model:limit="logDetailParams.pageSize"
-              @pagination="showLogDetail()"
-            />
+            </qt-table>
+            </template>
+            </qt-wrap>
             <template #footer>
                 <div class="dialog-footer">
                     <el-button type="primary" size="mini" @click="cancel">关 闭</el-button>
@@ -239,6 +254,8 @@
 
     const taskLogList = ref([]);
     const taskLogDetailList = ref([]);
+    const tableRef = ref(null);
+    const detailTableRef = ref(null);
     const { ext_task_type, ext_log_status } = proxy.useDict('ext_task_type', 'ext_log_status');
 
     // 列显隐信息
@@ -333,10 +350,15 @@
     function showLogDetail(row) {
         if (row) {
             logId.value = row.id;
+            logDetailParams.value.pageNum = 1;
         }
+        return getDetailList();
+    }
+
+    function getDetailList() {
         detailPageLoading.value = true;
         logDetailParams.value.logId = logId.value;
-        getDetailPage(logDetailParams.value).then((response) => {
+        return getDetailPage(logDetailParams.value).then((response) => {
             taskLogDetailList.value = response.data.rows;
             detailPageTotal.value = response.data.total;
             detailPageLoading.value = false;
@@ -370,24 +392,20 @@
         proxy.resetForm('taskLogDetailRef');
     }
 
-    /** 搜索按钮操作 */
-    function handleQuery() {
+    /** 排序触发事件 */
+    function handleSortChange({ prop, order }) {
+        queryParams.value.orderByColumn = prop;
+        queryParams.value.isAsc = order;
         queryParams.value.pageNum = 1;
         getList();
     }
 
-    /** 排序触发事件 */
-    function handleSortChange(column, prop, order) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
-        getList();
-    }
-
     /** 日志详情排序触发事件 */
-    function handleLogDetailSortChange(column, prop, order) {
-        logDetailParams.value.orderByColumn = column.prop;
-        logDetailParams.value.isAsc = column.order;
-        showLogDetail();
+    function handleLogDetailSortChange({ prop, order }) {
+        logDetailParams.value.orderByColumn = prop;
+        logDetailParams.value.isAsc = order;
+        logDetailParams.value.pageNum = 1;
+        getDetailList();
     }
 
     /** 详情按钮操作 */

@@ -24,43 +24,32 @@
 
 <template>
   <div ref="app-container" class="app-container">
-    <div v-show="showSearch" class="pagecont-top">
-      <el-form
-        v-show="showSearch"
-        :model="queryParams"
-        ref="queryRef"
-        :inline="true"
-        label-width="75px"
-        @submit.prevent
-        class="btn-style"
-      >
-        <el-form-item label="分类名称" prop="name">
+    <qt-wrap
+      v-model:show-search="showSearch"
+      :columns="columns"
+      :table-ref="tableRef"
+      :config="{ layout: 'qknow', fullContent: false, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15', actions: { table: { search: false, refresh: false, columns: false } } }"
+    >
+      <template #search>
+        <qt-search-bar
+          v-bind="searchStore"
+          :params="queryParams"
+          :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '75px' } }"
+          @query="handleQuery"
+          @reset="resetQuery"
+        >
+        <template #name="{ params }">
           <el-input
-            v-model="queryParams.name"
+            v-model="params.name"
             placeholder="请输入分类名称"
             clearable
             @keyup.enter="handleQuery"
             class="el-form-input-width"
           />
-        </el-form-item>
-        <el-form-item>
-          <el-button
-            plain
-            type="primary"
-            @click="handleQuery"
-            @mousedown="(e) => e.preventDefault()"
-          >
-            <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-          </el-button>
-          <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-            <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </div>
-
-    <div class="pagecont-bottom">
-      <div class="justify-between mb15">
+        </template>
+        </qt-search-bar>
+      </template>
+      <template #actions-data>
         <el-row :gutter="15" class="btn-style">
           <el-col :span="1.5">
             <el-button
@@ -86,23 +75,27 @@
             </el-button>
           </el-col>
         </el-row>
-        <div class="justify-end top-right-btn">
+      </template>
+      <template #actions-table>
           <qt-right-toolbar
             v-model:showSearch="showSearch"
             :columns="columns"
             @queryTable="getList"
           ></qt-right-toolbar>
-        </div>
-      </div>
-      <el-table
+      </template>
+      <template #default>
+      <qt-table
+        ref="tableRef"
         v-if="refreshTable"
-        v-loading="loading"
         :data="kmcCategoryList"
+        :loading="loading"
+        :refresh="getList"
         row-key="id"
         :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
         :default-expand-all="isExpandAll"
         @sort-change="handleSortChange"
       >
+        <template #columns>
         <el-table-column
           v-if="getColumnVisibility(1)"
           label="分类名称"
@@ -195,22 +188,16 @@
           </template>
         </el-table-column>
 
+        </template>
         <template #empty>
           <div class="empty-bg">
-            <img src="@/assets/system/images/noData/noData.png" alt=""/>
+            <img src="@/assets/common/images/empty-state/noData.png" alt=""/>
             <p>暂无记录</p>
           </div>
         </template>
-      </el-table>
-
-      <qt-pagination
-        v-show="total > 0"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        @pagination="getList"
-      />
-    </div>
+      </qt-table>
+      </template>
+    </qt-wrap>
 
     <!-- 添加或修改工具分类对话框 -->
     <el-dialog
@@ -376,6 +363,10 @@ import {ref} from 'vue';
 const {proxy} = getCurrentInstance();
 
 const kmcCategoryList = ref([]);
+const tableRef = ref(null);
+const searchStore = reactive({
+  items: [{ label: '分类名称', prop: 'name', component: { is: 'input' } }]
+});
 
 // 列显隐信息
 const columns = ref([
@@ -477,7 +468,7 @@ function reset() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.value.pageNum = 1;
-  getList();
+  tableRef.value?.resetQuery();
 }
 
 /** 搜索按钮操作 */
@@ -495,14 +486,15 @@ function handleQueryAdd() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  proxy.resetForm('queryRef');
-  handleQuery();
+  queryParams.value.name = null;
+  queryParams.value.pageNum = 1;
+  tableRef.value?.resetQuery();
 }
 
 /** 排序触发事件 */
-function handleSortChange(column) {
-  queryParams.value.orderByColumn = column.prop;
-  queryParams.value.isAsc = column.order;
+function handleSortChange({ prop, order }) {
+  queryParams.value.orderByColumn = prop;
+  queryParams.value.isAsc = order;
   getList();
 }
 

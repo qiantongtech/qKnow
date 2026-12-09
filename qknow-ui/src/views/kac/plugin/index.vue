@@ -24,42 +24,29 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <div v-show="showSearch" class="pagecont-top">
-            <el-form
-              v-show="showSearch"
-              :model="queryParams"
-              ref="queryRef"
-              :inline="true"
-              @submit.prevent
-              class="btn-style"
-            >
-                <el-form-item label="名称" prop="name">
-                    <el-input
-                      v-model="queryParams.name"
-                      placeholder="请输入名称"
-                      clearable
-                      @keyup.enter="handleQuery"
-                      class="el-form-input-width"
-                    />
-                </el-form-item>
-                <el-form-item>
-                    <el-button
-                      plain
-                      type="primary"
-                      @click="handleQuery"
-                      @mousedown="(e) => e.preventDefault()"
-                    >
-                        <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-                    </el-button>
-                    <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-                        <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
-                    </el-button>
-                </el-form-item>
-            </el-form>
-        </div>
-
-        <div class="pagecont-bottom">
-            <div class="justify-between mb15">
+        <qt-wrap
+          :table-ref="tableRef"
+          :config="{
+            layout: 'qknow',
+            fullContent: false,
+            searchClass: 'pagecont-top',
+            contentClass: 'pagecont-bottom',
+            actionsClass: 'mb15',
+            actions: { table: { refresh: false, columns: false } }
+          }"
+          v-model:show-search="showSearch"
+        >
+            <template #search>
+                <qt-search-bar
+                  ref="queryRef"
+                  v-model:params="queryParams"
+                  :items="searchItems"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  @query="handleQuery"
+                  @reset="resetQuery"
+                />
+            </template>
+            <template #actions-data>
                 <el-row :gutter="15" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
@@ -91,23 +78,30 @@
                         </div>
                     </el-col>
                 </el-row>
-                <div class="justify-end top-right-btn">
-                    <qt-right-toolbar
-                      v-model:showSearch="showSearch"
-                      :columns="columns"
-                      @queryTable="getList"
-                    ></qt-right-toolbar>
-                </div>
-            </div>
-            <el-table
+            </template>
+            <template #actions-table>
+                <qt-right-toolbar
+                  :search="false"
+                  :columns="columns"
+                  @queryTable="getList"
+                />
+            </template>
+            <qt-table
+              ref="tableRef"
+              :data="pluginList"
+              :loading="loading"
+              :total="total"
+              :refresh="getList"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
               stripe
               height="65vh"
-              v-loading="loading"
-              :data="pluginList"
               :default-sort="defaultSort"
               @selection-change="handleSelectionChange"
               @sort-change="handleSortChange"
+              @pagination="getList"
             >
+                <template #columns>
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column
                   v-if="getColumnVisibility(1)"
@@ -249,22 +243,15 @@
                     </template>
                 </el-table-column>
 
+                </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/system/images/noData/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
-            </el-table>
-
-            <qt-pagination
-              v-show="total > 0"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="getList"
-            />
-        </div>
+            </qt-table>
+        </qt-wrap>
 
         <!-- 添加或修改插件管理对话框 -->
         <el-dialog
@@ -383,7 +370,7 @@
     // } from "@/api/kac/plugin/plugin";
     import { getToken } from '@/utils/auth.js';
     import QtFileUploadPlugin from '@/components/QtFileUploadPlugin/index.vue';
-    import GraphCover from '@/assets/kac/wzbx.png';
+    import GraphCover from '@/assets/modules/app/images/wzbx.png';
     import { WarningFilled } from '@element-plus/icons-vue'; // 修正导入
 
     const { proxy } = getCurrentInstance();
@@ -855,6 +842,15 @@
         }
     ]);
     const pluginList = ref([]);
+    const tableRef = ref(null);
+    const queryRef = ref(null);
+    const searchItems = [
+        {
+            label: '名称',
+            prop: 'name',
+            component: { is: 'input', class: 'el-form-input-width' }
+        }
+    ];
 
     // 列显隐信息
     const columns = ref([
@@ -1035,7 +1031,7 @@
 
     /** 重置按钮操作 */
     function resetQuery() {
-        proxy.resetForm('queryRef');
+        queryRef.value?.resetFields();
         handleQuery();
     }
 

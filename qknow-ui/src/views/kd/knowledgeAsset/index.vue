@@ -282,10 +282,10 @@
     import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
     import * as echarts from 'echarts';
     import { Clock, InfoFilled } from '@element-plus/icons-vue';
-    import bubbleChartFillIcon from '@/assets/icons/svg/bubble-chart-fill.svg';
-    import bookOpenFillIcon from '@/assets/icons/svg/book-open-fill.svg';
-    import folderChartFillIcon from '@/assets/icons/svg/folder-chart-fill.svg';
-    import progressFillIcon from '@/assets/icons/svg/progress-6-fill.svg';
+    import bubbleChartFillIcon from '@/assets/common/icons/svg/bubble-chart-fill.svg';
+    import bookOpenFillIcon from '@/assets/common/icons/svg/book-open-fill.svg';
+    import folderChartFillIcon from '@/assets/common/icons/svg/folder-chart-fill.svg';
+    import progressFillIcon from '@/assets/common/icons/svg/progress-6-fill.svg';
 
     const isDemo = import.meta.env.VITE_APP_MODE === 'demo';
 

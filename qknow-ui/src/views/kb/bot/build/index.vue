@@ -64,7 +64,7 @@
                     调试
                 </el-button>
                 <el-button type="primary" :disabled="flowBuiltinFlag == 1" @click="exportFlow">
-                    <img src="../../../../assets/icons/svg/bc.svg" alt="" class="bcimg" />
+                    <img src="../../../../assets/common/icons/svg/bc.svg" alt="" class="bcimg" />
                     保存
                 </el-button>
             </div>

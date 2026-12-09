@@ -31,7 +31,7 @@ import locale from 'element-plus/es/locale/lang/zh-cn';
 import Cookies from 'js-cookie';
 
 import './index.scss';
-import '@/assets/system/styles/anivia.scss';
+import '@/assets/styles/system/anivia.scss';
 
 import App from './index.vue';
 

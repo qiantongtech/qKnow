@@ -24,151 +24,33 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <div v-show="showSearch" class="pagecont-top">
-            <el-form
-              v-show="showSearch"
-              :model="queryParams"
-              ref="queryRef"
-              :inline="true"
-              @submit.prevent
-              class="btn-style"
-            >
-                <el-form-item label="问题" prop="query">
-                    <el-input
-                      v-model="queryParams.query"
-                      placeholder="请输入问题"
-                      clearable
-                      @keyup.enter="handleQuery"
-                      class="el-form-input-width"
-                    />
-                </el-form-item>
-
-                <el-form-item>
-                    <el-button
-                      plain
-                      type="primary"
-                      @click="handleQuery"
-                      @mousedown="(e) => e.preventDefault()"
-                    >
-                        <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-                    </el-button>
-                    <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-                        <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
-                    </el-button>
-                </el-form-item>
-            </el-form>
-        </div>
-
-        <div class="pagecont-bottom">
-            <div class="justify-between mb15">
-                <div class="justify-end top-right-btn">
-                    <qt-right-toolbar
-                      v-model:showSearch="showSearch"
-                      :columns="columns"
-                      @queryTable="getList"
-                    ></qt-right-toolbar>
-                </div>
-            </div>
-            <el-table
-              stripe
-              v-loading="loading"
-              :data="logList"
-              :default-sort="defaultSort"
-              @selection-change="handleSelectionChange"
-              @sort-change="handleSortChange"
-            >
-                <el-table-column
-                  v-if="getColumnVisibility(1)"
-                  label="编号"
-                  align="center"
-                  prop="id"
-                  width="80"
-                  sortable="custom"
-                />
-                <el-table-column
-                  v-if="getColumnVisibility(2)"
-                  label="问题"
-                  align="left"
-                  prop="query"
-                  width="300"
-                  :show-overflow-tooltip="{ effect: 'light' }"
-                >
-                    <template #default="scope">
-                        {{ scope.row.query || '-' }}
-                    </template>
-                </el-table-column>
-                <!-- <el-table-column
-          v-if="getColumnVisibility(3)"
-          label="备注"
-          align="left"
-          prop="remark"
+        <qt-wrap
+          :columns="tableStore.columns"
+          :table-ref="tableRef"
+          :config="{ layout: 'qknow', fullContent: true, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom' }"
         >
-          <template #default="scope">
-            {{ scope.row.remark || "-" }}
-          </template>
-        </el-table-column> -->
-                <el-table-column
-                  v-if="getColumnVisibility(4)"
-                  label="创建人"
-                  align="center"
-                  prop="createBy"
-                >
-                    <template #default="scope">
-                        {{ scope.row.createBy || '-' }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(5)"
-                  label="创建时间"
-                  align="center"
-                  prop="createTime"
-                  width="180"
-                  sortable="custom"
-                  :sort-orders="['descending', 'ascending']"
-                >
-                    <template #default="scope">
-                        <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(6)"
-                  label="更新人"
-                  align="center"
-                  prop="upadteBy"
-                >
-                    <template #default="scope">
-                        {{ scope.row.createBy || '-' }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(7)"
-                  label="更新时间"
-                  align="center"
-                  prop="updateTime"
-                  width="180"
-                  sortable="custom"
-                  :sort-orders="['descending', 'ascending']"
-                >
-                    <template #default="scope">
-                        <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
-                    </template>
-                </el-table-column>
+            <template #search>
+                <qt-search-bar
+                  :items="searchStore.items"
+                  :params="queryParams"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style' } }"
+                  @query="handleQuery"
+                  @reset="resetQuery"
+                />
+            </template>
+            <qt-table v-bind="tableStore" ref="tableRef">
+                <template #updateBy="{ row }">{{ row.createBy || '-' }}</template>
+                <template #updateTime="{ row }">
+                    <span>{{ parseTime(row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
+                </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/system/images/noData/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
-            </el-table>
-
-            <qt-pagination
-              v-show="total > 0"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="getList"
-            />
-        </div>
+            </qt-table>
+        </qt-wrap>
     </div>
 </template>
 
@@ -179,34 +61,16 @@
     const { proxy } = getCurrentInstance();
     const route = useRoute();
 
-    const logList = ref([]);
-
-    // 列显隐信息
-    const columns = ref([
-        { key: 1, label: '编号', visible: true },
-        { key: 2, label: '问题', visible: true },
-        // { key: 3, label: "备注", visible: true },
-        { key: 4, label: '创建人', visible: true },
-        { key: 5, label: '创建时间', visible: true },
-        { key: 6, label: '更新人', visible: true },
-        { key: 7, label: '更新时间', visible: true }
-    ]);
-
-    const getColumnVisibility = (key) => {
-        const column = columns.value.find((col) => col.key === key);
-        // 如果没有找到对应列配置，默认显示
-        if (!column) return true;
-        // 如果找到对应列配置，根据visible属性来控制显示
-        return column.visible;
-    };
-
-    const loading = ref(true);
-    const showSearch = ref(true);
-    const ids = ref([]);
-    const single = ref(true);
-    const multiple = ref(true);
-    const total = ref(0);
-    const defaultSort = ref({ prop: 'createTime', order: 'descending' });
+    const tableRef = ref(null);
+    const searchStore = reactive({
+        items: [
+            {
+                label: '问题',
+                prop: 'query',
+                component: { is: 'input', placeholder: '请输入问题', class: 'el-form-input-width' }
+            }
+        ]
+    });
 
     const data = reactive({
         queryParams: {
@@ -222,12 +86,38 @@
 
     const { queryParams } = toRefs(data);
 
+    const tableStore = reactive({
+        config: {
+            sort: false,
+            table: {
+                stripe: true,
+                defaultSort: { prop: 'createTime', order: 'descending' }
+            }
+        },
+        columns: [
+            { label: '编号', prop: 'id', width: 80, minWidth: 80, sortable: true },
+            { label: '问题', prop: 'query', width: 300, minWidth: 300, align: 'left', showOverflowTooltip: { effect: 'light' } },
+            { label: '创建人', prop: 'createBy' },
+            { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180, sortable: true, date: '{y}-{m}-{d} {h}:{i}' },
+            { label: '更新人', prop: 'upadteBy', slot: 'updateBy' },
+            { label: '更新时间', prop: 'updateTime', width: 180, minWidth: 180, sortable: true, slot: 'updateTime' }
+        ],
+        func: listLog,
+        params: queryParams.value,
+        events: {
+            onSortChange: (params) => {
+                queryParams.value.orderByColumn = params.orderByColumn;
+                queryParams.value.isAsc = params.isAsc;
+            }
+        }
+    });
+
     watch(
         () => route.params.kbId,
         (newKbId) => {
             if (newKbId) {
                 queryParams.value.knowledgeId = Number(newKbId);
-                getList();
+                tableRef.value?.resetQuery();
             }
         },
         { deep: true, immediate: true }
@@ -235,38 +125,18 @@
 
     /** 查询召回记录列表 */
     function getList() {
-        loading.value = true;
-        listLog(queryParams.value).then((response) => {
-            logList.value = response.data.rows;
-            total.value = response.data.total;
-            loading.value = false;
-        });
+        tableRef.value?.getList();
     }
 
     /** 搜索按钮操作 */
     function handleQuery() {
         queryParams.value.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
-        proxy.resetForm('queryRef');
         handleQuery();
-    }
-
-    // 多选框选中数据
-    function handleSelectionChange(selection) {
-        ids.value = selection.map((item) => item.id);
-        single.value = selection.length != 1;
-        multiple.value = !selection.length;
-    }
-
-    /** 排序触发事件 */
-    function handleSortChange(column, prop, order) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
-        getList();
     }
 
     /** 删除按钮操作 */

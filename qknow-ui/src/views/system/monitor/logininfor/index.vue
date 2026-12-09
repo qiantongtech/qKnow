@@ -24,204 +24,62 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <div v-show="showSearch" class="pagecont-top">
-            <el-form
-              :model="queryParams"
-              ref="queryRef"
-              :inline="true"
-              label-width="68px"
-              class="btn-style"
-            >
-                <el-form-item label="登录地址" prop="ipaddr">
-                    <el-input
-                      v-model="queryParams.ipaddr"
-                      placeholder="请输入登录地址"
-                      clearable
-                      @keyup.enter="handleQuery"
-                      class="el-form-input-width"
-                    />
-                </el-form-item>
-                <el-form-item label="用户名称" prop="userName">
-                    <el-input
-                      v-model="queryParams.userName"
-                      placeholder="请输入用户名称"
-                      clearable
-                      @keyup.enter="handleQuery"
-                      class="el-form-input-width"
-                    />
-                </el-form-item>
-                <el-form-item label="状态" prop="status">
-                    <el-select
-                      v-model="queryParams.status"
-                      placeholder="登录状态"
-                      clearable
-                      class="el-form-input-width"
-                    >
-                        <el-option
-                          v-for="dict in sys_common_status"
-                          :key="dict.value"
-                          :label="dict.label"
-                          :value="dict.value"
-                        />
-                    </el-select>
-                </el-form-item>
-                <el-form-item label="登录时间">
-                    <el-date-picker
-                      v-model="dateRange"
-                      value-format="YYYY-MM-DD HH:mm:ss"
-                      type="daterange"
-                      range-separator="-"
-                      start-placeholder="开始日期"
-                      end-placeholder="结束日期"
-                      :default-time="[
-                            new Date(2000, 1, 1, 0, 0, 0),
-                            new Date(2000, 1, 1, 23, 59, 59)
-                        ]"
-                      class="el-form-input-width"
-                    ></el-date-picker>
-                </el-form-item>
-                <el-form-item>
-                    <el-button
-                      type="primary"
-                      @click="handleQuery"
-                      @mousedown="(e) => e.preventDefault()"
-                    >
-                        <i class="iconfont-mini icon-a-chaxunxianxing mr5"></i>查询
-                    </el-button>
-                    <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-                        <i class="iconfont-mini icon-a-shuaxinxianxing mr5"></i>重置
-                    </el-button>
-                </el-form-item>
-            </el-form>
-        </div>
-        <div class="pagecont-bottom">
-            <div class="justify-between mb15">
-                <el-row :gutter="10" class="btn-style">
-                    <el-col :span="1.5">
-                        <el-button
-                          type="danger"
-                          plain
-                          :disabled="multiple"
-                          v-hasPermi="['monitor:logininfor:remove']"
-                          @click="handleDelete"
-                        >
-                            <i class="iconfont-mini icon-a-shanchuxianxing"></i>
-                            删除</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="danger"
-                          plain
-                          v-hasPermi="['monitor:logininfor:remove']"
-                          @click="handleClean"
-                        >
-                            <i class="iconfont-mini icon-a-shanchuxianxing"></i>
-                            清空</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          icon="Unlock"
-                          :disabled="single"
-                          v-hasPermi="['monitor:logininfor:unlock']"
-                          @click="handleUnlock"
-                        >解锁</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="warning"
-                          plain
-                          v-hasPermi="['monitor:logininfor:export']"
-                          @click="handleExport"
-                        >
-                            <i class="iconfont-mini icon-daochu"></i>
-                            导出</el-button>
-                    </el-col>
-                </el-row>
-                <qt-right-toolbar
-                  v-model:showSearch="showSearch"
-                  @queryTable="getList"
-                ></qt-right-toolbar>
-            </div>
-
-            <el-table
-              stripe
-              ref="logininforRef"
-              v-loading="loading"
-              :data="logininforList"
-              :default-sort="defaultSort"
-              @selection-change="handleSelectionChange"
-              @sort-change="handleSortChange"
-            >
-                <el-table-column type="selection" width="55" align="center" />
-                <el-table-column label="访问编号" align="center" prop="infoId" />
-                <el-table-column
-                  label="用户名称"
-                  width="120"
-                  align="center"
-                  prop="userName"
-                  :show-overflow-tooltip="true"
-                  sortable="custom"
-                  :sort-orders="['descending', 'ascending']"
+        <qt-wrap
+          :columns="tableStore.columns"
+          :table-ref="tableRef"
+          :config="{
+            layout: 'qknow',
+            fullContent: false,
+            searchClass: 'pagecont-top',
+            contentClass: 'pagecont-bottom'
+          }"
+        >
+            <template #search>
+                <qt-search-bar
+                  v-bind="searchStore"
+                  :params="tableStore.params"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  @query="handleQuery"
+                  @reset="resetQuery"
                 />
-                <el-table-column
-                  label="地址"
-                  align="center"
-                  prop="ipaddr"
-                  :show-overflow-tooltip="true"
-                />
-                <el-table-column
-                  label="登录地点"
-                  align="center"
-                  prop="loginLocation"
-                  :show-overflow-tooltip="true"
-                />
-                <el-table-column
-                  label="操作系统"
-                  align="center"
-                  prop="os"
-                  :show-overflow-tooltip="true"
-                />
-                <el-table-column
-                  label="浏览器"
-                  align="center"
-                  prop="browser"
-                  :show-overflow-tooltip="true"
-                />
-                <el-table-column label="登录状态" align="center" prop="status">
-                    <template #default="scope">
-                        <qt-dict-tag :options="sys_common_status" :value="scope.row.status" />
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  label="描述"
-                  align="center"
-                  prop="msg"
-                  :show-overflow-tooltip="true"
-                />
-                <el-table-column
-                  label="访问时间"
-                  align="center"
-                  prop="loginTime"
-                  sortable="custom"
-                  :sort-orders="['descending', 'ascending']"
-                  width="180"
+            </template>
+            <template #actions-data>
+                <el-button
+                  type="danger"
+                  plain
+                  :disabled="multiple"
+                  v-hasPermi="['monitor:logininfor:remove']"
+                  @click="handleDelete"
                 >
-                    <template #default="scope">
-                        <span>{{ parseTime(scope.row.loginTime) }}</span>
-                    </template>
-                </el-table-column>
-            </el-table>
-
-            <qt-pagination
-              v-show="total > 0"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="getList"
-            />
-        </div>
+                    <i class="iconfont-mini icon-a-shanchuxianxing"></i>
+                    删除</el-button>
+                <el-button
+                  type="danger"
+                  plain
+                  v-hasPermi="['monitor:logininfor:remove']"
+                  @click="handleClean"
+                >
+                    <i class="iconfont-mini icon-a-shanchuxianxing"></i>
+                    清空</el-button>
+                <el-button
+                  type="primary"
+                  plain
+                  icon="Unlock"
+                  :disabled="single"
+                  v-hasPermi="['monitor:logininfor:unlock']"
+                  @click="handleUnlock"
+                >解锁</el-button>
+                <el-button
+                  type="warning"
+                  plain
+                  v-hasPermi="['monitor:logininfor:export']"
+                  @click="handleExport"
+                >
+                    <i class="iconfont-mini icon-daochu"></i>
+                    导出</el-button>
+            </template>
+            <qt-table v-bind="tableStore" ref="tableRef" />
+        </qt-wrap>
     </div>
 </template>
 
@@ -236,16 +94,10 @@
     const { proxy } = getCurrentInstance();
     const { sys_common_status } = proxy.useDict('sys_common_status');
 
-    const logininforList = ref([]);
-    const loading = ref(true);
-    const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
     const selectName = ref('');
-    const total = ref(0);
-    const dateRange = ref([]);
-    const defaultSort = ref({ prop: 'loginTime', order: 'descending' });
 
     // 查询参数
     const queryParams = ref({
@@ -255,31 +107,113 @@
         userName: undefined,
         status: undefined,
         orderByColumn: undefined,
-        isAsc: undefined
+        isAsc: undefined,
+        dateRange: []
+    });
+    const tableRef = ref(null);
+    const searchStore = reactive({
+        items: [
+            {
+                label: '登录地址',
+                prop: 'ipaddr',
+                component: { is: 'input', class: 'el-form-input-width' }
+            },
+            {
+                label: '用户名称',
+                prop: 'userName',
+                component: { is: 'input', class: 'el-form-input-width' }
+            },
+            {
+                label: '状态',
+                prop: 'status',
+                component: {
+                    is: 'select',
+                    options: sys_common_status,
+                    placeholder: '登录状态',
+                    class: 'el-form-input-width'
+                }
+            },
+            {
+                label: '登录时间',
+                prop: 'dateRange',
+                component: {
+                    is: 'date-picker',
+                    type: 'daterange',
+                    valueFormat: 'YYYY-MM-DD HH:mm:ss',
+                    rangeSeparator: '-',
+                    startPlaceholder: '开始日期',
+                    endPlaceholder: '结束日期',
+                    defaultTime: [new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)],
+                    class: 'el-form-input-width'
+                }
+            }
+        ]
+    });
+    const tableStore = reactive({
+        config: {
+            sort: {
+                prop: 'orderByColumn',
+                order: 'isAsc',
+                orders: { ascending: 'asc', descending: 'desc' }
+            },
+            table: {
+                stripe: true,
+                defaultSort: { prop: 'loginTime', order: 'descending' },
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns: [
+            { type: 'selection', width: 55, minWidth: 55 },
+            { label: '访问编号', prop: 'infoId' },
+            { label: '用户名称', prop: 'userName', width: 120, minWidth: 120, sortable: true },
+            { label: '地址', prop: 'ipaddr', showOverflowTooltip: true },
+            { label: '登录地点', prop: 'loginLocation', showOverflowTooltip: true },
+            { label: '操作系统', prop: 'os', showOverflowTooltip: true },
+            { label: '浏览器', prop: 'browser', showOverflowTooltip: true },
+            { label: '登录状态', prop: 'status', dict: 'sys_common_status' },
+            { label: '描述', prop: 'msg', showOverflowTooltip: true },
+            {
+                label: '访问时间',
+                prop: 'loginTime',
+                width: 180,
+                minWidth: 180,
+                sortable: true,
+                date: '{y}-{m}-{d} {h}:{i}:{s}'
+            }
+        ],
+        func: requestLogininfor,
+        params: queryParams.value,
+        events: {
+            onPageCurrentChange: syncPaginationParams,
+            onPageSizeChange: syncPaginationParams
+        }
     });
 
     /** 查询登录日志列表 */
-    function getList() {
-        loading.value = true;
-        list(proxy.addDateRange(queryParams.value, dateRange.value)).then((response) => {
-            logininforList.value = response.rows;
-            total.value = response.total;
-            loading.value = false;
-        });
+    function requestLogininfor(params) {
+        const { dateRange, pageNum, pageSize, ...filters } = params;
+        queryParams.value.pageNum = pageNum;
+        queryParams.value.pageSize = pageSize;
+        return list(proxy.addDateRange({ ...filters, pageNum, pageSize }, dateRange)).then((response) => ({
+            data: { rows: response.rows, total: response.total }
+        }));
+    }
+
+    function syncPaginationParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
     }
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
-        dateRange.value = [];
-        proxy.resetForm('queryRef');
+        queryParams.value.dateRange = [];
         queryParams.value.pageNum = 1;
-        proxy.$refs['logininforRef'].sort(defaultSort.value.prop, defaultSort.value.order);
+        tableRef.value?.resetQuery();
     }
 
     /** 多选框选中数据 */
@@ -288,13 +222,6 @@
         multiple.value = !selection.length;
         single.value = selection.length != 1;
         selectName.value = selection.map((item) => item.userName);
-    }
-
-    /** 排序触发事件 */
-    function handleSortChange(column, prop, order) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
-        getList();
     }
 
     /** 删除按钮操作 */
@@ -306,7 +233,7 @@
                 return delLogininfor(infoIds);
             })
             .then(() => {
-                getList();
+                tableRef.value?.getList();
                 proxy.$modal.msgSuccess('删除成功');
             })
             .catch(() => {});
@@ -320,7 +247,7 @@
                 return cleanLogininfor();
             })
             .then(() => {
-                getList();
+                tableRef.value?.getList();
                 proxy.$modal.msgSuccess('清空成功');
             })
             .catch(() => {});
@@ -351,5 +278,4 @@
         );
     }
 
-    getList();
 </script>

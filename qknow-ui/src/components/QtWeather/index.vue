@@ -195,7 +195,7 @@
 
     function getWeatherIcon(name) {
         const iconName = iconNameMap[name] || knownIconNames[name] || 'sunny';
-        return new URL(`../../assets/system/images/index/weather/${iconName}.png`, import.meta.url)
+        return new URL(`../../assets/common/images/weather/${iconName}.png`, import.meta.url)
             .href;
     }
 
@@ -232,7 +232,7 @@
         height: 150px;
         box-sizing: border-box;
         padding: 12px 15px 9px;
-        background: url('@/assets/system/images/tqbj.jpg') no-repeat center center;
+        background: url('@/assets/common/images/weather/tqbj.jpg') no-repeat center center;
         background-size: 100% 100%;
         color: #1f2f4a;
         overflow: hidden;

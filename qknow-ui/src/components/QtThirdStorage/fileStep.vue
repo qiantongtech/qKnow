@@ -218,7 +218,7 @@ import {
 } from '@/api/kmc/storageSync/storageSync';
 import { filePreview } from '@/utils/kkFileView.js';
 import { parseTime } from '@/utils/anivia.js';
-import folderIcon from '@/assets/da/asset/folder.svg';
+import folderIcon from '@/assets/modules/da/icons/asset/folder.svg';
 
 const props = defineProps({
   connection: {
@@ -756,7 +756,7 @@ defineExpose({
       font-size: 11px;
 
       & > svg {
-        background: url('@/assets/da/asset/arrow.svg') no-repeat;
+        background: url('@/assets/modules/da/icons/asset/arrow.svg') no-repeat;
         background-size: 100% 100%;
         transform: rotate(-90deg);
       }

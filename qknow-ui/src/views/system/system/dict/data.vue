@@ -24,14 +24,28 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <div v-show="showSearch" class="pagecont-top">
-            <el-form
-              :model="queryParams"
-              ref="queryRef"
-              :inline="true"
-              label-width="68px"
-              class="btn-style"
-            >
+        <qt-wrap
+          v-model:show-search="showSearch"
+          :columns="tableStore.columns"
+          :table-ref="tableRef"
+          :config="{
+            layout: 'qknow',
+            fullContent: false,
+            searchClass: 'pagecont-top',
+            contentClass: 'pagecont-bottom',
+            actionsClass: 'justify-between mb15',
+            actions: { table: { search: false, refresh: false, columns: false } }
+          }"
+        >
+            <template #search>
+                <qt-search-bar
+                  ref="searchRef"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :params="queryParams"
+                  @query="handleQuery"
+                  @reset="resetQuery"
+                >
+                    <template #fields>
                 <el-form-item label="字典名称" prop="dictType">
                     <el-select v-model="queryParams.dictType" class="el-form-input-width">
                         <el-option
@@ -66,22 +80,10 @@
                         />
                     </el-select>
                 </el-form-item>
-                <el-form-item>
-                    <el-button
-                      type="primary"
-                      @click="handleQuery"
-                      @mousedown="(e) => e.preventDefault()"
-                    >
-                        <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-                    </el-button>
-                    <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-                        <i class="iconfont-mini icon-a-shuaxinxianxing mr5"></i>重置
-                    </el-button>
-                </el-form-item>
-            </el-form>
-        </div>
-        <div class="pagecont-bottom">
-            <div class="justify-between mb15">
+                    </template>
+                </qt-search-bar>
+            </template>
+            <template #actions-data>
                 <el-row :gutter="10" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
@@ -130,19 +132,15 @@
                         >关闭</el-button>
                     </el-col>
                 </el-row>
+            </template>
+            <template #actions-table>
                 <qt-right-toolbar
                   v-model:showSearch="showSearch"
                   @queryTable="getList"
                 ></qt-right-toolbar>
-            </div>
-
-            <!-- <el-table v-loading="loading" :data="dataList" @selection-change="handleSelectionChange"> -->
-            <el-table
-              stripe
-              v-loading="loading"
-              :data="dataList"
-              @selection-change="handleSelectionChange"
-            >
+            </template>
+            <qt-table v-bind="tableStore" ref="tableRef">
+                <template #columns>
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column label="字典编码" align="center" prop="dictCode" />
                 <el-table-column label="字典标签" align="center" prop="dictLabel">
@@ -207,16 +205,9 @@
                         >删除</el-button>
                     </template>
                 </el-table-column>
-            </el-table>
-
-            <qt-pagination
-              v-show="total > 0"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="getList"
-            />
-        </div>
+                </template>
+            </qt-table>
+        </qt-wrap>
 
         <!-- 添加或修改参数配置对话框 -->
         <el-dialog
@@ -322,18 +313,17 @@
     const { proxy } = getCurrentInstance();
     const { sys_normal_disable } = proxy.useDict('sys_normal_disable');
 
-    const dataList = ref([]);
     const open = ref(false);
-    const loading = ref(true);
     const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
     const title = ref('');
     const defaultDictType = ref('');
     const typeOptions = ref([]);
     const route = useRoute();
+    const tableRef = ref(null);
+    const searchRef = ref(null);
     // 数据标签回显样式
     const listClassOptions = ref([
         { value: 'default', label: '默认' },
@@ -362,12 +352,31 @@
 
     const { queryParams, form, rules } = toRefs(data);
 
+    const tableStore = reactive({
+        config: {
+            initResquest: false,
+            sort: false,
+            pagination: { showWhenEmpty: false },
+            table: {
+                stripe: true,
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns: [],
+        func: requestDictDataList,
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncPaginationParams,
+            onPageSizeChange: syncPaginationParams
+        }
+    });
+
     /** 查询字典类型详细 */
     function getTypes(dictId) {
         getType(dictId).then((response) => {
             queryParams.value.dictType = response.data.dictType;
             defaultDictType.value = response.data.dictType;
-            getList();
+            nextTick(() => tableRef.value?.resetQuery());
         });
     }
 
@@ -378,14 +387,19 @@
         });
     }
 
-    /** 查询字典数据列表 */
+    function requestDictDataList(params) {
+        return listData(params).then((response) => ({
+            data: { rows: response.rows, total: response.total }
+        }));
+    }
+
     function getList() {
-        loading.value = true;
-        listData(queryParams.value).then((response) => {
-            dataList.value = response.rows;
-            total.value = response.total;
-            loading.value = false;
-        });
+        tableRef.value?.getList();
+    }
+
+    function syncPaginationParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
     }
 
     /** 取消按钮 */
@@ -411,8 +425,7 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 返回按钮操作 */
@@ -423,9 +436,9 @@
 
     /** 重置按钮操作 */
     function resetQuery() {
-        proxy.resetForm('queryRef');
+        searchRef.value?.resetFields();
         queryParams.value.dictType = defaultDictType.value;
-        handleQuery();
+        tableRef.value?.resetQuery();
     }
 
     /** 新增按钮操作 */

@@ -26,7 +26,7 @@
         <div class="empty-bg">
             <div class="empty-content">
                 <img
-                  src="@/assets/system/images/noData/noData.png"
+                  src="@/assets/common/images/empty-state/noData.png"
                   alt="功能开发中"
                   class="empty-image"
                 />

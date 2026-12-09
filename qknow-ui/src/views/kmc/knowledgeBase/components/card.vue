@@ -35,7 +35,7 @@
                 <div class="card-title">
                     <div class="card-title-text">
                         <span class="icon">
-                            <img src="@/assets/icons/svg/kmc/kmc.svg" alt="知识库图标" />
+                            <img src="@/assets/modules/kmc/icons/kmc.svg" alt="知识库图标" />
                         </span>
                         <span class="name">{{ item.name }}</span>
                     </div>
@@ -61,7 +61,7 @@
                                   class="item"
                                 >
                                     <img
-                                      src="@/assets/icons/svg/kmc/FileNum.svg"
+                                      src="@/assets/modules/kmc/icons/FileNum.svg"
                                       alt="文件数"
                                       class="stat-icon"
                                     />
@@ -76,7 +76,7 @@
                                   class="item"
                                 >
                                     <img
-                                      src="@/assets/icons/svg/kmc/IndexWay.svg"
+                                      src="@/assets/modules/kmc/icons/IndexWay.svg"
                                       alt="索引方式"
                                       class="stat-icon"
                                     />
@@ -93,7 +93,7 @@
                                   class="item"
                                 >
                                     <img
-                                      src="@/assets/icons/svg/kmc/CreateTime.svg"
+                                      src="@/assets/modules/kmc/icons/CreateTime.svg"
                                       alt="时间"
                                       class="stat-icon"
                                     />
@@ -110,7 +110,7 @@
                                   class="item"
                                 >
                                     <img
-                                      src="@/assets/icons/svg/kmc/CreateBy.svg"
+                                      src="@/assets/modules/kmc/icons/CreateBy.svg"
                                       alt="创建人"
                                       class="stat-icon"
                                     />
@@ -139,7 +139,7 @@
 </template>
 
 <script setup>
-    import KnowledgeCover from '@/assets/kmc/knowledge-cover.png';
+    import KnowledgeCover from '@/assets/modules/kmc/images/knowledge-cover.png';
 
     const { proxy } = getCurrentInstance();
     const router = useRouter();

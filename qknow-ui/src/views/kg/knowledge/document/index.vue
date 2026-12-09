@@ -35,61 +35,21 @@
         @node-click="handleNodeClick"
       />
       <el-main>
-        <div v-show="showSearch" class="pagecont-top">
-          <el-form
-            v-show="showSearch"
-            :model="queryParams"
-            ref="queryRef"
-            :inline="true"
-            @submit.prevent
-            class="btn-style"
-          >
-            <el-form-item label="文件名称" prop="name">
-              <el-input
-                v-model="queryParams.name"
-                placeholder="请输入文件名称"
-                clearable
-                @keyup.enter="handleQuery"
-                class="el-form-input-width"
-              />
-            </el-form-item>
-            <el-form-item label="文件类型" prop="fileType">
-              <el-select
-                v-model="queryParams.fileType"
-                filterable
-                placeholder="请选择文件类型"
-                clearable
-                class="el-form-input-width"
-              >
-                <el-option
-                  v-for="item in kmc_file_type"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item>
-              <el-button
-                plain
-                type="primary"
-                @click="handleQuery"
-                @mousedown="(e) => e.preventDefault()"
-              >
-                <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-              </el-button>
-              <el-button
-                @click="resetQuery"
-                @mousedown="(e) => e.preventDefault()"
-              >
-                <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
-              </el-button>
-            </el-form-item>
-          </el-form>
-        </div>
-
-        <div class="pagecont-bottom">
-          <div class="justify-between mb15">
+        <qt-wrap
+          :columns="columns"
+          :table-ref="tableRef"
+          :config="{ layout: 'qknow', fullContent: true, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom' }"
+        >
+          <template #search>
+            <qt-search-bar
+              :items="searchStore.items"
+              :params="queryParams"
+              :config="{ layout: 'qknow', form: { class: 'btn-style' } }"
+              @query="handleQuery"
+              @reset="resetQuery"
+            />
+          </template>
+          <template #actions-data>
             <el-row :gutter="15" class="btn-style">
               <el-col :span="1.5">
                 <el-button
@@ -128,22 +88,24 @@
                 </el-button>
               </el-col>
             </el-row>
-            <div class="justify-end top-right-btn">
-              <qt-right-toolbar
-                v-model:showSearch="showSearch"
-                :columns="columns"
-                @queryTable="getList"
-              ></qt-right-toolbar>
-            </div>
-          </div>
-          <el-table
-            stripe
-            v-loading="loading"
+          </template>
+          <qt-table
+            ref="tableRef"
+            :columns="columns"
             :data="documentList"
+            :loading="loading"
+            :total="total"
+            :refresh="refreshDocuments"
+            :params="queryParams"
+            v-model:page="queryParams.pageNum"
+            v-model:limit="queryParams.pageSize"
+            stripe
             :default-sort="defaultSort"
             @selection-change="handleSelectionChange"
             @sort-change="handleSortChange"
+            @pagination="getList"
           >
+            <template #columns>
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column
               v-if="getColumnVisibility(1)"
@@ -328,22 +290,15 @@
               </template>
             </el-table-column>
 
+            </template>
             <template #empty>
               <div class="empty-bg">
-                <img src="@/assets/system/images/noData/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                 <p>暂无记录</p>
               </div>
             </template>
-          </el-table>
-
-          <qt-pagination
-            v-show="total > 0"
-            :total="total"
-            v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize"
-            @pagination="getList"
-          />
-        </div>
+          </qt-table>
+        </qt-wrap>
       </el-main>
     </el-container>
 
@@ -489,47 +444,66 @@ import { ArrowDown, Edit, Delete } from "@element-plus/icons-vue";
 import { filePreview } from "@/utils/kkFileView.js";
 import { getFileFormat } from "@/utils/app/chat/chat.js";
 import QtFileDragUpload from "@/components/QtFileDragUpload/index.vue";
-import word from "@/assets/app/office/word-document.png";
-import excel from "@/assets/app/office/excel-document.png";
-import pdf from "@/assets/app/office/pdf-document.png";
-import ppt from "@/assets/app/office/powerpoint-document.png";
-import tet from "@/assets/app/office/text-document.png";
-import defaultOffice from "@/assets/app/office/default-document.png";
-import json from "@/assets/app/office/json-document.png";
-import jsonl from "@/assets/app/office/jsonl-document.png";
+import word from "@/assets/modules/ai/images/office/word-document.png";
+import excel from "@/assets/modules/ai/images/office/excel-document.png";
+import pdf from "@/assets/modules/ai/images/office/pdf-document.png";
+import ppt from "@/assets/modules/ai/images/office/powerpoint-document.png";
+import tet from "@/assets/modules/ai/images/office/text-document.png";
+import defaultOffice from "@/assets/modules/ai/images/office/default-document.png";
+import json from "@/assets/modules/ai/images/office/json-document.png";
+import jsonl from "@/assets/modules/ai/images/office/jsonl-document.png";
 
 const { proxy } = getCurrentInstance();
 const { kmc_file_type } = proxy.useDict("kmc_file_type");
 
 const deptTreeRef = ref(null);
 const documentList = ref([]);
+const tableRef = ref(null);
+
+const searchStore = reactive({
+  items: [
+    {
+      label: "文件名称",
+      prop: "name",
+      component: { is: "input", placeholder: "请输入文件名称", class: "el-form-input-width" },
+    },
+    {
+      label: "文件类型",
+      prop: "fileType",
+      component: {
+        is: "select",
+        options: kmc_file_type,
+        filterable: true,
+        placeholder: "请选择文件类型",
+        class: "el-form-input-width",
+      },
+    },
+  ],
+});
 
 // 列显隐信息
 const columns = ref([
-  { key: 1, label: "编号", visible: true },
-  { key: 2, label: "文件名称", visible: true },
-  { key: 3, label: "文件描述", visible: true },
-  { key: 4, label: "分类", visible: true },
-  { key: 10, label: "文件类型", visible: true },
-  { key: 5, label: "文件大小", visible: true },
-  { key: 6, label: "备注", visible: true },
-  { key: 7, label: "创建人", visible: true },
-  { key: 8, label: "创建时间", visible: true },
-  { key: 9, label: "操作", visible: true },
+  { key: 1, prop: "id", label: "编号", hide: false },
+  { key: 2, prop: "name", label: "文件名称", hide: false },
+  { key: 3, prop: "description", label: "文件描述", hide: false },
+  { key: 4, prop: "categoryName", label: "分类", hide: false },
+  { key: 10, prop: "fileType", label: "文件类型", hide: false },
+  { key: 5, prop: "fileSize", label: "文件大小", hide: false },
+  { key: 6, prop: "remark", label: "备注", hide: false },
+  { key: 7, prop: "createBy", label: "创建人", hide: false },
+  { key: 8, prop: "createTime", label: "创建时间", hide: false },
+  { key: 9, prop: "actions", label: "操作", hide: false },
 ]);
 
 const getColumnVisibility = (key) => {
   const column = columns.value.find((col) => col.key === key);
-  // 如果没有找到对应列配置，默认显示
   if (!column) return true;
-  // 如果找到对应列配置，根据visible属性来控制显示
-  return column.visible;
+  return !column.hide;
 };
 
 const open = ref(false);
 const openDetail = ref(false);
 const loading = ref(true);
-const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
@@ -574,7 +548,7 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data);
 
 /** 查询知识文件列表 */
-function getList() {
+function refreshDocuments() {
   loading.value = true;
   const fileSizes = [
     "0.52",
@@ -588,7 +562,7 @@ function getList() {
     "0.95",
     "3.78",
   ];
-  listDocument(queryParams.value).then((response) => {
+  return listDocument(queryParams.value).then((response) => {
     documentList.value = response.data.rows.map((row, index) => ({
       ...row,
       fileSize: fileSizes[index % fileSizes.length],
@@ -596,6 +570,10 @@ function getList() {
     total.value = response.data.total;
     loading.value = false;
   });
+}
+
+function getList() {
+  tableRef.value?.getList();
 }
 /** 查询部门下拉树结构 */
 function getCategoryTree() {
@@ -679,7 +657,7 @@ function reset() {
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.value.pageNum = 1;
-  getList();
+  tableRef.value?.resetQuery();
   //请求树形数据
   // getCategoryTree();
 }
@@ -690,7 +668,6 @@ function resetQuery() {
   if (deptTreeRef.value) {
     deptTreeRef.value?.resetTree();
   }
-  proxy.resetForm("queryRef");
   //不重置知识库id
   selectedNodeId.value = null;
   selectedNodeName.value = null;
@@ -882,8 +859,10 @@ function previewRefactoring(row) {
   filePreview(path);
 }
 
-getList();
-getCategoryTree();
+onMounted(() => {
+  getList();
+  getCategoryTree();
+});
 </script>
 
 <style scoped lang="scss">

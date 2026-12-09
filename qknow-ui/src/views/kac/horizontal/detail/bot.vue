@@ -30,15 +30,29 @@
     <!--      <qt-right-toolbar v-model:showSearch="showSearch" @queryTable="getList" :columns="columns"></qt-right-toolbar>-->
     <!--    </div>-->
     <!--  </div>-->
-    <el-table
+    <qt-wrap
+      :columns="columns"
+      :table-ref="associationTableRef"
+      :config="{ layout: 'qknow', fullContent: false, actions: { show: false } }"
+    >
+    <qt-table
+      ref="associationTableRef"
+      :columns="columns"
+      :data="associationList"
+      :loading="loading"
+      :total="total"
+      :refresh="refreshAssociationList"
+      :params="queryParams"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
       stripe
       height="58vh"
-      v-loading="loading"
-      :data="botList"
       :default-sort="defaultSort"
       @selection-change="handleSelectionChange"
       @sort-change="handleSortChange"
+      @pagination="getList"
     >
+        <template #columns>
         <el-table-column
           v-if="getColumnVisibility(1)"
           label="编号"
@@ -144,21 +158,15 @@
             </template>
         </el-table-column>
 
+        </template>
         <template #empty>
             <div class="empty-bg">
-                <img src="@/assets/system/images/noData/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                 <p>暂无记录</p>
             </div>
         </template>
-    </el-table>
-
-    <qt-pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    </qt-table>
+    </qt-wrap>
 
     <!-- 选择BOT对话框 -->
     <el-dialog
@@ -173,63 +181,39 @@
                 {{ botDialogTitle }}
             </span>
         </template>
-        <!--Bot数据-->
-        <el-form
-          :model="queryParamsBot"
-          ref="queryBotRef"
-          :inline="true"
-          label-width="68px"
-          class="btn-style"
+        <qt-wrap
+          :columns="botPickerColumns"
+          :table-ref="botTableRef"
+          :config="{ layout: 'qknow', fullContent: false, actions: { show: false } }"
         >
-            <el-form-item label="Bot 名称" prop="name">
-                <el-input
-                  v-model="queryParamsBot.name"
-                  placeholder="请输入 Bot 名称"
-                  clearable
-                  @keyup.enter="handleQueryBot"
-                  class="el-form-input-width"
-                />
-            </el-form-item>
-            <el-form-item label="类型" prop="type">
-                <el-select
-                  v-model="queryParamsBot.type"
-                  placeholder="请选择类型"
-                  clearable
-                  class="el-form-input-width"
-                >
-                    <el-option
-                      v-for="dict in kg_bot_type"
-                      :key="dict.value"
-                      :label="dict.label"
-                      :value="dict.value"
-                    />
-                </el-select>
-            </el-form-item>
-            <el-form-item>
-                <el-button
-                  plain
-                  type="primary"
-                  @click="handleQueryBot"
-                  @mousedown="(e) => e.preventDefault()"
-                >
-                    <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-                </el-button>
-                <el-button @click="resetQueryBot" @mousedown="(e) => e.preventDefault()">
-                    <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
-                </el-button>
-            </el-form-item>
-        </el-form>
-        <el-table
-          stripe
+        <template #search>
+            <qt-search-bar
+              :items="botSearchStore.items"
+              :params="queryParamsBot"
+              :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+              @query="handleQueryBot"
+              @reset="resetQueryBot"
+            />
+        </template>
+        <qt-table
           ref="botTableRef"
-          v-loading="botLoading"
+          :columns="botPickerColumns"
           :data="botSelectList"
+          :loading="botLoading"
+          :total="botTotal"
+          :refresh="refreshBotSelectList"
+          :params="queryParamsBot"
+          v-model:page="queryParamsBot.pageNum"
+          v-model:limit="queryParamsBot.pageSize"
+          stripe
           row-key="id"
           :row-class-name="getTableRowClassName"
           highlight-current-row
           @row-click="handleBotRowClick"
+          @pagination="getBotSelectList"
           style="width: 1000px"
         >
+            <template #columns>
             <el-table-column
               label="Bot 名称"
               prop="name"
@@ -307,14 +291,9 @@
                     }}</span>
                 </template>
             </el-table-column>
-        </el-table>
-        <qt-pagination
-          v-show="botTotal > 0"
-          :total="botTotal"
-          v-model:page="queryParamsBot.pageNum"
-          v-model:limit="queryParamsBot.pageSize"
-          @pagination="getBotSelectList"
-        />
+            </template>
+        </qt-table>
+        </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
                 <div class="check-status-wrapper">
@@ -367,7 +346,7 @@
 
     const { kg_bot_type, sys_is_or_not } = proxy.useDict('kg_bot_type', 'sys_is_or_not');
 
-    const botList = ref([]);
+    const associationList = ref([]);
     const botAllList = ref([]);
     const botName = ref('');
 
@@ -377,7 +356,7 @@
     const botSelectList = ref([]);
     const botTotal = ref(0);
     const selectedBot = ref(null);
-    // 【修复点 1】：组件 ref 需要初始化为 null，而不是 []
+    const associationTableRef = ref(null);
     const botTableRef = ref(null);
     const currentEditRow = ref(null);
     const checking = ref(false);
@@ -451,6 +430,35 @@
 
     const { queryParams, queryParamsBot, form, rules } = toRefs(data);
 
+    const botSearchStore = reactive({
+        items: [
+            {
+                label: 'Bot 名称',
+                prop: 'name',
+                component: { is: 'input', placeholder: '请输入 Bot 名称', class: 'el-form-input-width' }
+            },
+            {
+                label: '类型',
+                prop: 'type',
+                component: {
+                    is: 'select',
+                    options: kg_bot_type,
+                    placeholder: '请选择类型',
+                    class: 'el-form-input-width'
+                }
+            }
+        ]
+    });
+    const botPickerColumns = [
+        { label: 'Bot 名称', prop: 'name', width: 200, minWidth: 200 },
+        { label: '描述', prop: 'description', width: 280, minWidth: 280 },
+        { label: '类型', prop: 'type', width: 100, minWidth: 100 },
+        { label: '是否内置', prop: 'builtinFlag', width: 100, minWidth: 100 },
+        { label: '创建人', prop: 'createBy', width: 100, minWidth: 100 },
+        { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180 },
+        { label: '最后更新时间', prop: 'updateTime', width: 180, minWidth: 180 }
+    ];
+
     const getBotInfo = (id, field) => {
         if (!id) return '-';
         const target = botAllList.value.find((item) => item.id == id);
@@ -459,14 +467,22 @@
     };
 
     /** 查询应用关联Bot列表 */
-    function getList() {
+    function refreshAssociationList() {
         loading.value = true;
         queryParams.value.applyId = props.applyId;
-        listKacBot(queryParams.value).then((response) => {
-            botList.value = response.data.rows;
+        return listKacBot(queryParams.value).then((response) => {
+            associationList.value = response.data.rows;
             total.value = response.data.total;
             loading.value = false;
         });
+    }
+
+    function getList() {
+        if (associationTableRef.value) {
+            associationTableRef.value.getList();
+            return;
+        }
+        return refreshAssociationList();
     }
 
     // 监听父组件传递的Bot列表变化
@@ -496,9 +512,9 @@
     }
 
     /** 排序触发事件 */
-    function handleSortChange(column, prop, order) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
+    function handleSortChange(sortState) {
+        queryParams.value.orderByColumn = sortState.prop;
+        queryParams.value.isAsc = sortState.order;
         getList();
     }
 
@@ -592,35 +608,41 @@
         getBotSelectList();
     }
 
-    function getBotSelectList() {
+    function refreshBotSelectList() {
         botLoading.value = true;
-        listBot(queryParamsBot.value).then((response) => {
+        return listBot(queryParamsBot.value).then((response) => {
             botLoading.value = false;
             botSelectList.value = response.data.rows;
             botTotal.value = response.data.total;
             nextTick(() => {
-                // 【修复点 2】：确保 DOM 更新后通知 Element Plus 设置行高亮
                 if (selectedBot.value && botTableRef.value) {
                     const data = botSelectList.value.find(
                         (item) => item.id == selectedBot.value.id
                     );
                     if (data) {
                         selectedBot.value = data;
-                        botTableRef.value.setCurrentRow(data);
+                        botTableRef.value.elTableRef?.setCurrentRow(data);
                     } else {
-                        botTableRef.value.setCurrentRow();
+                        botTableRef.value.elTableRef?.setCurrentRow();
                     }
                 }
             });
         });
     }
 
+    function getBotSelectList() {
+        if (botTableRef.value) {
+            botTableRef.value.getList();
+            return;
+        }
+        return refreshBotSelectList();
+    }
+
     function handleBotRowClick(row) {
         if (selectedBot.value && selectedBot.value.id == row.id) {
             selectedBot.value = null;
-            // 【修复点 3】：反选时需要清除 el-table 的选中状态
             if (botTableRef.value) {
-                botTableRef.value.setCurrentRow();
+                botTableRef.value.elTableRef?.setCurrentRow();
             }
         } else {
             selectedBot.value = row;
@@ -682,7 +704,7 @@
 
     function handleQueryBot() {
         queryParamsBot.value.pageNum = 1;
-        getBotSelectList();
+        botTableRef.value?.resetQuery();
     }
 
     function resetQueryBot() {
@@ -691,7 +713,7 @@
         queryParamsBot.value.name = null;
         queryParamsBot.value.type = null;
         queryParamsBot.value.builtinFlag = null;
-        getBotSelectList();
+        botTableRef.value?.resetQuery();
     }
 
     function getTableRowClassName({ row }) {

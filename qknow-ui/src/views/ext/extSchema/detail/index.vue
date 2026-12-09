@@ -24,107 +24,23 @@
 
 <template>
     <div ref="app-container" class="app-container">
+        <qt-wrap
+          :columns="columns"
+          :table-ref="tableRef"
+          :config="{ layout: 'qknow', fullContent: false, search: true, contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15', actions: { table: { search: false, refresh: false, columns: false } } }"
+        >
+        <template #search>
         <div v-show="showSearch" class="pagecont-top">
-            <el-form
-              v-show="showSearch"
-              :model="queryParams"
-              ref="queryRef"
-              :inline="true"
-              label-width="70px"
-              @submit.prevent
-              class="btn-style"
-            >
-                <!--        <el-form-item label="概念名称" prop="schemaName">-->
-                <!--          <el-input-->
-                <!--              class="el-form-input-width"-->
-                <!--              v-model="queryParams.schemaName"-->
-                <!--              placeholder="请输入概念名称"-->
-                <!--              clearable-->
-                <!--              @keyup.enter="handleQuery"-->
-                <!--          />-->
-                <!--        </el-form-item>-->
-                <el-form-item label="属性名" prop="name">
-                    <el-input
-                      v-model="queryParams.name"
-                      placeholder="请输入属性名"
-                      clearable
-                      @keyup.enter="handleQuery"
-                      class="el-form-input-width"
-                    />
-                </el-form-item>
-                <el-form-item label="属性代码" prop="nameCode">
-                    <el-input
-                      v-model="queryParams.nameCode"
-                      placeholder="请输入属性代码"
-                      clearable
-                      @keyup.enter="handleQuery"
-                      class="el-form-input-width"
-                    />
-                </el-form-item>
-                <!--        <el-form-item label="是否必填" prop="requireFlag">-->
-                <!--          <el-input-->
-                <!--              class="el-form-input-width"-->
-                <!--              v-model="queryParams.requireFlag"-->
-                <!--              placeholder="请输入是否必填"-->
-                <!--              clearable-->
-                <!--              @keyup.enter="handleQuery"-->
-                <!--          />-->
-                <!--        </el-form-item>-->
-                <!--        <el-form-item label="单/多值" prop="multipleFlag">-->
-                <!--          <el-input-->
-                <!--              class="el-form-input-width"-->
-                <!--              v-model="queryParams.multipleFlag"-->
-                <!--              placeholder="请输入单/多值"-->
-                <!--              clearable-->
-                <!--              @keyup.enter="handleQuery"-->
-                <!--          />-->
-                <!--        </el-form-item>-->
-                <!--        <el-form-item label="最小值" prop="minValue">-->
-                <!--          <el-input-->
-                <!--              class="el-form-input-width"-->
-                <!--              v-model="queryParams.minValue"-->
-                <!--              placeholder="请输入最小值"-->
-                <!--              clearable-->
-                <!--              @keyup.enter="handleQuery"-->
-                <!--          />-->
-                <!--        </el-form-item>-->
-                <!--        <el-form-item label="最大值" prop="maxValue">-->
-                <!--          <el-input-->
-                <!--              class="el-form-input-width"-->
-                <!--              v-model="queryParams.maxValue"-->
-                <!--              placeholder="请输入最大值"-->
-                <!--              clearable-->
-                <!--              @keyup.enter="handleQuery"-->
-                <!--          />-->
-                <!--        </el-form-item>-->
-                <!--        <el-form-item label="创建时间" prop="createTime">-->
-                <!--          <el-date-picker class="el-form-input-width"-->
-                <!--                          clearable-->
-                <!--                          v-model="queryParams.createTime"-->
-                <!--                          type="date"-->
-                <!--                          value-format="YYYY-MM-DD"-->
-                <!--                          placeholder="请选择创建时间">-->
-                <!--          </el-date-picker>-->
-                <!--        </el-form-item>-->
-
-                <el-form-item>
-                    <el-button
-                      plain
-                      type="primary"
-                      @click="handleQuery"
-                      @mousedown="(e) => e.preventDefault()"
-                    >
-                        <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-                    </el-button>
-                    <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-                        <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
-                    </el-button>
-                </el-form-item>
-            </el-form>
+            <qt-search-bar
+              v-bind="searchStore"
+              v-model:params="queryParams"
+              :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '70px' } }"
+              @query="handleQuery"
+              @reset="resetQuery"
+            />
         </div>
-
-        <div class="pagecont-bottom">
-            <div class="justify-between mb15">
+        </template>
+        <template #actions-data>
                 <el-row :gutter="15" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
@@ -171,6 +87,8 @@
                     <!--            </el-button>-->
                     <!--          </el-col>-->
                 </el-row>
+        </template>
+        <template #actions-table>
                 <div class="justify-end top-right-btn">
                     <qt-right-toolbar
                       v-model:showSearch="showSearch"
@@ -178,15 +96,23 @@
                       @queryTable="getList"
                     ></qt-right-toolbar>
                 </div>
-            </div>
-            <el-table
+        </template>
+        <template #default>
+            <qt-table
+              ref="tableRef"
               stripe
-              v-loading="loading"
               :data="attributeList"
+              :loading="loading"
+              :total="total"
+              v-model:page="queryParams.pageNum"
+              v-model:limit="queryParams.pageSize"
+              :refresh="getList"
               :default-sort="defaultSort"
               @selection-change="handleSelectionChange"
               @sort-change="handleSortChange"
+              @pagination="getList"
             >
+                <template #columns>
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column
                   v-if="getColumnVisibility(0)"
@@ -365,22 +291,16 @@
                     </template>
                 </el-table-column>
 
+                </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/system/images/noData/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
-            </el-table>
-
-            <qt-pagination
-              v-show="total > 0"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              @pagination="getList"
-            />
-        </div>
+            </qt-table>
+        </template>
+        </qt-wrap>
 
         <!-- 添加或修改概念属性对话框 -->
         <el-dialog
@@ -705,6 +625,13 @@
     const { proxy } = getCurrentInstance();
     const { ext_data_type, ext_data_check } = proxy.useDict('ext_data_type', 'ext_data_check');
     const attributeList = ref([]);
+    const tableRef = ref(null);
+    const searchStore = reactive({
+        items: [
+            { label: '属性名', prop: 'name', component: { is: 'input', placeholder: '请输入属性名' } },
+            { label: '属性代码', prop: 'nameCode', component: { is: 'input', placeholder: '请输入属性代码' } }
+        ]
+    });
 
     // 列显隐信息
     const columns = ref([
@@ -879,13 +806,15 @@
     /** 搜索按钮操作 */
     function handleQuery() {
         queryParams.value.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
-        proxy.resetForm('queryRef');
-        handleQuery();
+        queryParams.value.name = null;
+        queryParams.value.nameCode = null;
+        queryParams.value.pageNum = 1;
+        tableRef.value?.resetQuery();
     }
 
     // 多选框选中数据
@@ -896,9 +825,10 @@
     }
 
     /** 排序触发事件 */
-    function handleSortChange(column, prop, order) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
+    function handleSortChange({ prop, order }) {
+        queryParams.value.orderByColumn = prop;
+        queryParams.value.isAsc = order;
+        queryParams.value.pageNum = 1;
         getList();
     }
 

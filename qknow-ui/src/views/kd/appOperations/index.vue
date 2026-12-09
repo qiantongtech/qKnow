@@ -257,10 +257,10 @@
     import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
     import * as echarts from 'echarts';
     import { Clock, InfoFilled, PieChart, TrendCharts } from '@element-plus/icons-vue';
-    import appsAiFillIcon from '@/assets/icons/svg/apps-ai-fill.svg';
-    import archiveStackFillIcon from '@/assets/icons/svg/archive-stack-fill.svg';
-    import briefcaseFillIcon from '@/assets/icons/svg/briefcase-4-fill.svg';
-    import progressFillIcon from '@/assets/icons/svg/progress-6-fill.svg';
+    import appsAiFillIcon from '@/assets/common/icons/svg/apps-ai-fill.svg';
+    import archiveStackFillIcon from '@/assets/common/icons/svg/archive-stack-fill.svg';
+    import briefcaseFillIcon from '@/assets/common/icons/svg/briefcase-4-fill.svg';
+    import progressFillIcon from '@/assets/common/icons/svg/progress-6-fill.svg';
 
     const isDemo = import.meta.env.VITE_APP_MODE === 'demo';
 

@@ -24,14 +24,27 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <div v-show="showSearch" class="pagecont-top">
-            <el-form
-              :model="queryParams"
-              ref="queryRef"
-              :inline="true"
-              label-width="68px"
-              class="btn-style"
-            >
+        <qt-wrap
+          v-model:show-search="showSearch"
+          :table-ref="tableRef"
+          :config="{
+            layout: 'qknow',
+            fullContent: false,
+            searchClass: 'pagecont-top',
+            contentClass: 'pagecont-bottom',
+            actionsClass: 'justify-between mb15',
+            actions: { table: { columns: false } }
+          }"
+        >
+            <template #search>
+                <qt-search-bar
+                  ref="searchRef"
+                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :params="queryParams"
+                  @query="handleQuery"
+                  @reset="resetQuery"
+                >
+                    <template #fields>
                 <el-form-item label="部门名称" prop="deptName">
                     <el-input
                       v-model="queryParams.deptName"
@@ -56,22 +69,20 @@
                         />
                     </el-select>
                 </el-form-item>
-                <el-form-item>
-                    <el-button
-                      type="primary"
-                      @click="handleQuery"
-                      @mousedown="(e) => e.preventDefault()"
-                    >
-                        <i class="iconfont-mini icon-a-chaxunxianxing mr5"></i>查询
-                    </el-button>
-                    <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-                        <i class="iconfont-mini icon-a-shuaxinxianxing mr5"></i>重置
-                    </el-button>
-                </el-form-item>
-            </el-form>
-        </div>
-        <div class="pagecont-bottom">
-            <div class="justify-between mb15">
+                    </template>
+                    <template #actions>
+                        <el-form-item class="search-btns">
+                            <el-button type="primary" @click="handleQuery">
+                                <i class="iconfont-mini icon-a-chaxunxianxing mr5"></i>查询
+                            </el-button>
+                            <el-button @click="resetQuery">
+                                <i class="iconfont-mini icon-a-shuaxinxianxing mr5"></i>重置
+                            </el-button>
+                        </el-form-item>
+                    </template>
+                </qt-search-bar>
+            </template>
+            <template #actions-data>
                 <el-row :gutter="10" class="btn-style">
                     <el-col :span="1.5">
                         <el-button
@@ -88,20 +99,18 @@
                             <i class="iconfont-mini icon-paixubiaozhi"></i>展开/折叠</el-button>
                     </el-col>
                 </el-row>
-                <qt-right-toolbar
-                  v-model:showSearch="showSearch"
-                  @queryTable="getList"
-                ></qt-right-toolbar>
-            </div>
-
-            <el-table
+            </template>
+            <qt-table
+              ref="tableRef"
               v-if="refreshTable"
-              v-loading="loading"
               :data="deptList"
+              :loading="loading"
+              :refresh="getList"
               row-key="deptId"
               :default-expand-all="isExpandAll"
               :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
             >
+                <template #columns>
                 <el-table-column
                   prop="deptName"
                   label="部门名称"
@@ -158,8 +167,9 @@
                             删除</el-button>
                     </template>
                 </el-table-column>
-            </el-table>
-        </div>
+                </template>
+            </qt-table>
+        </qt-wrap>
 
         <!-- 添加或修改部门对话框 -->
         <el-dialog
@@ -275,6 +285,8 @@
     const open = ref(false);
     const loading = ref(true);
     const showSearch = ref(true);
+    const tableRef = ref(null);
+    const searchRef = ref(null);
     const title = ref('');
     const deptOptions = ref([]);
     const isExpandAll = ref(true);
@@ -342,7 +354,7 @@
 
     /** 重置按钮操作 */
     function resetQuery() {
-        proxy.resetForm('queryRef');
+        searchRef.value?.resetFields();
         handleQuery();
     }
 
