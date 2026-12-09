@@ -133,13 +133,13 @@
           :append-to="$refs['app-container']"
           destroy-on-close
         >
-            <crontab
+            <qt-cron-editor
               ref="crontabRef"
               :expression="updateFrequency"
               @hide="openCron = false"
               @fill="crontabFill"
             >
-            </crontab>
+            </qt-cron-editor>
         </el-dialog>
 
         <import-table ref="importRef" @importDataTable="importDataTable" class="custom-import" />
@@ -150,7 +150,7 @@
 <script setup name="qualityTask">
     import { ref, reactive, toRefs, onMounted, watch, computed } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
-    import Crontab from '@/components/Crontab/index.vue';
+    import QtCronEditor from '@/components/QtCronEditor/index.vue';
     import { listDaDatasource, clientsTest } from '@/api/da/datasource/daDatasource';
     import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
     import {

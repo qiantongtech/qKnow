@@ -167,7 +167,7 @@
                             />
                             <el-table-column label="删除影响" prop="impact" min-width="280" />
                         </el-table>
-                        <pagination :total="relatedData.length" />
+                        <qt-pagination :total="relatedData.length" />
                     </div>
                 </div>
 

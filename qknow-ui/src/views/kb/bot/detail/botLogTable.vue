@@ -56,7 +56,7 @@
         >
             <template #default="scope">
                 <div>
-                    <dict-tag :options="bot_run_status" :value="scope.row.status" />
+                    <qt-dict-tag :options="bot_run_status" :value="scope.row.status" />
                 </div>
             </template>
         </el-table-column>
@@ -108,7 +108,7 @@
         </template>
     </el-table>
 
-    <pagination
+    <qt-pagination
       v-show="total > 0"
       :total="total"
       v-model:page="queryParams.pageNum"

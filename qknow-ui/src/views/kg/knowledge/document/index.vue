@@ -24,10 +24,10 @@
 
 <template>
   <div ref="app-container" class="app-container">
-    <guide-tip tip-id="kg/knowledge/document.list" />
+    <qt-guide-tip tip-id="kg/knowledge/document.list" />
     <el-container>
       <!-- 左侧可调整的部分 -->
-      <dept-tree
+      <qt-tree
         :deptOptions="KcOptions"
         :leftWidth="leftWidth"
         :placeholder="'请输入分类名称'"
@@ -129,11 +129,11 @@
               </el-col>
             </el-row>
             <div class="justify-end top-right-btn">
-              <right-toolbar
+              <qt-right-toolbar
                 v-model:showSearch="showSearch"
                 :columns="columns"
                 @queryTable="getList"
-              ></right-toolbar>
+              ></qt-right-toolbar>
             </div>
           </div>
           <el-table
@@ -206,7 +206,7 @@
               width="140px"
             >
               <template #default="scope">
-                <dict-tag
+                <qt-dict-tag
                   :options="kmc_file_type"
                   :value="scope.row.fileType || 'text'"
                 />
@@ -336,7 +336,7 @@
             </template>
           </el-table>
 
-          <pagination
+          <qt-pagination
             v-show="total > 0"
             :total="total"
             v-model:page="queryParams.pageNum"
@@ -405,7 +405,7 @@
           <!--            </el-col>-->
           <el-col :span="24">
             <el-form-item label="文件路径" prop="path">
-              <file-upload
+              <qt-file-drag-upload
                 v-model="form.path"
                 :fileName="form.name"
                 :fileSize="15"
@@ -428,7 +428,7 @@
                 "
                 @update:fileName="updateFormFileName"
                 @delete:index="handleDeleteFile"
-              ></file-upload>
+              ></qt-file-drag-upload>
             </el-form-item>
           </el-col>
         </el-row>
@@ -474,7 +474,7 @@
 </template>
 
 <script setup name="Document">
-import DeptTree from "@/components/DeptTree";
+import QtTree from "@/components/QtTree";
 import {
   getFileTypes,
   listDocument,
@@ -488,7 +488,7 @@ import { ElMessage } from "element-plus";
 import { ArrowDown, Edit, Delete } from "@element-plus/icons-vue";
 import { filePreview } from "@/utils/kkFileView.js";
 import { getFileFormat } from "@/utils/app/chat/chat.js";
-import FileUpload from "@/components/FileUpload2/index.vue";
+import QtFileDragUpload from "@/components/QtFileDragUpload/index.vue";
 import word from "@/assets/app/office/word-document.png";
 import excel from "@/assets/app/office/excel-document.png";
 import pdf from "@/assets/app/office/pdf-document.png";

@@ -164,7 +164,7 @@
 
                             <el-table-column label="状态" width="120" align="center">
                                 <template #default="{ row }">
-                                    <tag
+                                    <qt-tag
                                       :name="row.status"
                                       :type="
                                             getLowActivityStatusTagType(row.statusTone, row.status)

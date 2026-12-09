@@ -134,7 +134,7 @@
                             >
                                 <template #default="scope">
                                     <div>
-                                        <dict-tag
+                                        <qt-dict-tag
                                           :options="ext_mapping_status"
                                           :value="scope.row.status"
                                         />

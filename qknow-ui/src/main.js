@@ -53,8 +53,8 @@ import bus from '@/utils/bus';
 
 // svg图标
 import 'virtual:svg-icons-register';
-import SvgIcon from '@/components/SvgIcon';
-import elementIcons from '@/components/SvgIcon/svgicon';
+import QtSvgIcon from '@/components/QtSvgIcon';
+import elementIcons from '@/components/QtSvgIcon/svgicon';
 
 import './permission'; // permission control
 
@@ -69,30 +69,30 @@ import {
 } from '@/utils/anivia.js';
 
 // 分页组件
-import Pagination from '@/components/Pagination';
+import QtPagination from '@/components/QtPagination';
 // 自定义表格工具组件
-import RightToolbar from '@/components/RightToolbar';
+import QtRightToolbar from '@/components/QtRightToolbar';
 // 自定义表格工具组件 样式二
-import RightToolbar2 from '@/components/RightToolbar/index2.vue';
+import QtRightToolbar2 from '@/components/QtRightToolbar/index2.vue';
 // 富文本组件
-import Editor from '@/components/Editor';
+import QtRichTextEditor from '@/components/QtRichTextEditor';
 // 文件上传组件
-import FileUpload from '@/components/FileUpload2';
+import QtFileDragUpload from '@/components/QtFileDragUpload';
 // 提示组件
-import GuideTip from '@/components/GuideTip';
+import QtGuideTip from '@/components/QtGuideTip';
 // 文件上传组件
 // 图片上传组件
-import ImageUpload from '@/components/ImageUpload';
+import QtImageUpload from '@/components/QtImageUpload';
 // 图片预览组件
-import ImagePreview from '@/components/ImagePreview';
+import QtImagePreview from '@/components/QtImagePreview';
 // 自定义树选择组件
-import TreeSelect from '@/components/TreeSelect';
+import QtTreeSelect from '@/components/QtTreeSelect';
 // 字典标签组件
-import DictTag from '@/components/DictTag';
+import QtDictTag from '@/components/QtDictTag';
 // 表单提示组件
 import QtFormItem from '@/components/QtFormItem';
 //标签组件
-import Tag from '@/components/Tag';
+import QtTag from '@/components/QtTag';
 
 const app = createApp(App);
 app.use(AniviaComponents);
@@ -110,23 +110,23 @@ app.config.globalProperties.selectDictLabels = selectDictLabels;
 app.config.globalProperties.$bus = bus;
 
 // 全局组件挂载
-app.component('DictTag', DictTag);
-app.component('Tag', Tag);
-app.component('Pagination', Pagination);
-app.component('TreeSelect', TreeSelect);
-app.component('FileUpload', FileUpload);
-app.component('ImageUpload', ImageUpload);
-app.component('ImagePreview', ImagePreview);
-app.component('RightToolbar', RightToolbar);
-app.component('RightToolbar2', RightToolbar2);
-app.component('Editor', Editor);
-app.component('GuideTip', GuideTip);
+app.component('QtDictTag', QtDictTag);
+app.component('QtTag', QtTag);
+app.component('QtPagination', QtPagination);
+app.component('QtTreeSelect', QtTreeSelect);
+app.component('QtFileDragUpload', QtFileDragUpload);
+app.component('QtImageUpload', QtImageUpload);
+app.component('QtImagePreview', QtImagePreview);
+app.component('QtRightToolbar', QtRightToolbar);
+app.component('QtRightToolbar2', QtRightToolbar2);
+app.component('QtRichTextEditor', QtRichTextEditor);
+app.component('QtGuideTip', QtGuideTip);
 app.component('QtFormItem', QtFormItem);
 app.use(router);
 app.use(store);
 app.use(plugins);
 app.use(elementIcons);
-app.component('svg-icon', SvgIcon);
+app.component('QtSvgIcon', QtSvgIcon);
 
 directive(app);
 

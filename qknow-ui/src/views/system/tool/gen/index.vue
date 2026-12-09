@@ -132,10 +132,10 @@
                             删除</el-button>
                     </el-col>
                 </el-row>
-                <right-toolbar
+                <qt-right-toolbar
                   v-model:showSearch="showSearch"
                   @queryTable="getList"
-                ></right-toolbar>
+                ></qt-right-toolbar>
             </div>
 
             <el-table
@@ -241,7 +241,7 @@
                     </template>
                 </el-table-column>
             </el-table>
-            <pagination
+            <qt-pagination
               v-show="total > 0"
               :total="total"
               v-model:page="queryParams.pageNum"

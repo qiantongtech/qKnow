@@ -27,7 +27,7 @@
     <!--    <el-row :gutter="15" class="btn-style">-->
     <!--    </el-row>-->
     <!--    <div class="justify-end top-right-btn">-->
-    <!--      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>-->
+    <!--      <qt-right-toolbar v-model:showSearch="showSearch" @queryTable="getList" :columns="columns"></qt-right-toolbar>-->
     <!--    </div>-->
     <!--  </div>-->
     <el-table
@@ -147,7 +147,7 @@
         </template>
     </el-table>
 
-    <pagination
+    <qt-pagination
       v-show="total > 0"
       :total="total"
       v-model:page="queryParams.pageNum"
@@ -276,7 +276,7 @@
                 </template>
             </el-table-column>
         </el-table>
-        <pagination
+        <qt-pagination
           v-show="knowledgeTotal > 0"
           :total="knowledgeTotal"
           v-model:page="queryParamsKnowledge.pageNum"

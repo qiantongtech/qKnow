@@ -31,11 +31,11 @@
                     权限设置
                 </div>
                 <div class="justify-end top-right-btn">
-                    <right-toolbar
+                    <qt-right-toolbar
                       v-model:showSearch="showSearch"
                       :columns="columns"
                       @queryTable="getList"
-                    ></right-toolbar>
+                    ></qt-right-toolbar>
                 </div>
             </div>
             <!-- 表格数据 -->

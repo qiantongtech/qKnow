@@ -75,7 +75,7 @@
             <el-table-column prop="createTime" label="创建时间"></el-table-column>
             <el-table-column prop="updateTime" label="更新时间"></el-table-column>
         </el-table>
-        <pagination
+        <qt-pagination
           v-show="total > 0"
           :total="total"
           v-model:page="queryParams.pageNum"

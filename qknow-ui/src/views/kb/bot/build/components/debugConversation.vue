@@ -82,7 +82,7 @@
                                     : message.content || '暂无内容'
                             }}
                         </div>
-                        <markdown-view
+                        <qt-markdown-view
                           v-else
                           :content="message.content"
                           class="chatflow-debug-conversation__markdown"
@@ -96,7 +96,7 @@
 
 <script setup>
     import { computed, nextTick, ref, watch } from 'vue';
-    import MarkdownView from '@/components/MarkdownView/index.vue';
+    import QtMarkdownView from '@/components/QtMarkdownView/index.vue';
     import assistantAvatar from '@/assets/app/gpt-new.svg';
     import userAvatar from '@/assets/system/images/profile.jpg';
 

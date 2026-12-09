@@ -27,10 +27,10 @@
     <div class="page-content">
       <div class="content-main">
         <div v-show="activeStep === 0" class="connection-panel">
-          <storage-connection-step ref="connectionStepRef" @change="handleConnectionChange" />
+          <qt-storage-connection-step ref="connectionStepRef" @change="handleConnectionChange" />
         </div>
 
-        <storage-file-select-step
+        <qt-storage-file-select-step
           v-show="activeStep === 1"
           ref="fileStepRef"
           :connection="connectionData"
@@ -44,7 +44,7 @@
 
         <div v-show="activeStep === 2" class="document-panel">
           <div class="section-title">文件信息</div>
-          <kg-storage-document-step ref="documentStepRef" />
+          <qt-kg-storage-document-step ref="documentStepRef" />
         </div>
       </div>
 
@@ -90,9 +90,9 @@
 <script setup name="KgKnowledgeDocumentStorageSync">
 import { nextTick, ref } from 'vue';
 import { ElMessage } from 'element-plus';
-import StorageConnectionStep from '@/components/ThirdStorage/connectionStep.vue';
-import StorageFileSelectStep from '@/components/ThirdStorage/fileSelectStep.vue';
-import KgStorageDocumentStep from '@/components/ThirdStorage/knowledgeGraphStorageStep.vue';
+import QtStorageConnectionStep from '@/components/QtThirdStorage/connectionStep.vue';
+import QtStorageFileSelectStep from '@/components/QtThirdStorage/fileSelectStep.vue';
+import QtKgStorageDocumentStep from '@/components/QtThirdStorage/knowledgeGraphStorageStep.vue';
 import {
   downloadStorageFile,
   getStorageDirectoryTree,

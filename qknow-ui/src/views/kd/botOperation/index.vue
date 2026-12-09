@@ -160,7 +160,7 @@
 
                             <el-table-column label="状态" width="100" align="center">
                                 <template #default="{ row }">
-                                    <tag
+                                    <qt-tag
                                       :name="row.status"
                                       :type="getHealthStatusTagType(row.statusTone, row.status)"
                                       style-type="rect"
@@ -170,7 +170,7 @@
 
                             <el-table-column label="严重级别" width="100" align="center">
                                 <template #default="{ row }">
-                                    <tag
+                                    <qt-tag
                                       :name="row.severity"
                                       :type="
                                             getHealthSeverityTagType(row.severity, row.severityTone)

@@ -26,7 +26,7 @@ import auth from '@/plugins/auth';
 import router, { constantRoutes, dynamicRoutes } from '@/router';
 import { getRouters } from '@/api/system/menu.js';
 import Layout from '@/layout/index';
-import ParentView from '@/components/ParentView';
+import QtParentView from '@/components/QtParentView';
 import InnerLink from '@/layout/components/InnerLink';
 
 // 匹配views里面所有的.vue文件
@@ -91,7 +91,7 @@ function filterAsyncRouter(asyncRouterMap, lastRouter = false, type = false) {
             if (route.component === 'Layout') {
                 route.component = Layout;
             } else if (route.component === 'ParentView') {
-                route.component = ParentView;
+                route.component = QtParentView;
             } else if (route.component === 'InnerLink') {
                 route.component = InnerLink;
             } else {

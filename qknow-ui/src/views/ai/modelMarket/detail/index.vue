@@ -39,7 +39,7 @@
                               @mousedown="(e) => e.preventDefault()"
                               class="fhbtn"
                             >
-                                <svg-icon
+                                <qt-svg-icon
                                   :iconClass="'fhs'"
                                   style="width: 1em; height: 1em; margin-right: 3px"
                                 />
@@ -69,7 +69,7 @@
                         <div class="infotop-row border-top">
                             <div class="infotop-row-lable">模型提供方</div>
                             <div class="infotop-row-value">
-                                <dict-tag
+                                <qt-dict-tag
                                   :options="ai_model_platform"
                                   :value="modelDetail.platform"
                                 />

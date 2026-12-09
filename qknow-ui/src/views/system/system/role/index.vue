@@ -136,10 +136,10 @@
                             导出</el-button>
                     </el-col>
                 </el-row>
-                <right-toolbar
+                <qt-right-toolbar
                   v-model:showSearch="showSearch"
                   @queryTable="getList"
-                ></right-toolbar>
+                ></qt-right-toolbar>
             </div>
 
             <!-- 表格数据 -->
@@ -253,7 +253,7 @@
                 </el-table-column>
             </el-table>
 
-            <pagination
+            <qt-pagination
               v-show="total > 0"
               :total="total"
               v-model:page="queryParams.pageNum"

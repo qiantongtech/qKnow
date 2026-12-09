@@ -25,7 +25,7 @@
 <template>
   <div class="app-container staging-index">
     <!-- 演示环境重要提醒 -->
-    <guide-tip v-if="isDemo" tip-id="index" />
+    <qt-guide-tip v-if="isDemo" tip-id="index" />
     <el-row :gutter="15">
       <el-col
         :xs="24"
@@ -81,7 +81,7 @@
             allowtransparency="true"
             src="https://i.tianqi.com?c=code&id=21&icon=1&site=12"
           ></iframe> -->
-          <weather />
+          <qt-weather />
         </div>
       </el-col>
 
@@ -180,7 +180,7 @@
               @click="goxinwen(item)"
               class="module-item"
             >
-              <dict-tag :options="sys_notice_type" :value="item.noticeType" />
+              <qt-dict-tag :options="sys_notice_type" :value="item.noticeType" />
               <div :title="item.noticeTitle" class="value">
                 {{ item.noticeTitle }}
               </div>
@@ -280,7 +280,7 @@
               />
               <el-table-column prop="status" align="center" label="任务状态">
                 <template #default="scope">
-                  <dict-tag
+                  <qt-dict-tag
                     :options="ext_task_status"
                     :value="scope.row.status"
                   />
@@ -292,7 +292,7 @@
                 label="发布状态"
               >
                 <template #default="scope">
-                  <dict-tag
+                  <qt-dict-tag
                     :options="publish_status"
                     :value="scope.row.publishStatus"
                   />
@@ -385,7 +385,7 @@
 <script setup name="Index">
 import useUserStore from "@/store/system/user";
 import { listNotice } from "@/api/system/system/notice.js";
-import Weather from "@/components/Weather/index.vue";
+import QtWeather from "@/components/QtWeather/index.vue";
 import * as echarts from "echarts";
 // eslint-disable-next-line no-unused-vars
 import {

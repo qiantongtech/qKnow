@@ -56,7 +56,7 @@
               width="180"
             >
                 <template #default="scope">
-                    <dict-tag :options="ext_mapping_status" :value="scope.row.status" />
+                    <qt-dict-tag :options="ext_mapping_status" :value="scope.row.status" />
                 </template>
             </el-table-column>
             <el-table-column

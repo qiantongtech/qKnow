@@ -41,7 +41,7 @@
                 >
                     <template
                       #prefix
-                    ><svg-icon icon-class="user" class="el-input__icon input-icon"/></template>
+                    ><qt-svg-icon icon-class="user" class="el-input__icon input-icon"/></template>
                 </el-input>
             </el-form-item>
             <el-form-item prop="password">
@@ -55,7 +55,7 @@
                 >
                     <template
                       #prefix
-                    ><svg-icon icon-class="password" class="el-input__icon input-icon"/></template>
+                    ><qt-svg-icon icon-class="password" class="el-input__icon input-icon"/></template>
                 </el-input>
             </el-form-item>
             <el-form-item prop="confirmPassword">
@@ -69,7 +69,7 @@
                 >
                     <template
                       #prefix
-                    ><svg-icon icon-class="password" class="el-input__icon input-icon"/></template>
+                    ><qt-svg-icon icon-class="password" class="el-input__icon input-icon"/></template>
                 </el-input>
             </el-form-item>
             <el-form-item v-if="captchaEnabled" prop="code">
@@ -83,7 +83,7 @@
                 >
                     <template
                       #prefix
-                    ><svg-icon icon-class="validCode" class="el-input__icon input-icon"/></template>
+                    ><qt-svg-icon icon-class="validCode" class="el-input__icon input-icon"/></template>
                 </el-input>
                 <div class="register-code">
                     <img :src="codeUrl" @click="getCode" class="register-code-img" />

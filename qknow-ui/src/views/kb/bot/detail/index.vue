@@ -42,7 +42,7 @@
                               @mousedown="(e) => e.preventDefault()"
                               class="fhbtn"
                             >
-                                <svg-icon
+                                <qt-svg-icon
                                   :iconClass="'fhs'"
                                   style="width: 1em; height: 1em; margin-right: 3px"
                                 />
@@ -64,7 +64,7 @@
                         <div class="infotop-row border-top">
                             <div class="infotop-row-lable">类型</div>
                             <div class="infotop-row-value">
-                                <dict-tag :options="kg_bot_type" :value="bot.type" />
+                                <qt-dict-tag :options="kg_bot_type" :value="bot.type" />
                             </div>
                         </div>
                     </el-col>
@@ -72,7 +72,7 @@
                         <div class="infotop-row border-top">
                             <div class="infotop-row-lable">是否内置</div>
                             <div class="infotop-row-value">
-                                <dict-tag :options="sys_is_or_not" :value="bot.builtinFlag" />
+                                <qt-dict-tag :options="sys_is_or_not" :value="bot.builtinFlag" />
                             </div>
                         </div>
                     </el-col>

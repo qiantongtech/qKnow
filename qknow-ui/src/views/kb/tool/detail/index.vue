@@ -43,7 +43,7 @@
                               @mousedown="(e) => e.preventDefault()"
                               class="fhbtn"
                             >
-                                <svg-icon
+                                <qt-svg-icon
                                   :iconClass="'fhs'"
                                   style="width: 1em; height: 1em; margin-right: 3px"
                                 />

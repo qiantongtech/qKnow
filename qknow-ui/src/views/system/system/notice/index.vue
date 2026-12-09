@@ -117,10 +117,10 @@
               删除</el-button>
           </el-col>
         </el-row>
-        <right-toolbar
+        <qt-right-toolbar
           v-model:showSearch="showSearch"
           @queryTable="getList"
-        ></right-toolbar>
+        ></qt-right-toolbar>
       </div>
 
       <el-table
@@ -151,7 +151,7 @@
         />
         <el-table-column label="公告类型" align="center" prop="noticeType">
           <template #default="scope">
-            <dict-tag
+            <qt-dict-tag
               :options="sys_notice_type"
               :value="scope.row.noticeType"
             />
@@ -159,7 +159,7 @@
         </el-table-column>
         <el-table-column label="状态" align="center" prop="status">
           <template #default="scope">
-            <dict-tag :options="sys_notice_status" :value="scope.row.status" />
+            <qt-dict-tag :options="sys_notice_status" :value="scope.row.status" />
           </template>
         </el-table-column>
         <el-table-column
@@ -218,7 +218,7 @@
         </el-table-column>
       </el-table>
 
-      <pagination
+      <qt-pagination
         v-show="total > 0"
         :total="total"
         v-model:page="queryParams.pageNum"
@@ -276,7 +276,7 @@
           </el-col>
           <el-col :span="24">
             <el-form-item label="内容">
-              <editor v-model="form.noticeContent" :min-height="192" />
+              <qt-rich-text-editor v-model="form.noticeContent" :min-height="192" />
             </el-form-item>
           </el-col>
         </el-row>

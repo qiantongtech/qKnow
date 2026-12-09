@@ -64,7 +64,7 @@
         </div>
 
         <div class="pagecont-bottom">
-            <pagination
+            <qt-pagination
               v-show="total > 0"
               :total="total"
               v-model:page="queryParams.pageNum"

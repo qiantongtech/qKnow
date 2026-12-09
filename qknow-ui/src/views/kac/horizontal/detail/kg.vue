@@ -139,7 +139,7 @@
         </template>
     </el-table>
 
-    <pagination
+    <qt-pagination
       v-show="total > 0"
       :total="total"
       v-model:page="queryParams.pageNum"
@@ -260,7 +260,7 @@
                 </template>
             </el-table-column>
         </el-table>
-        <pagination
+        <qt-pagination
           v-show="graphTotal > 0"
           :total="graphTotal"
           v-model:page="queryParamsGraph.pageNum"

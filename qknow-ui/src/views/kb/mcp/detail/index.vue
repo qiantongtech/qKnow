@@ -43,7 +43,7 @@
                 @mousedown="(e) => e.preventDefault()"
                 class="fhbtn"
               >
-                <svg-icon :iconClass="'fhs'" style="width: 1em;height: 1em; margin-right: 3px;"/>
+                <qt-svg-icon :iconClass="'fhs'" style="width: 1em;height: 1em; margin-right: 3px;"/>
                 返回
               </el-button>
             </el-col>
@@ -64,7 +64,7 @@
               <div class="infotop-row-lable">类型</div>
               <div class="infotop-row-value">
                 <!--                {{ mcpConfigDetail.type || '-' }}-->
-                <dict-tag :options="bot_mcp_type" :value="mcpConfigDetail.type"/>
+                <qt-dict-tag :options="bot_mcp_type" :value="mcpConfigDetail.type"/>
               </div>
             </div>
           </el-col>
@@ -73,7 +73,7 @@
             <div class="infotop-row border-top">
               <div class="infotop-row-lable">状态</div>
               <div class="infotop-row-value">
-                <dict-tag :options="bot_mcp_status" :value="mcpConfigDetail.status"/>
+                <qt-dict-tag :options="bot_mcp_status" :value="mcpConfigDetail.status"/>
               </div>
             </div>
           </el-col>

@@ -35,7 +35,7 @@
                   @click="routerView"
                   class="fhbtn"
                 >
-                    <svg-icon :iconClass="'fhs'" />
+                    <qt-svg-icon :iconClass="'fhs'" />
                     返回
                 </el-button>
                 <el-button type="primary" @click="openDebugRunPanel">

@@ -182,7 +182,7 @@
                                               show-overflow-tooltip
                                             >
                                                 <template #default="scope">
-                                                    <dict-tag
+                                                    <qt-dict-tag
                                                       :options="ext_data_type"
                                                       :value="scope.row.dataType"
                                                     />

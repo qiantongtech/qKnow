@@ -177,7 +177,7 @@
                 <div class="border-item-head governance-head">
                     <div class="governance-head__left">
                         <span class="head-title">资产治理中心</span>
-                        <tag
+                        <qt-tag
                           :name="governancePendingTagText"
                           type="danger"
                           style-type="rect"
@@ -216,7 +216,7 @@
 
                         <el-table-column label="资产类型" width="140" align="center">
                             <template #default="{ row }">
-                                <tag
+                                <qt-tag
                                   :name="row.typeLabel"
                                   :type="getGovernanceTypeTagType(row.typeTone)"
                                   style-type="rect"
@@ -234,7 +234,7 @@
 
                         <el-table-column label="严重级别" width="140" align="center">
                             <template #default="{ row }">
-                                <tag
+                                <qt-tag
                                   :name="row.severityLabel"
                                   :type="getGovernanceSeverityTagType(row.severityTone)"
                                   style-type="rect"

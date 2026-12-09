@@ -102,7 +102,7 @@
           </el-col>
         </el-row>
         <div class="justify-end top-right-btn">
-          <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
+          <qt-right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></qt-right-toolbar>
         </div>
       </div>
       <el-table
@@ -153,7 +153,7 @@
         >
           <template #default="scope">
             <div>
-              <dict-tag :options="bot_mcp_type" :value="scope.row.type"/>
+              <qt-dict-tag :options="bot_mcp_type" :value="scope.row.type"/>
             </div>
           </template>
         </el-table-column>
@@ -276,7 +276,7 @@
         </template>
       </el-table>
 
-      <pagination
+      <qt-pagination
         v-show="total>0"
         :total="total"
         v-model:page="queryParams.pageNum"

@@ -155,10 +155,10 @@
                             刷新缓存</el-button>
                     </el-col>
                 </el-row>
-                <right-toolbar
+                <qt-right-toolbar
                   v-model:showSearch="showSearch"
                   @queryTable="getList"
-                ></right-toolbar>
+                ></qt-right-toolbar>
             </div>
 
             <el-table
@@ -187,7 +187,7 @@
                 </el-table-column>
                 <el-table-column label="状态" align="center" prop="status">
                     <template #default="scope">
-                        <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
+                        <qt-dict-tag :options="sys_normal_disable" :value="scope.row.status" />
                     </template>
                 </el-table-column>
                 <el-table-column
@@ -236,7 +236,7 @@
                 </el-table-column>
             </el-table>
 
-            <pagination
+            <qt-pagination
               v-show="total > 0"
               :total="total"
               v-model:page="queryParams.pageNum"

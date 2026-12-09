@@ -68,7 +68,7 @@
               <el-icon color="#f56c6c"><warning-filled /></el-icon>
               <span>执行出错</span>
             </div>
-            <markdown-view
+            <qt-markdown-view
               ref="markdownViewRef"
               :messageId="item.id"
               :documentNameList="item.documentNameList"
@@ -112,7 +112,7 @@
 </template>
 
 <script setup>
-import MarkdownView from "@/components/MarkdownView/index.vue";
+import QtMarkdownView from "@/components/QtMarkdownView/index.vue";
 import { ChatMessageApi } from "@/api/app/chat/message";
 import useUserStore from "@/store/system/user";
 import userAvatarDefaultImg from "@/assets/system/images/index/default-avatar.png";

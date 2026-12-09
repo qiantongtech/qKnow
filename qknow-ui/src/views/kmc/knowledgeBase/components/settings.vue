@@ -59,7 +59,7 @@
                     <el-row :gutter="20">
                         <el-col :span="24">
                             <el-form-item label="封面图" prop="coverImage" class="image-form-item">
-                                <image-upload
+                                <qt-image-upload
                                   v-model="form.coverImage"
                                   :limit="1"
                                   :fileSize="10"

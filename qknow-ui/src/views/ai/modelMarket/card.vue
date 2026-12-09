@@ -63,7 +63,7 @@
                 </div>
 
                 <div class="card-status">
-                    <dict-tag :options="ai_apikey_status" :value="item.status" />
+                    <qt-dict-tag :options="ai_apikey_status" :value="item.status" />
                 </div>
             </div>
             <el-divider class="card-divider"></el-divider>

@@ -83,10 +83,10 @@
                         </el-button>
                     </el-col>
                 </el-row>
-                <right-toolbar
+                <qt-right-toolbar
                   v-model:showSearch="showSearch"
                   @queryTable="getList"
-                ></right-toolbar>
+                ></qt-right-toolbar>
             </div>
 
             <el-table stripe v-loading="loading" :data="msgList">
@@ -98,7 +98,7 @@
                 />
                 <el-table-column key="category" label="消息类型" align="center">
                     <template #default="scope">
-                        <dict-tag :options="message_category" :value="scope.row.category" />
+                        <qt-dict-tag :options="message_category" :value="scope.row.category" />
                     </template>
                 </el-table-column>
                 <el-table-column key="hasRead" label="是否已读" align="center">
@@ -149,7 +149,7 @@
                     </template>
                 </el-table-column>
             </el-table>
-            <pagination
+            <qt-pagination
               v-show="total > 0"
               :total="total"
               v-model:page="queryParams.pageNum"
@@ -179,7 +179,7 @@
                     <el-col :span="12">
                         <el-form-item label="类型：">
                             <div class="form-value-ifon">
-                                <dict-tag :options="message_category" :value="viewData.category" />
+                                <qt-dict-tag :options="message_category" :value="viewData.category" />
                             </div>
                         </el-form-item>
                     </el-col>

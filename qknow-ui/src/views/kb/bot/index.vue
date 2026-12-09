@@ -111,11 +111,11 @@
           </div>
         </el-row>
         <div class="justify-end top-right-btn">
-          <right-toolbar
+          <qt-right-toolbar
             v-model:showSearch="showSearch"
             :columns="columns"
             @queryTable="getList"
-          ></right-toolbar>
+          ></qt-right-toolbar>
         </div>
       </div>
       <el-table
@@ -168,7 +168,7 @@
         >
           <template #default="scope">
             <div>
-              <dict-tag :options="kg_bot_type" :value="scope.row.type" />
+              <qt-dict-tag :options="kg_bot_type" :value="scope.row.type" />
             </div>
           </template>
         </el-table-column>
@@ -181,7 +181,7 @@
         >
           <template #default="scope">
             <div>
-              <dict-tag
+              <qt-dict-tag
                 :options="sys_is_or_not"
                 :value="scope.row.builtinFlag"
               />
@@ -334,7 +334,7 @@
         </template>
       </el-table>
 
-      <pagination
+      <qt-pagination
         v-show="total >= 0"
         :total="total"
         v-model:page="queryParams.pageNum"

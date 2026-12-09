@@ -45,7 +45,7 @@ export default {
         if (target === undefined) {
             matched.forEach((m) => {
                 if (m.components && m.components.default && m.components.default.name) {
-                    if (!['Layout', 'ParentView'].includes(m.components.default.name)) {
+                    if (!['Layout', 'QtParentView'].includes(m.components.default.name)) {
                         target = { name: m.components.default.name, path: path, query: query };
                     }
                 }

@@ -104,7 +104,7 @@
       <el-table-column label="类型" align="center" prop="type">
         <template #default="scope">
           <div>
-            <dict-tag :options="bot_mcp_type" :value="scope.row.type"/>
+            <qt-dict-tag :options="bot_mcp_type" :value="scope.row.type"/>
           </div>
         </template>
       </el-table-column>
@@ -116,13 +116,13 @@
       <el-table-column label="状态" align="center" prop="status">
         <template #default="scope">
           <div>
-            <dict-tag :options="bot_mcp_status" :value="scope.row.status"/>
+            <qt-dict-tag :options="bot_mcp_status" :value="scope.row.status"/>
           </div>
         </template>
       </el-table-column>
     </el-table>
 
-    <pagination
+    <qt-pagination
       v-show="total > 0"
       :total="total"
       v-model:page="queryParams.pageNum"

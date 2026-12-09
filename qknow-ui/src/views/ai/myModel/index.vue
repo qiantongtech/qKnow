@@ -23,7 +23,7 @@
 -->
 <template>
     <div ref="app-container" class="app-container">
-        <guide-tip tip-id="ai/key.list" />
+        <qt-guide-tip tip-id="ai/key.list" />
 
         <div v-show="showSearch" class="pagecont-top">
             <el-form
@@ -64,7 +64,7 @@
         <card :data="keyList" @handleUpdate="handleUpdate" @routeTo="routeTo" />
 
         <div class="pagecont-bottom">
-            <pagination
+            <qt-pagination
               v-show="total > 0"
               :total="total"
               v-model:page="queryParams.pageNum"

@@ -54,13 +54,13 @@
     <div class="page-content">
       <div class="content-main">
         <div v-show="activeStep === 0" class="connection-panel">
-          <storage-connection-step
+          <qt-storage-connection-step
             ref="connectionStepRef"
             @change="handleConnectionChange"
           />
         </div>
 
-        <storage-file-select-step
+        <qt-storage-file-select-step
           v-show="activeStep === 1"
           ref="fileStepRef"
           :connection="connectionData"
@@ -78,7 +78,7 @@
               >
             </div> -->
           </div>
-          <storage-document-step
+          <qt-storage-document-step
             ref="documentStepRef"
             :knowledge-base-id="route.params.kbId"
             :has-semi-structured="hasSemiStructured"
@@ -129,9 +129,9 @@
 import { nextTick, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { InfoFilled } from "@element-plus/icons-vue";
-import StorageConnectionStep from "@/components/ThirdStorage/connectionStep.vue";
-import StorageFileSelectStep from "@/components/ThirdStorage/fileSelectStep.vue";
-import StorageDocumentStep from "@/components/ThirdStorage/documentStep.vue";
+import QtStorageConnectionStep from "@/components/QtThirdStorage/connectionStep.vue";
+import QtStorageFileSelectStep from "@/components/QtThirdStorage/fileSelectStep.vue";
+import QtStorageDocumentStep from "@/components/QtThirdStorage/documentStep.vue";
 import {
   importStorageDocuments,
   resolveStorageCandidates,

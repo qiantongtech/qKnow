@@ -89,10 +89,10 @@
                             展开/折叠</el-button>
                     </el-col>
                 </el-row>
-                <right-toolbar
+                <qt-right-toolbar
                   v-model:showSearch="showSearch"
                   @queryTable="getList"
-                ></right-toolbar>
+                ></qt-right-toolbar>
             </div>
 
             <el-table
@@ -116,7 +116,7 @@
                   width="100"
                 >
                     <template #default="scope">
-                        <svg-icon :icon-class="scope.row.icon" />
+                        <qt-svg-icon :icon-class="scope.row.icon" />
                     </template>
                 </el-table-column>
                 <el-table-column
@@ -152,7 +152,7 @@
                   align="center"
                 >
                     <template #default="scope">
-                        <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
+                        <qt-dict-tag :options="sys_normal_disable" :value="scope.row.status" />
                     </template>
                 </el-table-column>
                 <el-table-column
@@ -254,7 +254,7 @@
                                       @blur="showSelectIcon"
                                     >
                                         <template #prefix>
-                                            <svg-icon
+                                            <qt-svg-icon
                                               v-if="form.icon"
                                               :icon-class="form.icon"
                                               class="el-input__icon"
@@ -267,7 +267,7 @@
                                         </template>
                                     </el-input>
                                 </template>
-                                <icon-select
+                                <qt-icon-select
                                   ref="iconSelectRef"
                                   :active-icon="form.icon"
                                   @selected="selected"
@@ -475,8 +475,8 @@
 
 <script setup name="Menu">
     import { addMenu, delMenu, getMenu, listMenu, updateMenu } from '@/api/system/system/menu.js';
-    import SvgIcon from '@/components/SvgIcon/index.vue';
-    import IconSelect from '@/components/IconSelect/index.vue';
+    import QtSvgIcon from '@/components/QtSvgIcon/index.vue';
+    import QtIconSelect from '@/components/QtIconSelect/index.vue';
 
     const { proxy } = getCurrentInstance();
     const { sys_show_hide, sys_normal_disable } = proxy.useDict(

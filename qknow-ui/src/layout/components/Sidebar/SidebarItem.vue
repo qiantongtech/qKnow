@@ -40,7 +40,7 @@
                   :index="resolvePath(onlyOneChild.path)"
                   :class="{ 'submenu-title-no-dropdown': !isNest, 'nest-menu': props.isNest }"
                 >
-                    <svg-icon
+                    <qt-svg-icon
                       v-if="!props.isNest"
                       :icon-class="onlyOneChild.meta.icon || (item.meta && item.meta.icon)"
                       :style="getTitleStyle(onlyOneChild.meta.title)"
@@ -61,7 +61,7 @@
           teleported
         >
             <template v-if="item.meta" #title>
-                <svg-icon
+                <qt-svg-icon
                   :icon-class="item.meta && item.meta.icon"
                   :style="getTitleStyle(item.meta.title)"
                 />

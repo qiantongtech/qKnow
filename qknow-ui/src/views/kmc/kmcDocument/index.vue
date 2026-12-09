@@ -24,10 +24,10 @@
 
 <template>
   <div ref="app-container" class="app-container">
-    <guide-tip tip-id="kmc/kmcDocument.list" />
+    <qt-guide-tip tip-id="kmc/kmcDocument.list" />
     <el-container>
       <!-- 左侧可调整的部分 -->
-      <dept-tree
+      <qt-tree
         ref="deptTreeRef"
         :deptOptions="KcOptions"
         :leftWidth="leftWidth"
@@ -142,11 +142,11 @@
               </el-col>
             </el-row>
             <div class="justify-end top-right-btn">
-              <right-toolbar
+              <qt-right-toolbar
                 v-model:showSearch="showSearch"
                 :columns="columns"
                 @queryTable="getList"
-              ></right-toolbar>
+              ></qt-right-toolbar>
             </div>
           </div>
           <el-table
@@ -219,7 +219,7 @@
               width="200px"
             >
               <template #default="scope">
-                <dict-tag
+                <qt-dict-tag
                   :options="kmc_file_type"
                   :value="scope.row.fileType"
                 />
@@ -244,7 +244,7 @@
               width="100px"
             >
               <template #default="scope">
-                <dict-tag
+                <qt-dict-tag
                   :options="document_sync_status"
                   :value="scope.row.syncStatus"
                 />
@@ -357,7 +357,7 @@
             </template>
           </el-table>
 
-          <pagination
+          <qt-pagination
             v-show="total > 0"
             :total="total"
             v-model:page="queryParams.pageNum"
@@ -376,7 +376,7 @@
 </template>
 
 <script setup name="kmcDocument">
-import DeptTree from "@/components/DeptTree";
+import QtTree from "@/components/QtTree";
 import {
   listDocument,
   delDocument,

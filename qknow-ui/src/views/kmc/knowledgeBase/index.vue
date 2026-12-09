@@ -24,7 +24,7 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <guide-tip tip-id="kmc/knowledgeBase.list" />
+        <qt-guide-tip tip-id="kmc/knowledgeBase.list" />
         <div v-show="showSearch" class="pagecont-top">
             <el-form
               v-show="showSearch"
@@ -90,7 +90,7 @@
           @handleValidChange="handleValidChange"
         />
         <div class="pagecont-bottom">
-            <pagination
+            <qt-pagination
               v-show="total > 0"
               :total="total"
               v-model:page="queryParams.pageNum"
@@ -182,7 +182,7 @@
                 <el-row :gutter="24">
                     <el-col :span="24">
                         <el-form-item label="封面图" prop="coverImage" class="image-form-item">
-                            <image-upload
+                            <qt-image-upload
                               v-model="form.coverImage"
                               :limit="1"
                               :fileSize="10"

@@ -123,11 +123,11 @@
                     </el-col>
                 </el-row>
                 <div class="justify-end top-right-btn">
-                    <right-toolbar
+                    <qt-right-toolbar
                       v-model:showSearch="showSearch"
                       :columns="columns"
                       @queryTable="getList"
-                    ></right-toolbar>
+                    ></qt-right-toolbar>
                 </div>
             </div>
             <el-table
@@ -371,7 +371,7 @@
                 </template>
             </el-table>
 
-            <pagination
+            <qt-pagination
               v-show="total > 0"
               :total="total"
               v-model:page="queryParams.pageNum"

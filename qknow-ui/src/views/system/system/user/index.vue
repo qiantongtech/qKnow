@@ -26,7 +26,7 @@
     <div ref="app-container" class="app-container">
         <el-container style="90%">
             <!-- 左侧可调整的部分 -->
-            <dept-tree
+            <qt-tree
               :deptOptions="treeDeptOptions"
               :leftWidth="leftWidth"
               :placeholder="'请输入部门名称'"
@@ -166,11 +166,11 @@
                                 </el-button>
                             </el-col>
                         </el-row>
-                        <right-toolbar
+                        <qt-right-toolbar
                           v-model:showSearch="showSearch"
                           :columns="columns"
                           @queryTable="getList"
-                        ></right-toolbar>
+                        ></qt-right-toolbar>
                     </div>
 
                     <el-table
@@ -319,7 +319,7 @@
                             </template>
                         </el-table-column>
                     </el-table>
-                    <pagination
+                    <qt-pagination
                       v-show="total > 0"
                       :total="total"
                       v-model:page="queryParams.pageNum"
@@ -560,7 +560,7 @@
 <script setup name="User">
     import { getToken } from '@/utils/auth.js';
     import Cookies from 'js-cookie';
-    import DeptTree from '@/components/DeptTree';
+    import QtTree from '@/components/QtTree';
     import {
         changeUserStatus,
         listUser,
@@ -591,7 +591,7 @@
     const title = ref('');
     const dateRange = ref([]);
     const deptOptions = ref(undefined); // 用于表单的 el-tree-select
-    const treeDeptOptions = ref(undefined); // 用于 DeptTree 组件
+    const treeDeptOptions = ref(undefined); // 用于 QtTree 组件
     const initPassword = ref(undefined);
     const postOptions = ref([]);
     const roleOptions = ref([]);
@@ -702,7 +702,7 @@
             // 保存原始数据用于表单的 el-tree-select（使用 label 字段）
             deptOptions.value = response.data;
 
-            // 将 label 字段转换为 name 字段，适配 DeptTree 组件
+            // 将 label 字段转换为 name 字段，适配 QtTree 组件
             const transformData = (items) => {
                 return items.map((item) => ({
                     ...item,

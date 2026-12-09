@@ -172,11 +172,11 @@
                     <!--          </el-col>-->
                 </el-row>
                 <div class="justify-end top-right-btn">
-                    <right-toolbar
+                    <qt-right-toolbar
                       v-model:showSearch="showSearch"
                       :columns="columns"
                       @queryTable="getList"
-                    ></right-toolbar>
+                    ></qt-right-toolbar>
                 </div>
             </div>
             <el-table
@@ -267,7 +267,7 @@
                   prop="dataType"
                 >
                     <template #default="scope">
-                        <dict-tag :options="ext_data_type" :value="scope.row.dataType" />
+                        <qt-dict-tag :options="ext_data_type" :value="scope.row.dataType" />
                     </template>
                 </el-table-column>
                 <el-table-column
@@ -293,7 +293,7 @@
                   prop="validateType"
                 >
                     <template #default="scope">
-                        <dict-tag
+                        <qt-dict-tag
                           v-if="scope.row.validateType"
                           :options="ext_data_check"
                           :value="scope.row.validateType"
@@ -373,7 +373,7 @@
                 </template>
             </el-table>
 
-            <pagination
+            <qt-pagination
               v-show="total > 0"
               :total="total"
               v-model:page="queryParams.pageNum"

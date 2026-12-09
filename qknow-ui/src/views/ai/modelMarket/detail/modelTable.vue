@@ -54,7 +54,7 @@
         </el-table-column>
         <el-table-column label="模型类型" align="center" prop="type">
             <template #default="scope">
-                <dict-tag :options="ai_model_tag" :value="scope.row.type" />
+                <qt-dict-tag :options="ai_model_tag" :value="scope.row.type" />
             </template>
         </el-table-column>
         <el-table-column label="启用/禁用" align="center" prop="isEnable">
@@ -98,7 +98,7 @@
         </template>
     </el-table>
 
-    <pagination
+    <qt-pagination
       v-show="total > 0"
       :total="total"
       v-model:page="queryParams.pageNum"

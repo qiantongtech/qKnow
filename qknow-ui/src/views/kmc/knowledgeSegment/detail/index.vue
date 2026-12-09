@@ -97,7 +97,7 @@
                         <div class="infotop-row border-top">
                             <div class="infotop-row-lable">分段添加dify状态</div>
                             <div class="infotop-row-value">
-                                <dict-tag
+                                <qt-dict-tag
                                   :options="sync_status"
                                   :value="knowledgeSegmentDetail.syncStatus"
                                 />

@@ -140,10 +140,10 @@
                         >日志</el-button>
                     </el-col>
                 </el-row>
-                <right-toolbar
+                <qt-right-toolbar
                   v-model:showSearch="showSearch"
                   @queryTable="getList"
-                ></right-toolbar>
+                ></qt-right-toolbar>
             </div>
 
             <el-table
@@ -167,7 +167,7 @@
                 />
                 <el-table-column label="任务组名" align="center" prop="jobGroup">
                     <template #default="scope">
-                        <dict-tag :options="sys_job_group" :value="scope.row.jobGroup" />
+                        <qt-dict-tag :options="sys_job_group" :value="scope.row.jobGroup" />
                     </template>
                 </el-table-column>
                 <el-table-column
@@ -267,7 +267,7 @@
                 </el-table-column>
             </el-table>
 
-            <pagination
+            <qt-pagination
               v-show="total > 0"
               :total="total"
               v-model:page="queryParams.pageNum"
@@ -391,12 +391,12 @@
           :append-to="$refs['app-container']"
           destroy-on-close
         >
-            <crontab
+            <qt-cron-editor
               ref="crontabRef"
               :expression="expression"
               @hide="openCron = false"
               @fill="crontabFill"
-            ></crontab>
+            ></qt-cron-editor>
         </el-dialog>
 
         <!-- 任务日志详细 -->
@@ -494,7 +494,7 @@
         runJob,
         changeJobStatus
     } from '@/api/system/monitor/job.js';
-    import Crontab from '@/components/Crontab/index.vue';
+    import QtCronEditor from '@/components/QtCronEditor/index.vue';
     const router = useRouter();
     const { proxy } = getCurrentInstance();
     const { sys_job_group, sys_job_status } = proxy.useDict('sys_job_group', 'sys_job_status');

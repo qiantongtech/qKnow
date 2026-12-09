@@ -66,7 +66,7 @@
                             <div class="upload-field__label">{{ item.label }}</div>
                             <div class="upload-field__hint">建议尺寸：{{ item.size }}</div>
                             <div class="upload-field__uploader">
-                                <image-upload
+                                <qt-image-upload
                                   v-model="form[item.key]"
                                   :limit="item.limit"
                                   :file-size="10"
@@ -95,7 +95,7 @@
 <script setup>
     import { getCurrentInstance, onMounted, ref } from 'vue';
     import { getContent, updateContent } from '@/api/system/system/content';
-    import ImageUpload from '@/components/ImageUpload/index.vue';
+    import QtImageUpload from '@/components/QtImageUpload/index.vue';
     import { normalizeResourceUrl } from '@/utils/resource';
 
     const { proxy } = getCurrentInstance();

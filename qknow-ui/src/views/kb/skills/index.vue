@@ -113,7 +113,7 @@
           </el-col>
         </el-row>
         <div class="justify-end top-right-btn">
-          <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
+          <qt-right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></qt-right-toolbar>
         </div>
       </div>
       <el-table
@@ -266,7 +266,7 @@
         </template>
       </el-table>
 
-      <pagination
+      <qt-pagination
         v-show="total>0"
         :total="total"
         v-model:page="queryParams.pageNum"
@@ -432,7 +432,7 @@
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item prop="filePath">
-              <file-upload
+              <qt-file-upload-skills
                 v-model="batchImportForm.filePath"
                 :fileName="batchImportFileName"
                 :fileSize="200"
@@ -440,7 +440,7 @@
                 :fileType="['zip']"
                 :platForm="platForm"
                 @update:fileName="updateBatchFileName"
-              ></file-upload>
+              ></qt-file-upload-skills>
             </el-form-item>
           </el-col>
         </el-row>
@@ -489,7 +489,7 @@
 <script setup name="Skills">
 import {listSkills, getSkills, delSkills, addSkills, updateSkills, batchImportSkills, previewSkillMd, downloadSkill} from "@/api/kb/skills/skills";
 import {getToken} from "@/utils/auth.js";
-import FileUpload from "@/components/FileUploadSkills/index.vue";
+import QtFileUploadSkills from "@/components/QtFileUploadSkills/index.vue";
 import {ElMessageBox} from "element-plus";
 
 const { proxy } = getCurrentInstance();

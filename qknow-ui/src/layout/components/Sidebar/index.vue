@@ -65,13 +65,13 @@
         <div :class="['help', { collapse: isCollapse }]">
             <!-- 折叠状态下只显示图标 -->
             <div v-if="isCollapse" class="help-icon-wrapper">
-                <svg-icon icon-class="help-title" class="help-icon" />
+                <qt-svg-icon icon-class="help-title" class="help-icon" />
                 <!-- 悬浮弹出菜单 -->
                 <div class="help-popup">
                     <div class="wrap">
                         <div class="help-head">
                             <div class="help-title">
-                                <svg-icon icon-class="help-title" class="img" />
+                                <qt-svg-icon icon-class="help-title" class="img" />
                                 <span>社区与支持</span>
                             </div>
                             <div class="help-desc">使用帮助、常见问题解答</div>
@@ -92,7 +92,7 @@
             <div v-else class="wrap">
                 <div class="help-head">
                     <div class="help-title">
-                        <svg-icon icon-class="help-title" class="img" />
+                        <qt-svg-icon icon-class="help-title" class="img" />
                         <span>社区与支持</span>
                     </div>
                     <div class="help-desc">使用帮助、常见问题解答</div>

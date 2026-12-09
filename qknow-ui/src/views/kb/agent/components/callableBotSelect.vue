@@ -85,7 +85,7 @@
       >
         <template #default="scope">
           <div>
-            <dict-tag :options="kg_bot_type" :value="scope.row.type" />
+            <qt-dict-tag :options="kg_bot_type" :value="scope.row.type" />
           </div>
         </template>
       </el-table-column>
@@ -113,7 +113,7 @@
       </el-table-column>
     </el-table>
 
-    <pagination
+    <qt-pagination
       v-show="total > 0"
       v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize"

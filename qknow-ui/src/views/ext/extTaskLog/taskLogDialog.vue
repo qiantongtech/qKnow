@@ -30,12 +30,12 @@
         <div class="pagecont-bottom">
             <div class="justify-between mb15">
                 <div class="justify-end top-right-btn">
-                    <right-toolbar
+                    <qt-right-toolbar
                       v-model:showSearch="showSearch"
                       :columns="columns"
                       :search="false"
                       @queryTable="getList"
-                    ></right-toolbar>
+                    ></qt-right-toolbar>
                 </div>
             </div>
             <el-table
@@ -61,7 +61,7 @@
                 >
                     <template #default="scope">
                         <div>
-                            <dict-tag :options="ext_log_status" :value="scope.row.status" />
+                            <qt-dict-tag :options="ext_log_status" :value="scope.row.status" />
                         </div>
                     </template>
                 </el-table-column>
@@ -124,7 +124,7 @@
                     </div>
                 </template>
             </el-table>
-            <pagination
+            <qt-pagination
               v-show="total > 0"
               :total="total"
               v-model:page="queryParams.pageNum"
@@ -150,12 +150,12 @@
             </template>
             <div class="justify-between mb15">
                 <div class="justify-end top-right-btn">
-                    <right-toolbar
+                    <qt-right-toolbar
                       v-model:showSearch="showSearch"
                       :columns="detailColumns"
                       :search="false"
                       @queryTable="showLogDetail()"
-                    ></right-toolbar>
+                    ></qt-right-toolbar>
                 </div>
             </div>
 
@@ -197,7 +197,7 @@
                     </div>
                 </template>
             </el-table>
-            <pagination
+            <qt-pagination
               v-show="detailPageTotal > 0"
               :total="detailPageTotal"
               v-model:page="logDetailParams.pageNum"

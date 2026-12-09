@@ -24,7 +24,7 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <guide-tip tip-id="kg/knowledge/category.list" />
+        <qt-guide-tip tip-id="kg/knowledge/category.list" />
         <div v-show="showSearch" class="pagecont-top">
             <el-form
               v-show="showSearch"
@@ -93,18 +93,18 @@
                           @click="toggleExpandAll"
                           class="toggle-expand-all"
                         >
-                            <svg-icon v-if="isExpandAll" icon-class="toggle" />
-                            <svg-icon v-else icon-class="expand" />
+                            <qt-svg-icon v-if="isExpandAll" icon-class="toggle" />
+                            <qt-svg-icon v-else icon-class="expand" />
                             <span>{{ isExpandAll ? '折叠' : '展开' }}</span>
                         </el-button>
                     </el-col>
                 </el-row>
                 <div class="justify-end top-right-btn">
-                    <right-toolbar
+                    <qt-right-toolbar
                       v-model:showSearch="showSearch"
                       :columns="columns"
                       @queryTable="getList"
-                    ></right-toolbar>
+                    ></qt-right-toolbar>
                 </div>
             </div>
             <el-table
@@ -214,7 +214,7 @@
                 </template>
             </el-table>
 
-            <pagination
+            <qt-pagination
               v-show="total > 0"
               :total="total"
               v-model:page="queryParams.pageNum"

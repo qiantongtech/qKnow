@@ -30,18 +30,18 @@
       :current-route="route.path"
       class="navbar-logo"
     />
-    <hamburger
+    <qt-sidebar-toggle
       id="hamburger-container"
       :is-active="appStore.sidebar.opened"
       @toggleClick="toggleSideBar"
       class="hamburger-container"
     />
-    <breadcrumb
+    <qt-breadcrumb
       v-if="!settingsStore.topNav"
       id="breadcrumb-container"
       class="breadcrumb-container"
     />
-    <top-nav
+    <qt-top-nav
       v-if="settingsStore.topNav"
       id="topmenu-container"
       @getRouter="getRouter"
@@ -207,7 +207,7 @@
             </div>
           </template>
         </el-popover>
-        <header-search id="header-search" class="right-menu-item" />
+        <qt-header-search id="header-search" class="right-menu-item" />
       </template>
       <div class="avatar-container">
         <el-dropdown
@@ -287,10 +287,10 @@
 
 <script setup>
 import { ElMessageBox } from "element-plus";
-import Breadcrumb from "@/components/Breadcrumb";
-import TopNav from "@/components/TopNav";
-import Hamburger from "@/components/Hamburger";
-import HeaderSearch from "@/components/HeaderSearch";
+import QtBreadcrumb from "@/components/QtBreadcrumb";
+import QtTopNav from "@/components/QtTopNav";
+import QtSidebarToggle from "@/components/QtSidebarToggle";
+import QtHeaderSearch from "@/components/QtHeaderSearch";
 import useAppStore from "@/store/system/app";
 import useUserStore from "@/store/system/user";
 import useSettingsStore from "@/store/system/settings";

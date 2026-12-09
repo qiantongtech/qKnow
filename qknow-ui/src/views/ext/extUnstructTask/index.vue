@@ -24,7 +24,7 @@
 
 <template>
   <div ref="app-container" class="app-container">
-    <guide-tip tip-id="kg/ext/unstructTask.list" />
+    <qt-guide-tip tip-id="kg/ext/unstructTask.list" />
     <div v-show="showSearch" class="pagecont-top">
       <el-form
         v-show="showSearch"
@@ -137,11 +137,11 @@
           </div>
         </el-row>
         <div class="justify-end top-right-btn">
-          <right-toolbar
+          <qt-right-toolbar
             v-model:showSearch="showSearch"
             :columns="columns"
             @queryTable="getList"
-          ></right-toolbar>
+          ></qt-right-toolbar>
         </div>
       </div>
       <el-table
@@ -192,7 +192,7 @@
         >
           <template #default="scope">
             <div>
-              <dict-tag :options="ext_task_status" :value="scope.row.status" />
+              <qt-dict-tag :options="ext_task_status" :value="scope.row.status" />
             </div>
           </template>
         </el-table-column>
@@ -204,7 +204,7 @@
         >
           <template #default="scope">
             <div>
-              <dict-tag
+              <qt-dict-tag
                 :options="publish_status"
                 :value="scope.row.publishStatus"
               />
@@ -343,7 +343,7 @@
         </template>
       </el-table>
 
-      <pagination
+      <qt-pagination
         v-show="total > 0"
         :total="total"
         v-model:page="queryParams.pageNum"

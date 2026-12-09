@@ -86,17 +86,17 @@
                     </el-col>
                     <el-col :span="1.5">
                         <div class="search-desc">
-                            <svg-icon iconClass="remind" class="desc-icon" />
+                            <qt-svg-icon iconClass="remind" class="desc-icon" />
                             上传插件后，插件自启动，系统会短暂加载，期间无法正常使用，请谨慎操作！
                         </div>
                     </el-col>
                 </el-row>
                 <div class="justify-end top-right-btn">
-                    <right-toolbar
+                    <qt-right-toolbar
                       v-model:showSearch="showSearch"
                       :columns="columns"
                       @queryTable="getList"
-                    ></right-toolbar>
+                    ></qt-right-toolbar>
                 </div>
             </div>
             <el-table
@@ -257,7 +257,7 @@
                 </template>
             </el-table>
 
-            <pagination
+            <qt-pagination
               v-show="total > 0"
               :total="total"
               v-model:page="queryParams.pageNum"
@@ -289,7 +289,7 @@
                 <el-row :gutter="20">
                     <el-col :span="24">
                         <el-form-item label="插件路径" prop="path">
-                            <file-upload
+                            <qt-file-upload-plugin
                               v-model="form.path"
                               :fileName="form.fileName"
                               :fileSize="10"
@@ -297,14 +297,14 @@
                               :fileType="['jar']"
                               :platForm="platForm"
                               @update:fileName="updateFormFileName"
-                            ></file-upload>
+                            ></qt-file-upload-plugin>
                         </el-form-item>
                     </el-col>
                 </el-row>
                 <el-row :gutter="20">
                     <el-col :span="24">
                         <el-form-item label="图标" prop="coverImage" class="image-form-item">
-                            <image-upload
+                            <qt-image-upload
                               v-model="form.coverImage"
                               :limit="1"
                               :fileSize="300"
@@ -382,7 +382,7 @@
     //   updatePlugin,
     // } from "@/api/kac/plugin/plugin";
     import { getToken } from '@/utils/auth.js';
-    import FileUpload from '@/components/FileUploadPlugin/index.vue';
+    import QtFileUploadPlugin from '@/components/QtFileUploadPlugin/index.vue';
     import GraphCover from '@/assets/kac/wzbx.png';
     import { WarningFilled } from '@element-plus/icons-vue'; // 修正导入
 

@@ -104,11 +104,11 @@
                     </el-col>
                 </el-row>
                 <div class="justify-end top-right-btn">
-                    <right-toolbar
+                    <qt-right-toolbar
                       v-model:showSearch="showSearch"
                       :columns="columns"
                       @queryTable="getList"
-                    ></right-toolbar>
+                    ></qt-right-toolbar>
                 </div>
             </div>
             <el-table
@@ -151,7 +151,7 @@
                 >
                     <template #default="scope">
                         <div>
-                            <dict-tag :options="ext_task_log_type" :value="scope.row.taskType" />
+                            <qt-dict-tag :options="ext_task_log_type" :value="scope.row.taskType" />
                         </div>
                     </template>
                 </el-table-column>
@@ -163,7 +163,7 @@
                 >
                     <template #default="scope">
                         <div>
-                            <dict-tag :options="ext_log_status" :value="scope.row.status" />
+                            <qt-dict-tag :options="ext_log_status" :value="scope.row.status" />
                         </div>
                     </template>
                 </el-table-column>
@@ -250,7 +250,7 @@
                 </template>
             </el-table>
 
-            <pagination
+            <qt-pagination
               v-show="total > 0"
               :total="total"
               v-model:page="queryParams.pageNum"
@@ -312,7 +312,7 @@
                     </div>
                 </template>
             </el-table>
-            <pagination
+            <qt-pagination
               v-show="detailPageTotal > 0"
               :total="detailPageTotal"
               v-model:page="logDetailParams.pageNum"

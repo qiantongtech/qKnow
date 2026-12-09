@@ -49,11 +49,11 @@
             </el-col>
         </el-row>
         <div class="justify-end top-right-btn">
-            <right-toolbar
+            <qt-right-toolbar
               v-model:showSearch="showSearch"
               :columns="columns"
               @queryTable="getList"
-            ></right-toolbar>
+            ></qt-right-toolbar>
         </div>
     </div>
     <el-table
@@ -129,7 +129,7 @@
           prop="syncStatus"
         >
             <template #default="scope">
-                <dict-tag :options="sync_status" :value="scope.row.syncStatus" />
+                <qt-dict-tag :options="sync_status" :value="scope.row.syncStatus" />
             </template>
         </el-table-column>
         <el-table-column
@@ -185,7 +185,7 @@
         </template>
     </el-table>
 
-    <pagination
+    <qt-pagination
       v-show="total > 0"
       :total="total"
       v-model:page="queryParams.pageNum"
@@ -227,7 +227,7 @@
             <el-row :gutter="20">
                 <el-col :span="24">
                     <el-form-item label="分段内容文本">
-                        <editor v-model="form.content" :min-height="192" />
+                        <qt-rich-text-editor v-model="form.content" :min-height="192" />
                     </el-form-item>
                 </el-col>
                 <el-col :span="24">

@@ -141,7 +141,7 @@
                             ><info-filled/></el-icon>
                         </el-tooltip>
                     </template>
-                    <tree-select
+                    <qt-tree-select
                       v-model:value="info.parentMenuId"
                       :options="menuOptions"
                       :objMap="{ value: 'menuId', label: 'menuName', children: 'children' }"

@@ -144,7 +144,7 @@
                     <el-col :span="24">
                         <el-form-item label="文件路径" prop="path">
                             <div style="width: 755px">
-                                <file-upload
+                                <qt-file-drag-upload
                                   v-model="form.path"
                                   :fileName="form.name"
                                   :fileSize="15"
@@ -164,7 +164,7 @@
                                     ]"
                                   @update:fileName="updateFormFileName"
                                   @delete:index="handleDeleteFile"
-                                ></file-upload>
+                                ></qt-file-drag-upload>
                             </div>
                         </el-form-item>
                     </el-col>
@@ -277,7 +277,7 @@
 </template>
 
 <script setup>
-    import FileUpload from '@/components/FileUpload2/index.vue';
+    import QtFileDragUpload from '@/components/QtFileDragUpload/index.vue';
     import { kmcCategoryTree } from '@/api/kmc/kmcCategory/kmcCategory.js';
     import { getKmcKnowledgeBaseList } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
     import {

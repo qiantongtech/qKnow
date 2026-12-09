@@ -54,7 +54,7 @@
     </el-form-item>
 </template>
 
-<script setup name="QtFromItem">
+<script setup name="QtFormItem">
     import { computed } from 'vue';
 
     const props = defineProps({

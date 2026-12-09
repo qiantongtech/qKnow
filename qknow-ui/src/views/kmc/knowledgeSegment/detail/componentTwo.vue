@@ -37,7 +37,7 @@
                 >展开/折叠</el-button>
             </el-col>
         </el-row>
-        <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
+        <qt-right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></qt-right-toolbar>
     </div>
 
     <el-table

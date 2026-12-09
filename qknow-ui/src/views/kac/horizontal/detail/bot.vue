@@ -27,7 +27,7 @@
     <!--    <el-row :gutter="15" class="btn-style">-->
     <!--    </el-row>-->
     <!--    <div class="justify-end top-right-btn">-->
-    <!--      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>-->
+    <!--      <qt-right-toolbar v-model:showSearch="showSearch" @queryTable="getList" :columns="columns"></qt-right-toolbar>-->
     <!--    </div>-->
     <!--  </div>-->
     <el-table
@@ -79,7 +79,7 @@
         >
             <template #default="scope">
                 <div>
-                    <dict-tag :options="kg_bot_type" :value="getBotInfo(scope.row.botId, 'type')" />
+                    <qt-dict-tag :options="kg_bot_type" :value="getBotInfo(scope.row.botId, 'type')" />
                 </div>
             </template>
         </el-table-column>
@@ -91,7 +91,7 @@
         >
             <template #default="scope">
                 <div>
-                    <dict-tag
+                    <qt-dict-tag
                       :options="sys_is_or_not"
                       :value="getBotInfo(scope.row.botId, 'builtinFlag')"
                     />
@@ -152,7 +152,7 @@
         </template>
     </el-table>
 
-    <pagination
+    <qt-pagination
       v-show="total > 0"
       :total="total"
       v-model:page="queryParams.pageNum"
@@ -253,7 +253,7 @@
             >
                 <template #default="scope">
                     <div>
-                        <dict-tag :options="kg_bot_type" :value="scope.row.type" />
+                        <qt-dict-tag :options="kg_bot_type" :value="scope.row.type" />
                     </div>
                 </template>
             </el-table-column>
@@ -265,7 +265,7 @@
             >
                 <template #default="scope">
                     <div>
-                        <dict-tag :options="sys_is_or_not" :value="scope.row.builtinFlag" />
+                        <qt-dict-tag :options="sys_is_or_not" :value="scope.row.builtinFlag" />
                     </div>
                 </template>
             </el-table-column>
@@ -308,7 +308,7 @@
                 </template>
             </el-table-column>
         </el-table>
-        <pagination
+        <qt-pagination
           v-show="botTotal > 0"
           :total="botTotal"
           v-model:page="queryParamsBot.pageNum"

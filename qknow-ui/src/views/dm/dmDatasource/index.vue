@@ -24,7 +24,7 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <guide-tip tip-id="kg/dm/dmDatasource.list" />
+        <qt-guide-tip tip-id="kg/dm/dmDatasource.list" />
         <div v-show="showSearch" class="pagecont-top">
             <el-form
               v-show="showSearch"
@@ -103,11 +103,11 @@
                     <!--         </el-col>-->
                 </el-row>
                 <div class="justify-end top-right-btn">
-                    <right-toolbar
+                    <qt-right-toolbar
                       v-model:showSearch="showSearch"
                       :columns="columns"
                       @queryTable="getList"
-                    ></right-toolbar>
+                    ></qt-right-toolbar>
                 </div>
             </div>
             <el-table
@@ -164,7 +164,7 @@
                   prop="datasourceType"
                 >
                     <template #default="scope">
-                        <dict-tag :options="datasource_type" :value="scope.row.datasourceType" />
+                        <qt-dict-tag :options="datasource_type" :value="scope.row.datasourceType" />
                     </template>
                 </el-table-column>
                 <el-table-column
@@ -298,7 +298,7 @@
                 </template>
             </el-table>
 
-            <pagination
+            <qt-pagination
               v-show="total > 0"
               :total="total"
               v-model:page="queryParams.pageNum"

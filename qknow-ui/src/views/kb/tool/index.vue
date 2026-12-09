@@ -25,7 +25,7 @@
 <template>
   <div ref="app-container" class="app-container">
     <el-container>
-      <dept-tree
+      <qt-tree
         ref="deptTreeRef"
         :deptOptions="KcOptions"
         :leftWidth="leftWidth"
@@ -111,11 +111,11 @@
               </el-col>
             </el-row>
             <div class="justify-end top-right-btn">
-              <right-toolbar
+              <qt-right-toolbar
                 v-model:showSearch="showSearch"
                 :columns="columns"
                 @queryTable="getList"
-              ></right-toolbar>
+              ></qt-right-toolbar>
             </div>
           </div>
           <el-table
@@ -279,7 +279,7 @@
             </template>
           </el-table>
 
-          <pagination
+          <qt-pagination
             v-show="total > 0"
             :total="total"
             v-model:page="queryParams.pageNum"
@@ -519,7 +519,7 @@
 <script setup name="KbTool">
 import {listTool, getTool, delTool, addTool, updateTool, updateMcpStatus} from '@/api/kb/tool/tool';
 import {getAllList} from '@/api/kb/tool/toolCategory';
-import DeptTree from '@/components/DeptTree';
+import QtTree from '@/components/QtTree';
 import {ref} from "vue";
 import {categoryTree} from "@/api/kb/tool/toolCategory.js";
 import MonacoEditor from './toolEditor.vue'

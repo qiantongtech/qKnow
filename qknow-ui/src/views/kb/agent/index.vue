@@ -189,7 +189,7 @@
                   <el-table-column label="类型" width="100" align="center">
                     <template #default="scope">
                       <div>
-                        <dict-tag
+                        <qt-dict-tag
                           :options="kg_bot_type"
                           :value="scope.row.type"
                         />
@@ -316,7 +316,7 @@
             :loading="loading"
             @click="handleSubmit"
           >
-            <svg-icon icon-class="bc" />
+            <qt-svg-icon icon-class="bc" />
             保存
           </el-button>
         </div>
@@ -393,7 +393,7 @@ import {
 import { debugAgent } from "@/api/kb/agent/debug";
 import AgentMessageList from "./components/agentMessageList.vue";
 import AgentChatInput from "./components/agentChatInput.vue";
-import SvgIcon from "@/components/SvgIcon/index.vue";
+import QtSvgIcon from "@/components/QtSvgIcon/index.vue";
 const { proxy } = getCurrentInstance();
 const { kg_bot_type } = proxy.useDict("kg_bot_type");
 // 组件引用

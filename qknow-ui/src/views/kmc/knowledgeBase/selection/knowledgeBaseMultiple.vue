@@ -94,7 +94,7 @@
             </el-table-column>
             <el-table-column label="索引方式" align="center" prop="indexingTechnique">
                 <template #default="scope">
-                    <dict-tag :options="kmc_know_index" :value="scope.row.indexingTechnique" />
+                    <qt-dict-tag :options="kmc_know_index" :value="scope.row.indexingTechnique" />
                 </template>
             </el-table-column>
             <el-table-column label="备注" align="center" prop="remark">
@@ -119,7 +119,7 @@
             </el-table-column>
         </el-table>
 
-        <pagination
+        <qt-pagination
           v-show="total > 0"
           :total="total"
           v-model:page="queryParams.pageNum"

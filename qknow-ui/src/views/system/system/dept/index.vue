@@ -88,10 +88,10 @@
                             <i class="iconfont-mini icon-paixubiaozhi"></i>展开/折叠</el-button>
                     </el-col>
                 </el-row>
-                <right-toolbar
+                <qt-right-toolbar
                   v-model:showSearch="showSearch"
                   @queryTable="getList"
-                ></right-toolbar>
+                ></qt-right-toolbar>
             </div>
 
             <el-table
@@ -110,7 +110,7 @@
                 <el-table-column prop="orderNum" label="排序"></el-table-column>
                 <el-table-column prop="status" label="状态">
                     <template #default="scope">
-                        <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
+                        <qt-dict-tag :options="sys_normal_disable" :value="scope.row.status" />
                     </template>
                 </el-table-column>
                 <el-table-column

@@ -24,7 +24,7 @@
 
 <template>
   <div class="app-container">
-    <guide-tip tip-id="kmc/recall" />
+    <qt-guide-tip tip-id="kmc/recall" />
     <div class="container">
       <div class="left-container">
         <div class="border-item module-1">
