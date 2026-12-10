@@ -28,13 +28,13 @@
       v-model:show-search="showSearch"
       :columns="columns"
       :table-ref="tableRef"
-      :config="{ layout: 'qknow', fullContent: false, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15', actions: { table: { search: false, refresh: false, columns: false } } }"
+      :config="{ fullContent: false, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15' }"
     >
       <template #search>
         <qt-search-bar
           v-bind="searchStore"
           :params="queryParams"
-          :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '75px' } }"
+          :config="{ form: { class: 'btn-style', labelWidth: '75px' } }"
           @query="handleQuery"
           @reset="resetQuery"
         >
@@ -69,13 +69,6 @@
           <qt-svg-icon v-else icon-class="expand"/>
           <span>{{ isExpandAll ? '折叠' : '展开' }}</span>
         </el-button>
-      </template>
-      <template #actions-table>
-          <qt-right-toolbar
-            v-model:showSearch="showSearch"
-            :columns="columns"
-            @queryTable="getList"
-          ></qt-right-toolbar>
       </template>
       <template #default>
       <qt-table
@@ -364,20 +357,19 @@ const searchStore = reactive({
 
 // 列显隐信息
 const columns = ref([
-  {key: 1, label: '分类名称', visible: true},
-  {key: 2, label: '显示顺序', visible: true},
-  {key: 3, label: '备注', visible: true},
-  {key: 4, label: '创建人', visible: true},
-  {key: 5, label: '创建时间', visible: true},
-  {key: 6, label: '操作', visible: true}
+  {prop: 1, label: '分类名称', hide: false},
+  {prop: 2, label: '显示顺序', hide: false},
+  {prop: 3, label: '备注', hide: false},
+  {prop: 4, label: '创建人', hide: false},
+  {prop: 5, label: '创建时间', hide: false},
+  {prop: 6, label: '操作', hide: false}
 ]);
 
 const getColumnVisibility = (key) => {
-  const column = columns.value.find((col) => col.key === key);
+  const column = columns.value.find((col) => col.prop === key);
   // 如果没有找到对应列配置，默认显示
   if (!column) return true;
-  // 如果找到对应列配置，根据visible属性来控制显示
-  return column.visible;
+  return !column.hide;
 };
 
 const open = ref(false);

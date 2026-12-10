@@ -25,14 +25,13 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
+          :columns="columns"
           :table-ref="tableRef"
           :config="{
-            layout: 'qknow',
             fullContent: false,
             searchClass: 'pagecont-top',
             contentClass: 'pagecont-bottom',
-            actionsClass: 'mb15',
-            actions: { table: { refresh: false, columns: false } }
+            actionsClass: 'mb15'
           }"
           v-model:show-search="showSearch"
         >
@@ -41,7 +40,7 @@
                   ref="queryRef"
                   v-model:params="queryParams"
                   :items="searchItems"
-                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
                   @query="handleQuery"
                   @reset="resetQuery"
                 />
@@ -70,13 +69,6 @@
                     <qt-svg-icon iconClass="remind" class="desc-icon" />
                     上传插件后，插件自启动，系统会短暂加载，期间无法正常使用，请谨慎操作！
                 </div>
-            </template>
-            <template #actions-table>
-                <qt-right-toolbar
-                  :search="false"
-                  :columns="columns"
-                  @queryTable="getList"
-                />
             </template>
             <qt-table
               ref="tableRef"
@@ -846,20 +838,19 @@
 
     // 列显隐信息
     const columns = ref([
-        { key: 1, label: '编号', visible: true },
-        { key: 2, label: '名称', visible: true },
-        { key: 3, label: '描述', visible: true },
-        { key: 4, label: '状态', visible: true },
-        { key: 5, label: '创建人', visible: true },
-        { key: 6, label: '创建时间', visible: true }
+        { prop: 1, label: '编号', hide: false },
+        { prop: 2, label: '名称', hide: false },
+        { prop: 3, label: '描述', hide: false },
+        { prop: 4, label: '状态', hide: false },
+        { prop: 5, label: '创建人', hide: false },
+        { prop: 6, label: '创建时间', hide: false }
     ]);
 
     const getColumnVisibility = (key) => {
-        const column = columns.value.find((col) => col.key === key);
+        const column = columns.value.find((col) => col.prop === key);
         // 如果没有找到对应列配置，默认显示
         if (!column) return true;
-        // 如果找到对应列配置，根据visible属性来控制显示
-        return column.visible;
+        return !column.hide;
     };
 
     const mockFileSizeMap = {

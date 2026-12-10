@@ -29,18 +29,17 @@
       :columns="tableStore.columns"
       :table-ref="tableRef"
       :config="{
-        layout: 'qknow',
         fullContent: false,
         searchClass: 'pagecont-top',
         contentClass: 'pagecont-bottom',
         actionsClass: 'justify-between mb15',
-        actions: { table: { search: false, refresh: false, columns: false } }
+        actions: { table: { columns: false } }
       }"
     >
       <template #search>
         <qt-search-bar
           ref="searchRef"
-          :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+          :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
           :params="queryParams"
           @query="handleQuery"
           @reset="resetQuery"
@@ -112,12 +111,6 @@
           @click="handleDelete"
         >
           删除</el-button>
-      </template>
-      <template #actions-table>
-        <qt-right-toolbar
-          v-model:showSearch="showSearch"
-          @queryTable="getList"
-        ></qt-right-toolbar>
       </template>
       <qt-table v-bind="tableStore" ref="tableRef">
         <template #columns>
@@ -325,13 +318,7 @@ const tableStore = reactive({
     sort: {
       prop: "orderByColumn",
       order: "isAsc",
-      orders: {
-        ascending: "ascending",
-        descending: "descending",
-        null: undefined,
-      },
     },
-    pagination: { showWhenEmpty: false },
     table: {
       stripe: true,
       height: "60vh",
@@ -341,12 +328,12 @@ const tableStore = reactive({
   },
   columns: [
     { type: "selection" },
-    { label: "编号", prop: "noticeId", sortable: true },
+    { label: "编号", prop: "noticeId", sortable: "custom", sortOrders: ["descending", "ascending"] },
     { label: "公告标题", prop: "noticeTitle" },
     { label: "公告类型", prop: "noticeType" },
     { label: "状态", prop: "status" },
     { label: "创建人", prop: "createBy" },
-    { label: "创建时间", prop: "createTime", sortable: true },
+    { label: "创建时间", prop: "createTime", sortable: "custom", sortOrders: ["descending", "ascending"] },
     { label: "操作" },
   ],
   func: requestNoticeList,
@@ -435,13 +422,13 @@ function submitForm() {
   proxy.$refs["noticeRef"].validate((valid) => {
     if (valid) {
       if (form.value.noticeId != undefined) {
-        updateNotice(form.value).then((response) => {
+        updateNotice(form.value).then(() => {
           proxy.$modal.msgSuccess("修改成功");
           open.value = false;
           getList();
         });
       } else {
-        addNotice(form.value).then((response) => {
+        addNotice(form.value).then(() => {
           proxy.$modal.msgSuccess("新增成功");
           open.value = false;
           getList();

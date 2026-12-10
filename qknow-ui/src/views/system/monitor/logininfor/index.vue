@@ -28,7 +28,6 @@
           :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
-            layout: 'qknow',
             fullContent: false,
             searchClass: 'pagecont-top',
             contentClass: 'pagecont-bottom'
@@ -38,7 +37,7 @@
                 <qt-search-bar
                   v-bind="searchStore"
                   :params="tableStore.params"
-                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
                   @query="handleQuery"
                   @reset="resetQuery"
                 />
@@ -153,8 +152,7 @@
         config: {
             sort: {
                 prop: 'orderByColumn',
-                order: 'isAsc',
-                orders: { ascending: 'asc', descending: 'desc' }
+                order: 'isAsc'
             },
             table: {
                 stripe: true,
@@ -165,7 +163,7 @@
         columns: [
             { type: 'selection', width: 55, minWidth: 55 },
             { label: '访问编号', prop: 'infoId' },
-            { label: '用户名称', prop: 'userName', width: 120, minWidth: 120, sortable: true },
+            { label: '用户名称', prop: 'userName', width: 120, minWidth: 120, sortable: 'custom' },
             { label: '地址', prop: 'ipaddr', showOverflowTooltip: true },
             { label: '登录地点', prop: 'loginLocation', showOverflowTooltip: true },
             { label: '操作系统', prop: 'os', showOverflowTooltip: true },
@@ -177,7 +175,7 @@
                 prop: 'loginTime',
                 width: 180,
                 minWidth: 180,
-                sortable: true,
+                sortable: 'custom',
                 date: '{y}-{m}-{d} {h}:{i}:{s}'
             }
         ],

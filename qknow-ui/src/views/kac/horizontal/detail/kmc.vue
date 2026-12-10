@@ -33,7 +33,7 @@
     <qt-wrap
       :columns="columns"
       :table-ref="associationTableRef"
-      :config="{ layout: 'qknow', fullContent: false, actions: { show: false } }"
+      :config="{ fullContent: false, actions: { show: false } }"
     >
     <qt-table
       ref="associationTableRef"
@@ -179,13 +179,13 @@
         <qt-wrap
           :columns="knowledgePickerColumns"
           :table-ref="knowledgeTableRef"
-          :config="{ layout: 'qknow', fullContent: false, actions: { show: false } }"
+          :config="{ fullContent: false, actions: { show: false } }"
         >
         <template #search>
             <qt-search-bar
               :items="knowledgeSearchStore.items"
               :params="queryParamsKnowledge"
-              :config="{ layout: 'qknow', form: { class: 'btn-style' } }"
+              :config="{ form: { class: 'btn-style' } }"
               @query="handleQueryKnowledge"
               @reset="resetQueryKnowledge"
             />

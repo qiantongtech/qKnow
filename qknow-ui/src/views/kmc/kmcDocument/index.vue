@@ -38,13 +38,13 @@
         <qt-wrap
           :columns="columns"
           :table-ref="tableRef"
-          :config="{ layout: 'qknow', fullContent: true, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom' }"
+          :config="{ fullContent: true, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom' }"
         >
           <template #search>
             <qt-search-bar
               :items="searchStore.items"
               :params="queryParams"
-              :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '75px' } }"
+              :config="{ form: { class: 'btn-style', labelWidth: '75px' } }"
               @query="handleQuery"
               @reset="resetQuery"
             />

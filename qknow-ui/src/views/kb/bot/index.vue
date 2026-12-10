@@ -35,7 +35,7 @@
           <qt-search-bar
             v-bind="searchStore"
             :params="queryParams"
-            :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '75px' } }"
+            :config="{ form: { class: 'btn-style', labelWidth: '75px' } }"
             @query="handleQuery"
             @reset="resetQuery"
           />
@@ -70,13 +70,6 @@
           >当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
             Key）来开启使用。</span>
         </div>
-      </template>
-      <template #actions-table>
-          <qt-right-toolbar
-            v-model:showSearch="showSearch"
-            :columns="columns"
-            @queryTable="getList"
-          />
       </template>
       <template #default>
       <qt-table
@@ -391,33 +384,30 @@ const tableRef = ref(null);
 
 // 列显隐信息
 const columns = ref([
-  { key: 0, label: "编号", visible: true },
-  { key: 1, label: "名称", visible: true },
-  { key: 2, label: "描述", visible: true },
-  { key: 3, label: "类型", visible: true },
-  { key: 4, label: "是否内置", visible: true },
-  { key: 9, label: "节点数", visible: true },
-  { key: 10, label: "密钥数", visible: true },
-  { key: 5, label: "创建人", visible: true },
-  { key: 6, label: "创建时间", visible: true },
-  { key: 7, label: "最后更新时间", visible: true },
-  { key: 8, label: "操作", visible: true },
+  { prop: 0, label: "编号", hide: false },
+  { prop: 1, label: "名称", hide: false },
+  { prop: 2, label: "描述", hide: false },
+  { prop: 3, label: "类型", hide: false },
+  { prop: 4, label: "是否内置", hide: false },
+  { prop: 9, label: "节点数", hide: false },
+  { prop: 10, label: "密钥数", hide: false },
+  { prop: 5, label: "创建人", hide: false },
+  { prop: 6, label: "创建时间", hide: false },
+  { prop: 7, label: "最后更新时间", hide: false },
+  { prop: 8, label: "操作", hide: false },
 ]);
 
 const getColumnVisibility = (key) => {
-  const column = columns.value.find((col) => col.key === key);
+  const column = columns.value.find((col) => col.prop === key);
   // 如果没有找到对应列配置，默认显示
   if (!column) return true;
-  // 如果找到对应列配置，根据visible属性来控制显示
-  return column.visible;
+  return !column.hide;
 };
 const listLayoutConfig = {
-  layout: "qknow",
   fullContent: false,
   searchClass: "pagecont-top",
   contentClass: "pagecont-bottom",
   actionsClass: "justify-between mb15",
-  actions: { table: { search: false, refresh: false, columns: false } },
 };
 
 const open = ref(false);

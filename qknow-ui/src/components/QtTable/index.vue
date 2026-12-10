@@ -83,24 +83,6 @@
                 </div>
               </template>
               <template #default="scope">
-                <!-- Empty data processing -->
-                <template
-                    v-if="
-                    column.prop &&
-                    !column.slot &&
-                    !column.info &&
-                    !column.list &&
-                    !column.dict &&
-                    !column.tag &&
-                    !column.link &&
-                    !column.svg &&
-                    !column.date &&
-                    [undefined, null, ''].includes(getPropValue(column.prop, scope.row))
-                  "
-                >
-                  -
-                </template>
-
                 <!-- dictionary -->
                 <qt-dict-tag
                     :options="getDictOptions(column.dict)"
@@ -288,11 +270,10 @@
                     !column.tag &&
                     !column.link &&
                     !column.svg &&
-                    !column.date &&
-                    ![undefined, null, ''].includes(getPropValue(column.prop, scope.row))
+                    !column.date
                   "
                 >
-                  {{ getPropValue(column.prop, scope.row) }}
+                  {{ getDisplayValue(getPropValue(column.prop, scope.row)) }}
                 </span>
               </template>
             </el-table-column>
@@ -339,7 +320,6 @@
         :background="config.pagination?.background !== false"
         :pager-count="config.pagination?.pagerCount || store.pagerCount"
         :auto-scroll="false"
-        :class="config.pagination?.class"
         @pagination="handlePagination"
       />
     </div>
@@ -443,7 +423,7 @@ const router = useRouter();
 
 const page = defineModel("page", { type: Number, default: 1 });
 const limit = defineModel("limit", { type: Number, default: 10 });
-const emit = defineEmits(["pagination", "sortChange"]);
+const emit = defineEmits(["pagination"]);
 const elTableRef = ref(null);
 const controlled = computed(() => typeof props.refresh === "function");
 
@@ -575,18 +555,14 @@ function handlePagination({ page, limit }) {
 }
 
 // Sort change
-function handleSortChange(sortState) {
-  if (controlled.value) {
-    emit("sortChange", sortState);
-    return;
-  }
-  const { column, order, prop } = sortState;
+function handleSortChange({ order, prop }) {
+  if (controlled.value) return;
   const { onSortChange } = props.events;
   const data = props.columns.find((item) => item.prop === prop);
   if (!data) return;
   const sort = store.sort;
   store.params[sort.prop] = data.sortableKey || prop;
-  store.params[sort.order] = getSortOrder(order);
+  store.params[sort.order] = order;
   onSortChange &&
   onSortChange({ ...store.params, ...props.params }, { ...sort });
   getList();
@@ -600,7 +576,10 @@ function getElColumnData(column) {
   delete otherData.link;
   delete otherData.headerTooltip;
   delete otherData.showHeaderTooltip;
-  if (otherData.sortable === true) otherData.sortable = "custom";
+  if (otherData.width && !otherData.minWidth) {
+    otherData.minWidth = otherData.width;
+    delete otherData.width;
+  }
   // 必填标识仅用于表头渲染, 不透传给 el-table-column
   delete otherData.required;
   // 标签列缩略悬浮提示由 dict-tag 原生 title 实现, 剔除 el-table 气泡避免双重提示
@@ -614,13 +593,6 @@ function getElColumnData(column) {
     otherData.showOverflowTooltip = { effect: "light" };
   }
   return otherData;
-}
-
-function getSortOrder(order) {
-  if (Object.hasOwn(store.sort.orders || {}, order)) {
-    return store.sort.orders[order];
-  }
-  return order;
 }
 
 // link click event
@@ -650,6 +622,12 @@ function getDictOptions(key) {
 // 获取列字段值, 支持函数
 function getPropValue(prop, row) {
   return typeof prop === "function" ? prop(row) : row[prop];
+}
+
+function getDisplayValue(value) {
+  return value === undefined || value === null || value === "" || value === "null"
+    ? "-"
+    : value;
 }
 
 // reload
@@ -701,7 +679,7 @@ if (config.value.sort) {
     store.defaultSort = { ...defaultSort };
   }
   store.params[sort.prop] = defaultSort.prop;
-  store.params[sort.order] = getSortOrder(defaultSort.order);
+  store.params[sort.order] = defaultSort.order;
 }
 
 if (!controlled.value && (config.value.initResquest || config.value.initResquest === undefined)) {

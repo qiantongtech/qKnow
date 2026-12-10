@@ -35,7 +35,6 @@
           :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
-            layout: 'qknow',
             fullContent: false,
             searchShadow: false,
             searchPadding: false,
@@ -45,7 +44,7 @@
             <template #search>
                 <qt-search-bar
                   v-bind="searchStore"
-                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
                   :params="queryParams"
                   @query="handleQuery"
                   @reset="resetQuery"

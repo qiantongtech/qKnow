@@ -23,13 +23,7 @@
 -->
 
 <template>
-  <div
-    class="qt-search-bar"
-    :class="{
-      'qt-search-bar--auto': autoLayout,
-      'qt-search-bar--qknow': props.config?.layout === 'qknow'
-    }"
-  >
+  <div class="qt-search-bar" :class="{ 'qt-search-bar--auto': autoLayout }">
     <el-form
       ref="formRef"
       :model="params"
@@ -59,14 +53,10 @@
             v-bind="item.component"
             @keyup.enter="handleQueryClick"
           />
-          <!-- 下拉框，包含 qKnow 的数据源类型筛选 -->
+          <!-- 下拉框 -->
           <el-select
             class="search-content"
-            v-if="
-              item.component.is == 'select' ||
-              item.component.is == 'DatasourceList' ||
-              (item.prop == 'datasourceType' && item.component.options)
-            "
+            v-if="item.component.is === 'select'"
             v-model="params[item.prop]"
             clearable
             filterable
@@ -529,10 +519,6 @@ function handleResetClick() {
     padding: var(--qt-space-2) 11px;
     font-size: 12px;
   }
-}
-
-.qt-search-bar--qknow .search-btns :deep(.el-button) {
-  height: 28px;
 }
 
 .extend-btn {

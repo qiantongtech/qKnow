@@ -26,7 +26,6 @@
     <div ref="app-container" class="app-container">
         <qt-wrap
           :config="{
-            layout: 'qknow',
             fullContent: false,
             searchClass: 'pagecont-top',
             contentClass: 'pagecont-bottom',
@@ -36,7 +35,7 @@
             <template #search>
                 <qt-search-bar
                   ref="searchRef"
-                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
                   :params="queryParams"
                   @query="handleQuery"
                   @reset="resetQuery"
@@ -71,7 +70,7 @@
               :refresh="getList"
               v-model:page="pageNum"
               v-model:limit="pageSize"
-              :config="{ pagination: { showWhenEmpty: false }, table: { stripe: true } }"
+              :config="{ table: { stripe: true } }"
               @pagination="getList"
             >
                 <template #columns>

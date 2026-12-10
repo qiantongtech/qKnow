@@ -29,18 +29,17 @@
           :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
-            layout: 'qknow',
             fullContent: false,
             searchClass: 'pagecont-top',
             contentClass: 'pagecont-bottom',
             actionsClass: 'justify-between mb15',
-            actions: { table: { search: false, refresh: false, columns: false } }
+            actions: { table: { columns: false } }
           }"
         >
             <template #search>
                 <qt-search-bar
                   ref="searchRef"
-                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
                   :params="queryParams"
                   @query="handleQuery"
                   @reset="resetQuery"
@@ -131,12 +130,6 @@
                 >
                     <i class="iconfont-mini icon-daochu"></i>
                     导出</el-button>
-            </template>
-            <template #actions-table>
-                <qt-right-toolbar
-                  v-model:showSearch="showSearch"
-                  @queryTable="getList"
-                ></qt-right-toolbar>
             </template>
             <qt-table v-bind="tableStore" ref="tableRef">
                 <template #columns>
@@ -294,7 +287,6 @@
     const tableStore = reactive({
         config: {
             sort: false,
-            pagination: { showWhenEmpty: false },
             table: {
                 stripe: true,
                 onSelectionChange: handleSelectionChange

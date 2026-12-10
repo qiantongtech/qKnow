@@ -24,25 +24,14 @@
 
 <template>
     <el-dialog v-model="logIsShow">
-        <template #header="{ close, titleId, titleClass }">
+        <template #header>
             <span role="heading" aria-level="2" class="el-dialog__title"> 执行日志 </span>
         </template>
-            <qt-wrap
+        <qt-wrap
           :columns="columns"
           :table-ref="tableRef"
-              :config="{ layout: 'qknow', fullContent: false, search: false, contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15', actions: { show: false } }"
+          :config="{ fullContent: false, contentClass: 'pagecont-bottom', actions: { table: { search: false } } }"
         >
-            <template #default>
-            <div class="justify-between mb15">
-                <div class="justify-end top-right-btn">
-                    <qt-right-toolbar
-                      v-model:showSearch="showSearch"
-                      :columns="columns"
-                      :search="false"
-                      @queryTable="getList"
-                    ></qt-right-toolbar>
-                </div>
-            </div>
             <qt-table
               ref="tableRef"
               stripe
@@ -54,19 +43,18 @@
               :refresh="getList"
               :default-sort="defaultSort"
               :tooltip-options="tooltipOptions"
-              @selection-change="handleSelectionChange"
               @sort-change="handleSortChange"
               @pagination="getList"
             >
                 <template #columns>
                 <el-table-column
-                  v-if="getColumnVisibility(0)"
+                  v-if="!columns[0].hide"
                   label="编号"
                   align="center"
                   prop="id"
                 />
                 <el-table-column
-                  v-if="getColumnVisibility(3)"
+                  v-if="!columns[1].hide"
                   label="执行状态"
                   align="center"
                   prop="status"
@@ -78,7 +66,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                  v-if="getColumnVisibility(5)"
+                  v-if="!columns[2].hide"
                   label="执行开始时间"
                   align="center"
                   prop="startTime"
@@ -91,7 +79,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                  v-if="getColumnVisibility(6)"
+                  v-if="!columns[3].hide"
                   label="执行结束时间"
                   align="center"
                   prop="endTime"
@@ -137,7 +125,6 @@
                     </div>
                 </template>
             </qt-table>
-            </template>
         </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
@@ -152,25 +139,14 @@
           :append-to="$refs['app-container']"
           draggable
         >
-            <template #header="{ close, titleId, titleClass }">
+            <template #header>
                 <span role="heading" aria-level="2" class="el-dialog__title"> 操作步骤 </span>
             </template>
             <qt-wrap
               :columns="detailColumns"
               :table-ref="detailTableRef"
-              :config="{ layout: 'qknow', fullContent: false, search: false, actions: { show: false } }"
+              :config="{ fullContent: false, actions: { table: { search: false, columns: false } } }"
             >
-            <template #default>
-            <div class="justify-between mb15">
-                <div class="justify-end top-right-btn">
-                    <qt-right-toolbar
-                      v-model:showSearch="showSearch"
-                      :columns="detailColumns"
-                      :search="false"
-                      @queryTable="getDetailList"
-                    ></qt-right-toolbar>
-                </div>
-            </div>
             <qt-table
               ref="detailTableRef"
               stripe
@@ -185,7 +161,7 @@
             >
                 <template #columns>
                 <el-table-column
-                  v-if="getDetailColumnVisibility(10)"
+                  v-if="!detailColumns[0].hide"
                   label="执行步骤"
                   align="center"
                   prop="step"
@@ -195,7 +171,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                  v-if="getDetailColumnVisibility(11)"
+                  v-if="!detailColumns[1].hide"
                   label="执行时间"
                   align="center"
                   prop="createTime"
@@ -217,7 +193,6 @@
                     </div>
                 </template>
             </qt-table>
-            </template>
             </qt-wrap>
             <template #footer>
                 <div class="dialog-footer">
@@ -228,7 +203,7 @@
 
         <!-- 查看错误消息 -->
         <el-dialog v-model="centerDialogVisible" width="800px" destroy-on-close>
-            <template #header="{ close, titleId, titleClass }">
+            <template #header>
                 <span role="heading" aria-level="2" class="el-dialog__title"> 错误日志 </span>
             </template>
             <div class="wrap-line">
@@ -256,40 +231,25 @@
     const taskLogDetailList = ref([]);
     const tableRef = ref(null);
     const detailTableRef = ref(null);
-    const { ext_task_type, ext_log_status } = proxy.useDict('ext_task_type', 'ext_log_status');
+    const { ext_log_status } = proxy.useDict('ext_log_status');
 
     // 列显隐信息
     const columns = ref([
-        { key: 0, label: 'id', visible: true },
-        { key: 3, label: '执行状态', visible: true },
-        { key: 5, label: '执行开始时间', visible: true },
-        { key: 6, label: '执行结束时间', visible: true }
+        { prop: 'id', label: 'id', hide: false },
+        { prop: 'status', label: '执行状态', hide: false },
+        { prop: 'startTime', label: '执行开始时间', hide: false },
+        { prop: 'endTime', label: '执行结束时间', hide: false }
     ]);
     const detailColumns = ref([
-        { key: 10, label: '执行步骤', visible: true },
-        { key: 11, label: '执行时间', visible: true }
+        { prop: 'step', label: '执行步骤', hide: false },
+        { prop: 'createTime', label: '执行时间', hide: false }
     ]);
-
-    const getColumnVisibility = (key) => {
-        const column = columns.value.find((col) => col.key === key);
-        // 如果没有找到对应列配置，默认显示
-        if (!column) return true;
-        // 如果找到对应列配置，根据visible属性来控制显示
-        return column.visible;
-    };
-
-    const getDetailColumnVisibility = (key) => {
-        const column = detailColumns.value.find((col) => col.key === key);
-        if (!column) return true;
-        return column.visible;
-    };
 
     const open = ref(false);
     const centerDialogVisible = ref(false);
     const errorMsg = ref('');
     const loading = ref(true);
     const detailPageLoading = ref(true);
-    const showSearch = ref(true);
     const total = ref(0);
     const detailPageTotal = ref(0);
     const logId = ref(0);
@@ -301,7 +261,6 @@
         orderByColumn: 'createTime',
         isAsc: 'descending'
     });
-    const router = useRouter();
     const taskId = ref(0);
     const taskType = ref(0);
     const logIsShow = ref(false);
@@ -426,7 +385,7 @@
         margin: -10px 0px 0px 0px;
         padding: 0px;
     }
-    .app-container .justify-between {
+    .app-container :deep(.qt-wrap--actions) {
         margin-top: -10px;
         margin-bottom: 10px;
     }

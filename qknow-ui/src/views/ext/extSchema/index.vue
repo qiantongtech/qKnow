@@ -28,14 +28,14 @@
         <qt-wrap
           :columns="columns"
           :table-ref="tableRef"
-          :config="{ layout: 'qknow', fullContent: false, search: true, contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15', actions: { table: { search: false, refresh: false, columns: false } } }"
+          :config="{ fullContent: false, search: true, contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15' }"
         >
         <template #search>
         <div v-show="showSearch" class="pagecont-top">
             <qt-search-bar
               v-bind="searchStore"
               v-model:params="queryParams"
-              :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '75px' } }"
+              :config="{ form: { class: 'btn-style', labelWidth: '75px' } }"
               @query="handleQuery"
               @reset="resetQuery"
             />
@@ -60,15 +60,6 @@
             >
                 <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
             </el-button>
-        </template>
-        <template #actions-table>
-                <div class="justify-end top-right-btn">
-                    <qt-right-toolbar
-                      v-model:showSearch="showSearch"
-                      :columns="columns"
-                      @queryTable="getList"
-                    ></qt-right-toolbar>
-                </div>
         </template>
         <template #default>
             <qt-table
@@ -420,22 +411,21 @@
 
     // 列显隐信息
     const columns = ref([
-        { key: 4, label: '编号', visible: true },
-        { key: 2, label: '概念名称', visible: true },
-        { key: 1, label: '概念颜色', visible: true },
-        { key: 3, label: '概念描述', visible: true },
-        { key: 6, label: '创建人', visible: true },
-        { key: 8, label: '创建时间', visible: true },
-        { key: 9, label: '操作', visible: true }
-        // { key: 12, label: "备注", visible: true }
+        { prop: 4, label: '编号', hide: false },
+        { prop: 2, label: '概念名称', hide: false },
+        { prop: 1, label: '概念颜色', hide: false },
+        { prop: 3, label: '概念描述', hide: false },
+        { prop: 6, label: '创建人', hide: false },
+        { prop: 8, label: '创建时间', hide: false },
+        { prop: 9, label: '操作', hide: false }
+        // { prop: 12, label: "备注", hide: false }
     ]);
 
     const getColumnVisibility = (key) => {
-        const column = columns.value.find((col) => col.key === key);
+        const column = columns.value.find((col) => col.prop === key);
         // 如果没有找到对应列配置，默认显示
         if (!column) return true;
-        // 如果找到对应列配置，根据visible属性来控制显示
-        return column.visible;
+        return !column.hide;
     };
 
     const open = ref(false);

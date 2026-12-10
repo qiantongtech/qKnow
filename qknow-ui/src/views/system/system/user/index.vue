@@ -40,21 +40,19 @@
                 <!--用户数据-->
                 <qt-wrap
                   v-model:show-search="showSearch"
-                  :columns="tableStore.columns"
+                  :columns="columns"
                   :table-ref="tableRef"
                   :config="{
-                    layout: 'qknow',
                     fullContent: false,
                     searchClass: 'pagecont-top',
                     contentClass: 'pagecont-bottom',
-                    actionsClass: 'justify-between mb15',
-                    actions: { table: { search: false, refresh: false, columns: false } }
+                    actionsClass: 'justify-between mb15'
                   }"
                 >
                     <template #search>
                         <qt-search-bar
                           ref="searchRef"
-                          :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                          :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
                           :params="queryParams"
                           @query="handleQuery"
                           @reset="resetQuery"
@@ -157,26 +155,19 @@
                             导出
                         </el-button>
                     </template>
-                    <template #actions-table>
-                        <qt-right-toolbar
-                          v-model:showSearch="showSearch"
-                          :columns="columns"
-                          @queryTable="getList"
-                        ></qt-right-toolbar>
-                    </template>
                     <qt-table v-bind="tableStore" ref="tableRef">
                         <template #columns>
                         <el-table-column type="selection" width="50" align="center" />
                         <el-table-column
                           key="userId"
-                          v-if="columns[0].visible"
+                          v-if="!columns[0].hide"
                           label="用户编号"
                           align="center"
                           prop="userId"
                         />
                         <el-table-column
                           key="userName"
-                          v-if="columns[1].visible"
+                          v-if="!columns[1].hide"
                           label="用户名称"
                           align="center"
                           prop="userName"
@@ -184,7 +175,7 @@
                         />
                         <el-table-column
                           key="nickName"
-                          v-if="columns[2].visible"
+                          v-if="!columns[2].hide"
                           label="用户昵称"
                           align="center"
                           prop="nickName"
@@ -192,7 +183,7 @@
                         />
                         <el-table-column
                           key="deptName"
-                          v-if="columns[3].visible"
+                          v-if="!columns[3].hide"
                           label="部门"
                           align="center"
                           prop="dept.deptName"
@@ -200,7 +191,7 @@
                         />
                         <el-table-column
                           key="phonenumber"
-                          v-if="columns[4].visible"
+                          v-if="!columns[4].hide"
                           label="手机号码"
                           align="center"
                           prop="phonenumber"
@@ -208,7 +199,7 @@
                         />
                         <el-table-column
                           key="status"
-                          v-if="columns[5].visible"
+                          v-if="!columns[5].hide"
                           label="状态"
                           align="center"
                         >
@@ -222,7 +213,7 @@
                             </template>
                         </el-table-column>
                         <el-table-column
-                          v-if="columns[6].visible"
+                          v-if="!columns[6].hide"
                           label="创建时间"
                           align="center"
                           prop="createTime"
@@ -594,13 +585,13 @@
     });
     // 列显隐信息
     const columns = ref([
-        { key: 0, label: `用户编号`, visible: true },
-        { key: 1, label: `用户名称`, visible: true },
-        { key: 2, label: `用户昵称`, visible: true },
-        { key: 3, label: `部门`, visible: true },
-        { key: 4, label: `手机号码`, visible: true },
-        { key: 5, label: `状态`, visible: true },
-        { key: 6, label: `创建时间`, visible: true }
+        { prop: 0, label: `用户编号`, hide: false },
+        { prop: 1, label: `用户名称`, hide: false },
+        { prop: 2, label: `用户昵称`, hide: false },
+        { prop: 3, label: `部门`, hide: false },
+        { prop: 4, label: `手机号码`, hide: false },
+        { prop: 5, label: `状态`, hide: false },
+        { prop: 6, label: `创建时间`, hide: false }
     ]);
 
     const data = reactive({
@@ -679,7 +670,6 @@
     const tableStore = reactive({
         config: {
             sort: false,
-            pagination: { showWhenEmpty: false },
             table: {
                 stripe: true,
                 onSelectionChange: handleSelectionChange

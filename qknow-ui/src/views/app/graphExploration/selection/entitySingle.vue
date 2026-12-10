@@ -35,14 +35,14 @@
         <qt-wrap
           :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{ layout: 'qknow', fullContent: false, search: true, searchShadow: false, actions: { show: false } }"
+          :config="{ fullContent: false, search: true, searchShadow: false, actions: { show: false } }"
         >
             <template #search>
                 <div v-show="showSearch" class="pagecont-top">
                 <qt-search-bar
                   v-bind="searchStore"
                   :params="queryParams"
-                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
                   @query="handleQuery"
                   @reset="resetQuery"
                 />

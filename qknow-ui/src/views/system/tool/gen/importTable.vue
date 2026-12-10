@@ -36,7 +36,6 @@
         <qt-wrap
           :table-ref="tableRef"
           :config="{
-            layout: 'qknow',
             fullContent: false,
             searchShadow: false,
             searchPadding: false,
@@ -46,7 +45,7 @@
             <template #search>
                 <qt-search-bar
                   ref="searchRef"
-                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
                   :params="queryParams"
                   @query="handleQuery"
                   @reset="resetQuery"
@@ -113,7 +112,6 @@
         config: {
             initResquest: false,
             sort: false,
-            pagination: { showWhenEmpty: false },
             table: {
                 height: '380px',
                 onRowClick: clickRow,

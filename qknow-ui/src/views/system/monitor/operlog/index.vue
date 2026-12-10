@@ -29,18 +29,17 @@
           :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
-            layout: 'qknow',
             fullContent: false,
             searchClass: 'pagecont-top',
             contentClass: 'pagecont-bottom',
             actionsClass: 'justify-between mb15',
-            actions: { table: { search: false, refresh: false, columns: false } }
+            actions: { table: { columns: false } }
           }"
         >
             <template #search>
                 <qt-search-bar
                   ref="searchRef"
-                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
                   :params="queryParams"
                   @query="handleQuery"
                   @reset="resetQuery"
@@ -145,12 +144,6 @@
                   @click="handleExport"
                 >
                     <i class="iconfont-mini icon-daochu"></i> 导出</el-button>
-            </template>
-            <template #actions-table>
-                <qt-right-toolbar
-                  v-model:showSearch="showSearch"
-                  @queryTable="getList"
-                ></qt-right-toolbar>
             </template>
             <qt-table v-bind="tableStore" ref="tableRef">
                 <template #columns>
@@ -339,9 +332,7 @@
     const open = ref(false);
     const showSearch = ref(true);
     const ids = ref([]);
-    const single = ref(true);
     const multiple = ref(true);
-    const title = ref('');
     const dateRange = ref([]);
     const defaultSort = ref({ prop: 'operTime', order: 'descending' });
     const tableRef = ref(null);
@@ -366,14 +357,8 @@
         config: {
             sort: {
                 prop: 'orderByColumn',
-                order: 'isAsc',
-                orders: {
-                    ascending: 'ascending',
-                    descending: 'descending',
-                    null: undefined
-                }
+                order: 'isAsc'
             },
-            pagination: { showWhenEmpty: false },
             table: {
                 stripe: true,
                 defaultSort: defaultSort.value,
@@ -385,11 +370,11 @@
             { label: '日志编号', prop: 'operId' },
             { label: '系统模块', prop: 'title' },
             { label: '操作类型', prop: 'businessType' },
-            { label: '操作人员', prop: 'operName', sortable: true },
+            { label: '操作人员', prop: 'operName', sortable: 'custom', sortOrders: ['descending', 'ascending'] },
             { label: '操作地址', prop: 'operIp' },
             { label: '操作状态', prop: 'status' },
-            { label: '操作日期', prop: 'operTime', sortable: true },
-            { label: '消耗时间', prop: 'costTime', sortable: true },
+            { label: '操作日期', prop: 'operTime', sortable: 'custom', sortOrders: ['descending', 'ascending'] },
+            { label: '消耗时间', prop: 'costTime', sortable: 'custom', sortOrders: ['descending', 'ascending'] },
             { label: '操作' }
         ],
         func: requestOperlogList,
@@ -416,7 +401,7 @@
     }
 
     /** 操作日志类型字典翻译 */
-    function typeFormat(row, column) {
+    function typeFormat(row) {
         return proxy.selectDictLabel(sys_oper_type.value, row.businessType);
     }
 

@@ -29,13 +29,13 @@
       v-model:show-search="showSearch"
       :columns="columns"
       :table-ref="tableRef"
-      :config="{ layout: 'qknow', fullContent: false, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15', actions: { table: { search: false, refresh: false, columns: false } } }"
+      :config="{ fullContent: false, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15' }"
     >
       <template #search>
         <qt-search-bar
           v-bind="searchStore"
           :params="queryParams"
-          :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '75px' } }"
+          :config="{ form: { class: 'btn-style', labelWidth: '75px' } }"
           @query="handleQuery"
           @reset="resetQuery"
         >
@@ -133,13 +133,6 @@
           >当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
             Key）来开启使用。</span>
         </div>
-      </template>
-      <template #actions-table>
-          <qt-right-toolbar
-            v-model:showSearch="showSearch"
-            :columns="columns"
-            @queryTable="getList"
-          ></qt-right-toolbar>
       </template>
       <template #default>
       <qt-table
@@ -554,25 +547,24 @@ const selectOptions = ref([]);
 
 // 列显隐信息
 const columns = ref([
-  { key: 1, label: "编号", visible: true },
-  { key: 2, label: "任务名称", visible: true },
-  { key: 3, label: "任务状态", visible: true },
-  { key: 4, label: "发布状态", visible: true },
-  { key: 5, label: "发布时间", visible: true },
-  { key: 6, label: "发布人id", visible: true },
-  { key: 7, label: "发布人", visible: true },
-  { key: 10, label: "创建人", visible: true },
-  { key: 12, label: "创建时间", visible: true },
-  { key: 16, label: "描述", visible: true },
-  { key: 17, label: "操作", visible: true },
+  { prop: 1, label: "编号", hide: false },
+  { prop: 2, label: "任务名称", hide: false },
+  { prop: 3, label: "任务状态", hide: false },
+  { prop: 4, label: "发布状态", hide: false },
+  { prop: 5, label: "发布时间", hide: false },
+  { prop: 6, label: "发布人id", hide: false },
+  { prop: 7, label: "发布人", hide: false },
+  { prop: 10, label: "创建人", hide: false },
+  { prop: 12, label: "创建时间", hide: false },
+  { prop: 16, label: "描述", hide: false },
+  { prop: 17, label: "操作", hide: false },
 ]);
 
 const getColumnVisibility = (key) => {
-  const column = columns.value.find((col) => col.key === key);
+  const column = columns.value.find((col) => col.prop === key);
   // 如果没有找到对应列配置，默认显示
   if (!column) return true;
-  // 如果找到对应列配置，根据visible属性来控制显示
-  return column.visible;
+  return !column.hide;
 };
 const open = ref(false);
 const openDetail = ref(false);

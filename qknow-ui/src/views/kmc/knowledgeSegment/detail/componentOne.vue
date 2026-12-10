@@ -26,7 +26,7 @@
     <qt-wrap
       :columns="tableStore.columns"
       :table-ref="tableRef"
-      :config="{ layout: 'qknow', fullContent: false, actions: { show: true, table: { search: false } } }"
+      :config="{ fullContent: false, actions: { show: true, table: { search: false } } }"
     >
         <template #actions-data>
             <el-button

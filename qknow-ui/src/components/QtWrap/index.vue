@@ -23,11 +23,11 @@
 -->
 
 <template>
-  <div :class="['qt-wrap', { 'qt-wrap--qknow': config.layout === 'qknow' }]">
+  <div class="qt-wrap">
     <div
       :class="searchClasses"
       v-if="$slots.search"
-      v-show="searchVisible"
+      v-show="showSearch"
     >
       <slot name="search"></slot>
     </div>
@@ -40,17 +40,15 @@
           <slot name="actions-data"></slot>
         </div>
         <div class="table-actions" v-if="config.actions.table.show">
-          <slot name="actions-table"></slot>
           <el-tooltip
             effect="dark"
-            :content="searchVisible ? '隐藏搜索' : '显示搜索'"
+            :content="showSearch ? '隐藏搜索' : '显示搜索'"
             placement="top"
           >
             <el-button
               circle
-              :aria-label="searchVisible ? '隐藏搜索' : '显示搜索'"
-              :title="searchVisible ? '隐藏搜索' : '显示搜索'"
-              @click="toggleSearch"
+              :aria-label="showSearch ? '隐藏搜索' : '显示搜索'"
+              @click="showSearch = !showSearch"
               v-show="config.actions.table.search"
             >
               <i class="iconfont icon-a-chaxunxianxing"></i>
@@ -60,6 +58,8 @@
           <el-tooltip effect="dark" content="刷新" placement="top">
             <el-button
               circle
+              title="刷新"
+              aria-label="刷新"
               v-show="config.actions.table.refresh"
               @click="handleRefreshClick"
             >
@@ -74,7 +74,7 @@
               v-show="config.actions.table.columns"
               popper-class="columns-popper"
             >
-              <el-button circle icon="Menu" />
+              <el-button circle icon="Menu" aria-label="显隐列" />
               <template #dropdown>
                 <el-dropdown-menu>
                   <el-dropdown-item
@@ -102,7 +102,7 @@
 </template>
 
 <script setup name="QtWrap">
-import { computed, reactive } from "vue";
+import { computed } from "vue";
 import { merge } from "lodash-es";
 
 const DEFAULT_CONFIG = {
@@ -162,27 +162,12 @@ const contentClasses = computed(() => [
 ]);
 const actionsClasses = computed(() => ['qt-wrap--actions', config.value.actionsClass]);
 
-const store = reactive({
-  search: true,
-});
-const searchVisible = computed(() =>
-  config.value.layout === "qknow" ? showSearch.value : store.search,
-);
-
-function toggleSearch() {
-  if (config.value.layout === "qknow") {
-    showSearch.value = !showSearch.value;
-    return;
-  }
-  store.search = !store.search;
-}
-
 // Refresh
 function handleRefreshClick() {
   props.tableRef?.getList?.();
 }
 
-// Configured columns and controlled lists use different visibility fields.
+// 更新列显隐配置。
 function handleCheckboxChange(checked, item) {
   item.hide = !checked;
 }

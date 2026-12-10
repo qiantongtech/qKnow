@@ -27,14 +27,14 @@
         <qt-wrap
           :columns="columns"
           :table-ref="tableRef"
-          :config="{ layout: 'qknow', fullContent: false, search: true, contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15', actions: { table: { search: false, refresh: false, columns: false } } }"
+          :config="{ fullContent: false, search: true, contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15' }"
         >
         <template #search>
         <div v-show="showSearch" class="pagecont-top">
             <qt-search-bar
               v-bind="searchStore"
               v-model:params="queryParams"
-              :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '70px' } }"
+              :config="{ form: { class: 'btn-style', labelWidth: '70px' } }"
               @query="handleQuery"
               @reset="resetQuery"
             />
@@ -80,15 +80,6 @@
                     <!--              <i class="iconfont-mini icon-download-line mr5"></i>导出-->
                     <!--            </el-button>-->
 
-        </template>
-        <template #actions-table>
-                <div class="justify-end top-right-btn">
-                    <qt-right-toolbar
-                      v-model:showSearch="showSearch"
-                      :columns="columns"
-                      @queryTable="getList"
-                    ></qt-right-toolbar>
-                </div>
         </template>
         <template #default>
             <qt-table
@@ -628,23 +619,22 @@
 
     // 列显隐信息
     const columns = ref([
-        { key: 0, label: '编号', visible: true },
-        { key: 4, label: '属性名', visible: true },
-        { key: 5, label: '属性代码', visible: true },
-        { key: 6, label: '是否必填', visible: true },
-        { key: 7, label: '数据类型', visible: true },
-        { key: 8, label: '单/多值', visible: true },
-        { key: 9, label: '校验方式', visible: true },
-        { key: 10, label: '校验规则', visible: true },
-        { key: 20, label: '备注', visible: true }
+        { prop: 0, label: '编号', hide: false },
+        { prop: 4, label: '属性名', hide: false },
+        { prop: 5, label: '属性代码', hide: false },
+        { prop: 6, label: '是否必填', hide: false },
+        { prop: 7, label: '数据类型', hide: false },
+        { prop: 8, label: '单/多值', hide: false },
+        { prop: 9, label: '校验方式', hide: false },
+        { prop: 10, label: '校验规则', hide: false },
+        { prop: 20, label: '备注', hide: false }
     ]);
 
     const getColumnVisibility = (key) => {
-        const column = columns.value.find((col) => col.key === key);
+        const column = columns.value.find((col) => col.prop === key);
         // 如果没有找到对应列配置，默认显示
         if (!column) return true;
-        // 如果找到对应列配置，根据visible属性来控制显示
-        return column.visible;
+        return !column.hide;
     };
 
     const open = ref(false);

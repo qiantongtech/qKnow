@@ -27,12 +27,12 @@
         <qt-wrap
           :columns="columns"
           :table-ref="tableRef"
-          :config="{ layout: 'qknow', fullContent: true, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom' }"
+          :config="{ fullContent: true, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom' }"
         >
             <template #search>
                 <qt-search-bar
                   :params="queryParams"
-                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '75px' } }"
+                  :config="{ form: { class: 'btn-style', labelWidth: '75px' } }"
                   @query="handleQuery"
                   @reset="resetQuery"
                 >
@@ -586,17 +586,17 @@
 
     // 列显隐信息
     const columns = ref([
-        { key: 1, label: '编号', visible: true },
-        { key: 2, label: '分段内容', visible: true },
-        { key: 3, label: '问题', visible: true },
-        { key: 4, label: '答案', visible: true },
-        { key: 5, label: '备注', visible: true },
-        { key: 6, label: '创建人', visible: true },
-        { key: 7, label: '创建时间', visible: true }
+        { prop: 1, label: '编号', hide: false },
+        { prop: 2, label: '分段内容', hide: false },
+        { prop: 3, label: '问题', hide: false },
+        { prop: 4, label: '答案', hide: false },
+        { prop: 5, label: '备注', hide: false },
+        { prop: 6, label: '创建人', hide: false },
+        { prop: 7, label: '创建时间', hide: false }
     ]);
 
     const getColumnVisibility = (key) => {
-        const column = columns.value.find((col) => col.key === key);
+        const column = columns.value.find((col) => col.prop === key);
         if (!column) return true;
         return !column.hide;
     };
@@ -667,34 +667,30 @@
     function setColumnsByMode() {
         if (model.value === 'qa_model') {
             columns.value = [
-                { key: 1, label: '编号', visible: true },
-                { key: 3, label: '问题', visible: true },
-                { key: 4, label: '答案', visible: true },
-                { key: 5, label: '备注', visible: true },
-                { key: 6, label: '创建人', visible: true },
-                { key: 7, label: '创建时间', visible: true }
+                { prop: 1, label: '编号', hide: false },
+                { prop: 3, label: '问题', hide: false },
+                { prop: 4, label: '答案', hide: false },
+                { prop: 5, label: '备注', hide: false },
+                { prop: 6, label: '创建人', hide: false },
+                { prop: 7, label: '创建时间', hide: false }
             ];
         } else if (model.value === 'hierarchical_model') {
             columns.value = [
-                { key: 1, label: '编号', visible: true },
-                { key: 2, label: '分段内容', visible: true },
-                { key: 5, label: '备注', visible: true },
-                { key: 6, label: '创建人', visible: true },
-                { key: 7, label: '创建时间', visible: true }
+                { prop: 1, label: '编号', hide: false },
+                { prop: 2, label: '分段内容', hide: false },
+                { prop: 5, label: '备注', hide: false },
+                { prop: 6, label: '创建人', hide: false },
+                { prop: 7, label: '创建时间', hide: false }
             ];
         } else {
             columns.value = [
-                { key: 1, label: '编号', visible: true },
-                { key: 2, label: '分段内容', visible: true },
-                { key: 5, label: '备注', visible: true },
-                { key: 6, label: '创建人', visible: true },
-                { key: 7, label: '创建时间', visible: true }
+                { prop: 1, label: '编号', hide: false },
+                { prop: 2, label: '分段内容', hide: false },
+                { prop: 5, label: '备注', hide: false },
+                { prop: 6, label: '创建人', hide: false },
+                { prop: 7, label: '创建时间', hide: false }
             ];
         }
-        columns.value.forEach((column) => {
-            column.prop = `column-${column.key}`;
-            column.hide = false;
-        });
     }
     setColumnsByMode();
 

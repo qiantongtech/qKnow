@@ -40,7 +40,6 @@
       <template #search>
         <qt-search-bar
           v-bind="searchStore"
-          :config="{ layout: 'qknow' }"
           :params="queryParams"
           @query="handleQuery"
           @reset="resetQuery"

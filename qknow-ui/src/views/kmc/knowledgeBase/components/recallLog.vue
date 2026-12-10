@@ -27,13 +27,13 @@
         <qt-wrap
           :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{ layout: 'qknow', fullContent: true, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom' }"
+          :config="{ fullContent: true, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom' }"
         >
             <template #search>
                 <qt-search-bar
                   :items="searchStore.items"
                   :params="queryParams"
-                  :config="{ layout: 'qknow', form: { class: 'btn-style' } }"
+                  :config="{ form: { class: 'btn-style' } }"
                   @query="handleQuery"
                   @reset="resetQuery"
                 />
@@ -55,10 +55,9 @@
 </template>
 
 <script setup name="Log">
-    import { listLog, delLog } from '@/api/kmc/knowledgeBase/log';
+    import { listLog } from '@/api/kmc/knowledgeBase/log';
     import { ref } from 'vue';
 
-    const { proxy } = getCurrentInstance();
     const route = useRoute();
 
     const tableRef = ref(null);
@@ -95,12 +94,12 @@
             }
         },
         columns: [
-            { label: '编号', prop: 'id', width: 80, minWidth: 80, sortable: true },
+            { label: '编号', prop: 'id', width: 80, minWidth: 80, sortable: 'custom' },
             { label: '问题', prop: 'query', width: 300, minWidth: 300, align: 'left', showOverflowTooltip: { effect: 'light' } },
             { label: '创建人', prop: 'createBy' },
-            { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180, sortable: true, date: '{y}-{m}-{d} {h}:{i}' },
+            { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180, sortable: 'custom', date: '{y}-{m}-{d} {h}:{i}' },
             { label: '更新人', prop: 'upadteBy', slot: 'updateBy' },
-            { label: '更新时间', prop: 'updateTime', width: 180, minWidth: 180, sortable: true, slot: 'updateTime' }
+            { label: '更新时间', prop: 'updateTime', width: 180, minWidth: 180, sortable: 'custom', slot: 'updateTime' }
         ],
         func: listLog,
         params: queryParams.value,
@@ -123,11 +122,6 @@
         { deep: true, immediate: true }
     );
 
-    /** 查询召回记录列表 */
-    function getList() {
-        tableRef.value?.getList();
-    }
-
     /** 搜索按钮操作 */
     function handleQuery() {
         queryParams.value.pageNum = 1;
@@ -139,18 +133,4 @@
         handleQuery();
     }
 
-    /** 删除按钮操作 */
-    function handleDelete(row) {
-        const _ids = row.id || ids.value;
-        proxy.$modal
-            .confirm('是否确认删除召回记录编号为"' + _ids + '"的数据项？')
-            .then(function () {
-                return delLog(_ids);
-            })
-            .then(() => {
-                getList();
-                proxy.$modal.msgSuccess('删除成功');
-            })
-            .catch(() => {});
-    }
 </script>

@@ -28,18 +28,17 @@
           v-model:show-search="showSearch"
           :table-ref="tableRef"
           :config="{
-            layout: 'qknow',
             fullContent: false,
             searchClass: 'pagecont-top',
             contentClass: 'pagecont-bottom',
             actionsClass: 'justify-between mb15',
-            actions: { table: { search: false, refresh: false, columns: false } }
+            actions: { table: { columns: false } }
           }"
         >
             <template #search>
                 <qt-search-bar
                   ref="searchRef"
-                  :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
                   :params="queryParams"
                   @query="handleQuery"
                   @reset="resetQuery"
@@ -80,12 +79,6 @@
                     <i class="iconfont-mini icon-a-zu22378 mr5"></i>全部设为已读
                 </el-button>
             </template>
-            <template #actions-table>
-                <qt-right-toolbar
-                  v-model:showSearch="showSearch"
-                  @queryTable="getList"
-                ></qt-right-toolbar>
-            </template>
             <qt-table
               ref="tableRef"
               :data="msgList"
@@ -94,7 +87,7 @@
               :refresh="getList"
               v-model:page="queryParams.pageNum"
               v-model:limit="queryParams.pageSize"
-              :config="{ pagination: { showWhenEmpty: false }, table: { stripe: true } }"
+              :config="{ table: { stripe: true } }"
               @pagination="getList"
             >
                 <template #columns>

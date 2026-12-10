@@ -26,7 +26,7 @@
     <qt-wrap
       :columns="columns"
       :table-ref="associationTableRef"
-      :config="{ layout: 'qknow', fullContent: false, actions: { show: false } }"
+      :config="{ fullContent: false, actions: { show: false } }"
     >
     <qt-table
       ref="associationTableRef"
@@ -171,13 +171,13 @@
         <qt-wrap
           :columns="graphPickerColumns"
           :table-ref="graphTableRef"
-          :config="{ layout: 'qknow', fullContent: false, actions: { show: false } }"
+          :config="{ fullContent: false, actions: { show: false } }"
         >
         <template #search>
             <qt-search-bar
               :items="graphSearchStore.items"
               :params="queryParamsGraph"
-              :config="{ layout: 'qknow', form: { class: 'btn-style' } }"
+              :config="{ form: { class: 'btn-style' } }"
               @query="handleQueryGraph"
               @reset="resetQueryGraph"
             />

@@ -40,7 +40,6 @@
       <template #search>
         <qt-search-bar
           v-bind="searchStore"
-          :config="{ layout: 'qknow' }"
           :params="queryParams"
           @query="handleQuery"
           @reset="resetQuery"
@@ -123,12 +122,12 @@ const tableStore = reactive({
   },
   columns: [
     { type: "selection", width: 55, minWidth: 55 },
-    { label: "编号", prop: "id", width: 80, minWidth: 80, sortable: true },
+    { label: "编号", prop: "id", width: 80, minWidth: 80, sortable: "custom" },
     { label: "名称", prop: "name", align: "left", minWidth: 150 },
     { label: "描述", prop: "description", align: "left", minWidth: 250, showOverflowTooltip: { effect: "light" } },
     { label: "标签", prop: "tags", align: "left", width: 250, minWidth: 250, slot: "tags" },
     { label: "创建人", prop: "createBy" },
-    { label: "创建时间", prop: "createTime", width: 180, minWidth: 180, sortable: true, date: "{y}-{m}-{d} {h}:{i}" }
+    { label: "创建时间", prop: "createTime", width: 180, minWidth: 180, sortable: "custom", date: "{y}-{m}-{d} {h}:{i}" }
   ],
   func: requestToolList,
   params: queryParams.value,

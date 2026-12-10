@@ -28,13 +28,13 @@
           v-model:show-search="showSearch"
           :columns="columns"
           :table-ref="tableRef"
-          :config="{ layout: 'qknow', fullContent: false, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15', actions: { table: { search: false, refresh: false, columns: false } } }"
+          :config="{ fullContent: false, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15' }"
         >
         <template #search>
             <qt-search-bar
               v-bind="searchStore"
               :params="queryParams"
-              :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '75px' } }"
+              :config="{ form: { class: 'btn-style', labelWidth: '75px' } }"
               @query="handleQuery"
               @reset="resetQuery"
             >
@@ -75,13 +75,6 @@
             >
                 删除
             </el-button>
-        </template>
-        <template #actions-table>
-            <qt-right-toolbar
-              v-model:showSearch="showSearch"
-              :columns="columns"
-              @queryTable="getList"
-            ></qt-right-toolbar>
         </template>
         <template #default>
             <qt-table
@@ -246,7 +239,7 @@
 
             <qt-wrap
               :table-ref="detailTableRef"
-              :config="{ layout: 'qknow', fullContent: false, search: false, actions: { show: false } }"
+              :config="{ fullContent: false, search: false, actions: { show: false } }"
             >
             <qt-table
               ref="detailTableRef"
@@ -345,23 +338,22 @@
 
     // 列显隐信息
     const columns = ref([
-        { key: 1, label: '编号', visible: true },
-        { key: 2, label: '任务名称', visible: true },
-        { key: 3, label: '执行类型', visible: true },
-        { key: 4, label: '执行状态', visible: true },
-        { key: 5, label: '开始时间', visible: true },
-        { key: 6, label: '结束时间', visible: true },
-        { key: 7, label: '创建人', visible: true },
-        { key: 8, label: '创建时间', visible: true },
-        { key: 9, label: '操作', visible: true }
+        { prop: 1, label: '编号', hide: false },
+        { prop: 2, label: '任务名称', hide: false },
+        { prop: 3, label: '执行类型', hide: false },
+        { prop: 4, label: '执行状态', hide: false },
+        { prop: 5, label: '开始时间', hide: false },
+        { prop: 6, label: '结束时间', hide: false },
+        { prop: 7, label: '创建人', hide: false },
+        { prop: 8, label: '创建时间', hide: false },
+        { prop: 9, label: '操作', hide: false }
     ]);
 
     const getColumnVisibility = (key) => {
-        const column = columns.value.find((col) => col.key === key);
+        const column = columns.value.find((col) => col.prop === key);
         // 如果没有找到对应列配置，默认显示
         if (!column) return true;
-        // 如果找到对应列配置，根据visible属性来控制显示
-        return column.visible;
+        return !column.hide;
     };
 
     const open = ref(false);

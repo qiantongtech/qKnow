@@ -33,7 +33,7 @@
     <qt-wrap
       :columns="columns"
       :table-ref="associationTableRef"
-      :config="{ layout: 'qknow', fullContent: false, actions: { show: false } }"
+      :config="{ fullContent: false, actions: { show: false } }"
     >
     <qt-table
       ref="associationTableRef"
@@ -184,13 +184,13 @@
         <qt-wrap
           :columns="botPickerColumns"
           :table-ref="botTableRef"
-          :config="{ layout: 'qknow', fullContent: false, actions: { show: false } }"
+          :config="{ fullContent: false, actions: { show: false } }"
         >
         <template #search>
             <qt-search-bar
               :items="botSearchStore.items"
               :params="queryParamsBot"
-              :config="{ layout: 'qknow', form: { class: 'btn-style', labelWidth: '68px' } }"
+              :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
               @query="handleQueryBot"
               @reset="resetQueryBot"
             />

@@ -8,14 +8,14 @@
     @close="cancel"
   >
     <qt-wrap
-      :config="{ layout: 'qknow', fullContent: false, search: true, actions: { show: false } }"
+      :config="{ fullContent: false, search: true, actions: { show: false } }"
     >
     <template #search>
       <div class="pagecont-top">
       <qt-search-bar
         :items="searchItems"
         :params="queryParams"
-        :config="{ layout: 'qknow', form: { class: 'btn-style' } }"
+        :config="{ form: { class: 'btn-style' } }"
         @query="handleQuery"
         @reset="resetQuery"
       >
