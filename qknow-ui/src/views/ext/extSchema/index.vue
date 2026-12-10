@@ -42,28 +42,24 @@
         </div>
         </template>
         <template #actions-data>
-                <el-row :gutter="15" class="btn-style">
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          v-hasPermi="['ext:extSchema:schema:add']"
-                          @click="handleAdd"
-                          @mousedown="(e) => e.preventDefault()"
-                        >
-                            <i class="iconfont-mini icon-xinzeng mr5"></i>新增
-                        </el-button>
-                        <el-button
-                          type="danger"
-                          plain
-                          :disabled="ids.length == 0"
-                          @click="handleDel"
-                          @mousedown="(e) => e.preventDefault()"
-                        >
-                            <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
-                        </el-button>
-                    </el-col>
-                </el-row>
+            <el-button
+              type="primary"
+              plain
+              v-hasPermi="['ext:extSchema:schema:add']"
+              @click="handleAdd"
+              @mousedown="(e) => e.preventDefault()"
+            >
+                <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+            </el-button>
+            <el-button
+              type="danger"
+              plain
+              :disabled="ids.length == 0"
+              @click="handleDel"
+              @mousedown="(e) => e.preventDefault()"
+            >
+                <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
+            </el-button>
         </template>
         <template #actions-table>
                 <div class="justify-end top-right-btn">

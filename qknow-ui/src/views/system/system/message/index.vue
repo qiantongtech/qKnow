@@ -76,13 +76,9 @@
                 </qt-search-bar>
             </template>
             <template #actions-data>
-                <el-row :gutter="10" class="btn-style">
-                    <el-col :span="1.5">
-                        <el-button plain @click="readAllMsg">
-                            <i class="iconfont-mini icon-a-zu22378 mr5"></i>全部设为已读
-                        </el-button>
-                    </el-col>
-                </el-row>
+                <el-button plain @click="readAllMsg">
+                    <i class="iconfont-mini icon-a-zu22378 mr5"></i>全部设为已读
+                </el-button>
             </template>
             <template #actions-table>
                 <qt-right-toolbar

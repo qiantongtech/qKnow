@@ -83,18 +83,15 @@
         </qt-search-bar>
       </template>
       <template #actions-data>
-        <el-row :gutter="10" class="btn-style">
-          <el-col :span="1.5">
-            <el-button
-              type="primary"
-              plain
-              v-hasPermi="['system:notice:add']"
-              @click="handleAdd"
-            >
-              <i class="iconfont-mini icon-xinzeng"></i>
-              新增</el-button>
-          </el-col>
-          <!-- <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          v-hasPermi="['system:notice:add']"
+          @click="handleAdd"
+        >
+          <i class="iconfont-mini icon-xinzeng"></i>
+          新增</el-button>
+          <!--
             <el-button
               type="primary"
               plain
@@ -105,19 +102,16 @@
               <i class="iconfont-mini icon-a-xiugaixianxing"></i>
               修改</el-button
             >
-          </el-col> -->
-          <el-col :span="1.5">
-            <el-button
-              type="danger"
-              plain
-              :disabled="multiple"
-              v-hasPermi="['system:notice:remove']"
-              icon="Delete"
-              @click="handleDelete"
-            >
-              删除</el-button>
-          </el-col>
-        </el-row>
+           -->
+        <el-button
+          type="danger"
+          plain
+          :disabled="multiple"
+          v-hasPermi="['system:notice:remove']"
+          icon="Delete"
+          @click="handleDelete"
+        >
+          删除</el-button>
       </template>
       <template #actions-table>
         <qt-right-toolbar

@@ -51,31 +51,25 @@
             </div>
           </template>
           <template #actions-data>
-            <el-row :gutter="15" class="btn-style">
-              <el-col :span="1.5">
-                <el-button
-                  type="primary"
-                  plain
-                  v-hasPermi="['kb:tool:tool:add']"
-                  @click="handleAdd"
-                  @mousedown="(e) => e.preventDefault()"
-                >
-                  <i class="iconfont-mini icon-xinzeng mr5"></i>新增
-                </el-button>
-              </el-col>
-              <el-col :span="1.5">
-                <el-button
-                  type="danger"
-                  icon="Delete"
-                  plain
-                  :disabled="multiple"
-                  v-hasPermi="['kb:tool:tool:remove']"
-                  @click="handleDelete"
-                  @mousedown="(e) => e.preventDefault()"
-                >删除
-                </el-button>
-              </el-col>
-            </el-row>
+            <el-button
+              type="primary"
+              plain
+              v-hasPermi="['kb:tool:tool:add']"
+              @click="handleAdd"
+              @mousedown="(e) => e.preventDefault()"
+            >
+              <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+            </el-button>
+            <el-button
+              type="danger"
+              icon="Delete"
+              plain
+              :disabled="multiple"
+              v-hasPermi="['kb:tool:tool:remove']"
+              @click="handleDelete"
+              @mousedown="(e) => e.preventDefault()"
+            >删除
+            </el-button>
           </template>
           <template #actions-table>
             <qt-right-toolbar

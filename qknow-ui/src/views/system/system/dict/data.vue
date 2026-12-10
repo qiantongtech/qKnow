@@ -84,54 +84,42 @@
                 </qt-search-bar>
             </template>
             <template #actions-data>
-                <el-row :gutter="10" class="btn-style">
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          icon="Plus"
-                          v-hasPermi="['system:dict:add']"
-                          @click="handleAdd"
-                        >新增</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          icon="Edit"
-                          :disabled="single"
-                          v-hasPermi="['system:dict:edit']"
-                          @click="handleUpdate"
-                        >修改</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="danger"
-                          plain
-                          icon="Delete"
-                          :disabled="multiple"
-                          v-hasPermi="['system:dict:remove']"
-                          @click="handleDelete"
-                        >删除</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="warning"
-                          plain
-                          icon="Download"
-                          v-hasPermi="['system:dict:export']"
-                          @click="handleExport"
-                        >导出</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="warning"
-                          plain
-                          icon="Close"
-                          @click="handleClose"
-                        >关闭</el-button>
-                    </el-col>
-                </el-row>
+                <el-button
+                  type="primary"
+                  plain
+                  icon="Plus"
+                  v-hasPermi="['system:dict:add']"
+                  @click="handleAdd"
+                >新增</el-button>
+                <el-button
+                  type="primary"
+                  plain
+                  icon="Edit"
+                  :disabled="single"
+                  v-hasPermi="['system:dict:edit']"
+                  @click="handleUpdate"
+                >修改</el-button>
+                <el-button
+                  type="danger"
+                  plain
+                  icon="Delete"
+                  :disabled="multiple"
+                  v-hasPermi="['system:dict:remove']"
+                  @click="handleDelete"
+                >删除</el-button>
+                <el-button
+                  type="warning"
+                  plain
+                  icon="Download"
+                  v-hasPermi="['system:dict:export']"
+                  @click="handleExport"
+                >导出</el-button>
+                <el-button
+                  type="warning"
+                  plain
+                  icon="Close"
+                  @click="handleClose"
+                >关闭</el-button>
             </template>
             <template #actions-table>
                 <qt-right-toolbar

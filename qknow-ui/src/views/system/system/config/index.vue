@@ -94,60 +94,48 @@
                 </qt-search-bar>
             </template>
             <template #actions-data>
-                <el-row :gutter="10" class="btn-style">
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          v-hasPermi="['system:config:add']"
-                          @click="handleAdd"
-                        >
-                            <i class="iconfont-mini icon-xinzeng"></i>
-                            新增</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          :disabled="single"
-                          v-hasPermi="['system:config:edit']"
-                          @click="handleUpdate"
-                        >
-                            <i class="iconfont-mini icon-a-xiugaixianxing"></i>
-                            修改</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="danger"
-                          plain
-                          :disabled="multiple"
-                          v-hasPermi="['system:config:remove']"
-                          @click="handleDelete"
-                        >
-                            <i class="iconfont-mini icon-a-shanchuxianxing"></i>
-                            删除</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="warning"
-                          plain
-                          v-hasPermi="['system:config:export']"
-                          @click="handleExport"
-                        >
-                            <i class="iconfont-mini icon-daochu"></i>
-                            导出</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="danger"
-                          plain
-                          v-hasPermi="['system:config:remove']"
-                          @click="handleRefreshCache"
-                        >
-                            <i class="iconfont-mini icon-a-shuaxinxianxing"></i>
-                            刷新缓存</el-button>
-                    </el-col>
-                </el-row>
+                <el-button
+                  type="primary"
+                  plain
+                  v-hasPermi="['system:config:add']"
+                  @click="handleAdd"
+                >
+                    <i class="iconfont-mini icon-xinzeng"></i>
+                    新增</el-button>
+                <el-button
+                  type="primary"
+                  plain
+                  :disabled="single"
+                  v-hasPermi="['system:config:edit']"
+                  @click="handleUpdate"
+                >
+                    <i class="iconfont-mini icon-a-xiugaixianxing"></i>
+                    修改</el-button>
+                <el-button
+                  type="danger"
+                  plain
+                  :disabled="multiple"
+                  v-hasPermi="['system:config:remove']"
+                  @click="handleDelete"
+                >
+                    <i class="iconfont-mini icon-a-shanchuxianxing"></i>
+                    删除</el-button>
+                <el-button
+                  type="warning"
+                  plain
+                  v-hasPermi="['system:config:export']"
+                  @click="handleExport"
+                >
+                    <i class="iconfont-mini icon-daochu"></i>
+                    导出</el-button>
+                <el-button
+                  type="danger"
+                  plain
+                  v-hasPermi="['system:config:remove']"
+                  @click="handleRefreshCache"
+                >
+                    <i class="iconfont-mini icon-a-shuaxinxianxing"></i>
+                    刷新缓存</el-button>
             </template>
             <template #actions-table>
                 <qt-right-toolbar

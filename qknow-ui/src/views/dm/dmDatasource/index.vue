@@ -48,31 +48,26 @@
                 />
             </template>
             <template #actions-data>
-                <el-row :gutter="15" class="btn-style">
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          v-hasPermi="['dm:datasource:datasource:add']"
-                          @click="handleAdd"
-                          @mousedown="(e) => e.preventDefault()"
-                        >
-                            <i class="iconfont-mini icon-xinzeng mr5"></i>新增
-                        </el-button>
-                    </el-col>
-                    <!--         <el-col :span="1.5">-->
+                <el-button
+                  type="primary"
+                  plain
+                  v-hasPermi="['dm:datasource:datasource:add']"
+                  @click="handleAdd"
+                  @mousedown="(e) => e.preventDefault()"
+                >
+                    <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+                </el-button>
+
                     <!--           <el-button type="primary" plain :disabled="single" @click="handleUpdate" v-hasPermi="['dm:datasource:datasource:edit']"-->
                     <!--                      @mousedown="(e) => e.preventDefault()">-->
                     <!--             <i class="iconfont-mini icon-xiugai&#45;&#45;copy mr5"></i>修改-->
                     <!--           </el-button>-->
-                    <!--         </el-col>-->
-                    <!--         <el-col :span="1.5">-->
+
                     <!--           <el-button type="danger" plain :disabled="multiple" @click="handleDelete" v-hasPermi="['dm:datasource:datasource:remove']"-->
                     <!--                      @mousedown="(e) => e.preventDefault()">-->
                     <!--             <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除-->
                     <!--           </el-button>-->
-                    <!--         </el-col>-->
-                </el-row>
+
             </template>
             <template #actions-table>
                 <qt-right-toolbar

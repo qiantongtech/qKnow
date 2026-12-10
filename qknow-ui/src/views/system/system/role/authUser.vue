@@ -66,35 +66,27 @@
                 </qt-search-bar>
             </template>
             <template #actions-data>
-                <el-row :gutter="10" class="btn-style">
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          icon="Plus"
-                          v-hasPermi="['system:role:add']"
-                          @click="openSelectUser"
-                        >添加用户</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="danger"
-                          plain
-                          icon="CircleClose"
-                          :disabled="multiple"
-                          v-hasPermi="['system:role:remove']"
-                          @click="cancelAuthUserAll"
-                        >批量取消授权</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="warning"
-                          plain
-                          icon="Close"
-                          @click="handleClose"
-                        >关闭</el-button>
-                    </el-col>
-                </el-row>
+                <el-button
+                  type="primary"
+                  plain
+                  icon="Plus"
+                  v-hasPermi="['system:role:add']"
+                  @click="openSelectUser"
+                >添加用户</el-button>
+                <el-button
+                  type="danger"
+                  plain
+                  icon="CircleClose"
+                  :disabled="multiple"
+                  v-hasPermi="['system:role:remove']"
+                  @click="cancelAuthUserAll"
+                >批量取消授权</el-button>
+                <el-button
+                  type="warning"
+                  plain
+                  icon="Close"
+                  @click="handleClose"
+                >关闭</el-button>
             </template>
             <template #actions-table>
                 <qt-right-toolbar

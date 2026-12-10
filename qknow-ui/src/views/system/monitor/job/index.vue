@@ -89,59 +89,47 @@
                 </qt-search-bar>
             </template>
             <template #actions-data>
-                <el-row :gutter="10" class="btn-style">
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          v-hasPermi="['monitor:job:add']"
-                          @click="handleAdd"
-                        >
-                            <i class="iconfont-mini icon-xinzeng mr5"></i>
-                            新增</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          :disabled="single"
-                          v-hasPermi="['monitor:job:edit']"
-                          @click="handleUpdate"
-                        >
-                            <i class="iconfont-mini icon-a-xiugaixianxing mr5"></i>
-                            修改</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="danger"
-                          plain
-                          :disabled="multiple"
-                          v-hasPermi="['monitor:job:remove']"
-                          @click="handleDelete"
-                        >
-                            <i class="iconfont-mini icon-a-shanchuxianxing mr5"></i>
-                            删除</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="warning"
-                          plain
-                          v-hasPermi="['monitor:job:export']"
-                          @click="handleExport"
-                        >
-                            <i class="iconfont-mini icon-daochu mr5"></i>
-                            导出</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="info"
-                          plain
-                          icon="Operation"
-                          v-hasPermi="['monitor:job:query']"
-                          @click="handleJobLog"
-                        >日志</el-button>
-                    </el-col>
-                </el-row>
+                <el-button
+                  type="primary"
+                  plain
+                  v-hasPermi="['monitor:job:add']"
+                  @click="handleAdd"
+                >
+                    <i class="iconfont-mini icon-xinzeng mr5"></i>
+                    新增</el-button>
+                <el-button
+                  type="primary"
+                  plain
+                  :disabled="single"
+                  v-hasPermi="['monitor:job:edit']"
+                  @click="handleUpdate"
+                >
+                    <i class="iconfont-mini icon-a-xiugaixianxing mr5"></i>
+                    修改</el-button>
+                <el-button
+                  type="danger"
+                  plain
+                  :disabled="multiple"
+                  v-hasPermi="['monitor:job:remove']"
+                  @click="handleDelete"
+                >
+                    <i class="iconfont-mini icon-a-shanchuxianxing mr5"></i>
+                    删除</el-button>
+                <el-button
+                  type="warning"
+                  plain
+                  v-hasPermi="['monitor:job:export']"
+                  @click="handleExport"
+                >
+                    <i class="iconfont-mini icon-daochu mr5"></i>
+                    导出</el-button>
+                <el-button
+                  type="info"
+                  plain
+                  icon="Operation"
+                  v-hasPermi="['monitor:job:query']"
+                  @click="handleJobLog"
+                >日志</el-button>
             </template>
             <template #actions-table>
                 <qt-right-toolbar

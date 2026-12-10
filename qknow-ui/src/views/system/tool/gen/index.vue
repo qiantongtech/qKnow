@@ -78,61 +78,49 @@
                 </qt-search-bar>
             </template>
             <template #actions-data>
-                <el-row :gutter="10" class="btn-style">
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          :disabled="multiple"
-                          v-hasPermi="['tool:gen:code']"
-                          @click="handleGenTable"
-                        >
-                            <i class="iconfont-mini icon-daoru mr5"></i>
-                            生成</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          v-hasRole="['admin']"
-                          @click="openCreateTable"
-                        >
-                            <i class="iconfont-mini icon-xinzeng mr5"></i>
-                            创建</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="info"
-                          plain
-                          v-hasPermi="['tool:gen:import']"
-                          @click="openImportTable"
-                        >
-                            <i class="iconfont-mini icon-daoru mr5"></i>
-                            导入</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          :disabled="single"
-                          v-hasPermi="['tool:gen:edit']"
-                          @click="handleEditTable"
-                        >
-                            <i class="iconfont-mini icon-a-xiugaixianxing mr5"></i>
-                            修改</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="danger"
-                          plain
-                          :disabled="multiple"
-                          v-hasPermi="['tool:gen:remove']"
-                          @click="handleDelete"
-                        >
-                            <i class="iconfont-mini icon-a-shanchuxianxing mr5"></i>
-                            删除</el-button>
-                    </el-col>
-                </el-row>
+                <el-button
+                  type="primary"
+                  plain
+                  :disabled="multiple"
+                  v-hasPermi="['tool:gen:code']"
+                  @click="handleGenTable"
+                >
+                    <i class="iconfont-mini icon-daoru mr5"></i>
+                    生成</el-button>
+                <el-button
+                  type="primary"
+                  plain
+                  v-hasRole="['admin']"
+                  @click="openCreateTable"
+                >
+                    <i class="iconfont-mini icon-xinzeng mr5"></i>
+                    创建</el-button>
+                <el-button
+                  type="info"
+                  plain
+                  v-hasPermi="['tool:gen:import']"
+                  @click="openImportTable"
+                >
+                    <i class="iconfont-mini icon-daoru mr5"></i>
+                    导入</el-button>
+                <el-button
+                  type="primary"
+                  plain
+                  :disabled="single"
+                  v-hasPermi="['tool:gen:edit']"
+                  @click="handleEditTable"
+                >
+                    <i class="iconfont-mini icon-a-xiugaixianxing mr5"></i>
+                    修改</el-button>
+                <el-button
+                  type="danger"
+                  plain
+                  :disabled="multiple"
+                  v-hasPermi="['tool:gen:remove']"
+                  @click="handleDelete"
+                >
+                    <i class="iconfont-mini icon-a-shanchuxianxing mr5"></i>
+                    删除</el-button>
             </template>
             <template #actions-table>
                 <qt-right-toolbar

@@ -669,11 +669,11 @@ function clearNotification() {
       background-color: transparent !important;
     }
 
-    :deep(.sidebar-logo) {
-      height: 48px !important;
-      margin-top: 6px !important;
-      transform: none !important;
-    }
+    // :deep(.sidebar-logo) {
+    //   height: 48px !important;
+    //   margin-top: 6px !important;
+    //   transform: none !important;
+    // }
   }
 
   .hamburger-container {

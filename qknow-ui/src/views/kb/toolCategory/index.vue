@@ -50,31 +50,25 @@
         </qt-search-bar>
       </template>
       <template #actions-data>
-        <el-row :gutter="15" class="btn-style">
-          <el-col :span="1.5">
-            <el-button
-              type="primary"
-              plain
-              v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
-              @click="handleAdd"
-              @mousedown="(e) => e.preventDefault()"
-            >
-              <i class="iconfont-mini icon-xinzeng mr5"></i>新增
-            </el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button
-              type="primary"
-              plain
-              @click="toggleExpandAll"
-              class="toggle-expand-all"
-            >
-              <qt-svg-icon v-if="isExpandAll" icon-class="toggle"/>
-              <qt-svg-icon v-else icon-class="expand"/>
-              <span>{{ isExpandAll ? '折叠' : '展开' }}</span>
-            </el-button>
-          </el-col>
-        </el-row>
+        <el-button
+          type="primary"
+          plain
+          v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
+          @click="handleAdd"
+          @mousedown="(e) => e.preventDefault()"
+        >
+          <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+        </el-button>
+        <el-button
+          type="primary"
+          plain
+          @click="toggleExpandAll"
+          class="toggle-expand-all"
+        >
+          <qt-svg-icon v-if="isExpandAll" icon-class="toggle"/>
+          <qt-svg-icon v-else icon-class="expand"/>
+          <span>{{ isExpandAll ? '折叠' : '展开' }}</span>
+        </el-button>
       </template>
       <template #actions-table>
           <qt-right-toolbar
@@ -645,3 +639,10 @@ function toggleExpandAll() {
 
 getList();
 </script>
+
+<style scoped>
+.toggle-expand-all .svg-icon {
+  font-size: 10px;
+  margin-right: 6px;
+}
+</style>

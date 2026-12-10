@@ -50,44 +50,36 @@
             />
           </template>
           <template #actions-data>
-            <el-row :gutter="15" class="btn-style">
-              <el-col :span="1.5">
-                <el-button
-                  type="primary"
-                  plain
-                  v-hasPermi="['kg:knowledge:document:add']"
-                  @click="handleAdd"
-                  @mousedown="(e) => e.preventDefault()"
-                >
-                  <i class="iconfont-mini icon-xinzeng mr5"></i>新增
-                </el-button>
-              </el-col>
-              <el-col :span="1.5">
-                <el-button
-                  type="danger"
-                  plain
-                  :disabled="multiple"
-                  icon="Delete"
-                  v-hasPermi="['kg:knowledge:document:remove']"
-                  @click="handleDelete"
-                  @mousedown="(e) => e.preventDefault()"
-                >
-                  删除
-                </el-button>
-              </el-col>
-              <el-col :span="1.5">
-                <el-button
-                  type="primary"
-                  plain
-                  icon="Refresh"
-                  v-hasPermi="['kg:knowledge:document:add']"
-                  @click="showStorageSync"
-                  @mousedown="(e) => e.preventDefault()"
-                >
-                  数据同步
-                </el-button>
-              </el-col>
-            </el-row>
+            <el-button
+              type="primary"
+              plain
+              v-hasPermi="['kg:knowledge:document:add']"
+              @click="handleAdd"
+              @mousedown="(e) => e.preventDefault()"
+            >
+              <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+            </el-button>
+            <el-button
+              type="danger"
+              plain
+              :disabled="multiple"
+              icon="Delete"
+              v-hasPermi="['kg:knowledge:document:remove']"
+              @click="handleDelete"
+              @mousedown="(e) => e.preventDefault()"
+            >
+              删除
+            </el-button>
+            <el-button
+              type="primary"
+              plain
+              icon="Refresh"
+              v-hasPermi="['kg:knowledge:document:add']"
+              @click="showStorageSync"
+              @mousedown="(e) => e.preventDefault()"
+            >
+              数据同步
+            </el-button>
           </template>
           <qt-table
             ref="tableRef"

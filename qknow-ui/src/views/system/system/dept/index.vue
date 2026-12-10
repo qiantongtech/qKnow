@@ -83,22 +83,16 @@
                 </qt-search-bar>
             </template>
             <template #actions-data>
-                <el-row :gutter="10" class="btn-style">
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          v-hasPermi="['system:dept:add']"
-                          @click="handleAdd"
-                        >
-                            <i class="iconfont-mini icon-xinzeng"></i>
-                            新增</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button type="info" plain @click="toggleExpandAll">
-                            <i class="iconfont-mini icon-paixubiaozhi"></i>展开/折叠</el-button>
-                    </el-col>
-                </el-row>
+                <el-button
+                  type="primary"
+                  plain
+                  v-hasPermi="['system:dept:add']"
+                  @click="handleAdd"
+                >
+                    <i class="iconfont-mini icon-xinzeng"></i>
+                    新增</el-button>
+                <el-button type="info" plain @click="toggleExpandAll">
+                    <i class="iconfont-mini icon-paixubiaozhi"></i>展开/折叠</el-button>
             </template>
             <qt-table
               ref="tableRef"

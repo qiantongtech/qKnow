@@ -97,50 +97,40 @@
                 </qt-search-bar>
             </template>
             <template #actions-data>
-                <el-row :gutter="10" class="btn-style">
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          v-hasPermi="['system:post:add']"
-                          @click="handleAdd"
-                        >
-                            <i class="iconfont-mini icon-xinzeng"></i>
-                            新增</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          :disabled="single"
-                          v-hasPermi="['system:post:edit']"
-                          @click="handleUpdate"
-                        >
-                            <i class="iconfont-mini icon-a-xiugaixianxing"></i>
-                            修改</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="danger"
-                          plain
-                          :disabled="multiple"
-                          v-hasPermi="['system:post:remove']"
-                          @click="handleDelete"
-                        >
-                            <i class="iconfont-mini icon-a-shanchuxianxing"></i>
-                            删除</el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="warning"
-                          plain
-                          v-hasPermi="['system:post:export']"
-                          @click="handleExport"
-                        >
-                            <i class="iconfont-mini icon-daochu"></i>
-                            导出</el-button>
-                    </el-col>
-                </el-row>
+                <el-button
+                  type="primary"
+                  plain
+                  v-hasPermi="['system:post:add']"
+                  @click="handleAdd"
+                >
+                    <i class="iconfont-mini icon-xinzeng"></i>
+                    新增</el-button>
+                <el-button
+                  type="primary"
+                  plain
+                  :disabled="single"
+                  v-hasPermi="['system:post:edit']"
+                  @click="handleUpdate"
+                >
+                    <i class="iconfont-mini icon-a-xiugaixianxing"></i>
+                    修改</el-button>
+                <el-button
+                  type="danger"
+                  plain
+                  :disabled="multiple"
+                  v-hasPermi="['system:post:remove']"
+                  @click="handleDelete"
+                >
+                    <i class="iconfont-mini icon-a-shanchuxianxing"></i>
+                    删除</el-button>
+                <el-button
+                  type="warning"
+                  plain
+                  v-hasPermi="['system:post:export']"
+                  @click="handleExport"
+                >
+                    <i class="iconfont-mini icon-daochu"></i>
+                    导出</el-button>
             </template>
             <template #actions-table>
                 <qt-right-toolbar

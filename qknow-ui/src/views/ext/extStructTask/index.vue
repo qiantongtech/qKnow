@@ -108,27 +108,24 @@
         </qt-search-bar>
       </template>
       <template #actions-data>
-      <el-row :gutter="15" class="btn-style">
-        <el-col :span="1.5">
-          <el-button
-            type="primary"
-            plain
-            v-hasPermi="['ext:extStructTask:struct:add']"
-            @click="routeTo(`/kg/ext/addStructTask`)"
-            @mousedown="(e) => e.preventDefault()"
-          >
-            <i class="iconfont-mini icon-xinzeng mr5"></i>新增
-          </el-button>
-          <el-button
-            type="danger"
-            plain
-            :disabled="ids.length == 0"
-            @click="handleDelete()"
-            @mousedown="(e) => e.preventDefault()"
-          >
-            <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
-          </el-button>
-        </el-col>
+        <el-button
+          type="primary"
+          plain
+          v-hasPermi="['ext:extStructTask:struct:add']"
+          @click="routeTo(`/kg/ext/addStructTask`)"
+          @mousedown="(e) => e.preventDefault()"
+        >
+          <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+        </el-button>
+        <el-button
+          type="danger"
+          plain
+          :disabled="ids.length == 0"
+          @click="handleDelete()"
+          @mousedown="(e) => e.preventDefault()"
+        >
+          <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
+        </el-button>
         <div class="hint-style">
           <el-icon class="icon">
             <info-filled />
@@ -138,7 +135,6 @@
           >当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
             Key）来开启使用。</span>
         </div>
-      </el-row>
       </template>
       <template #actions-table>
         <qt-right-toolbar

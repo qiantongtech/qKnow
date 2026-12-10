@@ -79,49 +79,39 @@
             </template>
 
             <template #actions-data>
-                <el-row :gutter="15" class="btn-style">
-                    <el-col :span="1.5">
-                        <el-button
-                          type="primary"
-                          plain
-                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:add']"
-                          @click="handleAdd"
-                          @mousedown="(e) => e.preventDefault()"
-                        >
-                            <i class="iconfont-mini icon-xinzeng mr5"></i>新增
-                        </el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="danger"
-                          plain
-                          :disabled="multiple"
-                          icon="Delete"
-                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:remove']"
-                          @click="handleDelete"
-                          @mousedown="(e) => e.preventDefault()"
-                        >
-                            删除
-                        </el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button
-                          type="warning"
-                          plain
-                          :disabled="multiple"
-                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:export']"
-                          @click="handleSegmentExport"
-                        >
-                            <i class="iconfont-mini icon-daochu"></i>
-                            导出
-                        </el-button>
-                    </el-col>
-                    <el-col :span="1.5">
-                        <el-button type="" @click="back">
-                            <i class="iconfont-mini icon-fanhui-baise mr5"></i>返回
-                        </el-button>
-                    </el-col>
-                </el-row>
+                <el-button
+                  type="primary"
+                  plain
+                  v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:add']"
+                  @click="handleAdd"
+                  @mousedown="(e) => e.preventDefault()"
+                >
+                    <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+                </el-button>
+                <el-button
+                  type="danger"
+                  plain
+                  :disabled="multiple"
+                  icon="Delete"
+                  v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:remove']"
+                  @click="handleDelete"
+                  @mousedown="(e) => e.preventDefault()"
+                >
+                    删除
+                </el-button>
+                <el-button
+                  type="warning"
+                  plain
+                  :disabled="multiple"
+                  v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:export']"
+                  @click="handleSegmentExport"
+                >
+                    <i class="iconfont-mini icon-daochu"></i>
+                    导出
+                </el-button>
+                <el-button type="" @click="back">
+                    <i class="iconfont-mini icon-fanhui-baise mr5"></i>返回
+                </el-button>
             </template>
             <qt-table
               v-if="model === 'text_model' || model === 'qa_model'"
