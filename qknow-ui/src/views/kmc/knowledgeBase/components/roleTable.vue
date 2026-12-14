@@ -209,11 +209,11 @@
                 display: flex;
                 align-items: center;
                 .blue-bar {
-                    background-color: #2666fb;
-                    width: 6px;
-                    height: 16px;
+                    background-color: var(--qt-title-marker-color);
+                    width: var(--qt-title-marker-width);
+                    height: var(--qt-title-marker-height);
                     margin-right: 10px;
-                    border-radius: 3px;
+                    border-radius: var(--qt-title-marker-radius);
                 }
             }
             height: 100%;

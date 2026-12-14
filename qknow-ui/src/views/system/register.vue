@@ -220,7 +220,7 @@
 
     .register-form {
         border-radius: 6px;
-        background: #ffffff;
+        background: var(--qt-surface-background);
         width: 400px;
         padding: 25px 25px 5px 25px;
         .el-input {
@@ -256,13 +256,13 @@
         bottom: 0;
         width: 100%;
         text-align: center;
-        color: #fff;
+        color: var(--qt-text-inverse);
         font-family: Arial;
         font-size: 12px;
         letter-spacing: 1px;
     }
     .register-code-img {
         height: 40px;
-        padding-left: 12px;
+        padding-left: var(--qt-space-3);
     }
 </style>

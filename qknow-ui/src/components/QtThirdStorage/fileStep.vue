@@ -654,13 +654,13 @@ defineExpose({
   display: flex;
   height: 500px;
   overflow: hidden;
-  background: #f0f2f5;
+  background: var(--qt-page-background);
 }
 
 .storage-file-step--page {
   height: 100%;
   min-height: 0;
-  background: #fff;
+  background: var(--qt-surface-background);
 }
 
 .directory-pane {
@@ -669,7 +669,7 @@ defineExpose({
   flex-direction: column;
   padding: 15px;
   overflow: hidden;
-  background: #fff;
+  background: var(--qt-surface-background);
   box-sizing: border-box;
 
   &--collapsed {
@@ -679,7 +679,7 @@ defineExpose({
 }
 
 .filter-tree {
-  margin-bottom: 16px;
+  margin-bottom: var(--qt-space-4);
 
   :deep(.el-input__wrapper) {
     border: 1px solid var(--el-color-primary);
@@ -711,7 +711,7 @@ defineExpose({
   width: 100%;
   min-width: 0;
   align-items: center;
-  padding: 0 36px 0 12px;
+  padding: 0 36px 0 var(--qt-space-3);
   box-sizing: border-box;
 }
 
@@ -728,8 +728,8 @@ defineExpose({
   overflow: hidden;
   color: rgba(0, 0, 0, 0.85);
   font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  font-size: 14px;
-  font-weight: 400;
+  font-size: var(--qt-font-size-base);
+  font-weight: var(--qt-font-weight-regular);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -771,7 +771,7 @@ defineExpose({
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  background: #f0f2f5;
+  background: var(--qt-page-background);
   cursor: ew-resize;
 }
 
@@ -799,8 +799,8 @@ defineExpose({
   flex: 1;
   flex-direction: column;
   overflow: hidden;
-  background: #f0f2f5;
-  gap: 12px;
+  background: var(--qt-page-background);
+  gap: var(--qt-space-3);
 
   :deep(.el-table) {
     min-height: 0;
@@ -814,7 +814,7 @@ defineExpose({
   align-items: center;
   height: 62px;
   padding: 0 15px;
-  background: #fff;
+  background: var(--qt-surface-background);
 
   .file-search-form {
     display: flex;
@@ -832,7 +832,7 @@ defineExpose({
   flex: 1;
   flex-direction: column;
   padding: 15px;
-  background: #fff;
+  background: var(--qt-surface-background);
 }
 
 .file-list-toolbar {
@@ -840,7 +840,7 @@ defineExpose({
   flex-shrink: 0;
   align-items: center;
   justify-content: flex-end;
-  margin-bottom: 12px;
+  margin-bottom: var(--qt-space-3);
 }
 
 .file-name {
@@ -852,7 +852,7 @@ defineExpose({
   border: 0;
 
   &.is-link {
-    color: #2666fb;
+    color: var(--qt-primary);
     cursor: pointer;
   }
 
@@ -865,7 +865,7 @@ defineExpose({
     width: 16px;
     height: 16px;
     flex-shrink: 0;
-    margin-right: 8px;
+    margin-right: var(--qt-space-2);
   }
 
   span {

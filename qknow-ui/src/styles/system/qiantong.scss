@@ -46,7 +46,7 @@
 	margin-bottom: 5px;
 }
 .mb8 {
-	margin-bottom: 8px;
+	margin-bottom: var(--qt-space-2);
 }
 .ml5 {
 	margin-left: 5px;
@@ -64,27 +64,27 @@
 	margin-left: 10px;
 }
 .mt20 {
-	margin-top: 20px;
+	margin-top: var(--qt-space-5);
 }
 .mr20 {
-	margin-right: 20px;
+	margin-right: var(--qt-space-5);
 }
 .mb20 {
-	margin-bottom: 20px;
+	margin-bottom: var(--qt-space-5);
 }
 .ml20 {
-	margin-left: 20px;
+	margin-left: var(--qt-space-5);
 }
 
 .h1, .h2, .h3, .h4, .h5, .h6, h1, h2, h3, h4, h5, h6 {
 	font-family: inherit;
-	font-weight: 500;
+	font-weight: var(--qt-font-weight-medium);
 	line-height: 1.1;
 	color: inherit;
 }
 
 .el-form .el-form-item__label {
-	font-weight: 700;
+	font-weight: var(--qt-font-weight-bold);
 }
 .el-dialog:not(.is-fullscreen) {
 	margin-top: 6vh !important;
@@ -95,7 +95,7 @@
 	overflow-x: hidden;
 	height: auto !important;
     max-height: 80vh;
-	padding: 10px 20px 0;
+	padding: 10px var(--qt-space-5) 0;
 }
 
 .el-table {
@@ -130,7 +130,7 @@
     height: 25px;
     margin-bottom: 10px;
     margin-top: 15px;
-    padding: 0px 20px !important;
+    padding: 0px var(--qt-space-5) !important;
 }
 
 // .el-dialog .pagination-container {
@@ -141,8 +141,8 @@
 .tree-border {
     margin-top: 5px;
     border: 1px solid #e5e6e7;
-    background: #FFFFFF none;
-    border-radius:4px;
+    background: var(--qt-surface-background) none;
+    border-radius:var(--qt-radius-medium);
     width: 100%;
 }
 
@@ -178,7 +178,7 @@
 }
 
 .el-tree-node__content > .el-checkbox {
-	margin-right: 8px;
+	margin-right: var(--qt-space-2);
 }
 
 .list-group-striped > .list-group-item {
@@ -212,7 +212,7 @@
 }
 
 .el-card__body {
-	padding: 15px 20px 20px 20px !important;
+	padding: 15px var(--qt-space-5) var(--qt-space-5) var(--qt-space-5) !important;
 }
 
 .card-box {
@@ -226,20 +226,20 @@
 .el-button--cyan:active {
   background: #20B2AA;
   border-color: #20B2AA;
-  color: #FFFFFF;
+  color: var(--qt-text-inverse);
 }
 
 .el-button--cyan:focus,
 .el-button--cyan:hover {
   background: #48D1CC;
   border-color: #48D1CC;
-  color: #FFFFFF;
+  color: var(--qt-text-inverse);
 }
 
 .el-button--cyan {
   background-color: #20B2AA;
   border-color: #20B2AA;
-  color: #FFFFFF;
+  color: var(--qt-text-inverse);
 }
 
 /* text color */
@@ -295,7 +295,7 @@
 /* 拖拽列样式 */
 .sortable-ghost{
 	opacity: .8;
-	color: #fff!important;
+	color: var(--qt-text-inverse)!important;
 	background: #42b983!important;
 }
 

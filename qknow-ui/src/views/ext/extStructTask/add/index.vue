@@ -1145,14 +1145,14 @@
         right: 0;
         bottom: 0;
         padding: 0px 35px 25px 0px;
-        background: #fff;
+        background: var(--qt-surface-background);
         text-align: right;
         z-index: 10;
     }
 
     .main {
         flex: 1;
-        background-color: white;
+        background-color: var(--qt-surface-background);
         padding: 0px 25px 0;
     }
 
@@ -1160,17 +1160,17 @@
         width: 100%;
         height: 100px;
         padding: 34px 177px 26px 189px;
-        background: #fff;
+        background: var(--qt-surface-background);
         box-sizing: border-box;
         margin-bottom: 15px;
 
         .steps-inner {
             padding: 0 10px;
-            padding-left: 20px;
+            padding-left: var(--qt-space-5);
             display: flex;
             width: auto;
             color: #303133;
-            transition: 0.3s;
+            transition: var(--qt-motion-duration);
             transform: translateZ(0);
 
             &::-webkit-scrollbar {
@@ -1182,7 +1182,7 @@
                 width: 100%;
                 height: 20px;
                 padding: 0;
-                margin: 20px auto;
+                margin: var(--qt-space-5) auto;
                 cursor: pointer;
                 display: flex;
                 align-items: flex-end;
@@ -1196,8 +1196,8 @@
                     justify-content: center;
                     background: #d7d8da;
                     color: #666;
-                    font-weight: 500;
-                    transition: background 0.3s;
+                    font-weight: var(--qt-font-weight-medium);
+                    transition: background var(--qt-motion-duration);
 
                     &:first-child {
                         z-index: 2;
@@ -1228,7 +1228,7 @@
                             top: 0;
                             width: 20px;
                             height: 100%;
-                            background: #fff;
+                            background: var(--qt-surface-background);
                             clip-path: polygon(0 0, 100% 50%, 0 100%);
                             z-index: 2;
                         }
@@ -1246,28 +1246,28 @@
                             top: 0;
                             width: 20px;
                             height: 100%;
-                            background: #fff;
+                            background: var(--qt-surface-background);
                             clip-path: polygon(0 0, 100% 50%, 0 100%);
                             z-index: 2;
                         }
                     }
 
                     &.status-end {
-                        background: linear-gradient(270deg, #e9effe 0%, #5589fa 100%);
-                        color: #2666fb !important;
+                        background: linear-gradient(270deg, var(--qt-primary-light) 0%, #5589fa 100%);
+                        color: var(--qt-primary) !important;
                     }
 
                     &.prev-step {
-                        background: #e9effe !important;
-                        font-weight: normal;
+                        background: var(--qt-primary-light) !important;
+                        font-weight: var(--qt-font-weight-regular);
                         font-size: 16px !important;
-                        color: #2666fb !important;
+                        color: var(--qt-primary) !important;
                     }
 
                     &.cur {
                         background: #f1f1f5;
                         color: #404040;
-                        font-weight: 500;
+                        font-weight: var(--qt-font-weight-medium);
                     }
                 }
             }
@@ -1281,22 +1281,22 @@
                 align-items: center;
                 justify-content: center;
                 font-size: 18px;
-                font-weight: bold;
+                font-weight: var(--qt-font-weight-bold);
                 margin-right: 11px;
                 border: 1px solid #b2b2b2;
                 flex-shrink: 0;
-                transition: all 0.3s;
+                transition: all var(--qt-motion-duration);
 
                 &.active {
-                    background: #2666fb;
-                    color: #fff;
-                    border: 1px solid #fff;
+                    background: var(--qt-primary);
+                    color: var(--qt-text-inverse);
+                    border: 1px solid var(--qt-text-inverse);
                 }
 
                 &.prev {
                     background: #f1f1f5 !important;
-                    border: 1px solid #2666fb !important;
-                    color: #2666fb !important;
+                    border: 1px solid var(--qt-primary) !important;
+                    color: var(--qt-primary) !important;
                 }
             }
 
@@ -1304,7 +1304,7 @@
                 font-family:
                     PingFang SC,
                     PingFang SC;
-                font-weight: 500;
+                font-weight: var(--qt-font-weight-medium);
                 font-size: 16px;
             }
         }

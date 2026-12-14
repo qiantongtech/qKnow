@@ -45,11 +45,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif;
+  font-family: var(--qt-font-family);
 }
 
 label {
-  font-weight: 700;
+  font-weight: var(--qt-font-weight-bold);
 }
 
 html {
@@ -72,7 +72,7 @@ html {
 }
 
 .padding-content {
-  padding: 4px 0;
+  padding: var(--qt-space-1) 0;
 }
 
 a:focus,
@@ -133,9 +133,9 @@ div:focus {
 
 aside {
   background: #eef1f6;
-  padding: 8px 24px;
-  margin-bottom: 20px;
-  border-radius: 2px;
+  padding: var(--qt-space-2) 24px;
+  margin-bottom: var(--qt-space-5);
+  border-radius: var(--qt-radius-small);
   display: block;
   line-height: 32px;
   font-size: 16px;
@@ -160,7 +160,7 @@ aside {
 }
 
 .pagination-container {
-  margin-top: 20px;
+  margin-top: var(--qt-space-5);
 }
 
 .text-center {
@@ -173,13 +173,13 @@ aside {
   position: relative;
   width: 100%;
   text-align: right;
-  padding-right: 20px;
+  padding-right: var(--qt-space-5);
   transition: 600ms ease position;
   background: linear-gradient(90deg, rgba(32, 182, 249, 1) 0%, rgba(32, 182, 249, 1) 0%, rgba(33, 120, 241, 1) 100%, rgba(33, 120, 241, 1) 100%);
 
   .subtitle {
     font-size: 20px;
-    color: #fff;
+    color: var(--qt-text-inverse);
   }
 
   &.draft {

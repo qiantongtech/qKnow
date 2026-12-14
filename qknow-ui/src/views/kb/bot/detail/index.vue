@@ -204,8 +204,8 @@
         justify-content: center;
         align-items: center;
         padding: 2px;
-        background-color: #2666fb;
-        color: #fff;
+        background-color: var(--qt-primary);
+        color: var(--qt-text-inverse);
         aspect-ratio: 1 / 1;
         width: 20px;
         height: 20px;

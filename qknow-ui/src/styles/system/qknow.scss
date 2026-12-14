@@ -1,19 +1,19 @@
 .app-container {
   width: 100%;
-  background-color: #f0f2f5;
+  background-color: var(--qt-page-background);
   height: 100%;
   padding: 15px;
   display: flex;
   flex-direction: column;
   overflow: hidden auto;
   // 字体颜色
-  --el-text-color-regular: #333;
-  --el-text-color-primary: #333;
+  --el-text-color-regular: var(--qt-text-primary);
+  --el-text-color-primary: var(--qt-text-primary);
   //-----------------页面筛选条件和列表分离  开始----------------------
   // 拖动按钮
   .resize-bar {
     cursor: ew-resize;
-    background-color: #f0f2f5;
+    background-color: var(--qt-page-background);
     height: 86vh;
     display: flex;
     align-items: center;
@@ -37,8 +37,8 @@
   //页面顶部筛选条件
   .pagecont-top {
     padding: 15px 15px 1px 15px;
-    background-color: #ffffff;
-    border-radius: 2px;
+    background-color: var(--qt-surface-background);
+    border-radius: var(--qt-radius-small);
     // box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
   }
   //页面底部
@@ -46,8 +46,8 @@
     flex: 1;
     margin-top: 15px;
     padding: 13px 15px;
-    background-color: #ffffff;
-    border-radius: 2px;
+    background-color: var(--qt-surface-background);
+    border-radius: var(--qt-radius-small);
     // box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
   }
   .mb15 {
@@ -57,8 +57,8 @@
     width: 100%;
     height: 100%;
     overflow-y: auto;
-    background-color: #ffffff;
-    border-radius: 2px;
+    background-color: var(--qt-surface-background);
+    border-radius: var(--qt-radius-small);
     padding: 15px 15px 5px 15px;
   }
   //-----------------页面筛选条件和列表分离  结束-----------------------
@@ -114,7 +114,7 @@
 
   // 类似定时任务添加任务 全局修改圆角，和input保持一致
   .el-radio-button:first-child .el-radio-button__inner {
-    border-radius: 2px 0 0 2px;
+    border-radius: var(--qt-radius-small) 0 0 var(--qt-radius-small);
   }
   .el-radio-button:last-child .el-radio-button__inner {
     border-radius: 0 2.5px 2.5px 0;
@@ -135,7 +135,7 @@
     justify-content: space-between;
     font-size: 16px;
     font-family: Microsoft YaHei, Microsoft YaHei;
-    font-weight: bold;
+    font-weight: var(--qt-font-weight-bold);
     color: #000000;
     .leftcot {
       display: flex;
@@ -159,7 +159,7 @@
     justify-content: space-between;
     font-size: 16px;
     font-family: Microsoft YaHei, Microsoft YaHei;
-    font-weight: bold;
+    font-weight: var(--qt-font-weight-bold);
     color: #000000;
     .leftcot {
       display: flex;
@@ -168,12 +168,12 @@
     }
     .leftcotbj {
       font-size: 16px;
-      color: #2666fb;
+      color: var(--qt-primary);
     }
   }
   // input后面按钮间距调整
   .el-input-group__append {
-    border-radius: 2px !important;
+    border-radius: var(--qt-radius-small) !important;
     padding: 0px 15px !important;
     width: 60px !important;
     text-align: center !important;
@@ -188,7 +188,7 @@
   //  按钮间距调整及中间线设置  操作按钮图标调整
   .small-padding {
     .icont-mini {
-      font-size: 14px;
+      font-size: var(--qt-font-size-base);
     }
     .icont-minisc {
       font-size: 15px;
@@ -223,7 +223,7 @@
     // height: 26px;
     // display: flex;
     // align-items: center;
-    font-size: 14px;
+    font-size: var(--qt-font-size-base);
   }
 
   // .el-tooltip__popper[x-placement^=top] .popper__arrow:after {
@@ -261,7 +261,7 @@
       // background-color: #e9f0ff;
       // border-radius: 2px 2px 2px 2px;
       height: 28px;
-      padding: 8px 11px;
+      padding: var(--qt-space-2) 11px;
       font-size: 12px;
     }
 
@@ -333,52 +333,52 @@
     //修改
     .el-button--success {
       background: #f0f8ec !important;
-      border-radius: 2px 2px 2px 2px;
+      border-radius: var(--qt-radius-small);
       border: 1px solid #4fb91a !important;
       color: #4fb91a;
     }
     .el-button--success:focus {
       background: #4fb91a !important;
-      border-radius: 2px 2px 2px 2px;
+      border-radius: var(--qt-radius-small);
       border: 1px solid #4fb91a !important;
-      color: #ffffff;
+      color: var(--qt-text-inverse);
     }
     .el-button--success:hover {
       background: #4fb91a !important;
-      color: #ffffff;
+      color: var(--qt-text-inverse);
     }
 
     .el-button--success:focus {
       background: #4fb91a !important;
-      border-radius: 2px 2px 2px 2px;
+      border-radius: var(--qt-radius-small);
       border: 1px solid #4fb91a !important;
-      color: #ffffff;
+      color: var(--qt-text-inverse);
     }
     .el-button--success:hover {
       background: #4fb91a !important;
-      color: #ffffff;
+      color: var(--qt-text-inverse);
     }
     .zhankaishouqi {
-      background: #ffffff !important;
-      border-radius: 2px 2px 2px 2px;
-      border: 0px solid #ffffff !important;
-      color: #2666fb;
+      background: var(--qt-surface-background) !important;
+      border-radius: var(--qt-radius-small);
+      border: 0px solid var(--qt-text-inverse) !important;
+      color: var(--qt-primary);
     }
     .zhankaishouqi:focus {
-      background: #ffffff !important;
-      border-radius: 2px 2px 2px 2px;
-      border: 0px solid #ffffff !important;
-      color: #2666fb;
+      background: var(--qt-surface-background) !important;
+      border-radius: var(--qt-radius-small);
+      border: 0px solid var(--qt-text-inverse) !important;
+      color: var(--qt-primary);
     }
     .zhankaishouqi:hover {
-      background: #ffffff !important;
-      border-radius: 2px 2px 2px 2px;
-      border: 0px solid #ffffff !important;
-      color: #2666fb;
+      background: var(--qt-surface-background) !important;
+      border-radius: var(--qt-radius-small);
+      border: 0px solid var(--qt-text-inverse) !important;
+      color: var(--qt-primary);
     }
 
     .el-input__inner {
-      font-size: 14px;
+      font-size: var(--qt-font-size-base);
       color: #000000;
       font-family: PingFangSC-Regular, PingFangSC-Regular;
     }
@@ -513,7 +513,7 @@
     height: 0px !important;
   }
   .el-table__body tr.hover-row > td.el-table__cell {
-    background-color: #e9f0ff !important;
+    background-color: var(--qt-table-row-hover-background) !important;
   }
   // .el-table__row .el-table__row--striped tr.hover-row>td.el-table__cell {
   //   background-color: #D8E0F7 !important;
@@ -523,7 +523,7 @@
   //   background-color: #D8E0F7 !important;
   // }
   .el-table__body-wrapper tbody tr:hover > td {
-    background-color: #e9f0ff !important;
+    background-color: var(--qt-table-row-hover-background) !important;
   }
   // // 如果使用了stripe斑马纹 可能需要加!important
   // .el-table__fixed tbody tr:hover>td {    //左边固定
@@ -538,7 +538,7 @@
   //   background: #E3F4FC!important;
   // }
   .el-table--striped .el-table__body tr.current-row td {
-    background: #d8e0f7 !important;
+    background: var(--qt-table-row-current-background) !important;
   }
 
   .el-table--medium .el-table__cell {
@@ -548,14 +548,14 @@
   .el-table thead {
     height: 36px;
     .el-table__cell.is-leaf {
-      background-color: #f1f1f5 !important;
+      background-color: var(--qt-element-fixed-table-header-background) !important;
     }
   }
 
   //列表标题高度
   .el-table .el-table__header-wrapper th {
     word-break: break-word;
-    background-color: #f1f1f5 !important;
+    background-color: var(--qt-element-fixed-table-header-background) !important;
     height: 36px;
   }
 
@@ -565,13 +565,13 @@
 
   //列表字体颜色设置
   .el-table {
-    font-size: 14px;
+    font-size: var(--qt-font-size-base);
     // color: rgba(0,0,0,0.85);
     .el-popper.is-light {
       box-shadow: 0px 2px 8px 1px rgba(0, 0, 0, 0.15);
       max-width: 800px;
-      font-size: 14px;
-      padding: 16px;
+      font-size: var(--qt-font-size-base);
+      padding: var(--qt-space-4);
       line-height: 22px;
     }
     //操作按钮图标大小
@@ -580,7 +580,7 @@
     }
     //操作按钮颜色
     .el-button > span {
-      font-size: 14px;
+      font-size: var(--qt-font-size-base);
       // color: rgba(0, 0, 0, 0.85);
     }
 
@@ -597,15 +597,15 @@
   }
   //列表标题字体颜色设置
   .el-table thead .cell {
-    font-size: 14px;
+    font-size: var(--qt-font-size-base);
     // font-family: PingFangSC-Medium, PingFangSC-Medium;
     font-weight: 600;
-    color: #666666;
+    color: var(--qt-element-fixed-table-header-text);
   }
   //列表内容行高
   .el-table {
     .el-table__row {
-      height: 42px;
+      height: var(--qt-table-row-height);
     }
     .cell.el-tooltip {
       display: -webkit-box !important;
@@ -620,7 +620,7 @@
   //进度条字体
   .el-progress__text {
     // border: 1px solid;
-    font-size: 14px !important;
+    font-size: var(--qt-font-size-base) !important;
   }
   // //根据不同状态显示不同颜色
   // .el-tag {
@@ -689,13 +689,13 @@
 
   //状态  颜色样式调整  开始
   .el-tag {
-    border-radius: 2px 2px 2px 2px !important;
+    border-radius: var(--qt-radius-small) !important;
     font-size: 12px !important;
     // width: 50px;
     // height: 22px;
   }
   .el-tag.el-tag--default .el-tag__content {
-    font-size: 14px !important;
+    font-size: var(--qt-font-size-base) !important;
   }
   .el-tag.el-tag--primary {
     border: 0px solid !important;
@@ -758,12 +758,12 @@
   }
 
   .el-dialog__header {
-    padding: 9px 20px !important;
+    padding: 9px var(--qt-space-5) !important;
     background: #f8f8f8;
   }
   //关闭弹窗样式调整
   .el-dialog__headerbtn {
-    top: 12px !important;
+    top: var(--qt-space-3) !important;
   }
   .el-dialog__headerbtn .el-dialog__close {
     color: #484848 !important;
@@ -791,12 +791,12 @@
   // }
   //弹窗样式调整
   .el-textarea__inner:hover {
-    border-radius: 2px 2px 2px 2px;
+    border-radius: var(--qt-radius-small);
   }
   .el-textarea__inner {
-    border-radius: 2px 2px 2px 2px !important;
+    border-radius: var(--qt-radius-small) !important;
     height: 98px;
-    color: #606266 !important;
+    color: var(--qt-text-regular) !important;
     font-family: PingFangSC-Regular, PingFangSC-Regular;
   }
 
@@ -826,7 +826,7 @@
   }
   //组织树 背景颜色 及右边线颜色
   .el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content {
-    background-color: #d8e0f7 !important;
+    background-color: var(--qt-table-row-current-background) !important;
     // border-right: 2px solid #2666fb;
   }
   // //按钮居右侧位置
@@ -835,14 +835,14 @@
   // }
   //上传图片
   .el-upload--picture-card {
-    border-radius: 2px !important;
+    border-radius: var(--qt-radius-small) !important;
     background-color: #f5f5f5 !important;
   }
   .el-upload--picture-card i {
     font-size: 16px !important;
   }
   .el-upload-list--picture-card .el-upload-list__item {
-    border-radius: 2px !important;
+    border-radius: var(--qt-radius-small) !important;
   }
   //高度
   .el-tree-node__content {
@@ -860,7 +860,7 @@
     }
     .treecont-top {
       // border: 1px solid;
-      padding-right: 20px;
+      padding-right: var(--qt-space-5);
     }
     .treecont-bottom {
       // border: 1px solid;
@@ -884,9 +884,9 @@
     }
 
     .nodestyle {
-      font-size: 14px;
+      font-size: var(--qt-font-size-base);
       font-family: PingFangSC-Regular, PingFangSC-Regular;
-      font-weight: normal;
+      font-weight: var(--qt-font-weight-regular);
       color: #4c4c4c;
       display: flex;
       align-items: center;
@@ -898,8 +898,8 @@
         white-space: nowrap;
         text-overflow: ellipsis;
         min-width: auto;
-        padding: 4px 2px;
-        border-radius: 4px;
+        padding: var(--qt-space-1) 2px;
+        border-radius: var(--qt-radius-medium);
       }
 
       .leftimg {
@@ -956,7 +956,7 @@
   .el-cascader-node.in-active-path,
   .el-cascader-node.is-active,
   .el-cascader-node.is-selectable.in-checked-path {
-    background: #d8e0f7;
+    background: var(--qt-table-row-current-background);
   }
   //筛选条件组织树  隐藏radio
   .mycascade {
@@ -982,8 +982,8 @@
     display: -ms-flexbox;
     display: flex;
     line-height: 36px;
-    margin-top: 8px;
-    margin-bottom: 8px;
+    margin-top: var(--qt-space-2);
+    margin-bottom: var(--qt-space-2);
   }
 
   .fks-query-list-name > span {
@@ -1015,7 +1015,7 @@
 
   // -------------------------------
   .el-button {
-    border-radius: 2px !important;
+    border-radius: var(--qt-radius-small) !important;
   }
 
   .el-input {
@@ -1028,7 +1028,7 @@
   }
   .el-form-item__label {
     font-family: PingFang SC;
-    font-weight: 400 !important;
+    font-weight: var(--qt-font-weight-regular) !important;
     // color: #606266 !important;
     // padding: 0 10px 0 0;
   }
@@ -1049,16 +1049,16 @@
   .el-pager {
     li {
       min-width: 30px;
-      border-radius: 2px;
+      border-radius: var(--qt-radius-small);
       margin: 0 5px;
       height: 28px;
       line-height: 28px;
       background-color: #f4f4f5 !important;
-      color: #606266 !important;
-      font-weight: 700;
+      color: var(--qt-text-regular) !important;
+      font-weight: var(--qt-font-weight-bold);
 
       &.is-active {
-        color: #fff !important;
+        color: var(--qt-text-inverse) !important;
         background-color: var(--el-color-primary) !important;
       }
     }
@@ -1069,18 +1069,18 @@
   }
 
   .el-select__wrapper {
-    border-radius: 2px !important;
+    border-radius: var(--qt-radius-small) !important;
   }
 
   .el-input__wrapper {
-    box-shadow: 0 0 0 1px #dcdfe6 inset;
-    border-radius: 2px !important;
+    box-shadow: 0 0 0 1px var(--qt-border-color) inset;
+    border-radius: var(--qt-radius-small) !important;
   }
 
   .el-input__inner {
     &::placeholder {
       /* WebKit browsers */
-      font-size: 14px !important;
+      font-size: var(--qt-font-size-base) !important;
     }
   }
 
@@ -1114,7 +1114,7 @@
     // }
 
     .el-dialog__header {
-      padding: 9px 20px !important;
+      padding: 9px var(--qt-space-5) !important;
       background: #f8f8f8;
       .el-dialog__title {
         font-weight: 600;
@@ -1139,15 +1139,15 @@
       overflow: auto;
      min-height: auto !important;
     max-height: 80vh;
-      padding: 20px 40px !important;
+      padding: var(--qt-space-5) 40px !important;
       // border: 1px solid red;
     }
 
     .el-dialog__footer {
-      padding: 10px 20px 20px;
+      padding: 10px var(--qt-space-5) var(--qt-space-5);
     }
     .el-form-item {
-      margin-bottom: 16px;
+      margin-bottom: var(--qt-space-4);
     }
   }
   .el-form-item__error {
@@ -1155,38 +1155,38 @@
   }
 
   .el-carousel {
-    --el-carousel-arrow-background: #2666fb;
-    --el-carousel-arrow-hover-background: rgba(38, 102, 251, 0.35);
+    --el-carousel-arrow-background: var(--qt-primary);
+    --el-carousel-arrow-hover-background: rgba(var(--qt-primary-rgb), 0.35);
   }
   .tips-content {
     padding: 0px 10px;
     font-size: 12px;
     font-family: Microsoft YaHei, Microsoft YaHei;
-    font-weight: 400;
+    font-weight: var(--qt-font-weight-regular);
     color: #93969c;
 
     .wxtstitle {
       display: inline-block;
-      font-size: 14px;
+      font-size: var(--qt-font-size-base);
       font-weight: 600;
       color: #666666;
     }
   }
 
   .xgtpcont {
-    border-radius: 2px 2px 2px 2px;
+    border-radius: var(--qt-radius-small);
     border: 1px solid #d9d9d9;
     width: 100%;
     height: 105px;
     display: flex;
     align-items: center;
-    padding: 0px 8px 0px 8px;
+    padding: 0px var(--qt-space-2) 0px var(--qt-space-2);
   }
 
   //复杂详情样式-----------开始
   .infotop {
     .infotop-title {
-      color: #333333;
+      color: var(--qt-text-primary);
       display: flex;
       align-items: center;
       font-size: 18px;
@@ -1237,19 +1237,19 @@
 
 // 字体颜色
 .el-popper {
-  --el-text-color-regular: #333;
-  --el-text-color-primary: #333;
+  --el-text-color-regular: var(--qt-text-primary);
+  --el-text-color-primary: var(--qt-text-primary);
 }
 .el-popup-parent--hidden .fixed-header {
   padding-right: 0px !important;
 }
 /* 针对浏览器自动填充的背景色进行样式覆盖 */
 input:-webkit-autofill {
-  background-color: white !important; /* 设置背景为白色 */
-  box-shadow: 0 0 0px 1000px white inset !important; /* 覆盖边框阴影 */
+  background-color: var(--qt-surface-background) !important; /* 设置背景为白色 */
+  box-shadow: 0 0 0px 1000px var(--qt-surface-background) inset !important; /* 覆盖边框阴影 */
 }
 input:-internal-autofill-selected {
-  background-color: white !important;
+  background-color: var(--qt-surface-background) !important;
 }
 
 // 故障树-线条动画

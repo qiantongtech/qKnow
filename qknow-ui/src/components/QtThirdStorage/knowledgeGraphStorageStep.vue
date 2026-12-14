@@ -114,7 +114,7 @@ defineExpose({ validate, getFormData });
   box-sizing: border-box;
 
   :deep(.el-form-item) {
-    margin-bottom: 16px;
+    margin-bottom: var(--qt-space-4);
   }
 
   :deep(.el-select),

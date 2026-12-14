@@ -774,18 +774,18 @@ function previewRefactoring(row) {
 :deep(.selectlist .el-tag.el-tag--info) {
   background: #f3f8ff !important;
   border: 0px solid #6ba7ff !important;
-  color: #2666fb !important;
+  color: var(--qt-element-fixed-tag-text) !important;
 }
 
 .left-pane {
-  background-color: #ffffff;
+  background-color: var(--qt-surface-background);
   overflow: hidden;
   transition: width 0s; /* 可以根据需要调整过渡时间 */
 }
 
 .resize-bar {
   cursor: ew-resize;
-  background-color: #f0f2f5;
+  background-color: var(--qt-page-background);
   height: 86vh;
   display: flex;
   align-items: center;
@@ -814,7 +814,7 @@ function previewRefactoring(row) {
 .el-aside {
   padding: 2px 0px;
   margin-bottom: 0px;
-  background-color: #f0f2f5;
+  background-color: var(--qt-page-background);
 }
 
 .custom-tree-node {
@@ -841,7 +841,7 @@ function previewRefactoring(row) {
 .file-name-cell {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--qt-space-2);
 
   .file-type-icon {
     width: 20px;

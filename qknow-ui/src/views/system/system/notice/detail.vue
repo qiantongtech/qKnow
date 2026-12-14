@@ -87,16 +87,16 @@ function loadNotice(noticeId) {
 .container {
   min-height: calc(100vh - 94px) !important;
   margin: 15px;
-  padding: 20px 0;
+  padding: var(--qt-space-5) 0;
   scroll-behavior: smooth;
-  background-color: #ffffff;
+  background-color: var(--qt-surface-background);
 }
 
 .header-line {
   width: 4px;
   height: 28px;
   margin: 0 auto 10px;
-  border-radius: 2px;
+  border-radius: var(--qt-radius-small);
   background-color: var(--el-color-primary);
 }
 
@@ -104,9 +104,9 @@ function loadNotice(noticeId) {
   display: inline-block;
   width: 100%;
   margin: 10px 0;
-  color: #333333;
+  color: var(--qt-text-primary);
   font-size: 28px;
-  font-weight: bold;
+  font-weight: var(--qt-font-weight-bold);
   text-align: center;
   word-break: break-word;
 }
@@ -115,7 +115,7 @@ function loadNotice(noticeId) {
   width: 100%;
   margin: 10px 0;
   color: #999999;
-  font-size: 14px;
+  font-size: var(--qt-font-size-base);
   text-align: center;
 }
 
@@ -128,8 +128,8 @@ function loadNotice(noticeId) {
   margin: 0 auto;
   padding: 0 10px;
   overflow-wrap: break-word;
-  color: #333333;
-  font-size: 14px;
+  color: var(--qt-text-primary);
+  font-size: var(--qt-font-size-base);
   line-height: 1.8;
 
   :deep(.content-line) {
@@ -173,7 +173,7 @@ function loadNotice(noticeId) {
     width: 100%;
     height: auto;
     margin: 1em 0;
-    border-radius: 2px;
+    border-radius: var(--qt-radius-small);
     text-align: center;
   }
 
@@ -183,18 +183,18 @@ function loadNotice(noticeId) {
   }
 
   :deep(pre) {
-    padding: 12px;
+    padding: var(--qt-space-3);
     overflow-x: auto;
     color: #f8f8f2;
     background: #23241f;
-    border-radius: 2px;
+    border-radius: var(--qt-radius-small);
     white-space: pre-wrap;
     word-wrap: break-word;
   }
 
   :deep(blockquote) {
     margin: 5px 0;
-    padding-left: 16px;
+    padding-left: var(--qt-space-4);
     border-left: 4px solid #cccccc;
   }
 }
@@ -203,8 +203,8 @@ function loadNotice(noticeId) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  color: #909399;
-  background: #ffffff;
+  color: var(--qt-text-secondary);
+  background: var(--qt-surface-background);
 
   img {
     width: 300px;

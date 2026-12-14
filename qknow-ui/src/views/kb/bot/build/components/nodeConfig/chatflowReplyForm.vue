@@ -1069,8 +1069,8 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-size: 14px;
-        font-weight: 400;
+        font-size: var(--qt-font-size-base);
+        font-weight: var(--qt-font-weight-regular);
         color: #111827;
     }
 
@@ -1091,13 +1091,13 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 8px;
+        gap: var(--qt-space-2);
+        margin-bottom: var(--qt-space-2);
     }
 
     .chatflow-reply-toolbar-title {
-        font-size: 14px;
-        font-weight: 500;
+        font-size: var(--qt-font-size-base);
+        font-weight: var(--qt-font-weight-medium);
         line-height: 1.5;
         color: #374151;
     }
@@ -1126,24 +1126,24 @@
     .chatflow-reply-context-picker {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: var(--qt-space-2);
         max-height: 280px;
         overflow: auto;
     }
 
     :deep(.chatflow-reply-context-picker-popper.el-popover) {
-        padding: 8px 10px;
+        padding: var(--qt-space-2) 10px;
     }
 
     .chatflow-reply-context-group {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: var(--qt-space-1);
     }
 
     .chatflow-reply-context-group-title {
         font-size: 12px;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
         line-height: 1.5;
         color: #6b7280;
     }
@@ -1173,10 +1173,10 @@
         height: 24px;
         line-height: 22px;
         padding: 0 10px;
-        border-radius: 4px;
+        border-radius: var(--qt-radius-medium);
         border-color: transparent;
         font-size: 12px;
-        font-weight: 500;
+        font-weight: var(--qt-font-weight-medium);
     }
 
     :deep(.chatflow-reply-context-option-tag .el-tag__content) {
@@ -1187,7 +1187,7 @@
     }
 
     .chatflow-reply-context-empty {
-        padding: 12px;
+        padding: var(--qt-space-3);
         border: 1px dashed #d7dee8;
         background-color: #f8fafc;
         color: #6b7280;
@@ -1198,7 +1198,7 @@
     .chatflow-reply-editor {
         min-height: 84px;
         color: #374151;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         line-height: 1.7;
         white-space: pre-wrap;
         word-break: break-word;
@@ -1233,10 +1233,10 @@
         height: 24px;
         line-height: 22px;
         padding: 0 10px;
-        border-radius: 4px;
+        border-radius: var(--qt-radius-medium);
         border-color: transparent;
         font-size: 12px;
-        font-weight: 500;
+        font-weight: var(--qt-font-weight-medium);
         vertical-align: baseline;
     }
 
@@ -1247,9 +1247,9 @@
         white-space: nowrap;
     }
     .blue-bar {
-        background-color: #2666fb;
-        width: 6px;
-        height: 16px;
+        background-color: var(--qt-title-marker-color);
+        width: var(--qt-title-marker-width);
+        height: var(--qt-title-marker-height);
         // margin-right: 10px;
         border-radius: 10px;
     }

@@ -300,13 +300,13 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 12px 20px;
-        background-color: #fff;
+        padding: var(--qt-space-3) var(--qt-space-5);
+        background-color: var(--qt-surface-background);
         border-bottom: 1px solid #e5e7eb;
 
         .toolbar-actions {
             display: flex;
-            gap: 8px;
+            gap: var(--qt-space-2);
 
             .ds {
                 width: 1em;
@@ -317,7 +317,7 @@
             .bcimg {
                 width: 1em;
                 height: 1em;
-                color: #fff;
+                color: var(--qt-text-inverse);
                 margin-right: 3px;
             }
         }
@@ -343,7 +343,7 @@
         height: 100%;
         background: rgba(0, 0, 0, 0.3);
         opacity: 0;
-        transition: opacity 0.3s;
+        transition: opacity var(--qt-motion-duration);
     }
 
     /* 抽屉主体 */
@@ -353,9 +353,9 @@
         right: 0;
         width: 520px;
         height: 100%;
-        background: #fff;
+        background: var(--qt-surface-background);
         transform: translateX(100%);
-        transition: transform 0.3s;
+        transition: transform var(--qt-motion-duration);
         box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
     }
 
@@ -375,7 +375,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 16px;
+        padding: var(--qt-space-4);
         border-bottom: 1px solid #eee;
         font-size: 16px;
     }
@@ -386,14 +386,14 @@
 
     /* 抽屉内容 */
     .drawer-content {
-        padding: 16px;
+        padding: var(--qt-space-4);
         height: calc(100% - 65px);
         overflow-y: auto;
     }
 
     .drawer-footer {
         text-align: right;
-        margin-bottom: 16px;
+        margin-bottom: var(--qt-space-4);
     }
 
     .result-box {
@@ -409,9 +409,9 @@
 
     .config-drawer {
         width: 0;
-        background-color: #fff;
+        background-color: var(--qt-surface-background);
         border-left: 1px solid #e5e7eb;
-        transition: width 0.3s ease;
+        transition: width var(--qt-motion-duration) ease;
         overflow: hidden;
         display: flex;
         flex-direction: column;
@@ -424,15 +424,15 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
-            padding: 16px 20px;
+            gap: var(--qt-space-3);
+            padding: var(--qt-space-4) var(--qt-space-5);
             border-bottom: 1px solid #e5e7eb;
 
             &.is-start {
                 align-items: flex-start;
 
                 .close-icon {
-                    margin-top: 4px;
+                    margin-top: var(--qt-space-1);
                 }
             }
 
@@ -441,7 +441,7 @@
                 flex: 1;
                 display: flex;
                 flex-direction: column;
-                gap: 8px;
+                gap: var(--qt-space-2);
             }
 
             .drawer-title {
@@ -510,20 +510,20 @@
             .drawer-header-actions {
                 display: inline-flex;
                 align-items: center;
-                gap: 12px;
+                gap: var(--qt-space-3);
                 flex-shrink: 0;
             }
 
             .drawer-toggle-btn {
-                height: 32px;
-                width: 32px;
+                height: var(--qt-control-height);
+                width: var(--qt-control-height);
                 min-width: 32px;
                 padding: 0;
                 border: none;
                 border-radius: 0;
                 background-color: transparent;
                 font-size: 16px;
-                line-height: 32px;
+                line-height: var(--qt-control-height);
                 transition:
                     color 0.2s ease,
                     background-color 0.2s ease;
@@ -555,12 +555,12 @@
 
         .drawer-content {
             flex: 1;
-            padding: 20px;
+            padding: var(--qt-space-5);
             overflow-y: auto;
         }
 
         .drawer-content--debug {
-            padding-top: 16px;
+            padding-top: var(--qt-space-4);
         }
 
         .drawer-content--chatflow {
@@ -571,7 +571,7 @@
     }
 
     .result {
-        margin-top: 16px;
+        margin-top: var(--qt-space-4);
         padding: 14px;
         background: #f6f8fa;
         border-radius: 6px;

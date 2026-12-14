@@ -73,18 +73,18 @@
     .loop-config-panel {
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: var(--qt-space-4);
     }
 
     .loop-settings-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
     .loop-settings-item {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: var(--qt-space-2);
     }
     .loop-settings-label {
         font-size: 12px;

@@ -182,7 +182,7 @@
         flex: 1;
         min-height: 0;
         overflow-y: auto;
-        padding-right: 4px;
+        padding-right: var(--qt-space-1);
     }
 
     .chatflow-debug-conversation__empty {
@@ -191,9 +191,9 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 12px;
-        padding: 32px 20px;
-        border: 1px dashed #dcdfe6;
+        gap: var(--qt-space-3);
+        padding: 32px var(--qt-space-5);
+        border: 1px dashed var(--qt-border-color);
         background-color: #fafafa;
         text-align: center;
     }
@@ -201,10 +201,10 @@
     .chatflow-debug-conversation__empty-badge {
         min-width: 48px;
         height: 32px;
-        padding: 0 12px;
-        border: 1px solid #dcdfe6;
-        background-color: #fff;
-        color: #606266;
+        padding: 0 var(--qt-space-3);
+        border: 1px solid var(--qt-border-color);
+        background-color: var(--qt-surface-background);
+        color: var(--qt-text-regular);
         font-size: 12px;
         font-weight: 600;
         line-height: 32px;
@@ -227,15 +227,15 @@
         width: 100%;
         display: flex;
         flex-direction: column;
-        gap: 16px;
-        padding: 4px 0;
+        gap: var(--qt-space-4);
+        padding: var(--qt-space-1) 0;
     }
 
     .chatflow-debug-conversation__item {
         width: 100%;
         display: flex;
         align-items: flex-start;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
 
     .chatflow-debug-conversation__item.is-user {
@@ -247,8 +247,8 @@
         width: 36px;
         height: 36px;
         border-radius: 50%;
-        border: 1px solid #dcdfe6;
-        background: linear-gradient(135deg, #ffffff 0%, #f4f6fa 100%);
+        border: 1px solid var(--qt-border-color);
+        background: linear-gradient(135deg, var(--qt-surface-background) 0%, #f4f6fa 100%);
         color: #303133;
         flex-shrink: 0;
         display: inline-flex;
@@ -277,13 +277,13 @@
     }
 
     .chatflow-debug-conversation__item.is-assistant .chatflow-debug-conversation__avatar {
-        color: #fff;
+        color: var(--qt-text-inverse);
     }
 
     .chatflow-debug-conversation__item.is-user .chatflow-debug-conversation__avatar {
         border-color: #c7d2fe;
         background: linear-gradient(135deg, #312e81 0%, #1d4ed8 100%);
-        color: #fff;
+        color: var(--qt-text-inverse);
     }
 
     .chatflow-debug-conversation__body {
@@ -291,7 +291,7 @@
         min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: var(--qt-space-2);
     }
 
     .chatflow-debug-conversation__item.is-assistant .chatflow-debug-conversation__body {
@@ -307,7 +307,7 @@
         min-height: 20px;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        gap: var(--qt-space-2);
         font-size: 12px;
         color: #6b7280;
     }
@@ -318,7 +318,7 @@
 
     .chatflow-debug-conversation__name {
         color: #111827;
-        font-weight: 500;
+        font-weight: var(--qt-font-weight-medium);
     }
 
     .chatflow-debug-conversation__status {
@@ -328,8 +328,8 @@
     .chatflow-debug-conversation__bubble {
         width: fit-content;
         max-width: min(100%, 82%);
-        padding: 14px 16px;
-        border-radius: 4px;
+        padding: 14px var(--qt-space-4);
+        border-radius: var(--qt-radius-medium);
         background-color: #f0f0f6;
         border: none;
         color: #707070;
@@ -340,14 +340,14 @@
     .chatflow-debug-conversation__item.is-user .chatflow-debug-conversation__bubble {
         min-width: 72px;
         max-width: min(100%, 100%);
-        border-radius: 4px;
+        border-radius: var(--qt-radius-medium);
         background: #257fff;
         border: none;
-        color: #fff;
+        color: var(--qt-text-inverse);
     }
 
     .chatflow-debug-conversation__text {
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         line-height: 1.75;
         white-space: pre-wrap;
         word-break: break-word;
@@ -364,7 +364,7 @@
         :deep(.markdown-body) {
             background-color: transparent;
             color: inherit;
-            font-size: 14px;
+            font-size: var(--qt-font-size-base);
             line-height: 1.75;
             word-break: break-word;
         }

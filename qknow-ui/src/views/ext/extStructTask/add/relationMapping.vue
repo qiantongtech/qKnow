@@ -552,17 +552,17 @@
         color: rgba(0, 0, 0, 0.85);
         display: flex;
         align-items: center;
-        font-weight: 500;
-        margin: 8px 0;
+        font-weight: var(--qt-font-weight-medium);
+        margin: var(--qt-space-2) 0;
     }
     .h2-titles::before {
         display: inline-block;
         content: '';
-        width: 6px;
-        height: 16px;
-        border-radius: 3px;
+        width: var(--qt-title-marker-width);
+        height: var(--qt-title-marker-height);
+        border-radius: var(--qt-title-marker-radius);
         background: var(--el-color-primary);
-        margin-right: 8px;
+        margin-right: var(--qt-title-marker-gap);
     }
     .clearfix {
         width: 100%;
@@ -573,21 +573,21 @@
         /* padding-left: 10px; */
     }
     .blue-bar {
-        background-color: #2666fb;
+        background-color: var(--qt-title-marker-color);
         width: 5px;
         height: 20px;
         margin-right: 10px;
-        border-radius: 2px;
+        border-radius: var(--qt-radius-small);
     }
     .header-text {
-        margin: 8px 0;
+        margin: var(--qt-space-2) 0;
     }
     .header-left {
         font-size: 16px;
         color: rgba(0, 0, 0, 0.85);
         display: flex;
         align-items: center;
-        font-weight: 500;
+        font-weight: var(--qt-font-weight-medium);
     }
     .header-actions {
         display: flex;
@@ -596,13 +596,13 @@
 
     .relation-item {
         padding: 10px;
-        background-color: #f0f2f5;
+        background-color: var(--qt-page-background);
         margin-bottom: 10px;
     }
 
     .relation-item.duplicate-error {
-        border: 2px solid #f56c6c;
-        border-radius: 4px;
+        border: 2px solid var(--qt-status-danger);
+        border-radius: var(--qt-radius-medium);
         padding: 15px;
         margin-bottom: 15px;
         position: relative;
@@ -612,9 +612,9 @@
         position: absolute;
         top: -10px;
         left: 10px;
-        background: #f56c6c;
-        color: white;
-        padding: 2px 8px;
+        background: var(--qt-status-danger);
+        color: var(--qt-text-inverse);
+        padding: 2px var(--qt-space-2);
         border-radius: 3px;
         font-size: 12px;
         z-index: 1;

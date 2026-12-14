@@ -183,7 +183,7 @@
     :deep(.el-scrollbar) {
         height: calc(100% - 220px) !important;
         background: transparent;
-        padding: 20px 0;
+        padding: var(--qt-space-5) 0;
     }
 
     .help {
@@ -191,7 +191,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: 0 20px;
+        padding: 0 var(--qt-space-5);
 
         .wrap {
             position: relative;
@@ -202,9 +202,9 @@
             //     linear-gradient(135deg, rgba(76, 129, 255, 0.18), rgba(255, 255, 255, 0.05)),
             //     rgba(255, 255, 255, 0.06);
             background: #112337;
-            border-radius: 4px;
+            border-radius: var(--qt-radius-medium);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 12px;
+            padding: var(--qt-space-3);
             box-shadow:
                 inset 0 0 0 1px rgba(92, 144, 255, 0.08),
                 0 10px 28px rgba(33, 103, 255, 0.08);
@@ -213,8 +213,8 @@
         .help-head {
             position: relative;
             z-index: 1;
-            margin-bottom: 20px;
-            color: #fff;
+            margin-bottom: var(--qt-space-5);
+            color: var(--qt-text-inverse);
             .svg-icon {
                 width: 17px;
                 margin-right: 10px !important;
@@ -235,7 +235,7 @@
             width: 153px;
             height: 30px;
             background: linear-gradient(90deg, #5d90f9 0%, #2c6fff 100%);
-            border-radius: 2px 2px 2px 2px;
+            border-radius: var(--qt-radius-small);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -243,9 +243,9 @@
             box-shadow: 0 8px 18px rgba(44, 111, 255, 0.2);
 
             .el-icon {
-                font-size: 14px;
-                color: #fff;
-                margin-right: 4px;
+                font-size: var(--qt-font-size-base);
+                color: var(--qt-text-inverse);
+                margin-right: var(--qt-space-1);
                 position: relative;
                 z-index: 1;
             }
@@ -258,9 +258,9 @@
 
             span {
                 font-family: PingFang SC;
-                font-weight: 400;
+                font-weight: var(--qt-font-weight-regular);
                 font-size: 12px;
-                color: #ffffff;
+                color: var(--qt-text-inverse);
                 position: relative;
                 z-index: 1;
             }
@@ -272,9 +272,9 @@
             font-family:
                 PingFangSC,
                 PingFang SC;
-            font-weight: 500;
-            font-size: 14px;
-            color: #ffffff;
+            font-weight: var(--qt-font-weight-medium);
+            font-size: var(--qt-font-size-base);
+            color: var(--qt-text-inverse);
             line-height: 20px;
             margin-bottom: 10px;
         }
@@ -314,14 +314,14 @@
                 width: 60px;
                 height: 60px;
                 background: rgba(255, 255, 255, 0.06);
-                border-radius: 4px;
+                border-radius: var(--qt-radius-medium);
                 border: 1px solid rgba(255, 255, 255, 0.2);
                 box-shadow: 0 10px 24px rgba(33, 103, 255, 0.1);
 
                 .help-icon {
                     width: 24px;
                     height: 24px;
-                    color: #fff;
+                    color: var(--qt-text-inverse);
                     cursor: pointer;
                     margin-right: 0 !important;
                     position: relative;
@@ -333,18 +333,18 @@
                     left: 100%;
                     top: 50%;
                     transform: translateY(-50%);
-                    margin-left: 8px;
+                    margin-left: var(--qt-space-2);
                     opacity: 0;
                     visibility: hidden;
                     z-index: 1002;
                     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-                    border-radius: 4px;
+                    border-radius: var(--qt-radius-medium);
                     overflow: hidden;
 
                     .wrap {
                         background: linear-gradient(180deg, #1a365d 0%, #0d1b2a 100%);
                         border: 1px solid rgba(255, 255, 255, 0.1);
-                        padding: 16px;
+                        padding: var(--qt-space-4);
                         min-width: 200px;
                     }
                 }

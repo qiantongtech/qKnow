@@ -623,8 +623,8 @@
         min-width: 0;
         min-height: 220px;
         height: 100%;
-        background: #ffffff;
-        border-radius: 2px;
+        background: var(--qt-surface-background);
+        border-radius: var(--qt-radius-small);
         cursor: default;
     }
 
@@ -640,7 +640,7 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: flex-start;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
 
     .card-title-info {
@@ -679,7 +679,7 @@
         font-weight: 800;
         font-size: 16px;
         line-height: 22px;
-        color: #333333;
+        color: var(--qt-text-primary);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -688,7 +688,7 @@
     .card-title-extra {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: var(--qt-space-2);
         flex-shrink: 0;
         min-width: max-content;
         justify-self: end;
@@ -698,7 +698,7 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 4px 10px;
+        padding: var(--qt-space-1) 10px;
         border-radius: 999px;
         font-size: 12px;
         font-weight: 600;
@@ -744,18 +744,18 @@
 
     .card-menu-btn {
         min-height: 34px;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         margin-left: 0px;
     }
 
     .card-menu-icon {
-        margin-right: 8px;
+        margin-right: var(--qt-space-2);
         width: 14px;
         height: 14px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         line-height: 1;
         flex-shrink: 0;
     }
@@ -768,7 +768,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: #ffffff;
+        color: var(--qt-text-inverse);
         background: rgba(31, 35, 41, 0.58);
     }
 
@@ -783,7 +783,7 @@
     }
 
     :deep(.custom-more-button:hover) {
-        color: #ffffff;
+        color: var(--qt-text-inverse);
         background: rgba(43, 112, 244, 0.92);
     }
 
@@ -801,7 +801,7 @@
         width: 100%;
         margin-left: 0 !important;
         justify-content: flex-start;
-        padding: 8px 10px;
+        padding: var(--qt-space-2) 10px;
         line-height: 20px;
         display: flex;
         align-items: center;
@@ -819,7 +819,7 @@
     }
 
     .card-divider {
-        margin: 8px 0;
+        margin: var(--qt-space-2) 0;
     }
 
     .card-body {
@@ -841,8 +841,8 @@
         width: 100%;
         line-height: 19px;
         font-family: PingFang SC;
-        font-weight: 700;
-        font-size: 14px;
+        font-weight: var(--qt-font-weight-bold);
+        font-size: var(--qt-font-size-base);
         color: rgba(0, 0, 0, 0.85);
         word-break: break-all;
     }
@@ -862,7 +862,7 @@
         background: #eaf3ff !important;
         color: #2b70f4 !important;
         font-family: PingFang SC;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
     }
 
     .card-actions {
@@ -877,19 +877,19 @@
         flex: 1;
         min-width: 0;
         height: 30px;
-        padding: 0 12px;
-        border-radius: 2px;
+        padding: 0 var(--qt-space-3);
+        border-radius: var(--qt-radius-small);
         display: inline-flex;
         align-items: center;
         justify-content: center;
         font-family: PingFang SC;
-        font-weight: 400;
+        font-weight: var(--qt-font-weight-regular);
         font-size: 12px;
     }
 
     .card-action-icon {
         margin-right: 6px;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
     }
 
     :deep(.card-action-btn.el-button--primary) {
@@ -900,12 +900,12 @@
     :deep(.card-action-btn--detail.el-button--primary) {
         color: #2b70f4;
         border: 1px solid #5185fc;
-        background: #ffffff;
+        background: var(--qt-surface-background);
         box-shadow: none;
     }
 
     :deep(.card-action-btn--detail.el-button--primary:hover) {
-        color: #ffffff;
+        color: var(--qt-text-inverse);
         border-color: #5185fc;
         background: #5185fc;
     }
@@ -913,7 +913,7 @@
     :deep(.card-action-btn--detail.el-button--primary:focus) {
         color: #2b70f4;
         border-color: #5185fc;
-        background: #ffffff;
+        background: var(--qt-surface-background);
     }
 
     :deep(.card-actions .el-button + .el-button) {
@@ -932,18 +932,18 @@
         .card {
             min-height: 196px;
             border: 1px solid #e5ebf5;
-            border-radius: 4px;
+            border-radius: var(--qt-radius-medium);
             box-shadow: none;
         }
 
         .card-inner {
             min-height: 196px;
-            padding: 20px;
+            padding: var(--qt-space-5);
         }
 
         .card-title-row {
             align-items: flex-start;
-            gap: 12px;
+            gap: var(--qt-space-3);
         }
 
         .card-title-icon {
@@ -966,27 +966,27 @@
             border: 1px solid #a8e8b7;
             background: #eafbf0;
             color: #20b759;
-            font-size: 14px;
-            font-weight: 400;
+            font-size: var(--qt-font-size-base);
+            font-weight: var(--qt-font-weight-regular);
         }
 
         .status-pill--warning {
             border-color: #d8dce6;
             background: #f5f7fa;
-            color: #909399;
+            color: var(--qt-status-info);
         }
 
         .card-tags--title {
             min-height: 24px;
-            margin-top: 8px;
+            margin-top: var(--qt-space-2);
         }
 
         .card-tag {
             height: 24px;
             padding: 0 14px;
-            border-radius: 2px;
-            font-size: 14px;
-            font-weight: 400;
+            border-radius: var(--qt-radius-small);
+            font-size: var(--qt-font-size-base);
+            font-weight: var(--qt-font-weight-regular);
             line-height: 22px;
         }
 
@@ -995,7 +995,7 @@
         }
 
         .card-body {
-            margin-top: 12px;
+            margin-top: var(--qt-space-3);
         }
 
         .card-description {
@@ -1003,8 +1003,8 @@
         }
 
         .description-text {
-            font-size: 14px;
-            font-weight: 400;
+            font-size: var(--qt-font-size-base);
+            font-weight: var(--qt-font-weight-regular);
             line-height: 22px;
             color: #4b5563;
             display: -webkit-box;
@@ -1018,13 +1018,13 @@
             margin-top: 14px;
             padding-top: 0;
             border-top: 0;
-            gap: 20px;
+            gap: var(--qt-space-5);
         }
 
         .card-action-btn {
             height: 30px;
-            border-radius: 4px;
-            font-size: 14px;
+            border-radius: var(--qt-radius-medium);
+            font-size: var(--qt-font-size-base);
         }
 
         .card-action-icon {

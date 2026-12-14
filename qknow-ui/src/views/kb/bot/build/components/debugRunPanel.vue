@@ -561,7 +561,7 @@
         min-height: 0;
         display: flex;
         flex-direction: column;
-        gap: 20px;
+        gap: var(--qt-space-5);
 
         :deep(.el-input__wrapper) {
             border-radius: 0;
@@ -582,25 +582,25 @@
     }
 
     .chatflow-debug-run-panel__title {
-        margin-bottom: 12px;
+        margin-bottom: var(--qt-space-3);
         display: inline-flex;
         align-items: center;
         gap: 10px;
         font-size: 16px;
-        font-weight: 400;
+        font-weight: var(--qt-font-weight-regular);
         color: #111827;
 
         .blue-bar {
-            background-color: #2666fb;
-            width: 6px;
-            height: 16px;
+            background-color: var(--qt-title-marker-color);
+            width: var(--qt-title-marker-width);
+            height: var(--qt-title-marker-height);
             // margin-right: 10px;
             border-radius: 10px;
         }
     }
 
     .chatflow-debug-run-panel__empty-hint {
-        padding: 12px 0;
+        padding: var(--qt-space-3) 0;
         font-size: 13px;
         line-height: 1.7;
         color: #6b7280;
@@ -615,7 +615,7 @@
             min-width: 0;
             overflow: hidden;
             color: #111827;
-            font-size: 14px;
+            font-size: var(--qt-font-size-base);
             font-weight: 600;
         }
     }
@@ -625,7 +625,7 @@
         min-height: 0;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: var(--qt-space-3);
         overflow: hidden;
     }
 
@@ -636,16 +636,16 @@
 
     .chatflow-debug-run-panel__conversation-title {
         font-size: 16px;
-        font-weight: 400;
+        font-weight: var(--qt-font-weight-regular);
         color: #111827;
         display: flex;
         align-items: center;
 
         .blue-bar {
             display: inline-block;
-            background-color: #2666fb;
-            width: 6px;
-            height: 16px;
+            background-color: var(--qt-title-marker-color);
+            width: var(--qt-title-marker-width);
+            height: var(--qt-title-marker-height);
             margin-right: 10px;
             border-radius: 10px;
         }
@@ -655,10 +655,10 @@
         flex-shrink: 0;
         display: flex;
         flex-direction: column;
-        padding: 8px 12px;
-        border: 1px solid #dcdfe6;
-        background-color: #fff;
-        border-radius: 4px;
+        padding: var(--qt-space-2) var(--qt-space-3);
+        border: 1px solid var(--qt-border-color);
+        background-color: var(--qt-surface-background);
+        border-radius: var(--qt-radius-medium);
     }
 
     .chatflow-debug-run-panel__composer-input {
@@ -680,11 +680,11 @@
     }
 
     .chatflow-debug-run-panel__composer-actions {
-        margin-top: 8px;
+        margin-top: var(--qt-space-2);
         display: flex;
         align-items: center;
         justify-content: flex-end;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
 
     .chatflow-debug-run-panel__composer-buttons {
@@ -694,9 +694,9 @@
 
         :deep(.el-button) {
             min-width: 66px;
-            height: 32px;
+            height: var(--qt-control-height);
             padding: 0 18px;
-            border-radius: 4px;
+            border-radius: var(--qt-radius-medium);
         }
     }
 

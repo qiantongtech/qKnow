@@ -267,7 +267,7 @@
         min-height: calc(100vh - 115px);
     }
     .app-container {
-        background-color: white !important;
+        background-color: var(--qt-surface-background) !important;
         min-height: auto;
     }
 </style>

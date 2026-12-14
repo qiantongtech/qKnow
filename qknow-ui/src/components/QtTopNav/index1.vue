@@ -246,14 +246,14 @@
     }
     /* 图标右间距 */
     .topmenu-container .svg-icon {
-        margin-right: 4px;
+        margin-right: var(--qt-space-1);
     }
 
     /* topmenu more arrow */
     .topmenu-container .el-sub-menu .el-sub-menu__icon-arrow {
         position: static;
         vertical-align: middle;
-        margin-left: 8px;
+        margin-left: var(--qt-space-2);
         margin-top: 0px;
     }
 </style>

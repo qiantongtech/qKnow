@@ -103,24 +103,24 @@
     .start-config-section {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
 
     .start-config-section-header {
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
 
     .start-config-section-title {
         font-size: 16px;
-        font-weight: 400;
+        font-weight: var(--qt-font-weight-regular);
         color: #111827;
     }
 
     .start-config-section-tip {
-        margin-top: 4px;
+        margin-top: var(--qt-space-1);
         font-size: 12px;
         color: #6b7280;
         line-height: 1.6;
@@ -145,13 +145,13 @@
 
         :deep(td.el-table__cell),
         :deep(th.el-table__cell) {
-            padding: 12px 0;
+            padding: var(--qt-space-3) 0;
             text-align: center;
-            border-bottom: 1px solid #ebeef5;
+            border-bottom: 1px solid var(--qt-element-fixed-table-border);
         }
 
         :deep(.el-table__body tr > td.el-table__cell) {
-            background-color: #fff;
+            background-color: var(--qt-element-fixed-table-background);
         }
 
         :deep(.el-table__body tr.el-table__row--striped > td.el-table__cell) {
@@ -187,9 +187,9 @@
         color: #9ca3af;
     }
     .blue-bar {
-        background-color: #2666fb;
-        width: 6px;
-        height: 16px;
+        background-color: var(--qt-title-marker-color);
+        width: var(--qt-title-marker-width);
+        height: var(--qt-title-marker-height);
         // margin-right: 10px;
         border-radius: 10px;
     }

@@ -178,7 +178,7 @@
 
 <style scoped lang="scss">
     .left-pane {
-        background-color: #ffffff;
+        background-color: var(--qt-surface-background);
         overflow: hidden;
         height: 660px;
         display: flex;
@@ -210,7 +210,7 @@
         width: 100%;
         display: flex;
         align-items: center;
-        padding: 0 36px 0 12px;
+        padding: 0 36px 0 var(--qt-space-3);
 
         .node-icon {
             width: 18px;
@@ -224,8 +224,8 @@
             overflow: hidden;
             text-overflow: ellipsis;
             font-family: PingFang SC;
-            font-weight: 400;
-            font-size: 14px;
+            font-weight: var(--qt-font-weight-regular);
+            font-size: var(--qt-font-size-base);
             color: rgba(0, 0, 0, 0.85);
         }
     }

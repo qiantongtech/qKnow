@@ -349,7 +349,7 @@
 
 <style scoped lang="scss">
     .left-pane {
-        background-color: #ffffff;
+        background-color: var(--qt-surface-background);
         overflow: hidden;
         height: 80vh;
     }
@@ -381,7 +381,7 @@
         width: 100%;
         display: flex;
         align-items: center;
-        padding: 0 36px 0 12px;
+        padding: 0 36px 0 var(--qt-space-3);
 
         .node-icon {
             width: 18px;
@@ -395,7 +395,7 @@
             overflow: hidden;
             text-overflow: ellipsis;
             font-family: PingFang SC;
-            font-size: 14px;
+            font-size: var(--qt-font-size-base);
             color: rgba(0, 0, 0, 0.85);
         }
     }
@@ -407,7 +407,7 @@
     /* 拖拽栏 */
     .resize-bar {
         cursor: ew-resize;
-        background-color: #f0f2f5;
+        background-color: var(--qt-page-background);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -433,7 +433,7 @@
 
     /* 搜索框样式 */
     :deep(.filter-tree) {
-        margin-bottom: 16px;
+        margin-bottom: var(--qt-space-4);
 
         .el-input__wrapper {
             border: 1px solid var(--el-color-primary);
@@ -461,21 +461,21 @@
     /* 右键菜单 */
     .context-menu {
         position: fixed;
-        background-color: white;
+        background-color: var(--qt-surface-background);
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-        border-radius: 4px;
+        border-radius: var(--qt-radius-medium);
         z-index: 1000;
         user-select: none;
     }
 
     .context-menu ul {
         margin: 0;
-        padding: 8px 0;
+        padding: var(--qt-space-2) 0;
         list-style: none;
     }
 
     .context-menu li {
-        padding: 6px 20px;
+        padding: 6px var(--qt-space-5);
         cursor: pointer;
         white-space: nowrap;
     }

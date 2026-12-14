@@ -71,7 +71,7 @@
         margin: 100px auto;
         .pan-back-btn {
             background: #008489;
-            color: #fff;
+            color: var(--qt-text-inverse);
             border: none !important;
         }
         .pan-gif {
@@ -85,11 +85,11 @@
         }
         .text-jumbo {
             font-size: 60px;
-            font-weight: 700;
+            font-weight: var(--qt-font-weight-bold);
             color: #484848;
         }
         .list-unstyled {
-            font-size: 14px;
+            font-size: var(--qt-font-size-base);
             li {
                 padding-bottom: 5px;
             }

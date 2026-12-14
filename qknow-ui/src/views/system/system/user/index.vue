@@ -976,8 +976,8 @@
         flex: 1;
         min-height: calc(100vh - 250px);
         padding: 13px 15px;
-        background-color: #ffffff;
-        border-radius: 2px;
+        background-color: var(--qt-surface-background);
+        border-radius: var(--qt-radius-small);
         box-shadow: 0 5px 8px rgba(128, 145, 165, 0.1);
     }
 
@@ -985,7 +985,7 @@
         .selectlist .el-tag.el-tag--info {
             background: #f3f8ff !important;
             border: 0px solid #6ba7ff !important;
-            color: #2666fb !important;
+            color: var(--qt-element-fixed-tag-text) !important;
         }
     }
 

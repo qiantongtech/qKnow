@@ -307,8 +307,8 @@
     .card-list-panel {
         margin-top: 15px;
         padding: 15px;
-        background: #ffffff;
-        border-radius: 2px;
+        background: var(--qt-surface-background);
+        border-radius: var(--qt-radius-small);
     }
 
     .multiline-ellipsis {
@@ -327,8 +327,8 @@
         width: 100%;
         left: 0;
         height: 60px;
-        background: #ffffff;
-        border-radius: 2px 2px 2px 2px;
+        background: var(--qt-surface-background);
+        border-radius: var(--qt-radius-small);
         line-height: 60px;
         margin: 0;
         padding: 0 18px 0 0;

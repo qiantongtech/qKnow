@@ -1465,7 +1465,7 @@
     .app-container {
         .head-title {
             height: 46px;
-            background: #fff;
+            background: var(--qt-surface-background);
             padding: 0px 15px;
             display: flex;
             justify-content: space-between;
@@ -1482,9 +1482,9 @@
                     content: '';
                     display: inline-block;
                     background: var(--el-color-primary);
-                    width: 6px;
-                    height: 16px;
-                    border-radius: 2px;
+                    width: var(--qt-title-marker-width);
+                    height: var(--qt-title-marker-height);
+                    border-radius: var(--qt-radius-small);
                     margin-right: 10px;
                 }
             }
@@ -1527,7 +1527,7 @@
                     rgba(0, 15, 39, 0.27) 100%
                 );
                 border: 1px solid var(--el-color-primary);
-                border-radius: 4px;
+                border-radius: var(--qt-radius-medium);
                 overflow: hidden auto;
                 padding: 10px;
                 z-index: 1;
@@ -1535,7 +1535,7 @@
                     width: 0;
                 }
                 :deep(.el-tree) {
-                    --el-tree-text-color: #fff;
+                    --el-tree-text-color: var(--qt-text-inverse);
                     background: transparent;
                     .el-tree-node__content:hover {
                         background-color: var(--el-color-primary);
@@ -1603,14 +1603,14 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                border-radius: 2px;
+                border-radius: var(--qt-radius-small);
                 box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.4);
                 // opacity: 0.65;
                 z-index: 1;
                 .toolbar-item {
                     display: inline-block;
                     width: 34px;
-                    height: 32px;
+                    height: var(--qt-control-height);
                     cursor: pointer;
                     box-sizing: content-box;
                     margin-right: 5px;
@@ -1626,7 +1626,7 @@
                     :deep(.el-input__wrapper) {
                         background: transparent;
                         .el-input__inner {
-                            color: #fff;
+                            color: var(--qt-text-inverse);
                         }
                     }
                 }
@@ -1646,13 +1646,13 @@
                     width: 151px;
                     max-height: 214px;
                     background: #1c376a;
-                    border-radius: 4px 4px 4px 4px;
+                    border-radius: var(--qt-radius-medium);
                     border: 1px solid #448fff;
                     position: absolute;
-                    bottom: calc(100% + 8px);
+                    bottom: calc(100% + var(--qt-space-2));
                     left: 0;
                     box-sizing: border-box;
-                    padding: 20px;
+                    padding: var(--qt-space-5);
                     overflow: hidden auto;
 
                     &::-webkit-scrollbar {
@@ -1662,13 +1662,13 @@
                     .mask-item {
                         display: flex;
                         align-items: center;
-                        margin-bottom: 12px;
+                        margin-bottom: var(--qt-space-3);
 
                         .mask-icon {
                             width: 18px;
                             height: 18px;
                             border-radius: 50%;
-                            margin-right: 8px;
+                            margin-right: var(--qt-space-2);
                         }
 
                         .mask-label {
@@ -1685,9 +1685,9 @@
             .gragh-container {
                 width: 100%;
                 height: 100%;
-                background: #fff url('@/assets/modules/app/images/graph/bg1.png') no-repeat;
+                background: var(--qt-surface-background) url('@/assets/modules/app/images/graph/bg1.png') no-repeat;
                 background-size: 100% 100%;
-                transition: width 0.3s;
+                transition: width var(--qt-motion-duration);
                 &.detail-show {
                     width: calc(100% - 400px);
                 }
@@ -1707,12 +1707,12 @@
                 right: 0;
                 width: 400px;
                 height: 100%;
-                background: #fff;
+                background: var(--qt-surface-background);
                 border: 1px solid rgba(0, 0, 0, 0.1);
 
                 .details-title {
                     height: 42px;
-                    padding: 0 12px;
+                    padding: 0 var(--qt-space-3);
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
@@ -1728,7 +1728,7 @@
 
                         .label {
                             width: 270px;
-                            margin-left: 12px;
+                            margin-left: var(--qt-space-3);
                             // color: var(--el-color-primary);
                         }
                     }
@@ -1769,16 +1769,16 @@
 
                     .collapse-title {
                         font-family: Pingfang Sc;
-                        font-size: 14px;
+                        font-size: var(--qt-font-size-base);
                         display: flex;
                         align-items: center;
 
                         &::before {
                             display: inline-block;
                             content: '';
-                            width: 6px;
-                            height: 16px;
-                            border-radius: 2px 2px 2px 2px;
+                            width: var(--qt-title-marker-width);
+                            height: var(--qt-title-marker-height);
+                            border-radius: var(--qt-radius-small);
                             background: var(--el-color-primary);
                             margin-right: 10px;
                         }

@@ -592,8 +592,8 @@ function clearNotification() {
 }
 
 :deep(.el-select__wrapper) {
-  box-shadow: 0 0 0 1px #dcdfe6 inset;
-  border-radius: 2px !important;
+  box-shadow: 0 0 0 1px var(--qt-border-color) inset;
+  border-radius: var(--qt-radius-small) !important;
 }
 
 .message-list {
@@ -612,22 +612,22 @@ function clearNotification() {
   display: flex;
   align-items: center;
   width: 100%;
-  padding: 10px 16px;
+  padding: 10px var(--qt-space-4);
   margin-bottom: 10px;
   background: #f9f9f9;
-  border-radius: 4px;
+  border-radius: var(--qt-radius-medium);
 }
 
 .icon {
   width: 34px;
   height: 34px;
-  margin-right: 12px;
+  margin-right: var(--qt-space-3);
 }
 
 .content {
   .title {
-    font-size: 14px;
-    font-weight: 500;
+    font-size: var(--qt-font-size-base);
+    font-weight: var(--qt-font-weight-medium);
     color: rgba(0, 0, 0, 0.85);
     margin-bottom: 6px;
   }
@@ -655,7 +655,7 @@ function clearNotification() {
     padding-bottom: 0;
     display: flex;
     align-items: center;
-    padding: 0 16px;
+    padding: 0 var(--qt-space-4);
     border-bottom: none;
   }
 
@@ -681,7 +681,7 @@ function clearNotification() {
     height: 100%;
     float: left;
     cursor: pointer;
-    transition: background 0.3s;
+    transition: background var(--qt-motion-duration);
     -webkit-tap-highlight-color: transparent;
 
     &:hover {
@@ -725,7 +725,7 @@ function clearNotification() {
 
     .right-menu-item {
       display: inline-block;
-      padding: 0 8px;
+      padding: 0 var(--qt-space-2);
       height: 100%;
       font-size: 18px;
       color: #5a5e66;
@@ -733,7 +733,7 @@ function clearNotification() {
 
       &.hover-effect {
         cursor: pointer;
-        transition: background 0.3s;
+        transition: background var(--qt-motion-duration);
 
         &:hover {
           background: rgba(0, 0, 0, 0.025);

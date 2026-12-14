@@ -300,7 +300,7 @@
     .tags-view-container {
         height: 34px;
         width: 100%;
-        background: #fff;
+        background: var(--qt-surface-background);
         border-bottom: 1px solid #d8dce5;
         box-shadow:
             0 1px 3px 0 rgba(0, 0, 0, 0.12),
@@ -315,11 +315,11 @@
                 line-height: 26px;
                 border: 1px solid #d8dce5;
                 color: #495060;
-                background: #fff;
-                padding: 0 8px;
+                background: var(--qt-surface-background);
+                padding: 0 var(--qt-space-2);
                 font-size: 12px;
                 margin-left: 5px;
-                margin-top: 4px;
+                margin-top: var(--qt-space-1);
 
                 &:first-of-type {
                     margin-left: 15px;
@@ -331,12 +331,12 @@
 
                 &.active {
                     background-color: #42b983;
-                    color: #fff;
+                    color: var(--qt-text-inverse);
                     border-color: #42b983;
 
                     &::before {
                         content: '';
-                        background: #fff;
+                        background: var(--qt-text-inverse);
                         display: inline-block;
                         width: 8px;
                         height: 8px;
@@ -350,20 +350,20 @@
 
         .contextmenu {
             margin: 0;
-            background: #fff;
+            background: var(--qt-surface-background);
             z-index: 3000;
             position: absolute;
             list-style-type: none;
             padding: 5px 0;
-            border-radius: 4px;
+            border-radius: var(--qt-radius-medium);
             font-size: 12px;
-            font-weight: 400;
-            color: #333;
+            font-weight: var(--qt-font-weight-regular);
+            color: var(--qt-text-primary);
             box-shadow: 2px 2px 3px 0 rgba(0, 0, 0, 0.3);
 
             li {
                 margin: 0;
-                padding: 7px 16px;
+                padding: 7px var(--qt-space-4);
                 cursor: pointer;
 
                 &:hover {
@@ -378,7 +378,7 @@
     .tags-view-container {
         height: 34px;
         width: 100%;
-        background: #fff;
+        background: var(--qt-surface-background);
         border-bottom: 1px solid #d8dce5;
         box-shadow:
             0 1px 3px 0 rgba(0, 0, 0, 0.12),
@@ -394,11 +394,11 @@
                 line-height: 26px;
                 border: 1px solid #d8dce5;
                 color: #495060;
-                background: #fff;
-                padding: 0 8px;
+                background: var(--qt-surface-background);
+                padding: 0 var(--qt-space-2);
                 font-size: 12px;
                 margin-left: 5px;
-                margin-top: 4px;
+                margin-top: var(--qt-space-1);
 
                 &:first-of-type {
                     margin-left: 15px;
@@ -410,12 +410,12 @@
 
                 &.active {
                     background-color: #42b983;
-                    color: #fff;
+                    color: var(--qt-text-inverse);
                     border-color: #42b983;
 
                     &::before {
                         content: '';
-                        background: #fff;
+                        background: var(--qt-text-inverse);
                         display: inline-block;
                         width: 8px;
                         height: 8px;
@@ -427,7 +427,7 @@
                 span {
                     display: inline-flex;
                     align-items: center;
-                    margin-left: 4px;
+                    margin-left: var(--qt-space-1);
 
                     .el-icon-close {
                         cursor: pointer;
@@ -438,20 +438,20 @@
 
         .contextmenu {
             margin: 0;
-            background: #fff;
+            background: var(--qt-surface-background);
             z-index: 3000;
             position: absolute;
             list-style-type: none;
             padding: 5px 0;
-            border-radius: 4px;
+            border-radius: var(--qt-radius-medium);
             font-size: 12px;
-            font-weight: 400;
-            color: #333;
+            font-weight: var(--qt-font-weight-regular);
+            color: var(--qt-text-primary);
             box-shadow: 2px 2px 3px 0 rgba(0, 0, 0, 0.3);
 
             li {
                 margin: 0;
-                padding: 7px 16px;
+                padding: 7px var(--qt-space-4);
                 cursor: pointer;
 
                 &:hover {

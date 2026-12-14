@@ -667,7 +667,7 @@
 
 <style scoped lang="scss">
     .login-two :deep(.el-carousel__button) {
-        background-color: #2666fb;
+        background-color: var(--qt-login-primary);
     }
 </style>
 
@@ -740,7 +740,7 @@
             height: 40px;
             line-height: 40px;
             padding-left: 35px;
-            border-radius: 4px;
+            border-radius: var(--qt-radius-medium);
             border: 1px solid #e6e6e6;
         }
 
@@ -856,9 +856,9 @@
         .right-content {
             width: 45%;
             min-height: 750px;
-            background: #fff;
+            background: var(--qt-surface-background);
             position: relative;
-            padding: 30px 0 20px 0;
+            padding: 30px 0 var(--qt-space-5) 0;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -880,14 +880,14 @@
 
                 .entry-period {
                     font-size: 25px;
-                    font-weight: 400;
+                    font-weight: var(--qt-font-weight-regular);
                     margin-bottom: 6px;
                     color: rgba(57, 63, 79, 1);
                 }
 
                 .entry-greeting {
                     font-size: 12px;
-                    font-weight: 400;
+                    font-weight: var(--qt-font-weight-regular);
                     color: #888;
                 }
             }
@@ -907,7 +907,7 @@
                 overflow: hidden;
 
                 :deep(.el-form-item) {
-                    margin-bottom: 20px;
+                    margin-bottom: var(--qt-space-5);
                 }
 
                 .titles {
@@ -915,7 +915,7 @@
                     line-height: 65px;
                     height: 65px;
                     font-size: 18px;
-                    font-weight: bold;
+                    font-weight: var(--qt-font-weight-bold);
                     margin-bottom: 30px;
                 }
 
@@ -935,7 +935,7 @@
             }
 
             :deep(.el-button--medium) {
-                padding: 12px 20px;
+                padding: var(--qt-space-3) var(--qt-space-5);
                 // margin-top: 10px;
             }
 
@@ -944,7 +944,7 @@
                 margin-left: 15%;
 
                 .contact {
-                    font-size: 14px;
+                    font-size: var(--qt-font-size-base);
                     color: #666666;
                     display: flex;
                     align-items: center;
@@ -955,7 +955,7 @@
                     img {
                         width: 32px;
                         height: 32px;
-                        margin-right: 16px;
+                        margin-right: var(--qt-space-4);
                     }
 
                     p {
@@ -969,21 +969,21 @@
 
                     p:first-child {
                         font-weight: 500px;
-                        font-size: 14px;
+                        font-size: var(--qt-font-size-base);
                         color: #6d6d6d;
                     }
                 }
             }
 
             .contact-img {
-                margin-right: 16px;
+                margin-right: var(--qt-space-4);
                 display: flex;
                 width: 32px;
                 height: 32px;
                 align-items: center;
                 justify-content: center;
                 border-radius: 16px;
-                color: #ffffff;
+                color: var(--qt-text-inverse);
                 background-color: var(--el-color-primary);
             }
 
@@ -991,11 +991,11 @@
                 display: flex;
                 margin-left: 15%;
                 align-items: center;
-                margin-top: 8px;
+                margin-top: var(--qt-space-2);
             }
 
             .bottom-info {
-                margin-top: 20px;
+                margin-top: var(--qt-space-5);
                 margin-left: 15%;
                 height: 17px;
                 font-size: 12px;
@@ -1008,7 +1008,7 @@
 
                 .record {
                     cursor: pointer;
-                    margin-left: 20px;
+                    margin-left: var(--qt-space-5);
                     display: flex;
                     align-items: center;
                 }
@@ -1040,7 +1040,7 @@
                 min-height: 300px;
                 justify-content: flex-start;
                 align-items: center;
-                padding: 20px 14px 20px 14px;
+                padding: var(--qt-space-5) 14px var(--qt-space-5) 14px;
 
                 .logo {
                     margin-left: 0;
@@ -1049,7 +1049,7 @@
 
                 .greeting {
                     margin-left: 0;
-                    margin-top: 20px;
+                    margin-top: var(--qt-space-5);
                     text-align: center;
 
                     .entry-period {
@@ -1059,14 +1059,14 @@
 
                 .login-panel {
                     margin-left: 0;
-                    margin-top: 20px;
+                    margin-top: var(--qt-space-5);
                     width: auto;
                     height: 360px;
-                    padding: 0 20px;
+                    padding: 0 var(--qt-space-5);
                     box-shadow: 5px 5px 10px 2px #eee;
 
                     .titles {
-                        margin: 0 0 20px 0;
+                        margin: 0 0 var(--qt-space-5) 0;
                     }
 
                     .titles-bar {
@@ -1089,7 +1089,7 @@
                         img {
                             width: 28px;
                             height: 28px;
-                            margin-right: 12px;
+                            margin-right: var(--qt-space-3);
                         }
 
                         p {
@@ -1115,7 +1115,7 @@
     .app-container {
         padding: 0px;
         margin: 0px;
-        background-color: #ffffff;
+        background-color: var(--qt-surface-background);
         min-height: 100%;
     }
 
@@ -1588,9 +1588,9 @@
         top: 34%;
         width: 28%;
         aspect-ratio: 1;
-        border: 4px solid rgba(38, 102, 251, 0.82);
+        border: 4px solid rgba(var(--qt-login-primary-rgb), 0.82);
         border-radius: 50%;
-        box-shadow: 0 0 22px rgba(38, 102, 251, 0.42);
+        box-shadow: 0 0 22px rgba(var(--qt-login-primary-rgb), 0.42);
         animation: searchBeat 2.8s ease-in-out infinite;
 
         &::after {
@@ -1601,7 +1601,7 @@
             width: 42%;
             height: 4px;
             border-radius: 999px;
-            background: rgba(38, 102, 251, 0.82);
+            background: rgba(var(--qt-login-primary-rgb), 0.82);
             transform: rotate(45deg);
             transform-origin: left center;
         }

@@ -196,12 +196,12 @@
     .card-container {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(555px, 1fr));
-        gap: 20px;
-        padding: 16px 0px;
+        gap: var(--qt-space-5);
+        padding: var(--qt-space-4) 0px;
         box-sizing: border-box;
         width: 100%;
         // 平滑过渡效果
-        transition: all 0.3s ease;
+        transition: all var(--qt-motion-duration) ease;
         @media (min-width: 555px) {
             grid-template-columns: repeat(1, minmax(555px, 1fr));
         }
@@ -213,13 +213,13 @@
         }
 
         .card {
-            background-color: #fff;
+            background-color: var(--qt-surface-background);
             width: 100%;
             min-width: 555px;
             min-height: 240px;
             display: flex;
             flex-direction: column;
-            border-radius: 2px;
+            border-radius: var(--qt-radius-small);
             cursor: pointer;
             transition:
                 transform 0.2s ease,
@@ -241,7 +241,7 @@
                         font-family: PingFang SC;
                         font-weight: 800;
                         font-size: 20px;
-                        color: #333333;
+                        color: var(--qt-text-primary);
                         line-height: 28px;
                         text-align: left;
                         display: flex;
@@ -252,8 +252,8 @@
                             width: 25px;
                             height: 25px;
                             background: #e6f0fd;
-                            border-radius: 4px;
-                            margin-right: 8px;
+                            border-radius: var(--qt-radius-medium);
+                            margin-right: var(--qt-space-2);
                             display: flex;
                             align-items: center;
                             justify-content: center;
@@ -269,7 +269,7 @@
                         :deep(.el-tag) {
                             border-radius: 12px !important;
                             font-family: PingFang SC;
-                            font-weight: bold;
+                            font-weight: var(--qt-font-weight-bold);
                             text-align: left;
                         }
                     }
@@ -287,7 +287,7 @@
                             width: 100%;
                             max-width: 205px;
                             height: 149px;
-                            background: #ffffff;
+                            background: var(--qt-surface-background);
                             border-radius: 8px;
                             object-fit: cover;
 
@@ -302,11 +302,11 @@
                         display: flex;
                         flex-direction: column;
                         flex: 1;
-                        margin-right: 16px;
+                        margin-right: var(--qt-space-4);
                         min-width: 0; // 允许收缩
 
                         @media (max-width: 767px) {
-                            margin-right: 12px;
+                            margin-right: var(--qt-space-3);
                         }
 
                         .card-description {
@@ -314,8 +314,8 @@
                             flex: 1;
                             min-height: 42px; /* 2行高度 */
                             font-family: PingFang SC;
-                            font-weight: bold;
-                            font-size: 14px;
+                            font-weight: var(--qt-font-weight-bold);
+                            font-size: var(--qt-font-size-base);
                             color: rgba(0, 0, 0, 0.85);
                             line-height: 21px;
                             text-align: left;
@@ -337,7 +337,7 @@
                             width: 100%;
                             margin-top: 3px;
                             display: grid;
-                            gap: 8px;
+                            gap: var(--qt-space-2);
                             align-items: center;
                             grid-template-columns: repeat(2, 1fr);
 
@@ -349,7 +349,7 @@
                                 padding: 2px 13px;
                                 display: flex;
                                 align-items: center;
-                                border-radius: 4px;
+                                border-radius: var(--qt-radius-medium);
                                 img {
                                     width: 17px;
                                     height: 17px;
@@ -360,8 +360,8 @@
                                     flex: 1;
                                     padding: 0 7px;
                                     font-family: PingFang SC;
-                                    font-weight: bold;
-                                    font-size: 14px;
+                                    font-weight: var(--qt-font-weight-bold);
+                                    font-size: var(--qt-font-size-base);
                                     color: rgba(0, 0, 0, 0.85);
                                     line-height: 26px;
                                     text-align: left;
@@ -384,14 +384,14 @@
                             margin-top: 7px;
                             display: flex;
                             flex-wrap: wrap;
-                            gap: 8px;
+                            gap: var(--qt-space-2);
                             overflow: hidden;
                             min-height: 24px;
                             .card-tag {
                                 flex-shrink: 0;
                                 background: #e6f7ff !important;
                                 font-family: PingFang SC;
-                                font-weight: bold;
+                                font-weight: var(--qt-font-weight-bold);
                                 font-size: 12px;
                                 color: #2b70f4;
                                 text-align: left;

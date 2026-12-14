@@ -128,17 +128,17 @@
         color: rgba(0, 0, 0, 0.85);
         display: flex;
         align-items: center;
-        font-weight: 500;
-        margin: 8px 0;
+        font-weight: var(--qt-font-weight-medium);
+        margin: var(--qt-space-2) 0;
     }
     .h2-titles::before {
         display: inline-block;
         content: '';
-        width: 6px;
-        height: 16px;
-        border-radius: 3px;
+        width: var(--qt-title-marker-width);
+        height: var(--qt-title-marker-height);
+        border-radius: var(--qt-title-marker-radius);
         background: var(--el-color-primary);
-        margin-right: 8px;
+        margin-right: var(--qt-title-marker-gap);
     }
 
     .header-actions {
@@ -146,13 +146,13 @@
         align-items: center;
     }
     .tip-icon {
-        color: #909399;
+        color: var(--qt-text-secondary);
         font-size: 16px;
-        margin-left: 12px;
+        margin-left: var(--qt-space-3);
         margin-right: 2px;
     }
     .tip-text {
-        color: #909399;
+        color: var(--qt-text-secondary);
         font-size: 12px;
     }
 </style>

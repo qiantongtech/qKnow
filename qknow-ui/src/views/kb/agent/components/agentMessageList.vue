@@ -303,7 +303,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   overflow-y: hidden;
-  padding: 0 20px;
+  padding: 0 var(--qt-space-5);
   .message-item {
     margin-top: 50px;
   }
@@ -336,8 +336,8 @@ onMounted(() => {
     .time {
       text-align: left;
       line-height: 22px;
-      font-weight: normal;
-      font-size: 14px;
+      font-weight: var(--qt-font-weight-regular);
+      font-size: var(--qt-font-size-base);
       color: rgba(0, 0, 0, 0.65);
       font-style: normal;
       text-transform: none;
@@ -351,19 +351,19 @@ onMounted(() => {
       width: 100%;
       box-sizing: border-box;
       background-color: #f0f0f6;
-      padding: 12px 14px 8px;
+      padding: var(--qt-space-3) 14px var(--qt-space-2);
       border: 1px solid #ebeef5;
       border-radius: 8px;
-      margin-top: 8px;
+      margin-top: var(--qt-space-2);
       .left-text {
         width: 100%;
         color: #344054;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
       }
 
       .thinking-details {
-        margin-bottom: 8px;
-        color: #606266;
+        margin-bottom: var(--qt-space-2);
+        color: var(--qt-text-regular);
         text-align: left;
 
         summary {
@@ -375,12 +375,12 @@ onMounted(() => {
           margin-left: 6px;
           color: #98a2b3;
           font-size: 12px;
-          font-weight: normal;
+          font-weight: var(--qt-font-weight-regular);
         }
 
         .thinking-content {
-          margin-top: 8px;
-          padding: 8px 10px;
+          margin-top: var(--qt-space-2);
+          padding: var(--qt-space-2) 10px;
           border-radius: 0 6px 6px 0;
           background: #f2f4f7;
           white-space: pre-wrap;
@@ -400,11 +400,11 @@ onMounted(() => {
         .error-label {
           display: flex;
           align-items: center;
-          gap: 4px;
+          gap: var(--qt-space-1);
           margin-bottom: 6px;
           font-size: 13px;
           font-weight: 600;
-          color: #f56c6c;
+          color: var(--qt-status-danger);
         }
 
         .left-text {
@@ -416,19 +416,19 @@ onMounted(() => {
     .right-text-container {
       display: flex;
       flex-direction: row-reverse;
-      margin-top: 8px;
+      margin-top: var(--qt-space-2);
 
       .right-text {
         display: inline;
         background: #257fff;
-        border-radius: 4px 4px 4px 4px;
+        border-radius: var(--qt-radius-medium);
         padding: 10px;
         width: auto;
         overflow-wrap: break-word;
         white-space: pre-wrap;
-        font-weight: 400;
-        font-size: 14px;
-        color: #ffffff;
+        font-weight: var(--qt-font-weight-regular);
+        font-size: var(--qt-font-size-base);
+        color: var(--qt-text-inverse);
         text-align: left;
         font-style: normal;
         text-transform: none;
@@ -438,14 +438,14 @@ onMounted(() => {
     .left-btns {
       display: flex;
       flex-direction: row;
-      margin-top: 8px;
+      margin-top: var(--qt-space-2);
       align-items: center;
     }
 
     .right-btns {
       display: flex;
       flex-direction: row-reverse;
-      margin-top: 8px;
+      margin-top: var(--qt-space-2);
       align-items: center;
     }
   }
@@ -475,7 +475,7 @@ onMounted(() => {
 .suggested-list {
   display: flex;
   justify-content: center;
-  gap: 20px;
+  gap: var(--qt-space-5);
 }
 
 // 回到底部

@@ -1501,8 +1501,8 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-size: 14px;
-        font-weight: 400;
+        font-size: var(--qt-font-size-base);
+        font-weight: var(--qt-font-weight-regular);
         color: #111827;
     }
     .llm-help-badge {
@@ -1515,7 +1515,7 @@
         align-items: center;
         justify-content: center;
         font-size: 11px;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
         line-height: 1;
     }
     .llm-model-config-anchor {
@@ -1526,7 +1526,7 @@
     }
     .llm-model-trigger {
         width: 100%;
-        padding: 11px 12px;
+        padding: 11px var(--qt-space-3);
         border: 1px solid #e5e7eb;
         // border-radius: 12px;
         background-color: #f7f8fb;
@@ -1534,7 +1534,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: var(--qt-space-3);
         cursor: pointer;
         transition:
             border-color 0.2s ease,
@@ -1562,7 +1562,7 @@
     }
     .llm-model-trigger-copy {
         min-width: 0;
-        gap: 8px;
+        gap: var(--qt-space-2);
     }
     .llm-model-trigger-actions {
         gap: 10px;
@@ -1571,8 +1571,8 @@
     }
     .llm-model-name {
         min-width: 0;
-        font-size: 14px;
-        font-weight: 500;
+        font-size: var(--qt-font-size-base);
+        font-weight: var(--qt-font-weight-medium);
         color: #111827;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1594,7 +1594,7 @@
         height: 12px;
     }
     .llm-model-mode {
-        padding: 2px 8px;
+        padding: 2px var(--qt-space-2);
         border-radius: 999px;
         background-color: #eef2f7;
         color: #6b7280;
@@ -1619,21 +1619,21 @@
         margin: 8vh auto 0;
     }
     :deep(.llm-model-config-dialog .el-dialog__header) {
-        padding: 18px 20px;
+        padding: 18px var(--qt-space-5);
         margin-right: 0;
         border-bottom: 1px solid #ebeef5;
     }
     :deep(.llm-model-config-dialog .el-dialog__title) {
         font-size: 16px;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
         color: #111827;
     }
     :deep(.llm-model-config-dialog .el-dialog__body) {
-        padding: 20px 40px;
+        padding: var(--qt-space-5) 40px;
         overflow: visible;
     }
     :deep(.llm-model-config-dialog .el-dialog__footer) {
-        padding: 12px 24px 20px;
+        padding: var(--qt-space-3) 24px var(--qt-space-5);
         border-top: 1px solid #7072751a;
     }
     .llm-model-config-sheet.is-dialog {
@@ -1647,18 +1647,18 @@
         width: 100%;
     }
     .llm-model-form-item {
-        margin-bottom: 16px;
+        margin-bottom: var(--qt-space-4);
     }
     .llm-model-form-item:last-child {
         margin-bottom: 0;
     }
     .llm-model-form-item :deep(.el-form-item__label) {
         min-height: 36px;
-        padding: 0 12px 0 0;
+        padding: 0 var(--qt-space-3) 0 0;
         display: flex;
         align-items: center;
         justify-content: flex-end;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         font-weight: 600;
         line-height: 20px;
         color: #111827;
@@ -1676,7 +1676,7 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr) 96px;
         align-items: center;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
     .llm-parameter-control.is-field {
         grid-template-columns: minmax(0, 1fr);
@@ -1689,7 +1689,7 @@
     .llm-model-config-footer {
         display: flex;
         justify-content: flex-end;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
     .llm-boolean-radio-group {
         display: flex;
@@ -1709,21 +1709,21 @@
     .llm-context-picker {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: var(--qt-space-2);
         max-height: 280px;
         overflow: auto;
     }
     :deep(.llm-context-picker-popper.el-popover) {
-        padding: 8px 10px;
+        padding: var(--qt-space-2) 10px;
     }
     .llm-context-group {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: var(--qt-space-1);
     }
     .llm-context-group-title {
         font-size: 12px;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
         line-height: 1.5;
         color: #6b7280;
     }
@@ -1751,10 +1751,10 @@
         height: 24px;
         line-height: 22px;
         padding: 0 10px;
-        border-radius: 4px;
+        border-radius: var(--qt-radius-medium);
         border-color: transparent;
         font-size: 12px;
-        font-weight: 500;
+        font-weight: var(--qt-font-weight-medium);
     }
 
     :deep(.llm-context-option-tag .el-tag__content) {
@@ -1764,7 +1764,7 @@
         white-space: nowrap;
     }
     .llm-context-empty {
-        padding: 12px;
+        padding: var(--qt-space-3);
         border: 1px dashed #d7dee8;
         background-color: #f8fafc;
         color: #6b7280;
@@ -1781,35 +1781,35 @@
         gap: 10px;
     }
     .llm-message-card.is-secondary {
-        background-color: #ffffff;
+        background-color: var(--qt-surface-background);
     }
     .llm-message-card-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
     .llm-prompt-section-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
     .llm-prompt-title {
-        font-size: 14px;
-        font-weight: 400;
+        font-size: var(--qt-font-size-base);
+        font-weight: var(--qt-font-weight-regular);
         color: #111827;
         line-height: 1.5;
     }
     .llm-message-header-actions {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: var(--qt-space-3);
         min-width: 0;
     }
     .llm-message-role {
         font-size: 13px;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
         color: #374151;
         letter-spacing: 0.3px;
     }
@@ -1825,10 +1825,10 @@
         width: 136px;
     }
     .llm-message-role-select :deep(.el-select__wrapper) {
-        min-height: 32px;
-        padding: 0 10px 0 12px;
+        min-height: var(--qt-control-height);
+        padding: 0 10px 0 var(--qt-space-3);
         border-radius: 10px;
-        background: #ffffff;
+        background: var(--qt-surface-background);
         box-shadow: 0 0 0 1px #d7dee8 inset;
     }
     .llm-message-role-select :deep(.el-select__wrapper:hover) {
@@ -1839,7 +1839,7 @@
     }
     .llm-message-role-select :deep(.el-select__selected-item) {
         font-size: 13px;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
         letter-spacing: 0.3px;
     }
     .llm-message-role-select.is-user :deep(.el-select__selected-item) {
@@ -1882,7 +1882,7 @@
     }
     .llm-add-message-trigger {
         min-width: 74px;
-        height: 32px;
+        height: var(--qt-control-height);
         padding: 0 14px;
         flex-shrink: 0;
     }
@@ -1895,7 +1895,7 @@
         left: 0;
         z-index: 1;
         font-size: 13px;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
         color: #374151;
         letter-spacing: 0.3px;
         line-height: 24px;
@@ -1910,7 +1910,7 @@
     .llm-message-editor {
         min-height: 72px;
         color: #374151;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         line-height: 1.7;
         white-space: pre-wrap;
         word-break: break-word;
@@ -1946,10 +1946,10 @@
         height: 24px;
         line-height: 22px;
         padding: 0 10px;
-        border-radius: 4px;
+        border-radius: var(--qt-radius-medium);
         border-color: transparent;
         font-size: 12px;
-        font-weight: 500;
+        font-weight: var(--qt-font-weight-medium);
         vertical-align: baseline;
     }
 
@@ -1974,9 +1974,9 @@
         color: #dc2626;
     }
     .blue-bar {
-        background-color: #2666fb;
-        width: 6px;
-        height: 16px;
+        background-color: var(--qt-title-marker-color);
+        width: var(--qt-title-marker-width);
+        height: var(--qt-title-marker-height);
         // margin-right: 10px;
         border-radius: 10px;
     }

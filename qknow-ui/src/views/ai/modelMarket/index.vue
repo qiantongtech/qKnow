@@ -438,8 +438,8 @@
             width: 100%;
             left: 0;
             height: 60px;
-            background: #ffffff;
-            border-radius: 2px 2px 2px 2px;
+            background: var(--qt-surface-background);
+            border-radius: var(--qt-radius-small);
             line-height: 60px;
             margin: 0;
             padding: 0 18px 0px 0;
@@ -466,7 +466,7 @@
 
     :deep(.key-config-dialog .el-dialog__body) {
         overflow: auto;
-        padding: 20px 40px 5px 40px !important;
+        padding: var(--qt-space-5) 40px 5px 40px !important;
     }
 
     :deep(.card-container) {

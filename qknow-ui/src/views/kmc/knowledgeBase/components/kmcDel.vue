@@ -445,13 +445,13 @@
             font-size: 16px;
             font-weight: 600;
             color: #303133;
-            margin-bottom: 16px;
+            margin-bottom: var(--qt-space-4);
             .blue-bar {
-                background-color: #2666fb;
-                width: 6px;
-                height: 16px;
+                background-color: var(--qt-title-marker-color);
+                width: var(--qt-title-marker-width);
+                height: var(--qt-title-marker-height);
                 margin-right: 10px;
-                border-radius: 3px;
+                border-radius: var(--qt-title-marker-radius);
             }
         }
 
@@ -460,7 +460,7 @@
             background: linear-gradient(135deg, #fff1f0 0%, #fff2f0 100%);
             border: 1px solid #ffa39e;
             border-radius: 12px;
-            padding: 20px 28px;
+            padding: var(--qt-space-5) 28px;
             margin: 24px 0px;
             position: relative;
             overflow: hidden;
@@ -487,8 +487,8 @@
                 background-color: #fe4f4f;
                 width: 19px;
                 height: 19px;
-                padding: 4px;
-                margin-right: 8px;
+                padding: var(--qt-space-1);
+                margin-right: var(--qt-space-2);
 
                 img {
                     width: 100%;
@@ -512,7 +512,7 @@
                 line-height: 1.7;
                 margin-left: 24px;
                 span {
-                    font-weight: 700;
+                    font-weight: var(--qt-font-weight-bold);
                     color: #fe4f4f;
                 }
             }
@@ -527,33 +527,33 @@
             .left-panel {
                 flex: 1;
                 padding: 13px 15px;
-                background-color: #ffffff;
-                border-radius: 2px;
+                background-color: var(--qt-surface-background);
+                border-radius: var(--qt-radius-small);
             }
 
             .right-panel {
                 width: 360px;
                 padding: 13px 15px;
-                background-color: #ffffff;
-                border-radius: 2px;
+                background-color: var(--qt-surface-background);
+                border-radius: var(--qt-radius-small);
             }
         }
 
         /* 横向统计卡片 */
         .stats-row {
             display: flex;
-            gap: 16px;
+            gap: var(--qt-space-4);
 
             .stat-card-h {
                 flex: 1;
-                background: #ffffff;
+                background: var(--qt-surface-background);
                 border-radius: 12px;
-                padding: 20px 16px;
+                padding: var(--qt-space-5) var(--qt-space-4);
                 display: flex;
                 align-items: flex-start;
-                gap: 12px;
+                gap: var(--qt-space-3);
                 border: 1px solid #f0f0f0;
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                transition: all var(--qt-motion-duration) cubic-bezier(0.4, 0, 0.2, 1);
                 position: relative;
                 overflow: hidden;
                 opacity: 0;
@@ -574,9 +574,9 @@
                     left: 0;
                     right: 0;
                     height: 3px;
-                    background: linear-gradient(90deg, #2666fb 0%, transparent 100%);
+                    background: linear-gradient(90deg, var(--qt-primary) 0%, transparent 100%);
                     opacity: 0;
-                    transition: opacity 0.3s ease;
+                    transition: opacity var(--qt-motion-duration) ease;
                 }
 
                 // &:hover {
@@ -603,18 +603,18 @@
                     flex: 1;
                     display: flex;
                     flex-direction: column;
-                    gap: 4px;
+                    gap: var(--qt-space-1);
                     min-width: 0;
 
                     .stat-label-h {
                         font-size: 12px;
-                        color: #909399;
-                        font-weight: 500;
+                        color: var(--qt-text-secondary);
+                        font-weight: var(--qt-font-weight-medium);
                     }
 
                     .stat-value-h {
                         font-size: 22px;
-                        font-weight: 700;
+                        font-weight: var(--qt-font-weight-bold);
                         color: #303133;
                         line-height: 1.2;
                         letter-spacing: -0.5px;
@@ -623,10 +623,10 @@
                     .stat-desc-h {
                         font-size: 11px;
                         color: #fa8c16;
-                        font-weight: 500;
+                        font-weight: var(--qt-font-weight-medium);
                         display: inline-flex;
                         align-items: center;
-                        gap: 4px;
+                        gap: var(--qt-space-1);
 
                         &::before {
                             content: '⚠';
@@ -639,7 +639,7 @@
 
         /* 删除前检查 */
         .precheck-list {
-            background: #fff;
+            background: var(--qt-surface-background);
             border-radius: 12px;
             padding: 0px 24px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
@@ -648,7 +648,7 @@
                 display: flex;
                 align-items: center;
                 gap: 10px;
-                padding: 12px 0;
+                padding: var(--qt-space-3) 0;
                 border-bottom: 1px solid #f0f0f0;
 
                 &:last-child {
@@ -656,33 +656,33 @@
                 }
 
                 .precheck-icon {
-                    color: #67c23a;
+                    color: var(--qt-status-success);
                     font-size: 16px;
                     flex-shrink: 0;
                 }
 
                 .precheck-text {
                     font-size: 13px;
-                    color: #606266;
+                    color: var(--qt-text-regular);
                 }
             }
         }
 
         /* 关联数据详情表格 */
         .data-table-wrapper {
-            background: #fff;
+            background: var(--qt-surface-background);
             border-radius: 12px;
-            padding: 20px;
+            padding: var(--qt-space-5);
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 
             .data-table {
                 :deep(.el-table__header-wrapper) {
                     th {
                         background-color: #f5f7fa;
-                        color: #606266;
+                        color: var(--qt-text-regular);
                         font-weight: 600;
                         font-size: 13px;
-                        padding: 12px 0;
+                        padding: var(--qt-space-3) 0;
                     }
                 }
 
@@ -701,12 +701,12 @@
                 align-items: center;
                 justify-content: center;
                 border-radius: 50%;
-                font-size: 14px;
+                font-size: var(--qt-font-size-base);
 
                 &.doc,
                 &.index,
                 &.permission {
-                    color: #2666fb;
+                    color: var(--qt-primary);
                     background: #eaf1ff;
                 }
 
@@ -724,7 +724,7 @@
             .data-type-cell {
                 display: flex;
                 align-items: center;
-                gap: 8px;
+                gap: var(--qt-space-2);
 
                 .data-type-icon {
                     width: 20px;
@@ -738,34 +738,34 @@
             }
 
             .data-time {
-                color: #909399;
+                color: var(--qt-text-secondary);
                 font-size: 12px;
             }
 
             .data-impact {
-                color: #606266;
+                color: var(--qt-text-regular);
                 font-size: 12px;
             }
 
             .table-footer {
                 text-align: center;
-                padding: 12px 0 0;
+                padding: var(--qt-space-3) 0 0;
                 font-size: 12px;
-                color: #909399;
-                border-top: 1px solid #ebeef5;
-                margin-top: 8px;
+                color: var(--qt-text-secondary);
+                border-top: 1px solid var(--qt-element-fixed-table-border);
+                margin-top: var(--qt-space-2);
             }
         }
 
         /* 安全校验 */
         .security-check {
-            background: #fff;
+            background: var(--qt-surface-background);
             border-radius: 12px;
-            padding: 20px 24px;
+            padding: var(--qt-space-5) 24px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 
             .check-item-sc {
-                margin-bottom: 20px;
+                margin-bottom: var(--qt-space-5);
 
                 &:last-of-type {
                     margin-bottom: 0;
@@ -773,13 +773,13 @@
 
                 .check-label-sc {
                     font-size: 13px;
-                    color: #606266;
-                    margin-bottom: 8px;
-                    font-weight: 500;
+                    color: var(--qt-text-regular);
+                    margin-bottom: var(--qt-space-2);
+                    font-weight: var(--qt-font-weight-medium);
 
                     .required {
                         color: #fe4f4f;
-                        margin-right: 4px;
+                        margin-right: var(--qt-space-1);
                     }
                 }
 
@@ -789,13 +789,13 @@
             }
 
             .confirm-checkbox {
-                margin-top: 20px;
-                padding-top: 16px;
+                margin-top: var(--qt-space-5);
+                padding-top: var(--qt-space-4);
                 border-top: 1px solid #ebeef5;
 
                 :deep(.el-checkbox__label) {
                     font-size: 13px;
-                    color: #606266;
+                    color: var(--qt-text-regular);
                 }
             }
         }
@@ -806,8 +806,8 @@
             padding: 13px 15px;
             border-top: 1px solid #ebeef5;
             justify-content: flex-end;
-            gap: 12px;
-            background-color: #ffffff;
+            gap: var(--qt-space-3);
+            background-color: var(--qt-surface-background);
 
             .btn-cancel {
                 min-width: 88px;

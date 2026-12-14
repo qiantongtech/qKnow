@@ -2,7 +2,7 @@
 
 .el-breadcrumb__inner,
 .el-breadcrumb__inner a {
-  font-weight: 400 !important;
+  font-weight: var(--qt-font-weight-regular) !important;
 }
 
 .el-upload {

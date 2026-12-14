@@ -1282,15 +1282,15 @@
         .pagecont-top {
             height: 100%;
             padding: 0;
-            background-color: #f0f2f5;
+            background-color: var(--qt-page-background);
         }
     }
 
     // 区块通用样式
     .section-block {
         margin-bottom: 10px;
-        background-color: #ffffff;
-        padding: 20px;
+        background-color: var(--qt-surface-background);
+        padding: var(--qt-space-5);
         &:last-child {
             margin-bottom: 0;
         }
@@ -1299,8 +1299,8 @@
             display: flex;
             align-items: center;
             margin: 10px 0;
-            font-weight: 500;
-            font-size: 14px;
+            font-weight: var(--qt-font-weight-medium);
+            font-size: var(--qt-font-size-base);
             color: $text-color-main;
 
             .header-left {
@@ -1313,10 +1313,10 @@
 
                 .blue-bar {
                     background-color: $primary-color;
-                    width: 6px;
-                    height: 16px;
+                    width: var(--qt-title-marker-width);
+                    height: var(--qt-title-marker-height);
                     margin-right: 10px;
-                    border-radius: 3px;
+                    border-radius: var(--qt-title-marker-radius);
                 }
             }
         }
@@ -1341,7 +1341,7 @@
 
             .search-title {
                 min-width: 56px;
-                font-size: 14px;
+                font-size: var(--qt-font-size-base);
                 font-family: PingFang SC-Medium;
                 color: rgba(0, 0, 0, 0.85);
                 line-height: 22px;
@@ -1351,7 +1351,7 @@
                     align-items: center;
 
                     .recommend-tag {
-                        margin-left: 8px;
+                        margin-left: var(--qt-space-2);
                     }
                 }
             }
@@ -1368,15 +1368,15 @@
     // 检索规则卡片通用样式
     .search-rule-card {
         border: 1px solid $border-color;
-        border-radius: 4px;
-        padding: 0px 16px 15px 16px;
+        border-radius: var(--qt-radius-medium);
+        padding: 0px var(--qt-space-4) 15px var(--qt-space-4);
 
         // 向量/全文检索规则布局
         .query-rule {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             justify-items: start;
-            padding-top: 20px;
+            padding-top: var(--qt-space-5);
 
             @media (min-width: 1280px) {
                 grid-template-columns: 300px 1fr 200px;
@@ -1406,7 +1406,7 @@
 
         // 混合检索规则布局
         .query-rule-mix {
-            padding: 25px 20px 5px 20px;
+            padding: 25px var(--qt-space-5) 5px var(--qt-space-5);
             margin: 10px 0px 10px 0;
             border: 1px solid #ebebeb;
             display: grid;
@@ -1430,12 +1430,12 @@
         .form-item-inline {
             display: flex;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: var(--qt-space-5);
 
             .option-label {
-                margin-right: 12px;
+                margin-right: var(--qt-space-3);
                 font-family: PingFangSC-Regular;
-                font-size: 14px;
+                font-size: var(--qt-font-size-base);
                 line-height: 22px;
                 color: $text-color-main;
             }
@@ -1443,7 +1443,7 @@
             // 输入框/选择器短样式
             .select-short {
                 width: 372px;
-                height: 32px;
+                height: var(--qt-control-height);
                 @media (max-width: 1260px) {
                     width: 100px;
                 }
@@ -1476,7 +1476,7 @@
 
             // 开关间距
             .switch-margin {
-                margin-left: 8px;
+                margin-left: var(--qt-space-2);
             }
 
             // 标签+输入+图标文本容器
@@ -1488,7 +1488,7 @@
                 .label-input {
                     display: flex;
                     align-items: center;
-                    margin-bottom: 8px;
+                    margin-bottom: var(--qt-space-2);
                 }
 
                 // 提示文本（复用基础提示样式）
@@ -1520,7 +1520,7 @@
 
                     .mode-title {
                         font-family: PingFang SC-Medium;
-                        font-size: 14px;
+                        font-size: var(--qt-font-size-base);
                         line-height: 22px;
                         color: rgba(0, 0, 0, 0.85);
                         margin-right: 18px;
@@ -1596,7 +1596,7 @@
             height: 28px;
             width: 80px;
             font-size: 12px !important;
-            margin-left: 8px;
+            margin-left: var(--qt-space-2);
 
             img {
                 margin-right: 6px;
@@ -1629,7 +1629,7 @@
     %base-tip-style {
         display: flex;
         align-items: center;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         line-height: 22px;
         font-family: Microsoft YaHei-Regular;
         //background-color: $tip-bg;

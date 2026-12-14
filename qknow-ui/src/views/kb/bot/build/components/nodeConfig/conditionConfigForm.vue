@@ -87,28 +87,28 @@
     .condition-editor {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
     .condition-editor-header {
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 4px;
+        gap: var(--qt-space-3);
+        margin-bottom: var(--qt-space-1);
     }
     .condition-editor-title {
-        font-size: 14px;
-        font-weight: 400;
+        font-size: var(--qt-font-size-base);
+        font-weight: var(--qt-font-weight-regular);
         color: #111827;
     }
     .condition-editor-tip {
-        margin-top: 4px;
+        margin-top: var(--qt-space-1);
         font-size: 12px;
         line-height: 1.5;
         color: #6b7280;
     }
     .condition-case-card {
-        padding: 12px;
+        padding: var(--qt-space-3);
         border: 1px solid #e5e7eb;
         border-radius: 12px;
         background-color: #f9fafb;
@@ -117,29 +117,29 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: var(--qt-space-3);
         margin-bottom: 10px;
     }
     .condition-case-title {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: var(--qt-space-2);
         font-size: 13px;
         font-weight: 600;
         color: #111827;
     }
     .condition-case-tag {
-        padding: 2px 8px;
+        padding: 2px var(--qt-space-2);
         border-radius: 999px;
         background-color: #eff6ff;
         color: #2563eb;
         font-size: 11px;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
     }
     .condition-case-placeholder {
-        padding: 10px 12px;
+        padding: 10px var(--qt-space-3);
         border-radius: 8px;
-        background-color: #fff;
+        background-color: var(--qt-surface-background);
         color: #6b7280;
         font-size: 12px;
         line-height: 1.6;

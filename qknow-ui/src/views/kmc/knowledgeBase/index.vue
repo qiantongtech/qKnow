@@ -634,8 +634,8 @@
         width: 100%;
         left: 0;
         height: 60px;
-        background: #ffffff;
-        border-radius: 2px 2px 2px 2px;
+        background: var(--qt-surface-background);
+        border-radius: var(--qt-radius-small);
         line-height: 60px;
         margin: 0;
         padding: 0 18px 0 0;
@@ -680,7 +680,7 @@
     .indexing-item {
         flex: 1;
         padding: 15px;
-        border-radius: 4px;
+        border-radius: var(--qt-radius-medium);
         border: 1px solid #e5e7eb;
         cursor: pointer;
         transition: all 0.2s ease;
@@ -688,10 +688,10 @@
 
         &.act {
             background-color: #f0f7ff;
-            border-color: #2666fb;
+            border-color: var(--qt-primary);
             .indexing-title {
-                color: #2666fb;
-                font-weight: 500;
+                color: var(--qt-primary);
+                font-weight: var(--qt-font-weight-medium);
             }
         }
         &.disabled {
@@ -702,19 +702,19 @@
     .indexing-title {
         display: flex;
         align-items: center;
-        margin-bottom: 8px;
-        color: #333;
-        font-size: 14px;
+        margin-bottom: var(--qt-space-2);
+        color: var(--qt-text-primary);
+        font-size: var(--qt-font-size-base);
 
         .icon {
-            margin-right: 8px;
+            margin-right: var(--qt-space-2);
             font-size: 18px;
             color: #666;
         }
         img {
             width: 18px;
             height: 18px;
-            margin-right: 8px;
+            margin-right: var(--qt-space-2);
         }
     }
     .indexing-desc {
@@ -732,14 +732,14 @@
     }
 
     :deep(.tag-form-item .el-form-item__label) {
-        color: #333333;
-        font-size: 14px;
+        color: var(--qt-text-primary);
+        font-size: var(--qt-font-size-base);
         font-family: PingFangSC-Regular-;
     }
 
     :deep(.index-form-item .el-form-item__label) {
-        color: #333333;
-        font-size: 14px;
+        color: var(--qt-text-primary);
+        font-size: var(--qt-font-size-base);
         font-family: PingFangSC-Regular-;
     }
 </style>

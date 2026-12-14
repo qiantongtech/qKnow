@@ -194,7 +194,7 @@
 
 <style scoped>
     .demo-container {
-        padding: 20px;
+        padding: var(--qt-space-5);
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         background: #f5f7fa;
         min-height: 100vh;
@@ -205,7 +205,7 @@
         justify-content: space-between;
         align-items: center;
         margin-bottom: 30px;
-        padding-bottom: 20px;
+        padding-bottom: var(--qt-space-5);
         border-bottom: 2px solid #409eff;
     }
 
@@ -216,10 +216,10 @@
     }
 
     .demo-subtitle {
-        color: #909399;
+        color: var(--qt-text-secondary);
         margin: 5px 0 0 0;
-        font-size: 14px;
-        font-weight: normal;
+        font-size: var(--qt-font-size-base);
+        font-weight: var(--qt-font-weight-regular);
     }
 
     .nav-button {
@@ -228,22 +228,22 @@
 
     .demo-section {
         margin-bottom: 30px;
-        padding: 20px;
+        padding: var(--qt-space-5);
         background: #f8f9fa;
         border-radius: 8px;
         border: 1px solid #e4e7ed;
     }
 
     h3 {
-        color: #606266;
+        color: var(--qt-text-regular);
         margin-bottom: 15px;
         font-size: 16px;
     }
 
     h4 {
-        color: #909399;
+        color: var(--qt-text-secondary);
         margin-bottom: 10px;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
     }
 
     .style-toggle {
@@ -257,7 +257,7 @@
 
     .size-demo {
         display: flex;
-        gap: 20px;
+        gap: var(--qt-space-5);
         align-items: center;
     }
 
@@ -269,8 +269,8 @@
 
     .size-item p {
         margin: 0;
-        color: #606266;
-        font-weight: 500;
+        color: var(--qt-text-regular);
+        font-weight: var(--qt-font-weight-medium);
         min-width: 80px;
     }
 
@@ -289,8 +289,8 @@
 
     .scenario p {
         margin: 0;
-        color: #606266;
-        font-weight: 500;
+        color: var(--qt-text-regular);
+        font-weight: var(--qt-font-weight-medium);
         min-width: 80px;
     }
 
@@ -302,9 +302,9 @@
 
     .comparison-item {
         padding: 15px;
-        background: #ffffff;
+        background: var(--qt-surface-background);
         border-radius: 6px;
-        border: 1px solid #dcdfe6;
+        border: 1px solid var(--qt-border-color);
     }
 
     /* 响应式设计 */
@@ -336,7 +336,7 @@
 
         .comparison {
             grid-template-columns: 1fr;
-            gap: 20px;
+            gap: var(--qt-space-5);
         }
     }
 </style>

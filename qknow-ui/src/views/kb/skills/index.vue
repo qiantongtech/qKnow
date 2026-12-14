@@ -876,14 +876,14 @@ getList();
   max-height: 70vh;
   overflow-y: auto;
   background-color: #1e1e1e;
-  border-radius: 4px;
-  padding: 16px;
+  border-radius: var(--qt-radius-medium);
+  padding: var(--qt-space-4);
 
   pre {
     margin: 0;
     color: #e0e0e0;
     font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-    font-size: 14px;
+    font-size: var(--qt-font-size-base);
     line-height: 1.7;
     white-space: pre-wrap;
     word-wrap: break-word;
@@ -899,7 +899,7 @@ getList();
     color: #888;
     font-size: 12px;
     line-height: 1.5;
-    padding-top: 4px;
+    padding-top: var(--qt-space-1);
   }
 
   .el-icon {

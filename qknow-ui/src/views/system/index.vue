@@ -1233,13 +1233,13 @@ onMounted(() => {
   height: 99%;
   position: absolute;
   /* top: 20px; */
-  right: 20px;
-  background-color: #ffffff;
+  right: var(--qt-space-5);
+  background-color: var(--qt-surface-background);
   /* color: white; */
   /* font-size: 18px; */
   /* font-weight: bold; */
   /* padding: 30px 30px; */
-  border-radius: 2px;
+  border-radius: var(--qt-radius-small);
   text-align: center;
   /* cursor: pointer; */
   /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); */
@@ -1258,7 +1258,7 @@ onMounted(() => {
 .staging-index {
   min-width: 1290px;
   max-width: 100%;
-  background: #f0f2f5;
+  background: var(--qt-page-background);
 
   :deep(.el-carousel) {
     height: 100%;
@@ -1295,7 +1295,7 @@ onMounted(() => {
   width: 100%;
   height: 60px;
   font-size: 22px;
-  border-radius: 2px;
+  border-radius: var(--qt-radius-small);
 }
 
 .home-gutter {
@@ -1305,7 +1305,7 @@ onMounted(() => {
 .user-info {
   height: 150px;
   padding: 35px 60px 0 32px;
-  border-radius: 2px;
+  border-radius: var(--qt-radius-small);
   justify-content: space-between;
   align-items: center;
   background: url(@/assets/modules/sys/images/index/content.png) no-repeat center;
@@ -1314,28 +1314,28 @@ onMounted(() => {
 }
 
 .user-info .menu {
-  margin-bottom: 16px;
+  margin-bottom: var(--qt-space-4);
 }
 
 .user-info .menu .el-breadcrumb__inner.is-link {
   font-family: PingFang SC;
-  font-size: 14px;
+  font-size: var(--qt-font-size-base);
   color: #888888;
   line-height: 22px;
-  font-weight: 400;
+  font-weight: var(--qt-font-weight-regular);
 }
 
 .user-info .menu .el-breadcrumb__inner {
   font-family: PingFang SC;
-  font-size: 14px;
+  font-size: var(--qt-font-size-base);
   color: rgba(0, 0, 0, 0.65);
   text-align: left;
   line-height: 22px;
-  font-weight: 400;
+  font-weight: var(--qt-font-weight-regular);
 }
 
 .user-info .menu .el-breadcrumb__separator {
-  font-size: 14px;
+  font-size: var(--qt-font-size-base);
   color: #888888;
 }
 
@@ -1371,18 +1371,18 @@ onMounted(() => {
 
 .user-info .info-main .info-con .info-con-desc {
   font-family: PingFang SC;
-  font-size: 14px;
+  font-size: var(--qt-font-size-base);
   color: #888888;
   line-height: 22px;
-  font-weight: 400;
+  font-weight: var(--qt-font-weight-regular);
 }
 
 .info-btns {
   position: absolute;
   right: 0px;
   font-family: PingFang SC;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--qt-font-size-base);
+  font-weight: var(--qt-font-weight-medium);
 
   img {
     margin-right: 5px;
@@ -1390,13 +1390,13 @@ onMounted(() => {
 
   .info-btn {
     cursor: pointer;
-    color: #fff;
+    color: var(--qt-text-inverse);
     width: 100px;
     height: 40px;
     display: inline-flex;
     justify-content: center;
     align-items: center;
-    border-radius: 4px;
+    border-radius: var(--qt-radius-medium);
     background: var(--el-color-primary);
 
     .icon {
@@ -1411,7 +1411,7 @@ onMounted(() => {
     color: var(--el-color-primary);
     border: 1px solid var(--el-color-primary);
     background: transparent;
-    margin-left: 20px;
+    margin-left: var(--qt-space-5);
 
     .icon {
       width: 16px;
@@ -1424,7 +1424,7 @@ onMounted(() => {
 .module-2 {
   height: 150px;
   // background-color: #fff;
-  border-radius: 2px;
+  border-radius: var(--qt-radius-small);
   text-align: center;
   //   box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
 
@@ -1450,9 +1450,9 @@ onMounted(() => {
   // min-width: 185px;
   flex: 1;
   height: 100%;
-  border-radius: 2px;
-  padding: 20px;
-  background: #fff;
+  border-radius: var(--qt-radius-small);
+  padding: var(--qt-space-5);
+  background: var(--qt-surface-background);
   margin-right: 15px;
   //   box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
 }
@@ -1470,14 +1470,14 @@ onMounted(() => {
 
 .module-3 .module-item .module-item-t .module-item-t-l {
   font-family: PingFang SC;
-  font-size: 14px;
+  font-size: var(--qt-font-size-base);
   color: #888888;
   line-height: 22px;
-  font-weight: 400;
+  font-weight: var(--qt-font-weight-regular);
 }
 
 .module-3 .module-item .module-item-t .module-item-t-l .name {
-  margin-bottom: 12px;
+  margin-bottom: var(--qt-space-3);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -1498,7 +1498,7 @@ onMounted(() => {
 .module-3 .module-item .module-item-border {
   height: 1px;
   background: #e2e2e2;
-  margin: 20px 0 12px;
+  margin: var(--qt-space-5) 0 var(--qt-space-3);
 }
 
 .module-3 .module-item .module-item-data {
@@ -1507,11 +1507,11 @@ onMounted(() => {
   align-items: center;
   // color: #666;
   color: rgba(0, 0, 0, 0.65);
-  font-size: 14px;
+  font-size: var(--qt-font-size-base);
 }
 
 .module-3 .module-item .module-item-data .data-up {
-  font-size: 14px;
+  font-size: var(--qt-font-size-base);
   margin: 0 10px;
   // color: #000;
   color: rgba(0, 0, 0, 0.85);
@@ -1530,7 +1530,7 @@ onMounted(() => {
 }
 
 .module-3 .module-item .module-item-data .data-down {
-  font-size: 14px;
+  font-size: var(--qt-font-size-base);
   margin: 0 10px;
   color: #000;
   position: relative;
@@ -1548,7 +1548,7 @@ onMounted(() => {
 }
 
 .module-3 .module-item .module-item-data .data-equal {
-  font-size: 14px;
+  font-size: var(--qt-font-size-base);
   margin: 0 10px;
   color: #000;
   position: relative;
@@ -1557,13 +1557,13 @@ onMounted(() => {
 .border-item {
   width: 100%;
   height: 100%;
-  background: #fff;
-  border-radius: 2px;
+  background: var(--qt-surface-background);
+  border-radius: var(--qt-radius-small);
 }
 
 .border-item .border-item-head {
   height: 50px;
-  padding: 0 20px;
+  padding: 0 var(--qt-space-5);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1576,11 +1576,11 @@ onMounted(() => {
   display: flex;
   align-items: center;
   font-family: PingFang SC;
-  font-weight: 500;
+  font-weight: var(--qt-font-weight-medium);
 }
 .border-item .border-item-head .head-title-seach {
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--qt-font-size-base);
   color: #0f62ff;
   line-height: 0px;
   font-style: normal;
@@ -1589,11 +1589,11 @@ onMounted(() => {
 .border-item .border-item-head .head-title:before {
   display: inline-block;
   content: "";
-  width: 6px;
-  height: 16px;
-  border-radius: 3px;
+  width: var(--qt-title-marker-width);
+  height: var(--qt-title-marker-height);
+  border-radius: var(--qt-title-marker-radius);
   background: var(--el-color-primary);
-  margin-right: 8px;
+  margin-right: var(--qt-title-marker-gap);
 }
 
 .border-item .border-item-body {
@@ -1608,11 +1608,11 @@ onMounted(() => {
 .border-item .border-item-body .border-item-order {
   display: flex;
   justify-content: space-between;
-  padding: 12px 20px 0 20px;
-  font-size: 14px;
+  padding: var(--qt-space-3) var(--qt-space-5) 0 var(--qt-space-5);
+  font-size: var(--qt-font-size-base);
   color: rgba(0, 0, 0, 0.65);
   line-height: 22px;
-  font-weight: 400;
+  font-weight: var(--qt-font-weight-regular);
 }
 
 .border-item .border-item-body .border-item-order .name-span {
@@ -1628,11 +1628,11 @@ onMounted(() => {
 }
 
 .border-item .border-item-body .border-item-order .time-span {
-  margin-left: 20px;
+  margin-left: var(--qt-space-5);
   width: 60px;
   min-width: 60px;
   height: 22px;
-  font-size: 14px;
+  font-size: var(--qt-font-size-base);
   font-family: HelveticaNeue;
   color: #888888;
   line-height: 22px;
@@ -1642,12 +1642,12 @@ onMounted(() => {
   width: 50px;
   height: 22px;
   background: rgba(255, 0, 25, 0.06);
-  border-radius: 2px;
+  border-radius: var(--qt-radius-small);
   color: #ff0019;
 }
 
 .border-item .border-item-body .border-item-order .hui-span {
-  background: #f0f2f5 !important;
+  background: var(--qt-page-background) !important;
   color: rgba(0, 0, 0, 0.65) !important;
 }
 
@@ -1659,12 +1659,12 @@ onMounted(() => {
   .border-item-body {
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 12px 0px;
+    padding: var(--qt-space-3) 0px;
   }
   .module-item {
     display: flex;
     align-items: center;
-    padding: 6px 20px;
+    padding: 6px var(--qt-space-5);
     cursor: pointer;
   }
   // .value,
@@ -1674,19 +1674,19 @@ onMounted(() => {
 
   .value {
     margin: 0 10px;
-    font-size: 14px;
+    font-size: var(--qt-font-size-base);
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
     flex: 1;
-    font-size: 14px;
+    font-size: var(--qt-font-size-base);
     color: rgba(0, 0, 0, 0.65);
   }
 
   .time {
     width: 90px;
     text-align: right;
-    font-size: 14px;
+    font-size: var(--qt-font-size-base);
     color: #888888;
   }
 }
@@ -1703,9 +1703,9 @@ onMounted(() => {
 
     .to-all {
       font-family: PingFangSC-Regular;
-      font-size: 14px;
+      font-size: var(--qt-font-size-base);
       color: #262626;
-      font-weight: 400;
+      font-weight: var(--qt-font-weight-regular);
 
       &:hover {
         color: #0f62ff;
@@ -1718,9 +1718,9 @@ onMounted(() => {
       grid-template-columns: repeat(4, 1fr);
 
       .entrance-item {
-        padding: 14px 4px;
+        padding: 14px var(--qt-space-1);
         text-align: center;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         .name {
           margin-top: 5px;
           color: #5a5e66;
@@ -1748,7 +1748,7 @@ onMounted(() => {
             justify-content: center;
             align-items: center;
             font-size: 24px;
-            color: #fff;
+            color: var(--qt-text-inverse);
             line-height: 40px;
           }
 
@@ -1807,10 +1807,10 @@ onMounted(() => {
 }
 
 .license-content {
-  padding: 8px 24px 0;
+  padding: var(--qt-space-2) 24px 0;
   color: rgba(0, 0, 0, 0.82);
   font-family: PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif;
-  font-size: 14px;
+  font-size: var(--qt-font-size-base);
   line-height: 1.8;
 
   .license-paragraph,
@@ -1826,7 +1826,7 @@ onMounted(() => {
   }
 
   .license-paragraph:first-child {
-    margin-bottom: 20px;
+    margin-bottom: var(--qt-space-5);
     color: rgba(0, 0, 0, 0.9);
     font-size: 16px;
     font-weight: 600;
@@ -1834,14 +1834,14 @@ onMounted(() => {
   }
 
   .license-term {
-    padding: 18px 18px 17px 16px;
-    background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+    padding: 18px 18px 17px var(--qt-space-4);
+    background: linear-gradient(180deg, var(--qt-surface-background) 0%, #fbfdff 100%);
     border: 1px solid #d8e0ed;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
   }
 
   .license-term + .license-term {
-    margin-top: 8px;
+    margin-top: var(--qt-space-2);
   }
 
   .license-term-title {
@@ -1860,7 +1860,7 @@ onMounted(() => {
     margin-top: 2px;
     border-radius: 50%;
     background: #1767ff;
-    color: #ffffff;
+    color: var(--qt-text-inverse);
     font-size: 12px;
     font-weight: 600;
     line-height: 20px;
@@ -1879,8 +1879,8 @@ onMounted(() => {
 
   .license-notice {
     position: relative;
-    margin-top: 8px;
-    padding: 12px 16px 12px 44px;
+    margin-top: var(--qt-space-2);
+    padding: var(--qt-space-3) var(--qt-space-4) var(--qt-space-3) 44px;
     color: rgba(0, 0, 0, 0.78);
     background: #fbfdff;
     border: 1px solid #cddcff;
@@ -1916,7 +1916,7 @@ onMounted(() => {
   }
 
   .license-footer-text:last-child {
-    margin-bottom: 12px;
+    margin-bottom: var(--qt-space-3);
   }
 }
 
@@ -1931,7 +1931,7 @@ onMounted(() => {
 @media screen and (max-width: 992px) {
   .staging-index {
     min-width: 100%;
-    padding: 12px;
+    padding: var(--qt-space-3);
     .user-info {
       height: 100px;
       padding: 15px 15px;
@@ -1940,11 +1940,11 @@ onMounted(() => {
         .avatar {
           width: 48px;
           height: 48px;
-          margin-right: 12px;
+          margin-right: var(--qt-space-3);
         }
         .info-con {
           .info-con-name {
-            font-size: 14px;
+            font-size: var(--qt-font-size-base);
             line-height: 20px;
           }
           .info-con-desc {
@@ -1970,7 +1970,7 @@ onMounted(() => {
 @media screen and (max-width: 768px) {
   .staging-index {
     min-width: 100%;
-    padding: 12px;
+    padding: var(--qt-space-3);
     .user-info {
       height: 100px;
       padding: 15px 15px;
@@ -1979,11 +1979,11 @@ onMounted(() => {
         .avatar {
           width: 48px;
           height: 48px;
-          margin-right: 12px;
+          margin-right: var(--qt-space-3);
         }
         .info-con {
           .info-con-name {
-            font-size: 14px;
+            font-size: var(--qt-font-size-base);
             line-height: 20px;
           }
           .info-con-desc {
@@ -2009,7 +2009,7 @@ onMounted(() => {
 @media screen and (max-width: 576px) {
   .staging-index {
     min-width: 100%;
-    padding: 12px;
+    padding: var(--qt-space-3);
     .user-info {
       height: 100px;
       padding: 15px 15px;
@@ -2018,11 +2018,11 @@ onMounted(() => {
         .avatar {
           width: 48px;
           height: 48px;
-          margin-right: 12px;
+          margin-right: var(--qt-space-3);
         }
         .info-con {
           .info-con-name {
-            font-size: 14px;
+            font-size: var(--qt-font-size-base);
             line-height: 20px;
           }
           .info-con-desc {

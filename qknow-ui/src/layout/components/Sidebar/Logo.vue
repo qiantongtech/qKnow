@@ -176,7 +176,7 @@
 
             & .sidebar-logo {
                 height: 48px;
-                margin-top: 8px;
+                margin-top: var(--qt-space-2);
                 vertical-align: middle;
                 transform: scale(0.58);
                 margin-left: -12px;
@@ -219,10 +219,10 @@
             & .sidebar-title {
                 display: inline-block;
                 margin: 0;
-                color: #fff;
+                color: var(--qt-text-inverse);
                 font-weight: 600;
                 line-height: 50px;
-                font-size: 14px;
+                font-size: var(--qt-font-size-base);
                 font-family:
                     Avenir,
                     Helvetica Neue,
@@ -234,7 +234,7 @@
         }
 
         &.navbar-logo {
-            background-color: #fff !important;
+            background-color: var(--qt-surface-background) !important;
         }
 
         &.collapse {

@@ -519,7 +519,7 @@
     }
 
     .left-pane {
-        background-color: #ffffff;
+        background-color: var(--qt-surface-background);
         overflow: hidden;
     }
 
@@ -539,13 +539,13 @@
             font-size: 20px;
             color: #409eff;
             margin-right: 10px;
-            font-weight: bold;
+            font-weight: var(--qt-font-weight-bold);
         }
 
         .header-title {
             font-size: 16px;
             font-weight: 600;
-            color: #333;
+            color: var(--qt-text-primary);
             font-family: PingFang SC;
         }
     }
@@ -553,14 +553,14 @@
     .el-aside {
         padding: 2px 0px;
         margin-bottom: 0px;
-        background-color: #f0f2f5;
+        background-color: var(--qt-page-background);
     }
 
     .custom-tree-node {
         width: 100%;
         display: flex;
         align-items: center;
-        padding: 0 12px 0 12px;
+        padding: 0 var(--qt-space-3) 0 var(--qt-space-3);
         overflow: hidden;
         min-width: 0;
 
@@ -571,8 +571,8 @@
             overflow: hidden;
             text-overflow: ellipsis;
             font-family: PingFang SC;
-            font-weight: 400;
-            font-size: 14px;
+            font-weight: var(--qt-font-weight-regular);
+            font-size: var(--qt-font-size-base);
             color: rgba(0, 0, 0, 0.85);
             min-width: 0;
         }
@@ -621,7 +621,7 @@
     .resize-bar {
         height: v-bind(qtWrapheight); /* 使用 CSS 变量绑定高度 */
         cursor: ew-resize;
-        background-color: #f0f2f5;
+        background-color: var(--qt-page-background);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -657,15 +657,15 @@
 <!-- 部门操作菜单可传送到 body，使用专用类匹配其内部节点。 -->
 <style lang="scss">
     .dept-tree-dropdown {
-        background-color: #ffffff !important;
+        background-color: var(--qt-surface-background) !important;
         border: 1px solid #ebeef5 !important;
-        padding: 4px 0 !important;
+        padding: var(--qt-space-1) 0 !important;
         box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1) !important;
 
         .el-dropdown-menu__item {
-            color: #606266 !important;
-            font-size: 14px !important;
-            padding: 8px 16px !important;
+            color: var(--qt-text-regular) !important;
+            font-size: var(--qt-font-size-base) !important;
+            padding: var(--qt-space-2) var(--qt-space-4) !important;
 
             &:hover {
                 background-color: #f5f7fa !important;
@@ -673,24 +673,24 @@
             }
 
             &.delete-item {
-                color: #f56c6c !important;
-                border-top: 1px solid #f0f2f5;
-                margin-top: 4px;
-                padding-top: 12px !important;
+                color: var(--qt-status-danger) !important;
+                border-top: 1px solid var(--qt-page-background);
+                margin-top: var(--qt-space-1);
+                padding-top: var(--qt-space-3) !important;
 
                 &:hover {
                     background-color: #fef0f0 !important;
-                    color: #f56c6c !important;
+                    color: var(--qt-status-danger) !important;
                 }
             }
 
             .el-icon {
-                margin-right: 8px;
+                margin-right: var(--qt-space-2);
             }
         }
 
         .el-popper__arrow::before {
-            background-color: #ffffff !important;
+            background-color: var(--qt-surface-background) !important;
             border: 1px solid #ebeef5 !important;
         }
     }

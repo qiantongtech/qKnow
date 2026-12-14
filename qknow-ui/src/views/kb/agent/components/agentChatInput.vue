@@ -83,7 +83,7 @@ function handleShiftEnter(event) {
 .chat-input-footer {
   flex-shrink: 0;
   //padding: 16px 20px;
-  background: #fff;
+  background: var(--qt-surface-background);
   border-top: 1px solid #e4e7ed;
   padding: 0;
   height: 67px;
@@ -93,12 +93,12 @@ function handleShiftEnter(event) {
     flex-direction: column;
 
     .prompt-input {
-      margin-bottom: 12px;
+      margin-bottom: var(--qt-space-3);
 
       :deep(.el-textarea__inner) {
         height: 60px !important;
-        padding: 12px 16px;
-        font-size: 14px;
+        padding: var(--qt-space-3) var(--qt-space-4);
+        font-size: var(--qt-font-size-base);
         box-shadow: none;
       }
     }
@@ -114,7 +114,7 @@ function handleShiftEnter(event) {
         min-width: 100px;
 
         .el-icon {
-          margin-right: 4px;
+          margin-right: var(--qt-space-1);
         }
       }
     }

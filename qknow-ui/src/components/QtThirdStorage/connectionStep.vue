@@ -279,7 +279,7 @@ defineExpose({
   flex-direction: column;
 
   :deep(.el-form-item) {
-    margin-bottom: 16px;
+    margin-bottom: var(--qt-space-4);
   }
 }
 
@@ -289,25 +289,25 @@ defineExpose({
   display: flex;
   align-items: center;
   font-family: "PingFang SC", sans-serif;
-  font-weight: 500;
-  margin: 8px 0;
+  font-weight: var(--qt-font-weight-medium);
+  margin: var(--qt-space-2) 0;
 }
 
 .h2-titles::before {
   display: inline-block;
   content: "";
-  width: 6px;
-  height: 16px;
-  border-radius: 3px;
+  width: var(--qt-title-marker-width);
+  height: var(--qt-title-marker-height);
+  border-radius: var(--qt-title-marker-radius);
   background: var(--el-color-primary);
-  margin-right: 8px;
+  margin-right: var(--qt-title-marker-gap);
 }
 
 .storage-type-grid {
   display: grid;
   width: calc(100% - 170px);
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: var(--qt-space-5);
   margin-left: 170px;
 }
 
@@ -316,18 +316,18 @@ defineExpose({
   display: flex;
   min-height: 86px;
   align-items: center;
-  padding: 13px 15px 12px;
+  padding: 13px 15px var(--qt-space-3);
   color: #303133;
   text-align: left;
-  background: #fff;
+  background: var(--qt-surface-background);
   border: 1px solid rgba(214, 218, 225, 0.45);
-  border-radius: 2px;
+  border-radius: var(--qt-radius-small);
   cursor: pointer;
   transition: all 0.2s;
 
   &:hover {
-    border-color: rgba(38, 102, 251, 1);
-    box-shadow: 0 2px 8px rgba(38, 102, 251, 0.15);
+    border-color: var(--qt-primary);
+    box-shadow: 0 2px 8px rgba(var(--qt-primary-rgb), 0.15);
   }
 
   &.active {
@@ -335,23 +335,23 @@ defineExpose({
     background-image: linear-gradient(
       180deg,
       rgba(255, 255, 255, 0) 0,
-      rgba(38, 102, 251, 0.05) 100%
+      rgba(var(--qt-primary-rgb), 0.05) 100%
     );
 
     &:hover {
-      border-color: rgba(38, 102, 251, 1);
-      box-shadow: 0 2px 8px rgba(38, 102, 251, 0.15);
+      border-color: var(--qt-primary);
+      box-shadow: 0 2px 8px rgba(var(--qt-primary-rgb), 0.15);
     }
   }
 
   &__selected {
     position: absolute;
-    top: 12px;
+    top: var(--qt-space-3);
     right: 11px;
     width: 14px;
     height: 14px;
-    border: 4px solid rgba(38, 102, 251, 1);
-    background-color: #ffffff;
+    border: 4px solid var(--qt-primary);
+    background-color: var(--qt-surface-background);
     border-radius: 50%;
   }
 
@@ -370,8 +370,8 @@ defineExpose({
   &__title {
     margin-bottom: 5px;
     color: #303133;
-    font-size: 14px;
-    font-weight: 500;
+    font-size: var(--qt-font-size-base);
+    font-weight: var(--qt-font-weight-medium);
     line-height: 20px;
   }
 

@@ -215,10 +215,10 @@
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(448px, 1fr));
         gap: 14px;
-        padding: 16px 0px;
+        padding: var(--qt-space-4) 0px;
         box-sizing: border-box;
         width: 100%;
-        transition: all 0.3s ease;
+        transition: all var(--qt-motion-duration) ease;
         @media (min-width: 448px) {
             grid-template-columns: repeat(1, minmax(448px, 1fr));
         }
@@ -236,15 +236,15 @@
             min-width: 448px;
             min-height: 200px;
             padding: 18px 28px 21px 28px;
-            background-color: #ffffff;
-            border-radius: 2px;
+            background-color: var(--qt-surface-background);
+            border-radius: var(--qt-radius-small);
             cursor: pointer;
             transition:
                 transform 0.2s ease,
                 box-shadow 0.2s ease;
 
             .card-divider {
-                margin: 0px 0px 12px 0px;
+                margin: 0px 0px var(--qt-space-3) 0px;
                 border-color: #eeeeee;
             }
 
@@ -260,12 +260,12 @@
                 }
 
                 .card-img {
-                    margin: 0px 14px 8px 0px;
+                    margin: 0px 14px var(--qt-space-2) 0px;
                     object-fit: cover;
                     flex-shrink: 0;
 
                     @media (max-width: 767px) {
-                        margin: 0px 10px 8px 0px;
+                        margin: 0px 10px var(--qt-space-2) 0px;
                     }
                 }
 
@@ -280,7 +280,7 @@
                         margin-bottom: 5px;
                         font-family: PingFang SC-Heavy;
                         font-size: 20px;
-                        color: #333333;
+                        color: var(--qt-text-primary);
                         line-height: 28px;
                         overflow: hidden;
                         text-overflow: ellipsis;
@@ -318,7 +318,7 @@
 
                 @media (max-width: 767px) {
                     top: 18px;
-                    right: 20px;
+                    right: var(--qt-space-5);
                 }
             }
         }
@@ -338,8 +338,8 @@
                 font-family:
                     PingFang SC,
                     PingFang SC;
-                font-size: 14px;
-                color: #333333;
+                font-size: var(--qt-font-size-base);
+                color: var(--qt-text-primary);
                 line-height: 18px;
                 text-align: left;
                 font-style: normal;
@@ -361,27 +361,27 @@
             .card-bottom-button {
                 display: flex;
                 flex-direction: row;
-                gap: 12px;
-                margin-top: 8px;
+                gap: var(--qt-space-3);
+                margin-top: var(--qt-space-2);
 
                 .card-bottom-operation {
                     flex: 1;
                     min-width: 0;
                     height: 28px;
-                    padding: 0 12px;
+                    padding: 0 var(--qt-space-3);
 
                     .card-bottom-icon {
                         margin-top: 2px;
                     }
 
                     .card-bottom-name {
-                        margin-left: 8px;
+                        margin-left: var(--qt-space-2);
                         font-family:
                             PingFang SC,
                             PingFang SC;
-                        font-weight: 400;
+                        font-weight: var(--qt-font-weight-regular);
                         font-size: 12px;
-                        color: #ffffff;
+                        color: var(--qt-text-inverse);
                         line-height: 18px;
                         overflow: hidden;
                         text-overflow: ellipsis;
@@ -394,18 +394,18 @@
 
     :deep(.el-tag.el-tag--primary.diy) {
         background: #bbbbbb !important;
-        color: #ffffff !important;
+        color: var(--qt-text-inverse) !important;
         font-family: PingFang SC-Regular;
-        font-size: 14px;
-        border-radius: 4px;
+        font-size: var(--qt-font-size-base);
+        border-radius: var(--qt-radius-medium);
     }
 
     :deep(.el-tag.el-tag--success) {
         background: #0baa84 !important;
-        color: #ffffff !important;
+        color: var(--qt-text-inverse) !important;
         font-family: PingFang SC-Regular;
-        font-size: 14px;
-        border-radius: 4px;
+        font-size: var(--qt-font-size-base);
+        border-radius: var(--qt-radius-medium);
     }
 </style>
 
@@ -413,8 +413,8 @@
 <style>
     /* 这是tooltip的根容器，箭头就在这个容器上，所有外层样式写这里！ */
     .no-border-tooltip {
-        background: #ffffff !important;
-        border-radius: 4px !important; /* 和系统默认的圆角一致 */
+        background: var(--qt-surface-background) !important;
+        border-radius: var(--qt-radius-medium) !important; /* 和系统默认的圆角一致 */
         box-shadow: 0 0px 8px rgba(0, 0, 0, 0.2) !important; /* 阴影效果*/
         /* border: none !important; 去掉原生的边框 */
     }

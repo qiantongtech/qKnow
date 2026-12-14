@@ -231,7 +231,7 @@
         width: 100%;
         height: 150px;
         box-sizing: border-box;
-        padding: 12px 15px 9px;
+        padding: var(--qt-space-3) 15px 9px;
         background: url('@/assets/common/images/weather/tqbj.jpg') no-repeat center center;
         background-size: 100% 100%;
         color: #1f2f4a;
@@ -258,9 +258,9 @@
 
     .weather-location {
         gap: 5px;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         line-height: 20px;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
         color: #1d2b45;
 
         .el-icon {
@@ -286,7 +286,7 @@
         width: 56px;
         height: 56px;
         object-fit: contain;
-        margin: 0 8px 0 0;
+        margin: 0 var(--qt-space-2) 0 0;
     }
 
     .temperature {
@@ -303,7 +303,7 @@
         display: flex;
         flex-direction: column;
         justify-content: center;
-        margin-left: 4px;
+        margin-left: var(--qt-space-1);
 
         .unit {
             font-size: 16px;
@@ -327,7 +327,7 @@
         align-items: stretch;
         justify-content: center;
         justify-self: start;
-        gap: 8px;
+        gap: var(--qt-space-2);
         width: 132px;
         min-width: 0;
     }
@@ -377,7 +377,7 @@
 
     .metric-value {
         color: #1f2f4a;
-        font-weight: 500;
+        font-weight: var(--qt-font-weight-medium);
         white-space: nowrap;
         text-align: left;
     }
@@ -391,7 +391,7 @@
         margin-top: 5px;
         padding: 0 6px;
         overflow: hidden;
-        border-radius: 2px;
+        border-radius: var(--qt-radius-small);
         background: linear-gradient(
             180deg,
             rgba(255, 255, 255, 0.34) 0%,
@@ -405,7 +405,7 @@
         position: relative;
         min-width: 0;
         height: 43px;
-        padding: 0 4px;
+        padding: 0 var(--qt-space-1);
         display: grid;
         grid-template-columns: 24px minmax(0, 74px);
         column-gap: 5px;
@@ -438,7 +438,7 @@
             display: grid;
             grid-template-columns: 28px max-content;
             align-items: center;
-            column-gap: 4px;
+            column-gap: var(--qt-space-1);
             white-space: nowrap;
         }
 
@@ -446,7 +446,7 @@
             font-size: 12px;
             line-height: 17px;
             color: #293954;
-            font-weight: 500;
+            font-weight: var(--qt-font-weight-medium);
         }
 
         .desc {
@@ -478,12 +478,12 @@
 
     @container (max-width: 360px) {
         .weather-forecast {
-            padding: 0 4px;
+            padding: 0 var(--qt-space-1);
         }
 
         .forecast-item {
             grid-template-columns: 22px minmax(0, 66px);
-            column-gap: 4px;
+            column-gap: var(--qt-space-1);
             padding: 0 2px;
         }
 
@@ -564,7 +564,7 @@
 
         .metric-row {
             grid-template-columns: 24px 34px minmax(0, 1fr);
-            column-gap: 12px;
+            column-gap: var(--qt-space-3);
         }
 
         .metric-icon {

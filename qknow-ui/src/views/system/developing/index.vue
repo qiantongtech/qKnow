@@ -47,7 +47,7 @@
         align-items: center;
         height: calc(100vh - 124px);
         padding: 40px 0;
-        background-color: #fff;
+        background-color: var(--qt-surface-background);
     }
 
     .empty-content {
@@ -58,7 +58,7 @@
         max-width: 300px;
         width: 100%;
         height: auto;
-        margin-bottom: 16px;
+        margin-bottom: var(--qt-space-4);
     }
 
     .empty-text {

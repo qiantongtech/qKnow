@@ -72,7 +72,7 @@
     }
 
     .svg-icon {
-      margin-right: 16px;
+      margin-right: var(--qt-space-4);
     }
 
     .el-menu {
@@ -107,7 +107,7 @@
     .el-sub-menu__title {
       &:hover {
         background-color: rgba(0, 0, 0, 0.00) !important;
-        color: #ffffff;
+        color: var(--qt-text-inverse);
       }
     }
 
@@ -130,7 +130,7 @@
       //background-color: $base-sub-menu-background !important;
 
       &:hover {
-        color: #ffffff;
+        color: var(--qt-text-inverse);
         //background-color: $base-sub-menu-hover !important;
       }
     }
@@ -138,11 +138,11 @@
     & .theme-dark .nest-menu .el-sub-menu>.el-sub-menu__title,
     & .theme-dark .el-sub-menu .el-menu-item {
       &:hover span {
-        color: #ffffff;
+        color: var(--qt-text-inverse);
       }
     }
     & .theme-dark .el-sub-menu.is-active {
-      background-color: #0c2135 !important;
+      background-color: var(--qt-sidebar-sub-menu-background) !important;
     }
   }
 
@@ -185,7 +185,7 @@
     &.hide-sidebar {
       .sidebar-container {
         pointer-events: none;
-        transition-duration: 0.3s;
+        transition-duration: var(--qt-motion-duration);
         transform: translate3d(-$base-sidebar-width, 0, 0);
       }
     }
@@ -212,7 +212,7 @@
 .el-menu--vertical {
   &>.el-menu {
     .svg-icon {
-      margin-right: 16px;
+      margin-right: var(--qt-space-4);
     }
   }
 
@@ -220,7 +220,7 @@
   .el-menu-item {
     &:hover {
       // you can use $sub-menuHover
-      color: #ffffff;
+      color: var(--qt-text-inverse);
       background-color: rgba(0, 0, 0, 0.06) !important;
     }
   }

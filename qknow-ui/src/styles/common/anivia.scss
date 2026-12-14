@@ -891,7 +891,7 @@
 
   //Close pop-up window style adjustment
   .el-dialog__headerbtn {
-    top: 12px !important;
+    top: var(--qt-space-3) !important;
   }
 
   .el-dialog__headerbtn .el-dialog__close {
@@ -1639,7 +1639,7 @@ input:-internal-autofill-selected {
 
 .el-form-item__content .form-item-description {
   margin-bottom: 0;
-  line-height: 32px;
+  line-height: var(--qt-control-height);
   color: var(--el-text-color-secondary);
 }
 
@@ -1802,7 +1802,7 @@ input:-internal-autofill-selected {
 // 表单说明文字
 .el-form-item__content .form-item-description {
   margin-bottom: 0;
-  line-height: 32px;
+  line-height: var(--qt-control-height);
   color: var(--el-text-color-secondary);
 }
 

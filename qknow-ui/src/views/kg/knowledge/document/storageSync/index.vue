@@ -284,7 +284,7 @@ async function handleConfirm() {
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background: #f0f2f5;
+  background: var(--qt-page-background);
 }
 
 .custom-card {
@@ -292,16 +292,16 @@ async function handleConfirm() {
   height: 100px;
   padding: 34px 177px 26px 189px;
   margin-bottom: 15px;
-  background: #fff;
+  background: var(--qt-surface-background);
   box-sizing: border-box;
 
   .steps-inner {
     display: flex;
     width: auto;
-    padding: 0 10px 0 20px;
+    padding: 0 10px 0 var(--qt-space-5);
     color: #303133;
     transform: translateZ(0);
-    transition: 0.3s;
+    transition: var(--qt-motion-duration);
 
     &::-webkit-scrollbar {
       height: 5px;
@@ -313,7 +313,7 @@ async function handleConfirm() {
       height: 20px;
       align-items: flex-end;
       padding: 0;
-      margin: 20px auto;
+      margin: var(--qt-space-5) auto;
       list-style: none;
       cursor: pointer;
 
@@ -326,8 +326,8 @@ async function handleConfirm() {
         justify-content: center;
         color: #666;
         background: #d7d8da;
-        font-weight: 500;
-        transition: background 0.3s;
+        font-weight: var(--qt-font-weight-medium);
+        transition: background var(--qt-motion-duration);
 
         &:first-child {
           z-index: 2;
@@ -358,7 +358,7 @@ async function handleConfirm() {
             z-index: 2;
             width: 20px;
             height: 100%;
-            background: #fff;
+            background: var(--qt-surface-background);
             clip-path: polygon(0 0, 100% 50%, 0 100%);
             content: '';
           }
@@ -376,28 +376,28 @@ async function handleConfirm() {
             z-index: 2;
             width: 20px;
             height: 100%;
-            background: #fff;
+            background: var(--qt-surface-background);
             clip-path: polygon(0 0, 100% 50%, 0 100%);
             content: '';
           }
         }
 
         &.status-end {
-          color: #2666fb !important;
-          background: linear-gradient(270deg, #e9effe 0%, #5589fa 100%);
+          color: var(--qt-primary) !important;
+          background: linear-gradient(270deg, var(--qt-primary-light) 0%, #5589fa 100%);
         }
 
         &.prev-step {
-          color: #2666fb !important;
-          background: #e9effe !important;
+          color: var(--qt-primary) !important;
+          background: var(--qt-primary-light) !important;
           font-size: 16px !important;
-          font-weight: normal;
+          font-weight: var(--qt-font-weight-regular);
         }
 
         &.cur {
           color: #404040;
           background: #f1f1f5;
-          font-weight: 500;
+          font-weight: var(--qt-font-weight-medium);
         }
       }
     }
@@ -415,26 +415,26 @@ async function handleConfirm() {
       border: 1px solid #b2b2b2;
       border-radius: 50%;
       font-size: 18px;
-      font-weight: bold;
-      transition: all 0.3s;
+      font-weight: var(--qt-font-weight-bold);
+      transition: all var(--qt-motion-duration);
 
       &.active {
-        color: #fff;
-        background: #2666fb;
-        border: 1px solid #fff;
+        color: var(--qt-text-inverse);
+        background: var(--qt-primary);
+        border: 1px solid var(--qt-text-inverse);
       }
 
       &.prev {
-        color: #2666fb !important;
+        color: var(--qt-primary) !important;
         background: #f1f1f5 !important;
-        border: 1px solid #2666fb !important;
+        border: 1px solid var(--qt-primary) !important;
       }
     }
 
     .step-name {
       font-family: 'PingFang SC', sans-serif;
       font-size: 16px;
-      font-weight: 500;
+      font-weight: var(--qt-font-weight-medium);
     }
   }
 }
@@ -445,7 +445,7 @@ async function handleConfirm() {
   flex: 1;
   flex-direction: column;
   padding: 0 !important;
-  background: #fff;
+  background: var(--qt-surface-background);
 }
 
 .content-main {
@@ -459,7 +459,7 @@ async function handleConfirm() {
   width: 100%;
   padding: 0 25px;
   margin: 0;
-  background: #fff;
+  background: var(--qt-surface-background);
   box-sizing: border-box;
 }
 
@@ -467,26 +467,26 @@ async function handleConfirm() {
   width: 100%;
   padding: 15px 25px 24px;
   margin: 0;
-  background: #fff;
+  background: var(--qt-surface-background);
   box-sizing: border-box;
 }
 
 .section-title {
   display: flex;
   align-items: center;
-  margin: 8px 0 8px 15px;
+  margin: var(--qt-space-2) 0 var(--qt-space-2) 15px;
   color: rgba(0, 0, 0, 0.85);
   font-family: 'PingFang SC', sans-serif;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: var(--qt-font-weight-medium);
 
   &::before {
     display: inline-block;
-    width: 6px;
-    height: 16px;
-    margin-right: 8px;
+    width: var(--qt-title-marker-width);
+    height: var(--qt-title-marker-height);
+    margin-right: var(--qt-title-marker-gap);
     background: var(--el-color-primary);
-    border-radius: 3px;
+    border-radius: var(--qt-title-marker-radius);
     content: '';
   }
 }
@@ -498,7 +498,7 @@ async function handleConfirm() {
   align-items: flex-end;
   justify-content: flex-end;
   padding: 0 35px 25px 35px;
-  background: #fff;
+  background: var(--qt-surface-background);
   box-sizing: border-box;
 }
 </style>

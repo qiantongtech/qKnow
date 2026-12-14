@@ -153,7 +153,7 @@
 
     .workflow-node-type-icon__glyph {
         font-size: 18px;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
         line-height: 1;
     }
 

@@ -598,7 +598,7 @@
             display: inline-block;
             width: 5px;
             height: 20px;
-            border-radius: 2px;
+            border-radius: var(--qt-radius-small);
             background: #4b7eed;
             margin: 0 10px 0 0;
         }
@@ -618,7 +618,7 @@
             display: flex;
             align-items: center;
             gap: 2px;
-            padding-top: 4px;
+            padding-top: var(--qt-space-1);
             color: #888;
             font-size: 12px;
             line-height: 1.5;
@@ -644,14 +644,14 @@
             width: 852px;
 
             border: 1px solid #d9d9d9;
-            border-radius: 2px;
+            border-radius: var(--qt-radius-small);
             &.act {
                 border: 1px solid #92b3fc;
             }
             .title-box {
                 width: 100%;
                 // height: 50px;
-                padding: 10px 20px;
+                padding: 10px var(--qt-space-5);
                 &.xz {
                     background: #f6f9ff;
                 }
@@ -672,13 +672,13 @@
                         }
                     }
                     .text {
-                        font-size: 14px;
+                        font-size: var(--qt-font-size-base);
                         color: #b4b4b4;
                     }
                 }
             }
             .item-box {
-                padding: 10px 20px;
+                padding: 10px var(--qt-space-5);
                 .item-a {
                     display: flex;
                     align-items: center;
@@ -689,7 +689,7 @@
                     }
                     span {
                         color: #135afb;
-                        font-size: 14px;
+                        font-size: var(--qt-font-size-base);
                     }
                 }
                 .bottom-check {
@@ -725,14 +725,14 @@
                                 margin-right: 10px;
                             }
                             .hbt {
-                                font-size: 14px;
+                                font-size: var(--qt-font-size-base);
                                 color: #747474;
                                 &.txz {
                                     color: #135afb;
                                 }
                             }
                             .text {
-                                font-size: 14px;
+                                font-size: var(--qt-font-size-base);
                                 color: #b4b4b4;
                             }
                         }
@@ -750,7 +750,7 @@
                         .icontitle {
                             display: flex;
                             align-items: center;
-                            font-size: 14px;
+                            font-size: var(--qt-font-size-base);
                             color: #747474;
                             margin-bottom: 5px;
                             img {
@@ -771,7 +771,7 @@
                         .icontitle {
                             display: flex;
                             align-items: center;
-                            font-size: 14px;
+                            font-size: var(--qt-font-size-base);
                             color: #747474;
                             margin-bottom: 5px;
                             img {
@@ -786,9 +786,9 @@
         }
         .segmentation2 {
             width: 852px;
-            padding: 6px 20px;
+            padding: 6px var(--qt-space-5);
             border: 1px solid #92b3fc;
-            border-radius: 2px;
+            border-radius: var(--qt-radius-small);
             // height: 606px;
             .segmentation-title {
                 height: 50px;
@@ -803,7 +803,7 @@
                     color: #747474;
                 }
                 .text {
-                    font-size: 14px;
+                    font-size: var(--qt-font-size-base);
                     color: #b4b4b4;
                 }
             }
@@ -820,12 +820,12 @@
     }
     :deep(.el-upload__text) {
         margin-top: -10px;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
     }
     :deep(.checkbox__label) {
         width: 375px;
     }
     :deep(.el-checkbox__input.is-checked + .el-checkbox__label) {
-        color: #333333;
+        color: var(--qt-text-primary);
     }
 </style>

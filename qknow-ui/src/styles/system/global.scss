@@ -1,7 +1,7 @@
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
-  font-weight: 400;
+  font-weight: var(--qt-font-weight-regular);
   // color-scheme: light dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -11,7 +11,7 @@
 }
 
 a {
-  font-weight: 500;
+  font-weight: var(--qt-font-weight-medium);
   color: #646cff;
   text-decoration: inherit;
 }
@@ -20,7 +20,7 @@ a:hover {
 }
 
 a {
-  font-weight: 500;
+  font-weight: var(--qt-font-weight-medium);
   color: #646cff;
   text-decoration: inherit;
 }
@@ -46,7 +46,7 @@ button {
   border: 1px solid transparent;
   padding: 0.6em 1.2em;
   font-size: 1em;
-  font-weight: 500;
+  font-weight: var(--qt-font-weight-medium);
   font-family: inherit;
   background-color: #1a1a1a;
   cursor: pointer;
@@ -74,7 +74,7 @@ button:focus-visible {
 @media (prefers-color-scheme: light) {
   :root {
     color: #213547;
-    background-color: #ffffff;
+    background-color: var(--qt-surface-background);
   }
   a:hover {
     color: #747bff;
@@ -89,10 +89,10 @@ button:focus-visible {
   flex-direction: row; /* 图片在左，文字在右 */
   align-items: center; /* 垂直居中对齐 */
   justify-content: flex-start;
-  background: white;
+  background: var(--qt-surface-background);
   border: 1px solid #ddd; /* 添加边框 */
   border-radius: 8px; /* 圆角 */
-  padding: 8px;
+  padding: var(--qt-space-2);
   min-width: 150px; /* 设置最小宽度，防止太窄 */
   max-width: 100%; /* 最大宽度自适应 */
   height: 50px; /* 高度固定 */
@@ -121,9 +121,9 @@ button:focus-visible {
 
 /* 标题 */
 .cu-html-title {
-  font-size: 14px;
-  font-weight: 500;
-  color: #333;
+  font-size: var(--qt-font-size-base);
+  font-weight: var(--qt-font-weight-medium);
+  color: var(--qt-text-primary);
   line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -131,8 +131,8 @@ button:focus-visible {
 
 /* 自增编号 */
 .cu-html-index {
-  font-size: 14px;
-  font-weight: 400;
+  font-size: var(--qt-font-size-base);
+  font-weight: var(--qt-font-weight-regular);
   color: #666;
   margin-left: 5px;
 }
@@ -142,21 +142,21 @@ button:focus-visible {
 .div-menu-container {
   position: absolute;
   z-index: 999;
-  background: #fff;
+  background: var(--qt-surface-background);
   border: 1px solid #cfcfcf;
-  border-radius: 2px;
+  border-radius: var(--qt-radius-small);
   overflow: hidden;
 }
 .div-menu-item {
-  font-size: 14px;
-  font-weight: 400;
-  color: #333;
+  font-size: var(--qt-font-size-base);
+  font-weight: var(--qt-font-weight-regular);
+  color: var(--qt-text-primary);
   background-color: transparent;
   line-height: 20px;
   cursor: pointer;
-  padding: 8px 10px;
+  padding: var(--qt-space-2) 10px;
 }
 .div-menu-item:hover {
-  color: #fff;
+  color: var(--qt-text-inverse);
   background-color: rgba(64, 158, 255, 0.8);
 }

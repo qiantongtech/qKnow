@@ -141,11 +141,11 @@
         justify-content: center;
         padding: 0px 9px;
         height: 24px;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         line-height: 1;
         box-sizing: border-box;
         white-space: nowrap;
-        font-weight: 500;
+        font-weight: var(--qt-font-weight-medium);
         cursor: default;
         user-select: none;
         transition: all 0.2s ease;
@@ -159,7 +159,7 @@
 
     /* 直角标签样式 */
     .tag-rect {
-        border-radius: 4px;
+        border-radius: var(--qt-radius-medium);
         border: 1px solid;
     }
 
@@ -167,7 +167,7 @@
     .tag.small {
         padding: 0px 9px;
         height: 20px;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
     }
 
     .tag.small.tag-pill {
@@ -181,7 +181,7 @@
     .tag.large {
         padding: 0px 9px;
         height: 32px;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
     }
 
     .tag.large.tag-pill {

@@ -437,8 +437,8 @@
     :deep(.el-popper.is-light) {
         box-shadow: 0px 2px 8px 1px rgba(0, 0, 0, 0.15);
         max-width: 600px;
-        font-size: 14px;
-        padding: 16px;
+        font-size: var(--qt-font-size-base);
+        padding: var(--qt-space-4);
         line-height: 22px;
     }
 </style>

@@ -735,7 +735,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
 
     .check-status-wrapper {
@@ -747,8 +747,8 @@
         display: flex;
         align-items: center;
         justify-content: flex-start;
-        gap: 8px;
-        font-size: 14px;
+        gap: var(--qt-space-2);
+        font-size: var(--qt-font-size-base);
     }
 
     .check-status .el-icon {
@@ -757,6 +757,6 @@
 
     .button-wrapper {
         display: flex;
-        gap: 8px;
+        gap: var(--qt-space-2);
     }
 </style>

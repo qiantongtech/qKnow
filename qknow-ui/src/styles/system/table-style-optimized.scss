@@ -30,7 +30,7 @@
     flex: 0 1 auto;
     min-width: 0;
     max-width: none;
-    padding: 0 4px;
+    padding: 0 var(--qt-space-1);
     height: 20px;
     line-height: 18px;
 
@@ -90,8 +90,8 @@
 }
 
 .black-label {
-    color: #333 !important;
-    font-weight: normal;
+    color: var(--qt-text-primary) !important;
+    font-weight: var(--qt-font-weight-regular);
 }
 
 // 操作区域 - 更多下拉按钮列表
@@ -99,7 +99,7 @@
     display: flex;
     flex-direction: column;
    justify-content: center;
-    gap: 8px;
+    gap: var(--qt-space-2);
     .el-button+.el-button {
         margin-left: 0;
     }

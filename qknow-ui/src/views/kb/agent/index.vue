@@ -1175,7 +1175,7 @@ loadAgentConfig();
 <style scoped lang="scss">
 .border-item-head {
   height: 50px;
-  padding: 0 20px;
+  padding: 0 var(--qt-space-5);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1186,16 +1186,16 @@ loadAgentConfig();
     display: flex;
     align-items: center;
     font-family: PingFang SC;
-    font-weight: 500;
+    font-weight: var(--qt-font-weight-medium);
 
     &::before {
       display: inline-block;
       content: "";
-      width: 6px;
-      height: 16px;
-      border-radius: 3px;
+      width: var(--qt-title-marker-width);
+      height: var(--qt-title-marker-height);
+      border-radius: var(--qt-title-marker-radius);
       background: var(--el-color-primary);
-      margin-right: 8px;
+      margin-right: var(--qt-title-marker-gap);
     }
   }
 }
@@ -1204,7 +1204,7 @@ loadAgentConfig();
   margin-right: 15px;
   display: flex;
   flex-direction: column;
-  background-color: #ffffff;
+  background-color: var(--qt-surface-background);
   height: calc(100vh - 124px);
   padding: 0;
   min-width: 500px;
@@ -1212,12 +1212,12 @@ loadAgentConfig();
   .agent-form {
     flex: 1;
     overflow-y: auto;
-    padding: 8px 24px;
+    padding: var(--qt-space-2) 24px;
   }
   .dialog-footer {
     flex-shrink: 0; // 防止底部被压缩
     margin-left: auto;
-    padding: 16px 24px;
+    padding: var(--qt-space-4) 24px;
     border-top: 1px solid #e8e8e8;
     width: 100%;
     text-align: right;
@@ -1229,7 +1229,7 @@ loadAgentConfig();
 .right-main {
   height: calc(100vh - 124px);
   min-height: 0;
-  background-color: #ffffff;
+  background-color: var(--qt-surface-background);
   display: flex;
   flex-direction: column;
   overflow: hidden;

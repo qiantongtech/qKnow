@@ -228,7 +228,7 @@
     .markdown-view {
         font-family: PingFang SC;
         font-size: 0.95rem;
-        font-weight: 400;
+        font-weight: var(--qt-font-weight-regular);
         line-height: 1.6rem;
         letter-spacing: 0em;
         text-align: left;
@@ -245,7 +245,7 @@
 
         code.hljs {
             border-radius: 6px;
-            padding-top: 20px;
+            padding-top: var(--qt-space-5);
             width: auto;
             @media screen and (min-width: 1536px) {
                 width: 960px;
@@ -266,7 +266,7 @@
 
         p,
         code.hljs {
-            margin-bottom: 16px;
+            margin-bottom: var(--qt-space-4);
         }
 
         p {
@@ -283,7 +283,7 @@
         h5,
         h6 {
             color: var(--color-G900);
-            margin: 24px 0 8px;
+            margin: 24px 0 var(--qt-space-2);
             font-weight: 600;
         }
 
@@ -320,7 +320,7 @@
         /* 列表（有序，无序） */
         ul,
         ol {
-            margin: 0 0 8px 0;
+            margin: 0 0 var(--qt-space-2) 0;
             padding: 0;
             font-size: 16px;
             line-height: 24px;
@@ -328,7 +328,7 @@
         }
 
         li {
-            margin: 4px 0 0 20px;
+            margin: var(--qt-space-1) 0 0 var(--qt-space-5);
             margin-bottom: 1rem;
         }
 
@@ -385,7 +385,7 @@
             .content {
                 display: inline-flex;
                 align-items: center;
-                background: #fff;
+                background: var(--qt-surface-background);
                 width: auto;
                 padding: 5px;
                 border-radius: 5px;
@@ -402,9 +402,9 @@
             display: flex;
             align-items: center;
             background-color: rgb(249, 250, 251);
-            padding: 12px 16px 8px 16px;
-            border-top-left-radius: 4px;
-            border-top-right-radius: 4px;
+            padding: var(--qt-space-3) var(--qt-space-4) var(--qt-space-2) var(--qt-space-4);
+            border-top-left-radius: var(--qt-radius-medium);
+            border-top-right-radius: var(--qt-radius-medium);
             img {
                 width: 20px;
                 margin-right: 5px;
@@ -412,17 +412,17 @@
             span {
                 --tw-text-opacity: 1;
                 color: rgb(52 64 84 / var(--tw-text-opacity));
-                font-weight: 500;
+                font-weight: var(--qt-font-weight-medium);
                 text-overflow: ellipsis;
                 overflow: hidden;
                 white-space: nowrap;
             }
         }
         .content-body {
-            padding: 8px 16px 8px 16px;
+            padding: var(--qt-space-2) var(--qt-space-4) var(--qt-space-2) var(--qt-space-4);
             --tw-bg-opacity: 1;
             background-color: rgb(255 255 255 / var(--tw-bg-opacity));
-            border-radius: 4px;
+            border-radius: var(--qt-radius-medium);
             overflow-y: auto;
             max-height: 450px;
             .item {
@@ -437,7 +437,7 @@
                     height: 20px;
                     --tw-text-opacity: 1;
                     color: rgb(102 112 133 / var(--tw-text-opacity));
-                    font-weight: 500;
+                    font-weight: var(--qt-font-weight-medium);
                     font-size: 11px;
                     border-style: solid;
                     padding: 5px;

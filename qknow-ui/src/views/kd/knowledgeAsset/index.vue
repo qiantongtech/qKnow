@@ -779,7 +779,7 @@
     }
 
     .panel-card {
-        border-radius: 2px;
+        border-radius: var(--qt-radius-small);
         background: var(--bg-card);
         box-shadow: none;
         overflow: hidden;
@@ -815,13 +815,13 @@
     }
 
     .page-head {
-        gap: 16px;
+        gap: var(--qt-space-4);
         min-height: 36px;
     }
 
     .border-item-head {
         height: 50px;
-        padding: 0 20px;
+        padding: 0 var(--qt-space-5);
         border-bottom: 1px solid #e8e8e8;
     }
 
@@ -830,7 +830,7 @@
     }
 
     .page-title {
-        gap: 8px;
+        gap: var(--qt-space-2);
         min-width: 0;
     }
 
@@ -838,7 +838,7 @@
         margin: 0;
         color: rgba(0, 0, 0, 0.88);
         font-size: 16px;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -878,7 +878,7 @@
     }
 
     .summary-card__value-row {
-        gap: 8px;
+        gap: var(--qt-space-2);
         margin-top: 30px;
     }
 
@@ -886,12 +886,12 @@
         color: #142b4d;
         font-size: 32px;
         line-height: 1;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
     }
 
     .summary-card__unit {
         color: var(--text-sub);
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
     }
 
     .summary-card__icon {
@@ -931,25 +931,25 @@
     }
 
     .summary-card__icon.is-blue {
-        color: #fff;
+        color: var(--qt-text-inverse);
         background: linear-gradient(135deg, #62b6ff 0%, #3a84ff 100%);
         box-shadow: 0 8px 18px rgba(58, 132, 255, 0.24);
     }
 
     .summary-card__icon.is-orange {
-        color: #fff;
+        color: var(--qt-text-inverse);
         background: linear-gradient(135deg, #ffb564 0%, #ff8a3d 100%);
         box-shadow: 0 8px 18px rgba(255, 138, 61, 0.24);
     }
 
     .summary-card__icon.is-teal {
-        color: #fff;
+        color: var(--qt-text-inverse);
         background: linear-gradient(135deg, #45d7cb 0%, #14b8a6 100%);
         box-shadow: 0 8px 18px rgba(20, 184, 166, 0.24);
     }
 
     .summary-card__icon.is-purple {
-        color: #fff;
+        color: var(--qt-text-inverse);
         background: linear-gradient(135deg, #bb87ff 0%, #925cff 100%);
         box-shadow: 0 8px 18px rgba(146, 92, 255, 0.24);
     }
@@ -957,15 +957,15 @@
     .summary-card__meta {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
+        gap: var(--qt-space-4);
         margin-top: 24px;
-        padding-top: 16px;
+        padding-top: var(--qt-space-4);
         border-top: 1px solid #edf1f7;
     }
 
     .summary-card__meta-item {
         display: grid;
-        gap: 8px;
+        gap: var(--qt-space-2);
     }
 
     .summary-card__meta-item span {
@@ -993,13 +993,13 @@
 
     .card-head {
         min-height: 50px;
-        padding: 0 20px;
+        padding: 0 var(--qt-space-5);
         border-bottom: 1px solid #e8e8e8;
     }
 
     .card-head--plain {
         min-height: auto;
-        padding: 18px 20px 0;
+        padding: 18px var(--qt-space-5) 0;
         border-bottom: none;
     }
 
@@ -1009,25 +1009,25 @@
         color: rgba(0, 0, 0, 0.85);
         font-size: 16px;
         font-family: 'PingFang SC', sans-serif;
-        font-weight: 500;
+        font-weight: var(--qt-font-weight-medium);
     }
 
     .head-title::before {
         display: inline-block;
         content: '';
-        width: 6px;
-        height: 16px;
+        width: var(--qt-title-marker-width);
+        height: var(--qt-title-marker-height);
         margin-right: 10px;
-        border-radius: 3px;
+        border-radius: var(--qt-title-marker-radius);
         background: var(--el-color-primary);
     }
 
     .card-title {
         position: relative;
-        padding-left: 16px;
+        padding-left: var(--qt-space-4);
         color: rgba(0, 0, 0, 0.85);
         font-size: 16px;
-        font-weight: 500;
+        font-weight: var(--qt-font-weight-medium);
     }
 
     .card-title::before {
@@ -1035,9 +1035,9 @@
         position: absolute;
         left: 0;
         top: 50%;
-        width: 6px;
-        height: 16px;
-        border-radius: 3px;
+        width: var(--qt-title-marker-width);
+        height: var(--qt-title-marker-height);
+        border-radius: var(--qt-title-marker-radius);
         transform: translateY(-50%);
         background: var(--brand-blue);
     }
@@ -1047,7 +1047,7 @@
         grid-template-columns: minmax(0, 1fr) 220px;
         flex: 1;
         gap: 22px;
-        padding: 15px 20px 18px;
+        padding: 15px var(--qt-space-5) 18px;
     }
 
     .feature-card__main {
@@ -1055,7 +1055,7 @@
         flex-direction: column;
         min-width: 0;
         min-height: 0;
-        padding-right: 20px;
+        padding-right: var(--qt-space-5);
         border-right: 1px solid #edf1f7;
     }
 
@@ -1066,7 +1066,7 @@
     .feature-label {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        gap: var(--qt-space-2);
         color: var(--text-sub);
         font-size: 13px;
     }
@@ -1091,7 +1091,7 @@
         display: flex;
         flex: 1;
         min-height: 212px;
-        margin-top: 12px;
+        margin-top: var(--qt-space-3);
     }
 
     .trend-chart {
@@ -1107,7 +1107,7 @@
         width: 100%;
         height: 100%;
         color: var(--text-mute);
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         background: linear-gradient(180deg, #f8fbff 0%, #f3f7fd 100%);
         border: 1px dashed #d7e2f0;
         border-radius: 10px;
@@ -1128,21 +1128,21 @@
 
     .kpi-item__label {
         color: var(--text-sub);
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
     }
 
     .kpi-item__metric strong {
         color: #142b4d;
         font-size: 24px;
         line-height: 1;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
     }
 
     .trend-indicator {
         min-width: 18px;
         text-align: right;
         font-size: 13px;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
     }
 
     .trend-indicator.is-up {
@@ -1161,19 +1161,19 @@
         display: grid;
         flex: 1;
         align-content: space-between;
-        gap: 16px;
+        gap: var(--qt-space-4);
         margin-top: 18px;
     }
 
     .progress-item {
         display: grid;
-        gap: 8px;
+        gap: var(--qt-space-2);
     }
 
     .progress-item__top {
-        gap: 12px;
+        gap: var(--qt-space-3);
         color: var(--text-sub);
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
     }
 
     .progress-item__top strong {
@@ -1187,12 +1187,12 @@
     }
 
     .governance-head {
-        gap: 16px;
+        gap: var(--qt-space-4);
     }
 
     .governance-head__left,
     .governance-head__filters {
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
 
     .governance-body {
@@ -1221,10 +1221,10 @@
     }
 
     .filter-button {
-        height: 32px;
+        height: var(--qt-control-height);
         padding: 0 14px;
         border: 1px solid #dce6f3;
-        border-radius: 4px;
+        border-radius: var(--qt-radius-medium);
         color: var(--text-sub);
         font-size: 13px;
         transition: all 0.2s ease;
@@ -1237,9 +1237,9 @@
     }
 
     .asset-name {
-        gap: 8px;
+        gap: var(--qt-space-2);
         color: var(--text-main);
-        font-weight: 500;
+        font-weight: var(--qt-font-weight-medium);
     }
 
     .asset-name__dot {
@@ -1304,11 +1304,11 @@
 
     .table-link {
         color: var(--brand-blue);
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
     }
 
     .governance-footer {
-        gap: 16px;
+        gap: var(--qt-space-4);
         padding: 14px 0;
         color: var(--text-sub);
         font-size: 13px;
@@ -1341,14 +1341,14 @@
     }
 
     :deep(.governance-table th.el-table__cell) {
-        padding: 12px 0;
+        padding: var(--qt-space-3) 0;
         background: rgba(19, 90, 251, 0.04);
     }
 
     :deep(.governance-table th.el-table__cell > .cell) {
         color: rgba(0, 0, 0, 0.85);
-        font-size: 14px;
-        font-weight: 500;
+        font-size: var(--qt-font-size-base);
+        font-weight: var(--qt-font-weight-medium);
     }
 
     :deep(.governance-table td.el-table__cell) {
@@ -1357,7 +1357,7 @@
 
     :deep(.governance-table td.el-table__cell > .cell) {
         color: var(--text-main);
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
     }
 
     :deep(.governance-table .el-table__empty-block) {
@@ -1432,7 +1432,7 @@
         }
 
         .feature-card__aside {
-            padding-top: 4px;
+            padding-top: var(--qt-space-1);
         }
     }
 

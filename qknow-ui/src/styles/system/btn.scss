@@ -42,8 +42,8 @@
 }
 
 .pan-btn {
-  font-size: 14px;
-  color: #fff;
+  font-size: var(--qt-font-size-base);
+  color: var(--qt-text-inverse);
   padding: 14px 36px;
   border-radius: 8px;
   border: none;
@@ -53,7 +53,7 @@
   display: inline-block;
 
   &:hover {
-    background: #fff;
+    background: var(--qt-surface-background);
 
     &:before,
     &:after {
@@ -86,14 +86,14 @@
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  background: #fff;
-  color: #fff;
+  background: var(--qt-surface-background);
+  color: var(--qt-text-inverse);
   -webkit-appearance: none;
   text-align: center;
   box-sizing: border-box;
   outline: 0;
   margin: 0;
   padding: 10px 15px;
-  font-size: 14px;
-  border-radius: 4px;
+  font-size: var(--qt-font-size-base);
+  border-radius: var(--qt-radius-medium);
 }

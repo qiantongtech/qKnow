@@ -320,12 +320,12 @@
 <style lang="scss" scoped>
     .popover-button {
         text-align: center;
-        margin-top: 20px;
+        margin-top: var(--qt-space-5);
     }
     .popup-main {
         position: relative;
         margin: 10px auto;
-        background: #fff;
+        background: var(--qt-surface-background);
         border-radius: 5px;
         font-size: 12px;
         overflow: hidden;
@@ -349,11 +349,11 @@
         top: -28px;
         left: 50%;
         width: 140px;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         margin-left: -70px;
         text-align: center;
         line-height: 30px;
-        background: #fff;
+        background: var(--qt-surface-background);
     }
     .popup-result table {
         text-align: center;

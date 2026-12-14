@@ -101,7 +101,7 @@
         margin: -75px 0 0 -75px;
         border-radius: 50%;
         border: 3px solid transparent;
-        border-top-color: #fff;
+        border-top-color: var(--qt-text-inverse);
         -webkit-animation: spin 2s linear infinite;
         -ms-animation: spin 2s linear infinite;
         -moz-animation: spin 2s linear infinite;
@@ -119,7 +119,7 @@
         bottom: 5px;
         border-radius: 50%;
         border: 3px solid transparent;
-        border-top-color: #fff;
+        border-top-color: var(--qt-text-inverse);
         -webkit-animation: spin 3s linear infinite;
         -moz-animation: spin 3s linear infinite;
         -o-animation: spin 3s linear infinite;
@@ -136,7 +136,7 @@
         bottom: 15px;
         border-radius: 50%;
         border: 3px solid transparent;
-        border-top-color: #fff;
+        border-top-color: var(--qt-text-inverse);
         -moz-animation: spin 1.5s linear infinite;
         -o-animation: spin 1.5s linear infinite;
         -ms-animation: spin 1.5s linear infinite;
@@ -208,8 +208,8 @@
 
     .loaded #loader {
         opacity: 0;
-        -webkit-transition: all 0.3s ease-out;
-        transition: all 0.3s ease-out;
+        -webkit-transition: all var(--qt-motion-duration) ease-out;
+        transition: all var(--qt-motion-duration) ease-out;
     }
 
     .loaded #loader-wrapper {
@@ -217,8 +217,8 @@
         -webkit-transform: translateY(-100%);
         -ms-transform: translateY(-100%);
         transform: translateY(-100%);
-        -webkit-transition: all 0.3s 1s ease-out;
-        transition: all 0.3s 1s ease-out;
+        -webkit-transition: all var(--qt-motion-duration) 1s ease-out;
+        transition: all var(--qt-motion-duration) 1s ease-out;
     }
 
     .no-js #loader-wrapper {
@@ -231,7 +231,7 @@
 
     #loader-wrapper .load-title {
         font-family: 'Open Sans';
-        color: #fff;
+        color: var(--qt-text-inverse);
         font-size: 19px;
         width: 100%;
         text-align: center;
@@ -243,10 +243,10 @@
     }
 
     #loader-wrapper .load-title span {
-        font-weight: normal;
+        font-weight: var(--qt-font-weight-regular);
         font-style: italic;
         font-size: 13px;
-        color: #fff;
+        color: var(--qt-text-inverse);
         opacity: 0.5;
     }
 </style>

@@ -898,8 +898,8 @@ h6 {
 
 	.copy-btn {
 		position: absolute;
-		right: 16px;
-		bottom: 8px;
+		right: var(--qt-space-4);
+		bottom: var(--qt-space-2);
 		z-index: 10;
 		width: 24px;
 		height: 24px;

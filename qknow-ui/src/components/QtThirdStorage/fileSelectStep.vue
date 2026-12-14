@@ -356,7 +356,7 @@ defineExpose({
   min-height: 0;
   flex: 1;
   padding: 0px !important;
-  background: #fff;
+  background: var(--qt-surface-background);
   box-sizing: border-box;
 
 }
@@ -368,24 +368,24 @@ defineExpose({
   min-height: 0;
   flex: 1;
   padding: 15px;
-  background: #fff;
+  background: var(--qt-surface-background);
 }
 
 .section-heading {
   display: flex;
   align-items: center;
-  margin: 8px 0;
+  margin: var(--qt-space-2) 0;
   color: rgb(0 0 0 / 85%);
   font-size: 16px;
-  font-weight: 500;
+  font-weight: var(--qt-font-weight-medium);
 
   &::before {
     display: inline-block;
-    width: 6px;
-    height: 16px;
-    margin-right: 8px;
+    width: var(--qt-title-marker-width);
+    height: var(--qt-title-marker-height);
+    margin-right: var(--qt-title-marker-gap);
     background: var(--el-color-primary);
-    border-radius: 3px;
+    border-radius: var(--qt-title-marker-radius);
     content: '';
   }
 }
@@ -399,13 +399,13 @@ defineExpose({
 
 .toolbar-tip-icon {
   margin-right: 2px;
-  margin-left: 12px;
-  color: #909399;
+  margin-left: var(--qt-space-3);
+  color: var(--qt-text-secondary);
   font-size: 16px;
 }
 
 .toolbar-tip-text {
-  color: #909399;
+  color: var(--qt-text-secondary);
   font-size: 12px;
 }
 </style>
@@ -418,16 +418,16 @@ defineExpose({
     min-height: 500px;
     padding: 0 !important;
     overflow: hidden !important;
-    background: #f0f2f5;
+    background: var(--qt-page-background);
   }
 
   .file-browser-container {
     box-sizing: border-box;
     width: 100%;
     height: 100%;
-    padding: 12px;
+    padding: var(--qt-space-3);
     overflow: hidden;
-    background: #f0f2f5;
+    background: var(--qt-page-background);
 
     .storage-file-step--page {
       height: 100%;

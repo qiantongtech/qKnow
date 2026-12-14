@@ -381,9 +381,9 @@
 
     .card {
         min-width: 0;
-        background: #ffffff;
+        background: var(--qt-surface-background);
         border: 1px solid #e8edf5;
-        border-radius: 2px;
+        border-radius: var(--qt-radius-small);
         overflow: hidden;
         cursor: pointer;
     }
@@ -419,7 +419,7 @@
                 padding: 0;
                 border-radius: 50%;
                 background: rgba(31, 35, 41, 0.58);
-                color: #ffffff;
+                color: var(--qt-text-inverse);
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -433,26 +433,26 @@
     }
 
     :deep(.custom-more-button:hover) {
-        color: #ffffff;
+        color: var(--qt-text-inverse);
         background: rgba(43, 112, 244, 0.92);
     }
 
     .card-content {
-        padding: 12px;
+        padding: var(--qt-space-3);
     }
 
     .card-title-row {
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
 
     .card-title {
         flex: 1;
         min-width: 0;
         font-family: PingFang SC;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
         font-size: 15px;
         line-height: 21px;
         color: #1f2329;
@@ -466,8 +466,8 @@
         flex-shrink: 0;
         display: inline-flex;
         align-items: center;
-        gap: 4px;
-        font-size: 14px;
+        gap: var(--qt-space-1);
+        font-size: var(--qt-font-size-base);
         line-height: 20px;
         color: #7d8797;
         white-space: nowrap;
@@ -480,7 +480,7 @@
 
     .card-tags {
         min-height: 28px;
-        margin-top: 8px;
+        margin-top: var(--qt-space-2);
         display: flex;
         flex-wrap: wrap;
         align-content: flex-start;
@@ -493,19 +493,19 @@
         background: #eaf3ff !important;
         color: #2b70f4 !important;
         font-family: PingFang SC;
-        font-weight: 700;
+        font-weight: var(--qt-font-weight-bold);
     }
 
     .card-description {
         min-height: 44px;
-        margin-top: 8px;
+        margin-top: var(--qt-space-2);
     }
 
     .description-text {
         width: 100%;
         line-height: 22px;
         font-family: PingFang SC;
-        font-weight: 400;
+        font-weight: var(--qt-font-weight-regular);
         font-size: 13px;
         color: rgba(0, 0, 0, 0.85);
         word-break: break-all;
@@ -522,7 +522,7 @@
 
         .card {
             border-color: #e5ebf5;
-            border-radius: 4px;
+            border-radius: var(--qt-radius-medium);
             cursor: pointer;
         }
 
@@ -532,7 +532,7 @@
         }
 
         .card-content {
-            padding: 16px 20px;
+            padding: var(--qt-space-4) var(--qt-space-5);
         }
 
         .card-title-row {
@@ -558,20 +558,20 @@
         .card-tag {
             height: 24px;
             padding: 0 14px;
-            border-radius: 2px;
-            font-size: 14px;
-            font-weight: 400;
+            border-radius: var(--qt-radius-small);
+            font-size: var(--qt-font-size-base);
+            font-weight: var(--qt-font-weight-regular);
             line-height: 22px;
         }
 
         .card-description {
             min-height: 44px;
-            margin-top: 12px;
+            margin-top: var(--qt-space-3);
         }
 
         .description-text {
             color: #4b5563;
-            font-size: 14px;
+            font-size: var(--qt-font-size-base);
             line-height: 22px;
         }
 
@@ -579,9 +579,9 @@
             display: flex;
             align-items: center;
             gap: 18px;
-            margin-top: 12px;
+            margin-top: var(--qt-space-3);
             color: #9aa3af;
-            font-size: 14px;
+            font-size: var(--qt-font-size-base);
             line-height: 20px;
         }
 
@@ -589,7 +589,7 @@
         .card-date {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--qt-space-2);
             height: 20px;
             padding-top: 0;
             line-height: 20px;
@@ -617,7 +617,7 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            font-size: 14px;
+            font-size: var(--qt-font-size-base);
             line-height: 1;
         }
 
@@ -652,12 +652,12 @@
         }
 
         .card-content {
-            padding: 12px;
+            padding: var(--qt-space-3);
         }
 
         .card-title-row {
             flex-direction: column;
-            gap: 8px;
+            gap: var(--qt-space-2);
         }
     }
 </style>

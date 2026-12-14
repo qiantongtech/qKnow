@@ -679,7 +679,7 @@ getList();
     color: #888;
     font-size: 12px;
     line-height: 1.5;
-    padding-top: 4px;
+    padding-top: var(--qt-space-1);
   }
 
   .el-icon {
@@ -702,7 +702,7 @@ getList();
 }
 
 .el-form-item.is-error {
-  padding-bottom: 16px;
+  padding-bottom: var(--qt-space-4);
 }
 
 .card-button-group {

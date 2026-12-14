@@ -1253,24 +1253,24 @@ init();
 
   // 区块样式
   .section-block {
-    background-color: #ffffff;
-    padding: 0px 0px 0px 20px;
+    background-color: var(--qt-surface-background);
+    padding: 0px 0px 0px var(--qt-space-5);
 
     .blue-bar {
-      background-color: #2666fb;
-      width: 6px;
-      height: 16px;
+      background-color: var(--qt-title-marker-color);
+      width: var(--qt-title-marker-width);
+      height: var(--qt-title-marker-height);
       margin-right: 10px;
-      border-radius: 3px;
+      border-radius: var(--qt-title-marker-radius);
     }
 
     .header-text {
       display: flex;
       align-items: center;
       margin: 10px 0px 0px 0px;
-      font-weight: 500;
-      font-size: 14px;
-      color: #333;
+      font-weight: var(--qt-font-weight-medium);
+      font-size: var(--qt-font-size-base);
+      color: var(--qt-text-primary);
     }
 
     .header-left {
@@ -1305,7 +1305,7 @@ init();
 
     .search-title {
       min-width: 56px;
-      font-size: 14px;
+      font-size: var(--qt-font-size-base);
       font-family: PingFang SC-Medium;
       color: rgba(0, 0, 0, 0.85);
       line-height: 22px;
@@ -1315,7 +1315,7 @@ init();
         align-items: center;
 
         .recommend-tag {
-          margin-left: 8px;
+          margin-left: var(--qt-space-2);
         }
       }
     }
@@ -1324,7 +1324,7 @@ init();
   .search-desc {
     display: flex;
     align-items: center;
-    font-size: 14px;
+    font-size: var(--qt-font-size-base);
     line-height: 22px;
     font-family: Microsoft YaHei-Regular;
     margin-left: 18px;
@@ -1349,13 +1349,13 @@ init();
 // 检索规则卡片
 .search-rule-card {
   border: 1px solid #e6e6e6;
-  border-radius: 4px;
+  border-radius: var(--qt-radius-medium);
   padding: 0px 19px 23px 19px;
   margin: 10px 13px 0px 0px;
   // height: 490px;
 
   .query-rule-mix {
-    padding: 20px 0px 10px 15px;
+    padding: var(--qt-space-5) 0px 10px 15px;
     margin: 10px 0px 10px 0px;
     border: 1px solid #ebebeb;
     display: grid;
@@ -1364,10 +1364,10 @@ init();
 
     .form-item-inline {
       .option-label {
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         font-family: PingFangSC-Regular-;
         line-height: 22px;
-        color: #333333;
+        color: var(--qt-text-primary);
       }
 
       .score-margin {
@@ -1388,7 +1388,7 @@ init();
     display: grid;
     //grid-template-columns: 550px 1fr 400px;
     grid-template-columns: repeat(2, 1fr);
-    padding: 20px 20px 20px 20px;
+    padding: var(--qt-space-5);
     justify-items: start;
 
     @media (min-width: 1280px) {
@@ -1413,9 +1413,9 @@ init();
     .form-item-inline {
       .option-label {
         font-family: PingFangSC-Regular-;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         line-height: 22px;
-        color: #333333;
+        color: var(--qt-text-primary);
       }
     }
   }
@@ -1425,7 +1425,7 @@ init();
     align-items: center;
 
     .option-label {
-      margin-right: 12px;
+      margin-right: var(--qt-space-3);
     }
 
     .quan-rerank {
@@ -1446,7 +1446,7 @@ init();
       .icon-text {
         display: flex;
         align-items: center;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         line-height: 22px;
         font-family: Microsoft YaHei-Regular;
         width: 372px;
@@ -1484,7 +1484,7 @@ init();
         .mode-title {
           min-width: 56px;
           font-family: PingFang SC-Medium;
-          font-size: 14px;
+          font-size: var(--qt-font-size-base);
           line-height: 22px;
           color: rgba(0, 0, 0, 0.85);
         }
@@ -1496,7 +1496,7 @@ init();
       .icon-text {
         display: flex;
         align-items: center;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         font-family: Microsoft YaHei-Regular;
         line-height: 22px;
         //width: 552px;
@@ -1515,7 +1515,7 @@ init();
     }
     .select-short {
       width: 372px;
-      height: 32px;
+      height: var(--qt-control-height);
       @media (max-width: 1260px) {
         width: 100px;
       }
@@ -1549,7 +1549,7 @@ init();
     }
 
     .switch-margin {
-      margin-left: 8px;
+      margin-left: var(--qt-space-2);
     }
   }
 }
@@ -1593,7 +1593,7 @@ init();
 
 .left-container {
   flex: 1;
-  gap: 20px;
+  gap: var(--qt-space-5);
   display: flex;
   flex-direction: column;
 }
@@ -1612,8 +1612,8 @@ init();
     span {
       --tw-text-opacity: 1;
       color: rgb(52 64 84 / var(--tw-text-opacity));
-      font-size: 14px;
-      font-weight: 500;
+      font-size: var(--qt-font-size-base);
+      font-weight: var(--qt-font-weight-medium);
       text-overflow: ellipsis;
       overflow: hidden;
       white-space: nowrap;
@@ -1624,15 +1624,15 @@ init();
 .border-item {
   width: 100%;
   height: 100%;
-  background: #fff;
-  border-radius: 2px;
+  background: var(--qt-surface-background);
+  border-radius: var(--qt-radius-small);
   display: inline-flex;
   flex-direction: column;
 }
 
 .border-item .border-item-head {
   height: 50px;
-  padding: 0 20px;
+  padding: 0 var(--qt-space-5);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1651,15 +1651,15 @@ init();
   display: flex;
   align-items: center;
   font-family: PingFang SC;
-  font-weight: 500;
+  font-weight: var(--qt-font-weight-medium);
 }
 
 .border-item .border-item-head .head-title:before {
   display: inline-block;
   content: "";
-  width: 6px;
-  height: 16px;
-  border-radius: 3px;
+  width: var(--qt-title-marker-width);
+  height: var(--qt-title-marker-height);
+  border-radius: var(--qt-title-marker-radius);
   background: var(--el-color-primary);
   margin-right: 10px;
 }
@@ -1667,14 +1667,14 @@ init();
 .border-item .border-item-body {
   height: calc(100% - 50px);
   position: relative;
-  margin: 20px;
+  margin: var(--qt-space-5);
 }
 
 .module-1 {
   height: 406px;
 
   .border-item-body {
-    border-radius: 2px;
+    border-radius: var(--qt-radius-small);
     border: 1px solid var(--el-color-primary);
 
     .title {
@@ -1756,7 +1756,7 @@ init();
 :deep(.el-dialog__body) {
   overflow: visible !important;
   // height: 550px;
-  padding: 20px 40px !important;
+  padding: var(--qt-space-5) 40px !important;
   // border: 1px solid red;
 }
 

@@ -176,20 +176,20 @@
         margin: 15px;
         padding: 0;
         overflow: visible;
-        background: #f0f2f5;
+        background: var(--qt-page-background);
     }
 
     .settings-card {
         min-height: calc(100vh - 250px);
         margin-top: 0 !important;
         padding: 22px 24px 24px;
-        border-radius: 2px;
-        background: #fff;
+        border-radius: var(--qt-radius-small);
+        background: var(--qt-surface-background);
         box-shadow: 0 5px 8px rgba(128, 145, 165, 0.1);
     }
 
     .settings-section {
-        padding: 20px 0 22px;
+        padding: var(--qt-space-5) 0 22px;
         border-top: 1px solid #ebeef5;
     }
 
@@ -206,12 +206,12 @@
     .section-heading__mark {
         display: inline-block;
         content: "";
-        width: 6px;
-        height: 16px;
+        width: var(--qt-title-marker-width);
+        height: var(--qt-title-marker-height);
         margin: 3px 10px 0 0;
-        border-radius: 3px;
+        border-radius: var(--qt-title-marker-radius);
         background: var(--el-color-primary);
-        margin-right: 8px;
+        margin-right: var(--qt-title-marker-gap);
     }
 
     .section-heading h3,
@@ -227,8 +227,8 @@
     }
 
     .section-heading p {
-        margin-top: 4px;
-        color: #909399;
+        margin-top: var(--qt-space-1);
+        color: var(--qt-text-secondary);
         font-size: 13px;
     }
 
@@ -238,14 +238,14 @@
     }
 
     .upload-grid :deep(.el-col) {
-        margin-bottom: 16px;
+        margin-bottom: var(--qt-space-4);
     }
 
     .upload-field {
         min-height: 162px;
-        padding: 16px;
+        padding: var(--qt-space-4);
         border: 1px solid #e8edf5;
-        border-radius: 2px;
+        border-radius: var(--qt-radius-small);
         background: #fafcff;
         box-sizing: border-box;
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -253,41 +253,41 @@
 
     .upload-field:hover {
         border-color: #bfd0fb;
-        box-shadow: 0 4px 10px rgba(38, 102, 251, 0.08);
+        box-shadow: 0 4px 10px rgba(var(--qt-primary-rgb), 0.08);
     }
 
     .upload-field__label {
         color: #303133;
-        font-size: 14px;
-        font-weight: 500;
+        font-size: var(--qt-font-size-base);
+        font-weight: var(--qt-font-weight-medium);
         line-height: 20px;
     }
 
     .upload-field__hint {
-        margin-top: 4px;
-        color: #909399;
+        margin-top: var(--qt-space-1);
+        color: var(--qt-text-secondary);
         font-size: 12px;
         line-height: 18px;
     }
 
     .upload-field__uploader {
-        margin-top: 12px;
+        margin-top: var(--qt-space-3);
     }
 
     .upload-field__uploader :deep(.el-upload--picture-card) {
         border-color: #cfd8e8;
-        background-color: #fff !important;
+        background-color: var(--qt-surface-background) !important;
     }
 
     .settings-actions {
         display: flex;
         justify-content: flex-end;
-        padding-top: 4px;
+        padding-top: var(--qt-space-1);
         border-top: 1px solid #ebeef5;
     }
 
     .settings-actions :deep(.el-button) {
-        border-radius: 2px !important;
+        border-radius: var(--qt-radius-small) !important;
     }
 
     @media (max-width: 768px) {
@@ -296,7 +296,7 @@
         }
 
         .settings-actions {
-            padding-top: 12px;
+            padding-top: var(--qt-space-3);
         }
 
         .settings-actions .el-button {

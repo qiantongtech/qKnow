@@ -138,16 +138,16 @@
         display: flex;
         align-items: center;
         width: 100%;
-        padding: 10px 16px;
+        padding: 10px var(--qt-space-4);
         margin-bottom: 10px;
         background: #f9f9f9;
-        border-radius: 4px;
+        border-radius: var(--qt-radius-medium);
     }
 
     .icon {
         width: 34px;
         height: 34px;
-        margin-right: 12px;
+        margin-right: var(--qt-space-3);
         img {
             width: 100%;
             border-radius: 50%;
@@ -156,8 +156,8 @@
 
     .content {
         .title {
-            font-size: 14px;
-            font-weight: 500;
+            font-size: var(--qt-font-size-base);
+            font-weight: var(--qt-font-weight-medium);
             color: rgba(0, 0, 0, 0.85);
             margin-bottom: 6px;
         }

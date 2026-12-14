@@ -194,11 +194,11 @@
             overflow: hidden;
             &__oops {
                 font-size: 32px;
-                font-weight: bold;
+                font-weight: var(--qt-font-weight-bold);
                 line-height: 40px;
                 color: #1482f0;
                 opacity: 0;
-                margin-bottom: 20px;
+                margin-bottom: var(--qt-space-5);
                 animation-name: slideUp;
                 animation-duration: 0.5s;
                 animation-fill-mode: forwards;
@@ -207,7 +207,7 @@
                 font-size: 20px;
                 line-height: 24px;
                 color: #222;
-                font-weight: bold;
+                font-weight: var(--qt-font-weight-bold);
                 opacity: 0;
                 margin-bottom: 10px;
                 animation-name: slideUp;
@@ -234,9 +234,9 @@
                 background: #1482f0;
                 border-radius: 100px;
                 text-align: center;
-                color: #ffffff;
+                color: var(--qt-text-inverse);
                 opacity: 0;
-                font-size: 14px;
+                font-size: var(--qt-font-size-base);
                 line-height: 36px;
                 cursor: pointer;
                 animation-name: slideUp;

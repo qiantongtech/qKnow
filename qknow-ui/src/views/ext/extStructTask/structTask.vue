@@ -566,8 +566,8 @@
 
     .module-header {
         /*border-bottom: 1px solid #ebeef5;*/
-        padding-bottom: 8px;
-        margin-bottom: 20px;
+        padding-bottom: var(--qt-space-2);
+        margin-bottom: var(--qt-space-5);
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -578,7 +578,7 @@
         font-weight: 600;
         color: #212121;
         position: relative;
-        padding-left: 12px;
+        padding-left: var(--qt-space-3);
     }
 
     .module-title::before {
@@ -587,10 +587,10 @@
         left: 0;
         top: 50%;
         transform: translateY(-50%);
-        width: 6px;
-        height: 16px;
+        width: var(--qt-title-marker-width);
+        height: var(--qt-title-marker-height);
         background: var(--el-color-primary);
-        border-radius: 2px;
+        border-radius: var(--qt-radius-small);
     }
 
     .header-actions {
@@ -600,14 +600,14 @@
     }
 
     .tip-icon {
-        color: #909399;
+        color: var(--qt-text-secondary);
         font-size: 16px;
-        margin-left: 12px;
+        margin-left: var(--qt-space-3);
         margin-right: 2px;
     }
 
     .tip-text {
-        color: #909399;
+        color: var(--qt-text-secondary);
         font-size: 12px;
     }
 

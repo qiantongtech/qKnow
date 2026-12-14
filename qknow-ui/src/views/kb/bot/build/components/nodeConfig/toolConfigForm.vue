@@ -206,34 +206,34 @@
     .tool-config-section {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
 
     .tool-config-section-header {
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
 
     .tool-config-section-title {
         font-size: 16px;
-        font-weight: 400;
+        font-weight: var(--qt-font-weight-regular);
         color: #111827;
     }
 
     .tool-config-section-tip {
-        margin-top: 4px;
+        margin-top: var(--qt-space-1);
         font-size: 12px;
         color: #6b7280;
         line-height: 1.6;
     }
 
     .tool-config-summary-card {
-        padding: 14px 16px;
+        padding: 14px var(--qt-space-4);
         border: 1px solid #e5e7eb;
         border-radius: 12px;
-        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        background: linear-gradient(180deg, var(--qt-surface-background) 0%, #f8fafc 100%);
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -242,7 +242,7 @@
     .tool-config-summary-row {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
 
     .tool-config-summary-label {
@@ -286,9 +286,9 @@
 
         :deep(td.el-table__cell),
         :deep(th.el-table__cell) {
-            padding: 12px 0;
+            padding: var(--qt-space-3) 0;
             text-align: center;
-            border-bottom: 1px solid #ebeef5;
+            border-bottom: 1px solid var(--qt-element-fixed-table-border);
         }
 
         :deep(.cell) {

@@ -1228,10 +1228,10 @@
     .search-desc {
         display: flex;
         align-items: center;
-        font-size: 14px;
+        font-size: var(--qt-font-size-base);
         line-height: 22px;
         font-family: Microsoft YaHei-Regular;
-        color: #e6a23c;
+        color: var(--qt-status-warning);
 
         .desc-icon {
             margin-right: 3px;

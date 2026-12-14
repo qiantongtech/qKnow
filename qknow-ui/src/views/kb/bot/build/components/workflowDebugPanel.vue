@@ -264,14 +264,14 @@
     .workflow-debug-run-panel {
         display: flex;
         flex-direction: column;
-        gap: 20px;
+        gap: var(--qt-space-5);
     }
 
     .workflow-debug-run-panel__toolbar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
 
     .workflow-debug-run-panel__title,
@@ -280,12 +280,12 @@
         align-items: center;
         gap: 10px;
         font-size: 16px;
-        font-weight: 400;
+        font-weight: var(--qt-font-weight-regular);
         color: #111827;
         .blue-bar {
-            background-color: #2666fb;
-            width: 6px;
-            height: 16px;
+            background-color: var(--qt-title-marker-color);
+            width: var(--qt-title-marker-width);
+            height: var(--qt-title-marker-height);
             // margin-right: 10px;
             border-radius: 10px;
         }
@@ -303,7 +303,7 @@
         :deep(.el-form-item__label) {
             overflow: hidden;
             color: #111827;
-            font-size: 14px;
+            font-size: var(--qt-font-size-base);
             font-weight: 600;
         }
     }
@@ -311,7 +311,7 @@
     .workflow-debug-run-panel__result {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: var(--qt-space-3);
     }
 
     .workflow-debug-run-panel__result-content {
@@ -320,13 +320,13 @@
         overflow: auto;
         line-height: 1.6;
         color: #111827;
-        background-color: #fff;
-        border: 1px solid #dcdfe6;
-        border-radius: 4px;
+        background-color: var(--qt-surface-background);
+        border: 1px solid var(--qt-border-color);
+        border-radius: var(--qt-radius-medium);
     }
 
     .workflow-debug-run-panel__empty-hint {
-        padding: 12px 0;
+        padding: var(--qt-space-3) 0;
         font-size: 13px;
         line-height: 1.7;
         color: #6b7280;

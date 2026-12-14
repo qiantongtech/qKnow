@@ -163,9 +163,9 @@
     .head-title {
         display: inline-block;
         content: '';
-        width: 6px;
-        height: 16px;
-        border-radius: 2px;
+        width: var(--qt-title-marker-width);
+        height: var(--qt-title-marker-height);
+        border-radius: var(--qt-radius-small);
         background: var(--el-color-primary);
         margin-right: 10px;
     }

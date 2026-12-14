@@ -224,12 +224,12 @@
 
 <style lang="scss" scoped>
     .setting-drawer-title {
-        margin-bottom: 12px;
+        margin-bottom: var(--qt-space-3);
         color: rgba(0, 0, 0, 0.85);
         line-height: 22px;
-        font-weight: bold;
+        font-weight: var(--qt-font-weight-bold);
         .drawer-title {
-            font-size: 14px;
+            font-size: var(--qt-font-size-base);
         }
     }
     .setting-drawer-block-checbox {
@@ -237,12 +237,12 @@
         justify-content: flex-start;
         align-items: center;
         margin-top: 10px;
-        margin-bottom: 20px;
+        margin-bottom: var(--qt-space-5);
 
         .setting-drawer-block-checbox-item {
             position: relative;
-            margin-right: 16px;
-            border-radius: 2px;
+            margin-right: var(--qt-space-4);
+            border-radius: var(--qt-radius-small);
             cursor: pointer;
 
             img {
@@ -266,20 +266,20 @@
                 padding-top: 15px;
                 padding-left: 24px;
                 color: #1890ff;
-                font-weight: 700;
-                font-size: 14px;
+                font-weight: var(--qt-font-weight-bold);
+                font-size: var(--qt-font-size-base);
             }
         }
     }
 
     .drawer-item {
         color: rgba(0, 0, 0, 0.65);
-        padding: 12px 0;
-        font-size: 14px;
+        padding: var(--qt-space-3) 0;
+        font-size: var(--qt-font-size-base);
 
         .comp-style {
             float: right;
-            margin: -3px 8px 0px 0px;
+            margin: -3px var(--qt-space-2) 0px 0px;
         }
     }
 </style>

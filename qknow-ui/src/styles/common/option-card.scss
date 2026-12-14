@@ -77,7 +77,7 @@
   /* 选中的对勾样式参考 DatasourceTypeSelector.vue */
   .option-card__check {
     position: absolute;
-    top: 12px;
+    top: var(--qt-space-3);
     right: 11px;
     width: 14px;
     height: 14px;

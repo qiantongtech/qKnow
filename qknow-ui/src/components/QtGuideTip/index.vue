@@ -171,9 +171,9 @@
     .guide-tip {
         width: 100%;
         margin: 0 0 15px 0;
-        padding: 8px 19px 8px 19px;
+        padding: var(--qt-space-2) 19px var(--qt-space-2) 19px;
         position: relative;
-        border-radius: 2px;
+        border-radius: var(--qt-radius-small);
 
         &.remind {
             background-color: #fff7e6;
@@ -191,7 +191,7 @@
         }
 
         &.info {
-            background-color: #fff;
+            background-color: var(--qt-surface-background);
             border: 1px solid #ddd;
         }
 
@@ -203,7 +203,7 @@
             .tip-title {
                 font-family: @font-title;
                 font-weight: 600;
-                font-size: 14px;
+                font-size: var(--qt-font-size-base);
                 color: @color-text-title;
                 line-height: 24px;
                 display: flex;
@@ -222,34 +222,34 @@
                 .el-button {
                     height: 22px;
                     font-family: PingFangSC-Regular, PingFangSC-Regular;
-                    font-weight: normal;
+                    font-weight: var(--qt-font-weight-regular);
                     font-size: 12px;
                     line-height: 18px;
                     text-align: left;
                     text-transform: none;
-                    padding: 2px 4px;
-                    border-radius: 2px;
+                    padding: 2px var(--qt-space-1);
+                    border-radius: var(--qt-radius-small);
 
                     &.btn-never-show {
-                        background-color: #fff;
+                        background-color: var(--qt-surface-background);
                         color: #565656;
-                        border: 1px solid #ffffff;
+                        border: 1px solid var(--qt-surface-background);
                     }
 
                     &.btn-close.remind {
                         background-color: #f88825;
-                        color: #fff;
+                        color: var(--qt-text-inverse);
                         border: none;
-                        padding: 4px 7px;
+                        padding: var(--qt-space-1) 7px;
                         margin-left: 9px;
                     }
 
                     &.btn-close.warning,
                     &.btn-close.danger {
                         background-color: #fe4f4f;
-                        color: #fff;
+                        color: var(--qt-text-inverse);
                         border: none;
-                        padding: 4px 7px;
+                        padding: var(--qt-space-1) 7px;
                         margin-left: 9px;
                     }
                 }
@@ -258,8 +258,8 @@
 
         .tip-content {
             font-family: @font-content;
-            font-weight: 400;
-            font-size: 14px;
+            font-weight: var(--qt-font-weight-regular);
+            font-size: var(--qt-font-size-base);
             color: @color-text-content;
             line-height: 22px;
             margin-top: 0px;
