@@ -146,7 +146,7 @@
 </template>
 
 <script setup>
-    import variables from '@/assets/styles/system/variables.module.scss';
+    import variables from '@/styles/system/variables.module.scss';
     import axios from 'axios';
     import { ElLoading, ElMessage } from 'element-plus';
     import { useDynamicTitle } from '@/utils/dynamicTitle';

@@ -29,17 +29,17 @@
           @click="handleClickOutside"
           class="drawer-bg"
         />
-        <sidebar v-if="!sidebarHide" class="sidebar-container" />
+        <Sidebar v-if="!sidebarHide" class="sidebar-container" />
         <div
           :class="{ 'has-tags-view': needTagsView, 'sidebar-hidden': sidebarHide }"
           class="main-container"
         >
             <div :class="{ 'fixed-header': fixedHeader }">
-                <navbar @setLayout="setLayout" />
-                <tags-view v-if="needTagsView" />
+                <Navbar @setLayout="setLayout" />
+                <TagsView v-if="needTagsView" />
             </div>
-            <app-main />
-            <settings ref="settingRef" />
+            <AppMain />
+            <Settings ref="settingRef" />
         </div>
     </div>
 </template>
@@ -162,8 +162,8 @@
 </script>
 
 <style lang="scss" scoped>
-    @import '@/assets/styles/system/mixin.scss';
-    @import '@/assets/styles/system/variables.module.scss';
+    @import '@/styles/system/mixin.scss';
+    @import '@/styles/system/variables.module.scss';
 
     .app-wrapper {
         @include clearfix;

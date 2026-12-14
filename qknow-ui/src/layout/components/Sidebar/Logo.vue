@@ -68,7 +68,7 @@
 </template>
 
 <script setup>
-    import variables from '@/assets/styles/system/variables.module.scss';
+    import variables from '@/styles/system/variables.module.scss';
     import logo from '@/assets/modules/sys/images/logo/logo.png';
     import logo2 from '@/assets/modules/sys/images/logo/logo-2.png';
     import simpLogo from '@/assets/modules/sys/images/logo/simp-logo.png';
