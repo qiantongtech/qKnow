@@ -328,9 +328,7 @@ import usePermissionStore from '@/store/system/permission';
                 }
 
                 &.active {
-                    background-color: #42b983;
                     color: var(--qt-text-inverse);
-                    border-color: #42b983;
 
                     &::before {
                         content: '';
@@ -407,9 +405,9 @@ import usePermissionStore from '@/store/system/permission';
                 }
 
                 &.active {
-                    background-color: #42b983;
+                    border-color: v-bind("theme");
+                    background-color: v-bind("theme");
                     color: var(--qt-text-inverse);
-                    border-color: #42b983;
 
                     &::before {
                         content: '';
@@ -477,12 +475,5 @@ import usePermissionStore from '@/store/system/permission';
 .tags-context-menu {
   left: v-bind("left + 'px'");
   top: v-bind("top + 'px'");
-}
-</style>
-
-<style scoped>
-.tags-view-item.active {
-  background-color: v-bind("theme");
-  border-color: v-bind("theme");
 }
 </style>

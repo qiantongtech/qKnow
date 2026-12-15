@@ -46,7 +46,7 @@
       <template #search>
         <qt-search-bar
           ref="searchRef"
-          :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
+          :config="{ form: { class: 'btn-style' } }"
           :params="queryParams"
           @query="handleQuery"
           @reset="resetQuery"

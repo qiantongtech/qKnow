@@ -42,8 +42,7 @@
                 <img v-if="logo" :src="displaySimpLogo" class="sidebar-logo" />
                 <h1
                   v-else
-                  class="sidebar-title sidebar-title-color"
-                  
+                  class="sidebar-title"
                 >
                     {{ title }}
                 </h1>
@@ -221,7 +220,7 @@ import variables from '@/styles/system/variables.module.scss';
             & .sidebar-title {
                 display: inline-block;
                 margin: 0;
-                color: var(--qt-text-inverse);
+                color: v-bind("sideTheme === 'theme-dark' ? variables.logoTitleColor : variables.logoLightTitleColor");
                 font-weight: 600;
                 line-height: 50px;
                 font-size: var(--qt-font-size-base);
@@ -293,10 +292,4 @@ import variables from '@/styles/system/variables.module.scss';
             transform: translateX(0);
         }
     }
-</style>
-
-<style scoped>
-.sidebar-title-color {
-  color: v-bind("sideTheme === 'theme-dark' ? variables.logoTitleColor : variables.logoLightTitleColor");
-}
 </style>

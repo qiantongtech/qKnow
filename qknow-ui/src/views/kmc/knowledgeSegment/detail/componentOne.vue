@@ -193,7 +193,7 @@
         <template #header="{ close, titleId, titleClass }">
             <span role="heading" aria-level="2" class="el-dialog__title">
                 {{ title }}
-                <el-icon size="20" class="icon-text">
+                <el-icon class="icon-text">
                     <info-filled />
                 </el-icon>
             </span>
@@ -261,7 +261,7 @@
         <template #header="{ close, titleId, titleClass }">
             <span role="heading" aria-level="2" class="el-dialog__title">
                 {{ title }}
-                <el-icon size="20" class="icon-text">
+                <el-icon class="icon-text">
                     <info-filled />
                 </el-icon>
             </span>

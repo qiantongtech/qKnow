@@ -235,7 +235,7 @@ import BotApiKeyTable from '@/views/kb/bot/detail/botApiKeyTable.vue';
 </style>
 
 <style scoped>
-.div-spacing {
+.pagecont-top.div-spacing {
   padding-bottom: 15px;
 }
 
@@ -244,10 +244,11 @@ import BotApiKeyTable from '@/views/kb/bot/detail/botApiKeyTable.vue';
 }
 
 .row-spacing {
-  margin-left: auto;
+  /* el-row 的 gutter 会写入负的行内边距，返回按钮仍需靠右。 */
+  margin-left: auto !important;
 }
 
-.qt-svg-icon-appearance {
+.fhbtn .qt-svg-icon-appearance {
   width: 1em;
   height: 1em;
   margin-right: 3px;

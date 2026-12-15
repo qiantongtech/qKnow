@@ -32,7 +32,7 @@
 <template>
     <div
       :class="{ 'has-logo': showLogo, 'navbar-logo': displayLogo }"
-      class="sidebar-surface" 
+      class="sidebar-surface"
     >
         <logo v-if="showLogo" :collapse="isCollapse" :class="{ 'navbar-logo': displayLogo }" />
         <el-scrollbar v-if="!sidebar.hide" wrap-class="scrollbar-wrapper" :class="sideTheme">
@@ -361,7 +361,7 @@ import variables from '@/styles/system/variables.module.scss';
 </style>
 
 <style scoped>
-.sidebar-surface {
+.sidebar-container.sidebar-surface {
   background-color: v-bind("sideTheme === 'theme-dark' ? variables.menuBackground : variables.menuLightBackground");
   height: v-bind("sidebar.hide ? '60px' : '100%'");
 }

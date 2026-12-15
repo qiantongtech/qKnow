@@ -753,7 +753,7 @@ import Card from './components/card.vue';
 </style>
 
 <style scoped>
-.form-item-appearance {
+.el-form-item.form-item-appearance {
   float: right;
   margin-right: auto;
 }

@@ -42,7 +42,7 @@
         <qt-search-bar
           v-bind="searchStore"
           :params="queryParams"
-          :config="{ form: { class: 'btn-style', labelWidth: '75px' } }"
+          :config="{ form: { class: 'btn-style' } }"
           @query="handleQuery"
           @reset="resetQuery"
         >
@@ -1198,7 +1198,7 @@ function showLogDialog(row) {
   width: 200px;
 }
 
-.button-spacing {
+.el-button.button-spacing {
   padding-left: 30px;
 }
 
@@ -1206,7 +1206,7 @@ function showLogDialog(row) {
   width: 90px;
 }
 
-.button-spacing-2 {
+.el-button.button-spacing-2 {
   padding-left: 25px;
 }
 

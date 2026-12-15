@@ -295,7 +295,7 @@
   vertical-align: middle;
 }
 
-.button-appearance {
+.el-button.button-appearance {
   float: right;
   padding: 3px 0;
 }

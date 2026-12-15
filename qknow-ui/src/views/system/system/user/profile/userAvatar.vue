@@ -56,9 +56,7 @@
                     />
                 </el-col>
                 <el-col :xs="24" :md="12" class="avatar-crop-column" >
-                    <div class="avatar-upload-preview">
-                        <img :src="options.previews.url" class="avatar-preview-image"  />
-                    </div>
+                    <avatar-preview :preview="options.previews" />
                 </el-col>
             </el-row>
             <br />
@@ -97,8 +95,9 @@
 </template>
 
 <script setup>
-    import { VueCropper } from 'vue-cropper';
+import { VueCropper } from 'vue-cropper';
 
+import AvatarPreview from './avatarPreview.vue';
 import { uploadAvatar } from '@/api/system/system/user.js';
 import useUserStore from '@/store/system/user.js';
 
@@ -222,14 +221,5 @@ import 'vue-cropper/dist/index.css';
 <style scoped>
 .avatar-crop-column {
   height: 350px;
-}
-</style>
-
-<style scoped>
-.avatar-preview-image {
-  width: v-bind("options.previews.img?.width || 'auto'");
-  height: v-bind("options.previews.img?.height || 'auto'");
-  transform: v-bind("options.previews.img?.transform || 'none'");
-  transform-origin: v-bind("options.previews.img?.transformOrigin || 'center'");
 }
 </style>

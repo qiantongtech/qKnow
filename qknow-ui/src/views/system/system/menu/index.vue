@@ -45,7 +45,7 @@
         >
             <template #search>
                 <qt-search-bar
-                  :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :config="{ form: { class: 'btn-style' } }"
                   :params="queryParams"
                   @query="handleQuery"
                   @reset="resetQuery"
@@ -657,7 +657,7 @@ import QtIconSelect from '@/components/QtIconSelect/index.vue';
 </script>
 
 <style scoped>
-.qt-svg-icon-size {
+.el-input .qt-svg-icon-size {
   height: 32px;
   width: 16px;
 }

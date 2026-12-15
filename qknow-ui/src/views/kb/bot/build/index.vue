@@ -5899,7 +5899,6 @@ import '@vue-flow/controls/dist/style.css';
     .loop-node {
         min-width: 0;
         max-width: none;
-        width: fit-content;
         box-sizing: border-box;
         border-radius: 18px;
         border-color: #d8e6ff;

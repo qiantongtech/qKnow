@@ -47,7 +47,7 @@
                   ref="queryRef"
                   v-model:params="queryParams"
                   :items="searchItems"
-                  :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
+                  :config="{ form: { class: 'btn-style' } }"
                   @query="handleQuery"
                   @reset="resetQuery"
                 />

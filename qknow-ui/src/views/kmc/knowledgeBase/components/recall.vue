@@ -541,7 +541,7 @@
                             "
                             class="select-short"
                           />
-                          <div class="icon-text div-spacing-2">
+                          <div class="icon-text top-k-hint">
                             <el-icon class="desc-icon">
                               <warning-filled />
                             </el-icon>
@@ -574,7 +574,7 @@
                             "
                             class="select-short"
                           />
-                          <div class="icon-text div-spacing-3">
+                          <div class="icon-text score-threshold-hint">
                             <el-icon class="desc-icon">
                               <warning-filled />
                             </el-icon>
@@ -662,7 +662,7 @@
                             "
                             class="select-short"
                           />
-                          <div class="icon-text div-spacing-2">
+                          <div class="icon-text top-k-hint">
                             <el-icon class="desc-icon">
                               <warning-filled />
                             </el-icon>
@@ -695,7 +695,7 @@
                             "
                             class="select-short"
                           />
-                          <div class="icon-text div-spacing-3">
+                          <div class="icon-text score-threshold-hint">
                             <el-icon class="desc-icon">
                               <warning-filled />
                             </el-icon>
@@ -1514,7 +1514,7 @@ init();
         //background-color: #fffdf1;
         //border: 1px solid #f5ecbe;
         color: #888;
-        margin-left: 17px;
+        margin-left: var(--hint-offset, 17px);
 
         .desc-icon {
           margin-right: 3px;
@@ -1807,15 +1807,15 @@ init();
   margin-left: 37px;
 }
 
-.div-spacing-2 {
-  margin-left: 52px;
+.top-k-hint {
+  --hint-offset: 52px;
 }
 
 .form-item-spacing {
   margin-left: -28px;
 }
 
-.div-spacing-3 {
-  margin-left: 108px;
+.score-threshold-hint {
+  --hint-offset: 108px;
 }
 </style>

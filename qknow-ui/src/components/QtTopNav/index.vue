@@ -48,7 +48,7 @@
             <el-menu-item
               v-if="index < visibleNumber"
               :index="item.path"
-              class="topmenu-theme" 
+              class="topmenu-theme"
             >
                 <qt-svg-icon
                   v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
@@ -63,7 +63,6 @@
           v-if="topMenus.length > visibleNumber"
           index="more"
           popper-class="topmenu-popup"
-          
           class="more-top-menu topmenu-theme"
         >
             <template #title>
@@ -474,34 +473,16 @@ import useTagsViewStore from '@/store/system/tagsView';
             box-shadow 0.22s ease;
     }
 
-    .custom-topmenu > .el-menu-item.is-active,
-    .custom-topmenu .is-active > .el-submenu__title,
-    .custom-topmenu .is-active > .el-sub-menu__title {
-        background-color: var(--qt-primary) !important;
-        border-bottom: none !important;
-        color: var(--qt-text-inverse) !important;
-        box-shadow: 0 6px 16px rgba(var(--qt-primary-rgb), 0.18);
-    }
-
-    .custom-topmenu .is-active .svg-icon {
-        color: var(--qt-text-inverse) !important;
-    }
-
-    /* 背景色隐藏 */
+    /* 选中项失焦后仍需覆盖 Element Plus 的横向菜单选中色。 */
+    .custom-topmenu.el-menu--horizontal > .el-menu-item.is-active,
+    .custom-topmenu.el-menu--horizontal > .el-sub-menu.is-active > .el-sub-menu__title,
     .custom-topmenu > .el-menu-item:not(.is-disabled):focus,
     .custom-topmenu > .el-menu-item:not(.is-disabled):hover,
-    .custom-topmenu > .el-sub-menu .el-sub-menu__title:hover {
+    .custom-topmenu > .el-sub-menu > .el-sub-menu__title:hover {
         background-color: var(--qt-primary) !important;
-        color: var(--qt-text-inverse) !important;
         border-bottom: none !important;
-        box-shadow: 0 6px 16px rgba(var(--qt-primary-rgb), 0.18);
-    }
-
-    .custom-topmenu > .el-menu-item.is-active:focus,
-    .custom-topmenu > .el-menu-item.is-active:hover,
-    .custom-topmenu .is-active > .el-sub-menu__title:hover {
-        background-color: var(--qt-primary) !important;
         color: var(--qt-text-inverse) !important;
+        box-shadow: 0 6px 16px rgba(var(--qt-primary-rgb), 0.18);
     }
 
     /* 图标右间距 */
@@ -547,7 +528,7 @@ import useTagsViewStore from '@/store/system/tagsView';
     }
 
     /* topmenu more arrow */
-    .custom-topmenu .el-sub-menu__icon-arrow {
+    .custom-topmenu .el-sub-menu .el-sub-menu__icon-arrow {
         position: static;
         flex-shrink: 0;
         vertical-align: middle;

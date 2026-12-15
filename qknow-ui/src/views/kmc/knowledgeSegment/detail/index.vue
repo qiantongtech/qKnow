@@ -183,7 +183,7 @@ import ComponentTwo from '@/views/kmc/knowledgeSegment/detail/componentTwo.vue';
 </script>
 
 <style scoped>
-.div-spacing {
+.pagecont-top.div-spacing {
   padding-bottom: 15px;
 }
 </style>

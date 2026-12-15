@@ -125,7 +125,7 @@
               <!--                                style="font-size: 22px"-->
               <!--                            >&#xebe7;</i>-->
               <i
-                class="iconfont icon-a-dingbulingdangxianxing right-menu-item hover-effect i-text"
+                class="iconfont icon-a-dingbulingdangxianxing right-menu-item hover-effect notification-icon"
               ></i>
             </el-badge>
           </template>
@@ -739,6 +739,10 @@ function clearNotification() {
       color: #5a5e66;
       vertical-align: text-bottom;
 
+      &.notification-icon {
+        font-size: 20px;
+      }
+
       &.hover-effect {
         cursor: pointer;
         transition: background var(--qt-motion-duration);
@@ -854,9 +858,5 @@ function clearNotification() {
 <style scoped>
 .select-size {
   width: 200px;
-}
-
-.i-text {
-  font-size: 20px;
 }
 </style>

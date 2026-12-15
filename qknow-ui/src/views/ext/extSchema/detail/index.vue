@@ -41,7 +41,7 @@
             <qt-search-bar
               v-bind="searchStore"
               v-model:params="queryParams"
-              :config="{ form: { class: 'btn-style', labelWidth: '70px' } }"
+              :config="{ form: { class: 'btn-style' } }"
               @query="handleQuery"
               @reset="resetQuery"
             />

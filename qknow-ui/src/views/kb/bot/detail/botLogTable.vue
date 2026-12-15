@@ -158,7 +158,7 @@
                           v-model="logDetail.status"
                           placeholder="请选择执行状态"
                           disabled
-                          class="el-form-input-width select-size"
+                          class="select-size"
                         >
                             <el-option
                               v-for="dict in bot_run_status"

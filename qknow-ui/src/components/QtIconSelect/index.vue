@@ -178,7 +178,7 @@ defineExpose({
 </style>
 
 <style scoped>
-.qt-svg-icon-size {
+.icon-item .qt-svg-icon-size {
   height: 25px;
   width: 16px;
 }

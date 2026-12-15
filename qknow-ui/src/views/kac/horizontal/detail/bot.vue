@@ -184,7 +184,7 @@
             <qt-search-bar
               :items="botSearchStore.items"
               :params="queryParamsBot"
-              :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
+              :config="{ form: { class: 'btn-style' } }"
               @query="handleQueryBot"
               @reset="resetQueryBot"
             />
@@ -744,7 +744,7 @@ import { listBot } from '@/api/kb/bot/bot.js';
 </style>
 
 <style scoped>
-.qt-table-size {
+.qt-table :deep(.el-table.qt-table-size) {
   width: 1000px;
 }
 

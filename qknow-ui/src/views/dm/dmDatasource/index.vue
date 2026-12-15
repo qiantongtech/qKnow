@@ -47,7 +47,7 @@
                 <qt-search-bar
                   ref="queryRef"
                   v-model:params="queryParams"
-                  :config="{ form: { class: 'btn-style', labelWidth: '100px' } }"
+                  :config="{ form: { class: 'btn-style' } }"
                   :items="searchItems"
                   @query="handleQuery"
                   @reset="resetQuery"
@@ -1037,7 +1037,7 @@ import { getToken } from '@/utils/auth.js';
 </style>
 
 <style scoped>
-.button-spacing {
+.el-button.button-spacing {
   margin-left: 28px;
 }
 

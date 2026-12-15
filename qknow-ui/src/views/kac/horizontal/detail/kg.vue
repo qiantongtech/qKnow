@@ -583,7 +583,7 @@
 </style>
 
 <style scoped>
-.qt-table-size {
+.qt-table :deep(.el-table.qt-table-size) {
   width: 1000px;
 }
 </style>
