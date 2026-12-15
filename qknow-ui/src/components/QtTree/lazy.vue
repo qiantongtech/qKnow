@@ -24,135 +24,142 @@
 
 <!--
   @file src/components/QtTree/lazy.vue
-  @description Provides the shared QtTree component.
+  @description 数据源懒加载树，支持搜索、加载重试、SQL 生成及面板拖拽。
   @author zilaeu
   @created 2026-05-14
 -->
 
 <!--
-  QtTree shared component.
-  @description Renders hierarchical records with selection, search, and resize controls.
-  @prop {Array} deptOptions dept options component property.
-  @prop {Number} leftWidth left width component property.
-  @prop {String} placeholder Text displayed while the value is empty.
-  @prop {Boolean} defaultExpand default expand component property.
-  @prop {Boolean} loading Whether the component is loading data.
-  @emits node-click The node click event occurs.
-  @emits update:deptName The update deptName event occurs.
-  @emits update:leftWidth The update leftWidth event occurs.
-  @emits nodeload-click The nodeload click event occurs.
+@prop {Array} deptOptions 数据源树节点，使用 id、name、children、isLeaf 字段。
+  @prop {Number} leftWidth 面板宽度，单位为 px，0 表示折叠。
+  @prop {String} placeholder 搜索框提示文字。
+  @prop {Boolean} defaultExpand 是否展开全部节点。
+  @prop {Boolean} loading 是否显示面板加载状态。
+  @emits node-click 传递节点或 SQL，以及父节点、子节点和展开的数据源 ID。
+  @emits update:deptName 搜索词变化时传递当前输入。
+  @emits update:leftWidth 拖拽、展开或折叠时传递面板宽度。
+  @emits nodeload-click 传递待加载节点、成功回调和失败回调。
 -->
+
 <template>
-    <el-aside
-      
-      class="left-pane tree-pane-size"
-    >
-        <div v-loading="loading" class="left-tree">
-            <!-- 搜索框 -->
-            <el-input
-              size="large"
-              v-model="deptName"
-              :placeholder="placeholder"
-              clearable
-              prefix-icon="Search"
-              class="filter-tree"
+  <el-aside :class="{ 'is-collapsed': leftWidth === 0 }" class="left-pane">
+    <div v-loading="loading" class="left-tree">
+      <el-input
+        v-model="deptName"
+        :placeholder="placeholder"
+        size="large"
+        clearable
+        prefix-icon="Search"
+        class="filter-tree"
+      />
+
+      <el-tree
+        ref="deptTreeRef"
+        :data="deptOptions"
+        :props="{ label: 'name', children: 'children', isLeaf: 'isLeaf' }"
+        :load="handleNodeLoad"
+        :default-expand-all="defaultExpand"
+        :filter-node-method="filterNode"
+        node-key="id"
+        highlight-current
+        lazy
+        @node-contextmenu="handleNodeContextMenu"
+        class="dept-tree"
+      >
+        <template #default="{ node, data }">
+          <span
+            @dblclick.stop="handleNodeClick(data, node, 'node')"
+            :class="{ 'is-current': node.isCurrent }"
+            class="custom-tree-node"
+          >
+            <img
+              v-if="node.level === 1"
+              :src="getDatasourceIcon(data.datasourceType)"
+              alt=""
+              class="node-icon"
             />
-
-            <!-- 树 -->
-            <el-tree
-              ref="deptTreeRef"
-              :data="deptOptions"
-              node-key="id"
-              highlight-current
-              :props="{ label: 'name', children: 'children', isLeaf: 'isLeaf' }"
-              :lazy="true"
-              :load="handleNodeLoad"
-              :default-expand-all="defaultExpand"
-              :filter-node-method="filterNode"
-              @node-contextmenu="onNodeContextMenu"
-              class="dept-tree"
-            >
-                <template #default="{ node, data }">
-                    <span
-                      @dblclick.stop="handleNodeClick(data, node, 'node')"
-                      class="custom-tree-node"
-                    >
-                        <!-- 数据源/层级图标 -->
-                        <img
-                          v-if="node.level === 1"
-                          :src="getDatasourceIcon(data.datasourceType)"
-                          class="node-icon"
-                        />
-                        <img
-                          v-if="node.level === 2"
-                          src="@/assets/common/images/img-sr.png"
-                          class="node-icon"
-                        />
-                        <img
-                          v-if="node.level === 3"
-                          src="@/assets/common/images/img-zt.png"
-                          class="node-icon"
-                        />
-                        <!-- label -->
-                        <span class="treelable">{{ node.label }}</span>
-
-                        <!-- 状态图标 -->
-                        <el-icon
-                          v-if="data.loadSuccess"
-                          title="加载成功"
-                          class="iconimg icon-text"
-                        >
-                            <circle-check-filled />
-                        </el-icon>
-                        <el-icon
-                          v-if="data.loadError"
-                          title="加载失败，点击重试"
-                          @click.stop="retryLoad(node)"
-                          class="iconimg icon-text-2"
-                        >
-                            <warn-triangle-filled />
-                        </el-icon>
-                    </span>
-                </template>
-            </el-tree>
-
-            <!-- 右键菜单 -->
-            <div
-              v-if="contextMenuVisible"
-              @click.stop
-              
-              class="context-menu tree-context-position"
-            >
-                <ul>
-                    <li @click="generateSQL('SELECT')">SELECT</li>
-                </ul>
-            </div>
-        </div>
-    </el-aside>
-
-    <!-- 拖拽栏 -->
-    <div @mousedown="startResize" class="resize-bar">
-        <div class="resize-handle-sx">
-            <el-icon v-if="leftWidth == 0" @click.stop="toggleCollapse" class="collapse-icon">
-                <arrow-right />
+            <el-icon v-else-if="node.level === 2" title="模式" class="node-icon">
+              <coin />
             </el-icon>
-            <el-icon v-else @click.stop="toggleCollapse" class="collapse-icon">
-                <arrow-left />
+            <el-icon v-else-if="node.level === 3" title="表" class="node-icon">
+              <tickets />
             </el-icon>
-        </div>
+            <span class="tree-node-label">{{ node.label }}</span>
+
+            <el-icon
+              v-if="data.loadSuccess"
+              title="加载成功"
+              class="load-status load-status--success"
+            >
+              <circle-check-filled />
+            </el-icon>
+            <el-tooltip v-if="data.loadError" content="加载失败，点击重试" placement="top">
+              <button
+                type="button"
+                aria-label="加载失败，点击重试"
+                @click.stop="retryLoad(node)"
+                @dblclick.stop
+                class="load-retry"
+              >
+                <el-icon class="load-status load-status--warning"><warn-triangle-filled /></el-icon>
+              </button>
+            </el-tooltip>
+          </span>
+        </template>
+      </el-tree>
+
+      <div v-if="contextMenuVisible" @click.stop class="context-menu">
+        <ul role="menu" class="context-menu-list">
+          <li role="none">
+            <button
+              type="button"
+              role="menuitem"
+              @click="generateSql"
+              class="context-menu-item"
+            >
+              SELECT
+            </button>
+          </li>
+        </ul>
+      </div>
     </div>
+  </el-aside>
+
+  <div @mousedown="startResize" class="resize-bar">
+    <div class="resize-handle-sx">
+      <el-tooltip :content="collapseLabel" placement="right">
+        <button
+          :aria-label="collapseLabel"
+          :aria-expanded="leftWidth > 0"
+          type="button"
+          @mousedown.stop
+          @click.stop="toggleCollapse"
+          class="collapse-button"
+        >
+          <el-icon>
+            <arrow-right v-if="leftWidth === 0" />
+            <arrow-left v-else />
+          </el-icon>
+        </button>
+      </el-tooltip>
+    </div>
+  </div>
 </template>
 
 <script setup name="QtLazyTree">
-    import { ref, watch, onMounted, onBeforeUnmount, getCurrentInstance } from 'vue';
+/* eslint vue/custom-event-name-casing: ["error", "camelCase", { "ignores": ["node-click", "nodeload-click"] }] -- 保留共享组件已发布的事件名。 */
+
+import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue';
 
 import { debounce } from 'lodash-es';
 import {
-        ArrowLeft,
-        ArrowRight,
-        CircleCheckFilled,
-        WarnTriangleFilled
-    } from '@element-plus/icons-vue';
+  ArrowLeft,
+  ArrowRight,
+  CircleCheckFilled,
+  WarnTriangleFilled,
+  Coin,
+  Tickets
+} from '@element-plus/icons-vue';
 
 import datasourceDmIcon from '@/assets/common/images/datasource/db/type/img-dm.png';
 import datasourceOracleIcon from '@/assets/common/images/datasource/db/type/img-oracle.png';
@@ -165,369 +172,418 @@ import datasourceShellIcon from '@/assets/common/images/datasource/db/type/img-s
 import datasourceKingbaseIcon from '@/assets/common/images/datasource/db/type/img-kingbase.png';
 import datasourceDorisIcon from '@/assets/common/icons/datasource/db/type/icon-doris.svg';
 
-    const { proxy } = getCurrentInstance();
+// 复用项目资源，保留后端字典的数据源类型编码。
+const DATASOURCE_ICONS = {
+  DM8: datasourceDmIcon,
+  Oracle: datasourceOracleIcon,
+  Oracle11: datasourceOracleIcon,
+  MySql: datasourceMysqlIcon,
+  Hive: datasourceHiveIcon,
+  Sqlerver: datasourceSqlServerIcon,
+  Kafka: datasourceKafkaIcon,
+  HDFS: datasourceHdfsIcon,
+  SHELL: datasourceShellIcon,
+  Kingbase8: datasourceKingbaseIcon,
+  SQL_Server: datasourceSqlServerIcon,
+  SQL_Server2008: datasourceSqlServerIcon,
+  Doris: datasourceDorisIcon
+};
 
-    const props = defineProps({
-        deptOptions: { type: Array, default: () => [] },
-        leftWidth: { type: Number, default: 300 },
-        placeholder: { type: String, default: '请输入部门名称' },
-        defaultExpand: { type: Boolean, default: false },
-        loading: { type: Boolean, default: false }
-    });
-    const emit = defineEmits([
-        'node-click',
-        'update:deptName',
-        'update:leftWidth',
-        'nodeload-click'
-    ]);
+const SCHEMA_DATASOURCE_TYPES = ['Kingbase8', 'SQL_Server', 'SQL_Server2008'];
+const FILTER_DELAY = 300;
 
-    const deptName = ref('');
-    const deptTreeRef = ref(null);
-    const leftWidth = ref(props.leftWidth);
-    const isResizing = ref(false);
-    let startX = 0;
+const props = defineProps({
+  deptOptions: {
+    type: Array,
+    default: () => []
+  },
+  leftWidth: {
+    type: Number,
+    default: 300
+  },
+  placeholder: {
+    type: String,
+    default: '请输入部门名称'
+  },
+  defaultExpand: {
+    type: Boolean,
+    default: false
+  },
+  loading: {
+    type: Boolean,
+    default: false
+  }
+});
+const emit = defineEmits([
+  'node-click',
+  'update:deptName',
+  'update:leftWidth',
+  'nodeload-click'
+]);
 
-    const contextMenuVisible = ref(false);
-    const contextMenuX = ref(0);
-    const contextMenuY = ref(0);
-    const contextMenuNode = ref(null);
+const deptName = ref('');
+const deptTreeRef = ref(null);
+const leftWidth = ref(props.leftWidth);
+const paneWidth = computed(() => leftWidth.value + 'px');
+const collapseLabel = computed(() => leftWidth.value === 0 ? '展开树面板' : '收起树面板');
+const isResizing = ref(false);
+let startX = 0;
 
-    // 图标
-    const datasourceIcons = {
-        DM8: datasourceDmIcon,
-        Oracle11: datasourceOracleIcon,
-        MySql: datasourceMysqlIcon,
-        Hive: datasourceHiveIcon,
-        Sqlerver: datasourceSqlServerIcon,
-        Kafka: datasourceKafkaIcon,
-        HDFS: datasourceHdfsIcon,
-        SHELL: datasourceShellIcon,
-        Kingbase8: datasourceKingbaseIcon,
-        SQL_Server: datasourceSqlServerIcon,
-        SQL_Server2008: datasourceSqlServerIcon,
-        Doris: datasourceDorisIcon
-    };
+const contextMenuVisible = ref(false);
+const contextMenuX = ref(0);
+const contextMenuY = ref(0);
+const contextMenuNode = ref(null);
+const contextMenuTop = computed(() => contextMenuY.value + 'px');
+const contextMenuLeft = computed(() => contextMenuX.value + 'px');
 
-    const getDatasourceIcon = (type) => datasourceIcons[type] || null;
+/** 按后端数据源类型编码获取项目已有图标。 */
+const getDatasourceIcon = (type) => DATASOURCE_ICONS[type] || null;
 
-    // 右键菜单
-    const onNodeContextMenu = (event, data, node) => {
-        event.preventDefault();
-        if (node.level !== 2) {
-            contextMenuVisible.value = false;
-            return;
-        }
-        contextMenuVisible.value = true;
-        contextMenuX.value = event.clientX;
-        contextMenuY.value = event.clientY;
-        contextMenuNode.value = { data, node };
-    };
+/** 仅在模式层级记录菜单位置和关联节点。 */
+const handleNodeContextMenu = (event, data, node) => {
+  event.preventDefault();
+  if (node.level !== 2) {
+    contextMenuVisible.value = false;
+    return;
+  }
+  contextMenuVisible.value = true;
+  contextMenuX.value = event.clientX;
+  contextMenuY.value = event.clientY;
+  contextMenuNode.value = { data, node };
+};
 
-    const generateSQL = (type) => {
-        if (!contextMenuNode.value) return;
-        const { data, node } = contextMenuNode.value;
-        const parentData = node.parent ? node.parent.data : null;
-        const dbname = parentData?.dbname;
-        const datasourceType = parentData?.datasourceType;
-        const sid = parentData?.sid; // schema
-        const tableName = data.name || null;
+/** 根据节点字段、数据源类型与 schema 生成 SELECT 语句。 */
+const generateSql = () => {
+  if (!contextMenuNode.value) return;
+  const { data, node } = contextMenuNode.value;
+  const parentData = node.parent ? node.parent.data : null;
+  const dbname = parentData?.dbname;
+  const datasourceType = parentData?.datasourceType;
+  // 金仓和 SQL Server 使用 schema 参与表名拼接。
+  const sid = parentData?.sid;
+  const tableName = data.name || null;
 
-        const fields =
-            (node.childNodes || [])
-                .map((childNode) => childNode.data?.name)
-                .filter(Boolean)
-                .join(', ') || '*';
+  const fields = (node.childNodes || [])
+    .map((childNode) => childNode.data?.name)
+    .filter(Boolean)
+    .join(', ') || '*';
 
-        let fromPart = tableName;
-        console.log('🚀 ~ generateSQL ~ datasourceType:', datasourceType);
-        if (
-            datasourceType == 'Kingbase8' ||
-            datasourceType == 'SQL_Server' ||
-            datasourceType == 'SQL_Server2008'
-        ) {
-            fromPart = dbname ? `${dbname}.${sid}.${tableName}` : tableName;
-        } else {
-            fromPart = dbname ? `${dbname}.${tableName}` : tableName;
-        }
-        const sql = `SELECT ${fields} FROM ${fromPart};`;
-        contextMenuVisible.value = false;
-        handleNodeClick(sql, node, 'sql');
-    };
+  let fromPart = tableName;
+  if (SCHEMA_DATASOURCE_TYPES.includes(datasourceType)) {
+    fromPart = dbname ? `${dbname}.${sid}.${tableName}` : tableName;
+  } else {
+    fromPart = dbname ? `${dbname}.${tableName}` : tableName;
+  }
+  const sql = `SELECT ${fields} FROM ${fromPart};`;
+  contextMenuVisible.value = false;
+  handleNodeClick(sql, node, 'sql');
+};
 
-    // 点击空白关闭右键菜单
-    const onClickOutside = () => {
-        contextMenuVisible.value = false;
-    };
+/** 点击菜单外部时关闭右键菜单。 */
+const closeContextMenu = () => {
+  contextMenuVisible.value = false;
+};
 
-    // 拖拽
-    const startResize = (event) => {
-        isResizing.value = true;
-        startX = event.clientX;
-        document.addEventListener('mousemove', updateResize);
-        document.addEventListener('mouseup', stopResize);
-    };
+/** 记录拖拽起点并注册鼠标监听。 */
+const startResize = (event) => {
+  isResizing.value = true;
+  startX = event.clientX;
+  document.addEventListener('mousemove', updateResize);
+  document.addEventListener('mouseup', stopResize);
+};
 
-    const stopResize = () => {
-        isResizing.value = false;
-        document.removeEventListener('mousemove', updateResize);
-        document.removeEventListener('mouseup', stopResize);
-    };
+/** 结束拖拽并清理文档级鼠标监听。 */
+const stopResize = () => {
+  isResizing.value = false;
+  document.removeEventListener('mousemove', updateResize);
+  document.removeEventListener('mouseup', stopResize);
+};
 
-    const updateResize = (event) => {
-        if (isResizing.value) {
-            const delta = event.clientX - startX;
-            let newWidth = leftWidth.value + delta;
-            if (newWidth < 0) newWidth = 0;
-            leftWidth.value = newWidth;
-            startX = event.clientX;
-            emit('update:leftWidth', newWidth);
-        }
-    };
+/** 更新非负面板宽度并通知调用方。 */
+const updateResize = (event) => {
+  if (isResizing.value) {
+    const delta = event.clientX - startX;
+    let newWidth = leftWidth.value + delta;
+    if (newWidth < 0) newWidth = 0;
+    leftWidth.value = newWidth;
+    startX = event.clientX;
+    emit('update:leftWidth', newWidth);
+  }
+};
 
-    const toggleCollapse = () => {
-        leftWidth.value = leftWidth.value === 0 ? 300 : 0;
-        emit('update:leftWidth', leftWidth.value);
-    };
+/** 切换面板折叠状态并通知调用方。 */
+const toggleCollapse = () => {
+  leftWidth.value = leftWidth.value === 0 ? 300 : 0;
+  emit('update:leftWidth', leftWidth.value);
+};
 
-    const findExpandedLevelOneId = (node) => {
-        if (!node) return null;
+/** 向上查找已成功展开的数据源根节点 ID。 */
+const findExpandedLevelOneId = (node) => {
+  if (!node) return null;
 
-        if (node.level === 1) {
-            if (node.expanded && node.data.loadError !== true) {
-                return node.data.id;
-            }
-            return null;
-        }
-        return findExpandedLevelOneId(node.parent);
-    };
+  if (node.level !== 1) {
+    return findExpandedLevelOneId(node.parent);
+  }
+  return node.expanded && node.data.loadError !== true ? node.data.id : null;
+};
 
-    const handleNodeClick = (payload, node, type = 'node') => {
-        contextMenuVisible.value = false;
-        if (payload?.level === 1) return;
+/** 向调用方传递节点或 SQL，并补充父子节点上下文。 */
+const handleNodeClick = (payload, node, type = 'node') => {
+  contextMenuVisible.value = false;
+  if (payload?.level === 1) return;
 
-        const parent = node?.parent?.data || null;
-        const children = node?.childNodes?.map((n) => n.data) || [];
+  const parent = node?.parent?.data || null;
+  const children = node?.childNodes?.map((n) => n.data) || [];
 
-        const expandedRootId = findExpandedLevelOneId(node);
-        console.log('🚀 ~ handleNodeClick ~ expandedRootId:', expandedRootId);
-        emit('node-click', { type, payload, parent, children, expandedRootId }, node);
-    };
+  const expandedRootId = findExpandedLevelOneId(node);
+  emit('node-click', { type, payload, parent, children, expandedRootId }, node);
+};
 
-    // 懒加载
-    const handleNodeLoad = (node, resolve) => {
-        node.data.loadError = false;
-        node.data.loadSuccess = false;
-        emit(
-            'nodeload-click',
-            node,
-            (children) => {
-                node.data.loadSuccess = true;
-                resolve(children);
-            },
-            () => {
-                node.data.loadError = true;
-                resolve([]);
-            }
-        );
-    };
+/** 通过成功和失败回调更新节点状态并完成懒加载。 */
+const handleNodeLoad = (node, resolve) => {
+  node.data.loadError = false;
+  node.data.loadSuccess = false;
+  emit(
+    'nodeload-click',
+    node,
+    (children) => {
+      node.data.loadSuccess = true;
+      resolve(children);
+    },
+    () => {
+      node.data.loadError = true;
+      resolve([]);
+    }
+  );
+};
 
-    const retryLoad = (node) => {
-        if (!node) return;
-        node.data.loadError = false;
-        node.data.loadSuccess = false;
-        node.loaded = false;
-        node.expand();
-    };
+/** 清除失败标记并重新展开节点以触发加载。 */
+const retryLoad = (node) => {
+  if (!node) return;
+  node.data.loadError = false;
+  node.data.loadSuccess = false;
+  node.loaded = false;
+  node.expand();
+};
 
-    // 树过滤
-    const filterNode = (value, data) => {
-        if (!value) return true;
-        return data.name.includes(value);
-    };
-    const filterTree = debounce((val) => {
-        if (deptTreeRef.value) deptTreeRef.value.filter(val);
-    }, 300);
+/** 按名称过滤节点，空搜索词匹配全部节点。 */
+const filterNode = (value, data) => {
+  if (!value) return true;
+  return data.name.includes(value);
+};
+/** 防抖执行树过滤，避免连续输入时频繁遍历节点。 */
+const filterTree = debounce((val) => {
+  if (deptTreeRef.value) deptTreeRef.value.filter(val);
+}, FILTER_DELAY);
 
-    watch(deptName, (val) => {
-        emit('update:deptName', val);
-        filterTree(val);
-    });
-    watch(
-        () => props.leftWidth,
-        (val) => {
-            leftWidth.value = val;
-        }
-    );
+watch(deptName, (val) => {
+  emit('update:deptName', val);
+  filterTree(val);
+});
+watch(
+  () => props.leftWidth,
+  (val) => {
+    leftWidth.value = val;
+  }
+);
 
-    onMounted(() => {
-        window.addEventListener('click', onClickOutside);
-    });
-    onBeforeUnmount(() => {
-        window.removeEventListener('click', onClickOutside);
-    });
+onMounted(() => {
+  window.addEventListener('click', closeContextMenu);
+});
+// 卸载时停止拖拽和延迟过滤，避免回调继续访问已销毁的树。
+onBeforeUnmount(() => {
+  window.removeEventListener('click', closeContextMenu);
+  stopResize();
+  filterTree.cancel();
+});
 </script>
 
 <style scoped lang="scss">
-    .left-pane {
-        background-color: var(--qt-surface-background);
-        overflow: hidden;
-        height: 80vh;
-    }
-
-    .left-tree {
-        height: 80vh;
-        overflow-y: auto;
-        overflow-x: hidden;
-        scrollbar-width: thin;
-        -ms-overflow-style: auto;
-    }
-
-    .left-tree::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-    }
-
-    .left-tree::-webkit-scrollbar-thumb {
-        background-color: rgba(0, 0, 0, 0.2);
-        border-radius: 3px;
-    }
-
-    .left-tree::-webkit-scrollbar-track {
-        background: transparent;
-    }
-
-    /* 自定义节点样式 */
-    .custom-tree-node {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        padding: 0 36px 0 var(--qt-space-3);
-
-        .node-icon {
-            width: 18px;
-            height: 18px;
-        }
-
-        .treelable {
-            margin-left: 10px;
-            flex: 1;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            font-family: PingFang SC;
-            font-size: var(--qt-font-size-base);
-            color: rgba(0, 0, 0, 0.85);
-        }
-    }
-
-    .iconimg {
-        font-size: 15px;
-    }
-
-    /* 拖拽栏 */
-    .resize-bar {
-        cursor: ew-resize;
-        background-color: var(--qt-page-background);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .resize-handle-sx {
-        width: 15px;
-        text-align: center;
-        position: relative;
-    }
-
-    .collapse-icon {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        font-size: 28px;
-        color: #aaa;
-        cursor: pointer;
-        z-index: 10;
-        padding: 5px;
-    }
-
-    /* 搜索框样式 */
-    :deep(.filter-tree) {
-        margin-bottom: var(--qt-space-4);
-
-        .el-input__wrapper {
-            border: 1px solid var(--el-color-primary);
-        }
-
-        .el-input__prefix {
-            color: var(--el-color-primary);
-        }
-    }
-
-    /* 树选中样式 */
-    :deep(.dept-tree) {
-        &.el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content {
-            background: rgba(51, 103, 252, 0.06) !important;
-            border: none;
-
-            .custom-tree-node {
-                .treelable {
-                    color: var(--el-color-primary);
-                }
-            }
-        }
-    }
-
-    /* 右键菜单 */
-    .context-menu {
-        position: fixed;
-        background-color: var(--qt-surface-background);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-        border-radius: var(--qt-radius-medium);
-        z-index: 1000;
-        user-select: none;
-    }
-
-    .context-menu ul {
-        margin: 0;
-        padding: var(--qt-space-2) 0;
-        list-style: none;
-    }
-
-    .context-menu li {
-        padding: 6px var(--qt-space-5);
-        cursor: pointer;
-        white-space: nowrap;
-    }
-
-    .context-menu li:hover {
-        background-color: #f0f0f0;
-    }
-</style>
-
-<style scoped>
-.icon-text {
-  color: #22c55e;
-  margin-left: 6px;
+.left-pane,
+.resize-bar {
+  --qt-tree-resize-width: 15px;
+  --qt-tree-toggle-size: 38px;
+  --qt-tree-panel-height: 80vh;
+  --qt-tree-scrollbar-size: 6px;
+  --qt-tree-node-padding-right: 36px;
+  --qt-tree-node-icon-size: 18px;
+  --qt-tree-label-gap: 10px;
+  --qt-tree-status-gap: 6px;
+  --qt-tree-status-icon-size: 15px;
+  --qt-tree-toggle-font-size: 28px;
+  --qt-tree-toggle-inset: 5px;
+  --qt-tree-menu-padding-y: 6px;
 }
 
-.icon-text-2 {
-  color: #facc15;
-  margin-left: 6px;
+.left-pane {
+  overflow: hidden;
+  width: v-bind(paneWidth);
+  height: var(--qt-tree-panel-height);
+  background-color: var(--qt-surface-background);
+}
+
+.left-pane.is-collapsed {
+  margin-left: calc(0px - var(--qt-tree-resize-width));
+}
+
+.left-tree {
+  overflow: hidden auto;
+  height: var(--qt-tree-panel-height);
+  scrollbar-width: thin;
+}
+
+.left-tree::-webkit-scrollbar {
+  width: var(--qt-tree-scrollbar-size);
+  height: var(--qt-tree-scrollbar-size);
+}
+
+.left-tree::-webkit-scrollbar-thumb {
+  border-radius: var(--qt-radius-medium);
+  background-color: var(--qt-border-color);
+}
+
+.left-tree::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-tree-node {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 0 var(--qt-tree-node-padding-right) 0 var(--qt-space-3);
+}
+
+.node-icon {
+  flex-shrink: 0;
+  width: var(--qt-tree-node-icon-size);
+  height: var(--qt-tree-node-icon-size);
+  font-size: var(--qt-tree-node-icon-size);
+}
+
+.tree-node-label {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  margin-left: var(--qt-tree-label-gap);
+  font-family: var(--qt-font-family);
+  font-size: var(--qt-font-size-base);
+  font-weight: var(--qt-font-weight-regular);
+  color: var(--qt-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.load-status {
+  flex-shrink: 0;
+  margin-left: var(--qt-tree-status-gap);
+  font-size: var(--qt-tree-status-icon-size);
+}
+
+.load-status--success {
+  color: var(--el-color-success);
+}
+
+.load-status--warning {
+  color: var(--el-color-warning);
+}
+
+.load-retry {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
 }
-</style>
 
-<style scoped>
-.tree-pane-size {
-  width: v-bind("leftWidth + 'px'");
-  margin-left: v-bind("leftWidth == 0 ? '-15px' : '0px'");
+.resize-bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--qt-page-background);
+  cursor: ew-resize;
 }
-</style>
 
-<style scoped>
-.tree-context-position {
-  top: v-bind("contextMenuY + 'px'");
-  left: v-bind("contextMenuX + 'px'");
+.resize-handle-sx {
+  position: relative;
+  width: var(--qt-tree-resize-width);
+  text-align: center;
+}
+
+.collapse-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--qt-tree-toggle-size);
+  height: var(--qt-tree-toggle-size);
+  padding: var(--qt-tree-toggle-inset);
+  border: 0;
+  background: transparent;
+  font-size: var(--qt-tree-toggle-font-size);
+  color: var(--qt-text-secondary);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.filter-tree {
+  margin-bottom: var(--qt-space-4);
+}
+
+.filter-tree :deep(.el-input__wrapper) {
+  border: 1px solid var(--el-color-primary);
+}
+
+.filter-tree :deep(.el-input__prefix) {
+  color: var(--el-color-primary);
+}
+
+.dept-tree :deep(.el-tree-node.is-current > .el-tree-node__content) {
+  border: none;
+  /* 页面全局树样式使用 !important，选中态保留组件级覆盖。 */
+  background-color: var(--qt-primary-light) !important;
+}
+
+.custom-tree-node.is-current .tree-node-label {
+  color: var(--el-color-primary);
+}
+
+.context-menu {
+  position: fixed;
+  z-index: 1000;
+  top: v-bind(contextMenuTop);
+  left: v-bind(contextMenuLeft);
+  border-radius: var(--qt-radius-medium);
+  background-color: var(--qt-surface-background);
+  box-shadow: var(--el-box-shadow-light);
+  user-select: none;
+}
+
+.context-menu-list {
+  margin: 0;
+  padding: var(--qt-space-2) 0;
+  list-style: none;
+}
+
+.context-menu-item {
+  display: block;
+  width: 100%;
+  padding: var(--qt-tree-menu-padding-y) var(--qt-space-5);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--qt-text-primary);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.context-menu-item:hover,
+.context-menu-item:focus-visible {
+  background-color: var(--qt-control-disabled-background);
 }
 </style>

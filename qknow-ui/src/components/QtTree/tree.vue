@@ -24,307 +24,215 @@
 
 <!--
   @file src/components/QtTree/tree.vue
-  @description Provides the shared QtTree component.
+  @description 基础只读树面板，支持默认展开、节点选择与高亮重置。
   @author chuhongen
   @created 2026-05-07
 -->
 
 <!--
-  QtTree shared component.
-  @description Renders hierarchical records with selection, search, and resize controls.
-  @prop {Array} deptOptions dept options component property.
-  @prop {Number} leftWidth left width component property.
-  @prop {String} placeholder Text displayed while the value is empty.
-  @prop {Boolean} defaultExpand default expand component property.
-  @emits node-click The node click event occurs.
-  @emits update:deptName The update deptName event occurs.
-  @emits update:leftWidth The update leftWidth event occurs.
+@prop {Array} deptOptions 树节点列表，使用 id、name、children 字段。
+  @prop {Number} leftWidth 面板宽度，单位为 px，0 表示折叠。
+  @prop {String} placeholder 保留的搜索提示配置。
+  @prop {Boolean} defaultExpand 是否展开全部节点。
+  @emits node-click 点击节点时传递节点数据。
+  @emits update:deptName 保留既有搜索词双向绑定事件声明。
+  @emits update:leftWidth 保留既有面板宽度双向绑定事件声明。
+  @exposes resetTree 清除当前选中节点的高亮。
 -->
+
 <template>
-    <el-aside
-      
-      class="left-pane tree-pane-size"
-    >
-        <div class="left-tree">
-            <div class="head-container">
-                <el-tree
-                  :data="deptOptions"
-                  :props="{ label: 'name', children: 'children' }"
-                  :filter-node-method="filterNode"
-                  ref="deptTreeRef"
-                  node-key="id"
-                  highlight-current
-                  :default-expanded-keys="expandedKeys"
-                  :default-expand-all="defaultExpand"
-                  @node-click="handleNodeClick"
-                  class="dept-tree"
-                >
-                    <template #default="{ node, data }">
-                        <span class="custom-tree-node">
-                            <img
-                              v-if="node.childNodes.length"
-                              src="@/assets/modules/da/images/asset/tree-branch-icon.png"
-                              alt=""
-                              class="node-icon"
-                            />
-                            <el-icon
-                              v-if="!node.childNodes.length"
-                              class="zjiconimg"
-                              :class="node.isCurrent ? 'colorxz' : 'colorwxz'"
-                            >
-                                <tickets />
-                            </el-icon>
-                            <span @click="getNode(node)" class="treelable">
-                                {{ node.label }}
-                            </span>
-                        </span>
-                    </template>
-                </el-tree>
-            </div>
-        </div>
-    </el-aside>
+  <el-aside :class="{ 'is-collapsed': leftWidth === 0 }" class="left-pane">
+    <div class="left-tree">
+      <div class="head-container">
+        <el-tree
+          ref="deptTreeRef"
+          :data="deptOptions"
+          :props="{ label: 'name', children: 'children' }"
+          :filter-node-method="filterNode"
+          :default-expanded-keys="expandedKeys"
+          :default-expand-all="defaultExpand"
+          node-key="id"
+          highlight-current
+          @node-click="handleNodeClick"
+          class="dept-tree"
+        >
+          <template #default="{ node }">
+            <span :class="{ 'is-current': node.isCurrent }" class="custom-tree-node">
+              <img
+                v-if="node.childNodes.length > 0"
+                :src="treeBranchIcon"
+                alt=""
+                class="node-icon"
+              />
+              <el-icon v-else class="tree-node-icon"><tickets /></el-icon>
+              <span class="tree-node-label">{{ node.label }}</span>
+            </span>
+          </template>
+        </el-tree>
+      </div>
+    </div>
+  </el-aside>
 </template>
 
 <script setup name="QtTreePanel">
-    import { ref, defineProps, defineEmits, watch, getCurrentInstance } from 'vue';
+/* eslint vue/custom-event-name-casing: ["error", "camelCase", { "ignores": ["node-click"] }] -- 保留共享组件已发布的事件名。 */
 
-import { ArrowLeft, ArrowRight, Tickets } from '@element-plus/icons-vue';
+import { computed, ref, watch } from 'vue';
 
-    const { proxy } = getCurrentInstance();
+import { Tickets } from '@element-plus/icons-vue';
 
-    const props = defineProps({
-        deptOptions: Array,
-        leftWidth: {
-            type: Number,
-            default: 300
-        },
-        placeholder: {
-            type: String,
-            default: '请输入部门名称'
-        },
-        defaultExpand: {
-            type: Boolean,
-            default: false
-        }
-    });
+import treeBranchIcon from '@/assets/modules/da/images/asset/tree-branch-icon.png';
 
-    const emit = defineEmits(['node-click', 'update:deptName', 'update:leftWidth']);
+const props = defineProps({
+  deptOptions: {
+    type: Array,
+    default: () => []
+  },
+  leftWidth: {
+    type: Number,
+    default: 300
+  },
+  placeholder: {
+    type: String,
+    default: '请输入部门名称'
+  },
+  defaultExpand: {
+    type: Boolean,
+    default: false
+  }
+});
+const emit = defineEmits(['node-click', 'update:deptName', 'update:leftWidth']);
 
-    const deptName = ref('');
-    const deptTreeRef = ref(null);
-    const leftWidth = ref(props.leftWidth);
-    const expandedKeys = ref([]);
+const deptTreeRef = ref(null);
+const expandedKeys = ref([]);
+const paneWidth = computed(() => props.leftWidth + 'px');
 
-    // 等 deptOptions 加载后设置一级节点展开
-    watch(
-        () => props.deptOptions,
-        (val) => {
-            if (Array.isArray(val) && val.length > 0) {
-                expandedKeys.value = val.map((item) => item.id); // 展开第一层
-            }
-        },
-        { immediate: true }
-    );
+// 节点加载后默认展开第一层，全部展开仍由 defaultExpand 控制。
+watch(
+  () => props.deptOptions,
+  (options) => {
+    if (!Array.isArray(options) || options.length === 0) return;
+    expandedKeys.value = options.map((item) => item.id);
+  },
+  { immediate: true }
+);
 
-    // 过滤节点
-    const filterNode = (value, data) => {
-        if (!value) return true;
-        return data.name.indexOf(value) !== -1;
-    };
+/** 根据名称匹配节点，保留 el-tree 的过滤能力。 */
+function filterNode(value, data) {
+  if (!value) return true;
+  return data.name.includes(value);
+}
 
-    watch(deptName, (val) => {
-        if (deptTreeRef.value) {
-            deptTreeRef.value.filter(val);
-        }
-    });
+/** 通知调用方当前点击的节点。 */
+function handleNodeClick(data) {
+  emit('node-click', data);
+}
 
-    watch(
-        () => props.leftWidth,
-        (val) => {
-            leftWidth.value = val;
-        }
-    );
+/** 清除当前节点高亮，供调用方通过组件实例使用。 */
+function resetTree() {
+  deptTreeRef.value?.setCurrentKey(null);
+}
 
-    // 拖拽逻辑
-    const isResizing = ref(false);
-    let startX = 0;
-    const startResize = (event) => {
-        isResizing.value = true;
-        startX = event.clientX;
-        document.addEventListener('mousemove', updateResize);
-        document.addEventListener('mouseup', stopResize);
-    };
-    const stopResize = () => {
-        isResizing.value = false;
-        document.removeEventListener('mousemove', updateResize);
-        document.removeEventListener('mouseup', stopResize);
-    };
-    const updateResize = (event) => {
-        if (isResizing.value) {
-            const delta = event.clientX - startX;
-            leftWidth.value += delta;
-            startX = event.clientX;
-            requestAnimationFrame(() => {});
-        }
-    };
-
-    // 折叠展开
-    const toggleCollapse = () => {
-        if (leftWidth.value === 0) {
-            leftWidth.value = 300;
-        } else {
-            leftWidth.value = 0;
-        }
-        emit('update:leftWidth', leftWidth.value);
-    };
-
-    function handleNodeClick(data) {
-        emit('node-click', data);
-    }
-
-    const getNode = (node) => {
-        console.log(node);
-    };
-
-    const resetTree = () => {
-        if (deptTreeRef.value) {
-            proxy.$refs.deptTreeRef.setCurrentKey(null);
-        }
-    };
-
-    defineExpose({ resetTree });
+defineExpose({ resetTree });
 </script>
 
 <style scoped lang="scss">
-    .left-pane {
-        background-color: var(--qt-surface-background);
-        overflow: hidden;
-        height: 660px;
-        display: flex;
-        flex-direction: column;
-    }
+.left-pane {
+  --qt-tree-panel-height: 660px;
+  --qt-tree-panel-padding: 15px;
+  --qt-tree-scrollbar-size: 6px;
+  --qt-tree-node-padding-right: 36px;
+  --qt-tree-node-icon-size: 18px;
+  --qt-tree-label-gap: 10px;
+  --qt-tree-expand-icon-inset: 10px;
 
-    .left-tree {
-        padding: 15px;
-        flex: 1;
-        overflow-y: auto;
-        /* 超出显示滚动条 */
-        scrollbar-width: thin;
-    }
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: v-bind(paneWidth);
+  height: var(--qt-tree-panel-height);
+  background-color: var(--qt-surface-background);
+}
 
-    .left-tree::-webkit-scrollbar {
-        width: 6px;
-    }
+.left-pane.is-collapsed {
+  margin-left: calc(0px - var(--qt-tree-panel-padding));
+}
 
-    .left-tree::-webkit-scrollbar-thumb {
-        background-color: rgba(0, 0, 0, 0.2);
-        border-radius: 3px;
-    }
+.left-tree {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--qt-tree-panel-padding);
+  scrollbar-width: thin;
+}
 
-    .left-tree::-webkit-scrollbar-track {
-        background: transparent;
-    }
+.left-tree::-webkit-scrollbar {
+  width: var(--qt-tree-scrollbar-size);
+}
 
-    .custom-tree-node {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        padding: 0 36px 0 var(--qt-space-3);
+.left-tree::-webkit-scrollbar-thumb {
+  border-radius: var(--qt-radius-medium);
+  background-color: var(--qt-border-color);
+}
 
-        .node-icon {
-            width: 18px;
-            height: 18px;
-        }
+.left-tree::-webkit-scrollbar-track {
+  background: transparent;
+}
 
-        .treelable {
-            margin-left: 10px;
-            flex: 1;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            font-family: PingFang SC;
-            font-weight: var(--qt-font-weight-regular);
-            font-size: var(--qt-font-size-base);
-            color: rgba(0, 0, 0, 0.85);
-        }
-    }
+.custom-tree-node {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 0 var(--qt-tree-node-padding-right) 0 var(--qt-space-3);
+}
 
-    .zjiconimg {
-        font-size: 12px;
-    }
+.node-icon {
+  flex-shrink: 0;
+  width: var(--qt-tree-node-icon-size);
+  height: var(--qt-tree-node-icon-size);
+}
 
-    .colorxz {
-        color: #358cf3;
-    }
+.tree-node-icon {
+  flex-shrink: 0;
+  font-size: var(--el-font-size-extra-small);
+  color: var(--el-color-primary);
+}
 
-    .colorwxz {
-        color: var(--el-color-primary);
-    }
+.tree-node-label {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  margin-left: var(--qt-tree-label-gap);
+  font-family: var(--qt-font-family);
+  font-size: var(--qt-font-size-base);
+  font-weight: var(--qt-font-weight-regular);
+  color: var(--qt-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-    .resize-bar {
-        height: 660px;
-        cursor: ew-resize;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
+.custom-tree-node.is-current .tree-node-label {
+  color: var(--el-color-primary);
+}
 
-    .resize-handle-sx {
-        width: 15px;
-        text-align: center;
-        position: relative;
-    }
+.dept-tree :deep(.el-tree-node.is-current > .el-tree-node__content) {
+  border: none;
+  /* 页面全局树样式使用 !important，选中态保留组件级覆盖。 */
+  background-color: var(--qt-primary-light) !important;
+}
 
-    .zjsx {
-        display: none;
-        width: 5px;
-        height: 50px;
-        border-left: 1px solid #ccc;
-        border-right: 1px solid #ccc;
-    }
+.dept-tree :deep(.el-tree-node__content) {
+  position: relative;
+}
 
-    .collapse-icon {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        font-size: 28px;
-        color: #aaa;
-        cursor: pointer;
-        z-index: 10;
-        padding: 5px;
-    }
+.dept-tree :deep(.el-tree-node__expand-icon) {
+  position: absolute;
+  right: var(--qt-tree-expand-icon-inset);
+  color: transparent;
+}
 
-    :deep(.dept-tree) {
-        &.el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content {
-            background: rgba(51, 103, 252, 0.06) !important;
-            border: none;
-
-            .custom-tree-node .treelable {
-                color: var(--el-color-primary);
-            }
-        }
-
-        .el-tree-node__content {
-            position: relative;
-
-            .el-tree-node__expand-icon {
-                position: absolute;
-                right: 10px;
-                color: transparent;
-
-                & > svg {
-                    background: url('@/assets/modules/da/images/asset/arrow.png') no-repeat;
-                    background-size: 100% 100%;
-                }
-            }
-        }
-    }
-</style>
-
-<style scoped>
-.tree-pane-size {
-  width: v-bind("leftWidth + 'px'");
-  margin-left: v-bind("leftWidth == 0 ? '-15px' : '0px'");
+.dept-tree :deep(.el-tree-node__expand-icon > svg) {
+  background: url('@/assets/modules/da/images/asset/arrow.png') no-repeat;
+  background-size: 100% 100%;
 }
 </style>
