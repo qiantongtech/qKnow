@@ -47,7 +47,7 @@
             v-model="form.description"
             :validate-event="false"
             type="textarea"
-            maxlength="1024个字符"
+            maxlength="1024"
             placeholder="请输入文件描述"
             show-word-limit
           />
@@ -62,7 +62,7 @@
             v-model="form.remark"
             :validate-event="false"
             type="textarea"
-            maxlength="512个字符"
+            maxlength="512"
             placeholder="请输入备注"
             show-word-limit
           />

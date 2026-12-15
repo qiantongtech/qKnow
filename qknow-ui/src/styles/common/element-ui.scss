@@ -118,3 +118,8 @@
 .el-dropdown .el-dropdown-link{
   color: var(--qt-primary) !important;
 }
+
+/* 文本域字数统计统一显示单位，maxlength 保留数值以维持输入长度限制。 */
+.el-textarea .el-input__count::after {
+  content: "个字符";
+}

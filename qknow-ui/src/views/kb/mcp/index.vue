@@ -273,7 +273,7 @@
                 v-model="form.description"
                 type="textarea"
                 placeholder="请输入描述"
-                maxlength="500个字符"
+                maxlength="500"
                 show-word-limit
               />
             </el-form-item>

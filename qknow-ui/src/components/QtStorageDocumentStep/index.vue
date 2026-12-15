@@ -113,7 +113,7 @@
             :validate-event="false"
             type="textarea"
             :rows="3"
-            maxlength="256个字符"
+            maxlength="256"
             placeholder="请输入文件描述"
             show-word-limit
             resize="vertical"

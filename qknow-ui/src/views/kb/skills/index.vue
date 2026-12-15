@@ -282,7 +282,7 @@
                   v-model="form.description"
                   type="textarea"
                   placeholder="请输入描述"
-                  maxlength="1024个字符"
+                  maxlength="1024"
                   show-word-limit
                 />
                 <div class="tip-content">

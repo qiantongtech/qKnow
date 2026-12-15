@@ -80,7 +80,7 @@
                   placeholder="请输入提示词"
                   resize="vertical"
                   show-word-limit
-                  maxlength="5000个字符"
+                  maxlength="5000"
                 />
               </el-form-item>
             </el-col>

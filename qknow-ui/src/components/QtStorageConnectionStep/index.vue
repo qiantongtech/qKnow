@@ -101,7 +101,7 @@
             v-model="form[field.key]"
             type="textarea"
             :rows="field.rows || 3"
-            :maxlength="field.maxlength + '个字符' || 500 + '个字符'"
+            :maxlength="field.maxlength || 500"
             :placeholder="field.placeholder"
             resize="vertical"
             show-word-limit
