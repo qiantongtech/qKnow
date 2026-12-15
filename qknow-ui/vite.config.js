@@ -22,8 +22,16 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file vite.config.js
+ * @description Configures Vite development and production builds.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import { defineConfig, loadEnv } from 'vite';
 import path from 'path';
+
 import createVitePlugins from './vite/plugins';
 
 // https://vitejs.dev/config/
