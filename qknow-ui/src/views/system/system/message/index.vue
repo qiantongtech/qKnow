@@ -22,10 +22,18 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/message/index.vue
+  @description Implements the system system message index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div class="app-container">
         <qt-wrap
           v-model:show-search="showSearch"
+          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
             fullContent: false,
@@ -81,14 +89,7 @@
             </template>
             <qt-table
               ref="tableRef"
-              :data="msgList"
-              :loading="loading"
-              :total="total"
-              :refresh="getList"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              :config="{ table: { stripe: true } }"
-              @pagination="getList"
+              v-bind="tableStore"
             >
                 <template #columns>
                 <el-table-column
@@ -214,8 +215,9 @@
 
 <script setup name="Message">
     import { getCurrentInstance, ref } from 'vue';
-    import useUserStore from '@/store/system/user';
-    import {
+
+import useUserStore from '@/store/system/user';
+import {
         listMessage,
         delMessage,
         readAll,
@@ -231,62 +233,64 @@
         pageSize: 10,
         receiverId: userStore.userId
     });
-    const total = ref(0);
-
-    const loading = ref(false);
     const showSearch = ref(true);
     const msgList = ref([]);
     const tableRef = ref(null);
-    const searchRef = ref(null);
     const { proxy } = getCurrentInstance();
     const { message_category } = proxy.useDict('message_category');
 
+    const tableStore = reactive({
+        config: { table: { stripe: true } },
+        columns: [
+            { prop: 'title', label: '消息标题' },
+            { prop: 'category', label: '消息类型', slot: 'category' },
+            { prop: 'hasRead', label: '是否已读', slot: 'hasRead' },
+            { prop: 'content', label: '消息内容' },
+            { prop: 'createTime', label: '创建时间' },
+            { prop: 'actions', label: '操作', width: 240, minWidth: 240 }
+        ],
+        func: (params) => {
+            const { dateRange, ...query } = params;
+            const requestParams = {
+                category: query.category,
+                receiverId: userStore.userId,
+                pageNum: query.pageNum,
+                pageSize: query.pageSize
+            };
+            if (dateRange?.length > 0) {
+                requestParams.startTime = dateRange[0];
+                requestParams.endTime = dateRange[1];
+            }
+            return listMessage(requestParams).then((response) => ({ data: response.data }));
+        },
+        params: queryParams.value,
+        events: {
+            onDataLoaded: (rows) => {
+                msgList.value = rows;
+            }
+        }
+    });
+
     const handleQuery = () => {
-        queryParams.value.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     };
 
     const resetQuery = () => {
-        searchRef.value?.resetFields();
         queryParams.value.dateRange = [];
         queryParams.value.category = undefined;
-        queryParams.value.pageNum = 1;
-        queryParams.value.pageSize = 10;
         queryParams.value.receiverId = userStore.userId;
-        getList();
+        tableRef.value?.resetQuery();
     };
 
     const handleView = (e) => {
         e.hasRead = '1';
         e.delFlag = 1;
         updateMessage(e);
-        msgList.value = msgList.value.map((item) => {
-            if (e.id == item.id) {
-                return { ...item, hasRead: '1' }; // 创建一个新对象，修改 hasRead
-            }
-            return item; // 保持其他项不变
-        });
+        const message = msgList.value.find((item) => item.id === e.id);
+        if (message) message.hasRead = '1';
         openView.value = true;
         viewData.value = e;
     };
-
-    const getList = () => {
-        const reqData = {
-            category: queryParams.value.category,
-            receiverId: userStore.userId,
-            pageNum: queryParams.value.pageNum,
-            pageSize: queryParams.value.pageSize
-        };
-        if (queryParams.value.dateRange && queryParams.value.dateRange.length > 0) {
-            ((reqData.startTime = queryParams.value.dateRange[0]),
-                (reqData.endTime = queryParams.value.dateRange[1]));
-        }
-        listMessage(reqData).then((response) => {
-            msgList.value = response.data.rows;
-            total.value = response.data.total;
-        });
-    };
-    getList();
 
     /** 全部已读 */
     function readAllMsg() {
@@ -296,7 +300,7 @@
             })
             .then((res) => {
                 console.log('------设置为已读----', res);
-                getList();
+                tableRef.value?.getList();
                 ElMessage.success('操作成功');
             })
             .catch(() => {});
@@ -308,7 +312,7 @@
                 return delMessage(id);
             })
             .then(() => {
-                getList();
+                tableRef.value?.getList();
                 ElMessage.success('操作成功');
             })
             .catch(() => {});

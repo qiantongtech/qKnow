@@ -23,6 +23,13 @@
  */
 
 /**
+ * @file src/utils/validate.js
+ * @description Provides shared validate utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
+/**
  * 判断url是否是http或https
  * @param {string} path
  * @returns {Boolean}

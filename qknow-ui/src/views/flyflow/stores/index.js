@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/views/flyflow/stores/index.js
+ * @description Implements the flyflow stores index.js view and its page interactions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 /*
  * @Date: 2022-08-25 14:13:11
  * @LastEditors: StavinLi 495727881@qq.com

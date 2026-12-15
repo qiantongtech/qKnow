@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/store/system/user.js
+ * @description Manages shared user application state.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import { login, logout, getInfo } from '@/api/system/login.js';
 import { getToken, setToken, removeToken } from '@/utils/auth';
 import defAva from '@/assets/common/images/profile.jpg';

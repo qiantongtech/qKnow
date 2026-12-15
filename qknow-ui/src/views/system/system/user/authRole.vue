@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/user/authRole.vue
+  @description Implements the system system user authRole view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <div class="pagecont-top">
@@ -45,9 +52,9 @@
         <div class="pagecont-bottom">
             <h4 class="form-header h4">角色信息</h4>
             <el-table
+              v-loading="loading"
               stripe
               height="500px"
-              v-loading="loading"
               :row-key="getRowKey"
               ref="roleRef"
               :data="roles.slice((pageNum - 1) * pageSize, pageNum * pageSize)"
@@ -92,7 +99,7 @@
             />
 
             <el-form label-width="100px">
-                <div style="text-align: center; margin-left: -120px; margin-top: 30px">
+                <div class="div-alignment">
                     <el-button type="primary" @click="submitForm()">提交</el-button>
                     <el-button @click="close()">返回</el-button>
                 </div>
@@ -170,3 +177,11 @@
         }
     })();
 </script>
+
+<style scoped>
+.div-alignment {
+  text-align: center;
+  margin-left: -120px;
+  margin-top: 30px;
+}
+</style>

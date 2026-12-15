@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kac/horizontal/components/card.vue
+  @description Implements the kac horizontal components card view and its page interactions.
+  @author chuhongen
+  @created 2026-05-15
+-->
+
 <template>
     <div
       class="card-container"
@@ -86,9 +93,9 @@
                                     </template>
                                     <div class="card-button-group">
                                         <el-button
+                                          v-hasPermi="['kac:apply:apply:edit']"
                                           text
                                           type="primary"
-                                          v-hasPermi="['kac:apply:apply:edit']"
                                           @click.stop="handleUpdate(item)"
                                           class="card-menu-btn"
                                         >
@@ -96,9 +103,9 @@
                                             修改
                                         </el-button>
                                         <el-button
+                                          v-hasPermi="['kac:apply:apply:remove']"
                                           text
                                           type="danger"
-                                          v-hasPermi="['kac:apply:apply:remove']"
                                           @click.stop="handleDelete(item)"
                                           class="card-menu-btn"
                                         >
@@ -215,11 +222,12 @@
         toRefs,
         watch
     } from 'vue';
-    import { ElMessage } from 'element-plus';
-    import { Delete, EditPen, More, View as ViewIcon, VideoPlay } from '@element-plus/icons-vue';
-    import { useRouter } from 'vue-router';
 
-    import GraphCover from '@/assets/modules/app/images/wzbx.png';
+import { ElMessage } from 'element-plus';
+import { Delete, EditPen, More, View as ViewIcon, VideoPlay } from '@element-plus/icons-vue';
+import { useRouter } from 'vue-router';
+
+import GraphCover from '@/assets/modules/app/images/wzbx.png';
     // import {
     //   delApply,
     //   getByApplyIdId,

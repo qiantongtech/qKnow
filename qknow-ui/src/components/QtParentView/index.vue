@@ -23,6 +23,13 @@
 -->
 
 <!--
+  @file src/components/QtParentView/index.vue
+  @description Provides the shared QtParentView component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
   This file is part of qData.
 
   Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
@@ -46,6 +53,12 @@
   Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
 -->
 
+<!--
+  QtParentView shared component.
+  @description Renders a nested route view inside the application layout.
+  @prop None This component accepts no props.
+  @emits None This component emits no events.
+-->
 <template>
   <router-view />
 </template>

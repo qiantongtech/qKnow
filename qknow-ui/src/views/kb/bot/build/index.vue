@@ -21,12 +21,20 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/bot/build/index.vue
+  @description Implements the kb bot build index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div ref="appContainerRef" class="app-container workflow-editor">
         <div class="toolbar">
             <div class="toolbar-left">
                 <span class="toolbar-title">
-                    <span class="title" style="">{{ flowName || '-' }}</span>
+                    <span class="title span-size">{{ flowName || '-' }}</span>
                     <el-tag v-if="workflowType !== null" type="primary">
                         {{
                             (workflowType == 1 && 'Chatflow') ||
@@ -498,10 +506,10 @@
                     </template>
 
                     <template #node-loop="props">
-                        <div
+                        <loop-node-size
+                          :node-size="getLoopNodeStyle(props.data)"
                           class="custom-node loop-node"
                           :class="{ selected: selectedNode?.id === props.id }"
-                          :style="getLoopNodeStyle(props.data)"
                         >
                             <button
                               type="button"
@@ -521,11 +529,11 @@
                                     </div>
                                 </div>
 
-                                <div
+                                <loop-node-size
+                                  :node-size="getLoopEditorSurfaceStyle(props.data)"
                                   @pointerdown.stop
                                   @click.stop
                                   class="loop-editor-surface nodrag nopan"
-                                  :style="getLoopEditorSurfaceStyle(props.data)"
                                 >
                                     <loop-workflow-canvas
                                       :workflow-data="props.data"
@@ -540,7 +548,7 @@
                                       @clearSelection="clearInnerSelection"
                                       @deleteNode="handleInnerNodeDelete"
                                     />
-                                </div>
+                                </loop-node-size>
                             </div>
                             <handle
                               :id="LOOP_OUTER_TARGET_HANDLE_ID"
@@ -569,7 +577,7 @@
                             >
                                 <el-icon><plus /></el-icon>
                             </div>
-                        </div>
+                        </loop-node-size>
                     </template>
 
                     <template #edge-default="edgeProps">
@@ -608,11 +616,8 @@
                 <!-- 添加节点菜单 -->
                 <div
                   v-if="addNodeMenuVisible"
-                  class="add-node-menu"
-                  :style="{
-                        left: addNodeMenuPosition.x + 'px',
-                        top: addNodeMenuPosition.y + 'px'
-                    }"
+                  class="add-node-menu add-menu-position"
+                  
                 >
                     <div class="add-node-menu-header">
                         <span>添加节点</span>
@@ -942,7 +947,7 @@
                       :min="1"
                       :max="2000"
                       controls-position="right"
-                      style="width: 100%"
+                      class="input-number-size"
                     />
                 </el-form-item>
             </el-form>
@@ -1006,7 +1011,8 @@
 
 <script setup name="ProcessFlow">
     import { ref, computed, nextTick, onActivated, onBeforeUnmount, onMounted } from 'vue';
-    import {
+
+import {
         VueFlow,
         useVueFlow,
         Handle,
@@ -1014,29 +1020,32 @@
         ConnectionLineType,
         BezierEdge
     } from '@vue-flow/core';
-    import { Background } from '@vue-flow/background';
-    import { Controls } from '@vue-flow/controls';
-    import { Close, Delete, Operation, Plus } from '@element-plus/icons-vue';
-    import { getChatModelDict } from '@/api/ai/myModel/myModel.js';
-    import { getFlow, submitFlow } from '@/api/kb/bot/flow.js';
-    import { getBot, copyBot } from '@/api/kb/bot/bot';
-    import { listTool } from '@/api/kb/tool/tool.js';
-    import LoopWorkflowCanvas from './workflowCanvas.vue';
-    import LlmNodeIcon from './components/llmIcon.vue';
-    import NodeTypeIcon from './components/nodeIcon.vue';
-    import WorkflowDebugRunPanel from './components/workflowDebugPanel.vue';
-    import ChatflowDebugRunPanel from './components/debugRunPanel.vue';
-    import StartNodeConfigForm from './components/nodeConfig/startConfigForm.vue';
-    import LlmNodeConfigForm from './components/nodeConfig/llmConfigForm.vue';
-    import ChatflowReplyNodeConfigForm from './components/nodeConfig/chatflowReplyForm.vue';
-    import ReplyNodeConfigForm from './components/nodeConfig/replyConfigForm.vue';
-    import ConditionNodeConfigForm from './components/nodeConfig/conditionConfigForm.vue';
-    import LoopNodeConfigForm from './components/nodeConfig/loopConfigForm.vue';
-    import ToolNodeConfigForm from './components/nodeConfig/toolConfigForm.vue';
-    import '@vue-flow/core/dist/style.css';
-    import '@vue-flow/core/dist/theme-default.css';
-    import '@vue-flow/controls/dist/style.css';
-    import { useRouter, useRoute } from 'vue-router';
+import { Background } from '@vue-flow/background';
+import { Controls } from '@vue-flow/controls';
+import { Close, Delete, Operation, Plus } from '@element-plus/icons-vue';
+import { useRouter, useRoute } from 'vue-router';
+
+import { getChatModelDict } from '@/api/ai/myModel/myModel.js';
+import { getFlow, submitFlow } from '@/api/kb/bot/flow.js';
+import { getBot, copyBot } from '@/api/kb/bot/bot';
+import { listTool } from '@/api/kb/tool/tool.js';
+import LoopWorkflowCanvas from './workflowCanvas.vue';
+import LoopNodeSize from './components/loopNodeSize.vue';
+import LlmNodeIcon from './components/llmIcon.vue';
+import NodeTypeIcon from './components/nodeIcon.vue';
+import WorkflowDebugRunPanel from './components/workflowDebugPanel.vue';
+import ChatflowDebugRunPanel from './components/debugRunPanel.vue';
+import StartNodeConfigForm from './components/nodeConfig/startConfigForm.vue';
+import LlmNodeConfigForm from './components/nodeConfig/llmConfigForm.vue';
+import ChatflowReplyNodeConfigForm from './components/nodeConfig/chatflowReplyForm.vue';
+import ReplyNodeConfigForm from './components/nodeConfig/replyConfigForm.vue';
+import ConditionNodeConfigForm from './components/nodeConfig/conditionConfigForm.vue';
+import LoopNodeConfigForm from './components/nodeConfig/loopConfigForm.vue';
+import ToolNodeConfigForm from './components/nodeConfig/toolConfigForm.vue';
+
+import '@vue-flow/core/dist/style.css';
+import '@vue-flow/core/dist/theme-default.css';
+import '@vue-flow/controls/dist/style.css';
     const { proxy } = getCurrentInstance();
     const route = useRoute();
     import {
@@ -6631,4 +6640,21 @@
         opacity: 1;
         pointer-events: all;
     }
+</style>
+
+<style scoped>
+.span-size {
+
+}
+
+.input-number-size {
+  width: 100%;
+}
+</style>
+
+<style scoped>
+.add-menu-position {
+  left: v-bind("addNodeMenuPosition.x + 'px'");
+  top: v-bind("addNodeMenuPosition.y + 'px'");
+}
 </style>

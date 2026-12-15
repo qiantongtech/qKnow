@@ -22,8 +22,26 @@
   Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtTableToolbar/index.vue
+  @description Provides the shared QtTableToolbar component.
+  @author gpz
+  @created 2026-12-09
+-->
+
+<!--
+  QtTableToolbar shared component.
+  @description Provides refresh, search visibility, and column visibility actions for a table.
+  @prop {Boolean} showSearch Whether search controls are shown.
+  @prop {Boolean} search Whether the search section is visible.
+  @prop {String} showColumnsType show columns type component property.
+  @prop {Number} gutter Horizontal spacing between toolbar controls.
+  @emits update:columns The update columns event occurs.
+  @emits update:showSearch The search visibility changes.
+  @emits queryTable The queryTable event occurs.
+-->
 <template>
-  <div class="top-right-btn" :style="style">
+  <div class="top-right-btn toolbar-spacing" >
     <el-row>
       <el-tooltip
         v-if="search"
@@ -63,15 +81,17 @@
           v-if="showColumnsType == 'checkbox'"
           trigger="click"
           :hide-on-click="false"
-          style="padding-left: var(--qt-space-3)"
+          class="dropdown-spacing"
         >
           <el-button circle icon="Menu" />
           <template #dropdown>
             <el-dropdown-menu>
               <template v-for="item in columns" :key="item.key">
                 <el-dropdown-item>
-                  <el-checkbox :checked="item.visible" @change="checkboxChange($event, item.label)"
+                  <el-checkbox
+                    :checked="item.visible"
                     :label="item.label"
+                    @change="checkboxChange($event, item.label)"
                   />
                 </el-dropdown-item>
               </template>
@@ -189,5 +209,17 @@ function checkboxChange(event, label) {
 :deep(.el-dropdown-menu__item) {
   line-height: 30px;
   padding: 0 17px;
+}
+</style>
+
+<style scoped>
+.dropdown-spacing {
+  padding-left: var(--qt-space-3);
+}
+</style>
+
+<style scoped>
+.toolbar-spacing {
+  margin-right: v-bind("style.marginRight || '0px'");
 }
 </style>

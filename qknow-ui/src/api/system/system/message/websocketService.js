@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/api/system/system/message/websocketService.js
+ * @description Defines API requests for the system module.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 class WebSocketService {
     constructor(userId, token) {
         this.userId = userId;

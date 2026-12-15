@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/ext/extStructTask/structTask.vue
+  @description Implements the ext extStructTask structTask view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <el-dialog
       :title="title"
@@ -77,13 +84,13 @@
                             >测试连接</el-button>
                             <!-- 条件渲染绿色圆形对号图标 -->
                             <div v-if="connectionSuccess" class="success-icon">
-                                <el-icon style="color: white">
+                                <el-icon class="icon-text">
                                     <check />
                                 </el-icon>
                             </div>
                             <!-- 条件渲染红色圆形 X 图标 -->
                             <div v-if="connectionError" class="error-icon">
-                                <el-icon style="color: white">
+                                <el-icon class="icon-text">
                                     <close />
                                 </el-icon>
                             </div>
@@ -108,7 +115,7 @@
                                   :disabled="structTaskStatus && structTaskStatus != 0"
                                   @click="openImportTable"
                                 >导入表</el-button>
-                                <el-icon size="20" class="tip-icon" style="">
+                                <el-icon size="20" class="tip-icon icon-size">
                                     <info-filled />
                                 </el-icon>
                                 <span class="tip-text">注：导入表之前需确保数据库连接信息正确</span>
@@ -197,16 +204,17 @@
 
 <script setup name="structTask">
     import { ref } from 'vue';
-    import { listDaDatasource, clientsTest } from '@/api/da/datasource/daDatasource';
-    import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
-    import {
+
+import { listDaDatasource, clientsTest } from '@/api/da/datasource/daDatasource';
+import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
+import {
         addExtStructDataMapping,
         updateExtStructDataMapping,
         getExtStruct
     } from '@/api/ext/extStructTask/extStruct';
-    //导入表页面
+//导入表页面
     import importTable from './importTable.vue';
-    //数据映射页面
+//数据映射页面
     import Mapping from './mapping.vue';
 
     const router = useRouter();
@@ -668,4 +676,14 @@
     :deep(.custom-mapping .el-dialog__body) {
         height: 700px !important;
     }
+</style>
+
+<style scoped>
+.icon-text {
+  color: white;
+}
+
+.icon-size {
+
+}
 </style>

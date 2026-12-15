@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file vite/plugins/svg-icon.js
+ * @description Configures the svg-icon build plugin.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons';
 import path from 'path';
 

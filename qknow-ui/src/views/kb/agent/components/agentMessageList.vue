@@ -22,12 +22,19 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kb/agent/components/agentMessageList.vue
+  @description Implements the kb agent components agentMessageList view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
   <div ref="messageContainer" class="message-container">
     <el-empty
       v-if="list.length <= 0"
       description="在下方输入问题，看看 Bot 会如何回答"
-      style="height: 100%"
+      class="empty-size"
     />
     <div v-for="(item, index) in list" :key="index" class="chat-list">
       <!-- 靠左 message：system、assistant 类型 -->
@@ -36,7 +43,7 @@
           <el-avatar
             :src="roleAvatar"
             :size="46"
-            style="background-color: transparent"
+            class="avatar-appearance"
           />
         </div>
         <div class="message">
@@ -112,13 +119,14 @@
 </template>
 
 <script setup>
+import { useClipboard } from "@vueuse/core";
+import { WarningFilled } from "@element-plus/icons-vue";
+
 import QtMarkdownView from "@/components/QtMarkdownView/index.vue";
 import { ChatMessageApi } from "@/api/app/chat/message";
 import useUserStore from "@/store/system/user";
 import userAvatarDefaultImg from "@/assets/modules/sys/images/index/default-avatar.png";
 import roleAvatarDefaultImg from "@/assets/modules/ai/images/gpt-new.svg";
-import { useClipboard } from "@vueuse/core";
-import { WarningFilled } from "@element-plus/icons-vue";
 
 const { proxy } = getCurrentInstance();
 const message = proxy.$modal; // 消息弹窗
@@ -484,5 +492,15 @@ onMounted(() => {
   z-index: 1000;
   bottom: 0;
   right: 50%;
+}
+</style>
+
+<style scoped>
+.empty-size {
+  height: 100%;
+}
+
+.avatar-appearance {
+  background-color: transparent;
 }
 </style>

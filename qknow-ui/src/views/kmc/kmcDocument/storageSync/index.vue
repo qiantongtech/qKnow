@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/kmcDocument/storageSync/index.vue
+  @description Implements the kmc kmcDocument storageSync index view and its page interactions.
+  @author chuhongen
+  @created 2026-08-25
+-->
+
 <template>
   <div class="app-container storage-sync-page">
     <div class="custom-card">
@@ -127,11 +134,13 @@
 
 <script setup name="KmcDocumentStorageSync">
 import { nextTick, ref } from "vue";
+
 import { ElMessage } from "element-plus";
 import { InfoFilled } from "@element-plus/icons-vue";
-import QtStorageConnectionStep from "@/components/QtThirdStorage/connectionStep.vue";
-import QtStorageFileSelectStep from "@/components/QtThirdStorage/fileSelectStep.vue";
-import QtStorageDocumentStep from "@/components/QtThirdStorage/documentStep.vue";
+
+import QtStorageConnectionStep from "@/components/QtStorageConnectionStep/index.vue";
+import QtStorageFileSelectStep from "@/components/QtStorageFileSelectStep/index.vue";
+import QtStorageDocumentStep from "@/components/QtStorageDocumentStep/index.vue";
 import {
   importStorageDocuments,
   resolveStorageCandidates,

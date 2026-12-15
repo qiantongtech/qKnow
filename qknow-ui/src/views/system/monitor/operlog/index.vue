@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/monitor/operlog/index.vue
+  @description Implements the system monitor operlog index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
@@ -122,25 +129,25 @@
             </template>
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['monitor:operlog:remove']"
                   type="danger"
                   plain
                   :disabled="multiple"
-                  v-hasPermi="['monitor:operlog:remove']"
                   @click="handleDelete"
                 >
                     <i class="iconfont-mini icon-a-shanchuxianxing"></i>
                     删除</el-button>
                 <el-button
+                  v-hasPermi="['monitor:operlog:remove']"
                   type="danger"
                   plain
-                  v-hasPermi="['monitor:operlog:remove']"
                   @click="handleClean"
                 >
                     <i class="iconfont-mini icon-a-shanchuxianxing"></i> 清空</el-button>
                 <el-button
+                  v-hasPermi="['monitor:operlog:export']"
                   type="warning"
                   plain
-                  v-hasPermi="['monitor:operlog:export']"
                   @click="handleExport"
                 >
                     <i class="iconfont-mini icon-daochu"></i> 导出</el-button>
@@ -215,9 +222,9 @@
                 >
                     <template #default="scope">
                         <el-button
+                          v-hasPermi="['monitor:operlog:query']"
                           link
                           type="primary"
-                          v-hasPermi="['monitor:operlog:query']"
                           @click="handleView(scope.row, scope.index)"
                         >
                             <i class="iconfont-mini icon-a-yincangxianxing"></i>

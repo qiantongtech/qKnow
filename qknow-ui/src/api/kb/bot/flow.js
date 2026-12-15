@@ -21,8 +21,17 @@
  *
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
-import request from '@/utils/request.js';
+
+/**
+ * @file src/api/kb/bot/flow.js
+ * @description Defines API requests for the kb module.
+ * @author chuhongen
+ * @created 2026-05-07
+ */
+
 import { fetchEventSource } from '@microsoft/fetch-event-source';
+
+import request from '@/utils/request.js';
 import { getToken } from '@/utils/auth';
 const token = getToken();
 // 获取流程

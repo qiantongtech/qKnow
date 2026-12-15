@@ -23,6 +23,13 @@
  */
 
 /**
+ * @file src/directive/common/copyText.js
+ * @description Defines copyText project behavior.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
+/**
  * v-copyText 复制文本内容
  * Copyright (c) 2022 qiantong
  */

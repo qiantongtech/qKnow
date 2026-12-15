@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/api/ext/extUnstructTask/unstructTask.js
+ * @description Defines API requests for the ext module.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import request from '@/utils/request';
 
 export function getTaskTextList(query) {

@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/kmcCategory/index.vue
+  @description Implements the kmc kmcCategory index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-guide-tip tip-id="kmc/kmcCategory.list" />
@@ -42,9 +49,9 @@
 
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
                   type="primary"
                   plain
-                  v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
                   @click="handleAdd"
                   @mousedown="(e) => e.preventDefault()"
                 >
@@ -64,30 +71,30 @@
             <qt-table v-bind="tableStore" ref="tableRef">
                 <template #operation="{ row }">
                     <el-button
+                      v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
                       link
                       type="primary"
                       icon="Plus"
-                      v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
                       @click="handleAdd(row)"
                     >新增</el-button>
                     <el-button
+                      v-hasPermi="['kmc:kmcCategory:kmcCategory:edit']"
                       link
                       type="primary"
                       icon="Edit"
-                      v-hasPermi="['kmc:kmcCategory:kmcCategory:edit']"
                       @click="handleUpdate(row)"
                     >修改</el-button>
                     <el-button
+                      v-hasPermi="['kmc:kmcCategory:kmcCategory:remove']"
                       link
                       type="danger"
                       icon="Delete"
-                      v-hasPermi="['kmc:kmcCategory:kmcCategory:remove']"
                       @click="handleDelete(row)"
                     >删除</el-button>
                 </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
@@ -122,7 +129,7 @@
                               :filterable="true"
                               disabled
                               @change="handleQueryAdd"
-                              style="width: 100%"
+                              class="select-size"
                             >
                                 <el-option
                                   v-for="dict in knowledgeBaseList"
@@ -164,7 +171,7 @@
                               placeholder="请输入显示顺序"
                               controls-position="right"
                               :min="0"
-                              style="width: 100%"
+                              class="select-size"
                             />
                         </el-form-item>
                     </el-col>
@@ -296,7 +303,7 @@
                           type="primary"
                           :underline="false"
                           @click="importTemplate"
-                          style="font-size: 12px; vertical-align: baseline"
+                          class="link-text"
                         >下载模板</el-link>
                     </div>
                 </template>
@@ -312,7 +319,11 @@
 </template>
 
 <script setup name="kmcCategory">
-    import {
+    import { ref } from 'vue';
+
+import moment from 'moment/moment.js';
+
+import {
         listKmcCategory,
         getKmcCategory,
         delKmcCategory,
@@ -320,11 +331,9 @@
         updateKmcCategory,
         getAllList
     } from '@/api/kmc/kmcCategory/kmcCategory';
-    import { getToken } from '@/utils/auth.js';
-    import moment from 'moment/moment.js';
-    import { listDocument } from '@/api/kmc/kmcDocument/kmcDocument.js';
-    import { ref } from 'vue';
-    import { getKmcKnowledgeBaseList } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
+import { getToken } from '@/utils/auth.js';
+import { listDocument } from '@/api/kmc/kmcDocument/kmcDocument.js';
+import { getKmcKnowledgeBaseList } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
 
     const { proxy } = getCurrentInstance();
 
@@ -729,3 +738,14 @@
         tableRef.value?.reload();
     }
 </script>
+
+<style scoped>
+.select-size {
+  width: 100%;
+}
+
+.link-text {
+  font-size: 12px;
+  vertical-align: baseline;
+}
+</style>

@@ -21,6 +21,14 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/bot/build/components/debugConversation.vue
+  @description Implements the kb bot build components debugConversation view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div ref="conversationRef" class="chatflow-debug-conversation">
         <div v-if="!normalizedMessages.length" class="chatflow-debug-conversation__empty">
@@ -96,9 +104,10 @@
 
 <script setup>
     import { computed, nextTick, ref, watch } from 'vue';
-    import QtMarkdownView from '@/components/QtMarkdownView/index.vue';
-    import assistantAvatar from '@/assets/modules/ai/images/gpt-new.svg';
-    import userAvatar from '@/assets/common/images/profile.jpg';
+
+import QtMarkdownView from '@/components/QtMarkdownView/index.vue';
+import assistantAvatar from '@/assets/modules/ai/images/gpt-new.svg';
+import userAvatar from '@/assets/common/images/profile.jpg';
 
     const props = defineProps({
         messages: {

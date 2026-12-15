@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/login.vue
+  @description Implements the system login view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <!-- 上次登录用户登录页面登录页面样式二 -->
     <div ref="app-container" class="login-two sys-info sys-info-wrap">
@@ -38,10 +45,10 @@
                       arrow="never"
                       autoplay
                       indicator-position="none"
-                      style="width: 100%; height: 100%"
+                      class="carousel-size"
                     >
                         <el-carousel-item v-for="item in loginimglist" :key="item.id">
-                            <div class="swiper-slide" :style="getBackgroundStyle(item)"></div>
+                            <img :src="item.image" alt="" class="swiper-slide" />
                         </el-carousel-item>
                     </el-carousel>
 
@@ -202,12 +209,12 @@
                             </div>
                         </el-form-item>
 
-                        <el-form-item style="width: 100%">
+                        <el-form-item class="form-item-size">
                             <el-button
                               :loading="loading"
                               type="primary"
                               @click.prevent="handleLogin"
-                              style="width: 100%"
+                              class="form-item-size"
                             >
                                 <span v-if="!loading">登 录</span>
                                 <span v-else>登 录 中...</span>
@@ -223,7 +230,7 @@
             </div>
             <div>
                 <div class="description">
-                    <div class="contact" style="float: left">
+                    <div class="contact div-appearance">
                         <!--            <img src="@/assets/modules/sys/images/login/phone.png"/>-->
                         <div class="contact-img">
                             <i class="iconfont icon-dianhua-xianxing"></i>
@@ -240,7 +247,7 @@
                             </p>
                         </div>
                     </div>
-                    <div class="contact" style="padding-left: 24px">
+                    <div class="contact div-spacing">
                         <!--            <img src="@/assets/modules/sys/images/login/email.png"/>-->
                         <div class="contact-img">
                             <i class="iconfont icon-youjian-xianxing"></i>
@@ -259,59 +266,39 @@
                     </div>
                 </div>
                 <div class="chrome-wrap">
-                    <img src="@/assets/modules/sys/images/login/goge-icon.png" style="height: 20px" />
+                    <img src="@/assets/modules/sys/images/login/goge-icon.png" class="img-size" />
                     <span
-                      style="color: #888; font-size: 12px; line-height: 0; margin-left: 10px"
+                      class="span-text"
                     >为保证最佳浏览效果，请使用</span>
-                    <span style="color: #ee2223; font-size: 12px; line-height: 0">Chrome</span>
+                    <span class="span-text-2">Chrome</span>
                     <span
-                      style="color: #888; font-size: 12px; line-height: 0"
+                      class="span-text-3"
                     >浏览器，点击下载安装</span>
                     <a href="https://www.google.cn/chrome/" target="_blank">
                         <div
-                          style="
-                                margin-left: 15px;
-                                display: flex;
-                                flex-direction: column;
-                                align-items: center;
-                            "
+                          class="div-layout"
                         >
                             <img
                               id="window_img"
                               src="@/assets/modules/sys/images/login/window-icon.svg"
-                              style="height: 25px"
+                              class="img-size-2"
                             />
                             <span
-                              style="
-                                    color: #888;
-                                    font-size: 12px;
-                                    line-height: 0;
-                                    margin-top: 7px;
-                                "
+                              class="span-text-4"
                             >Window</span>
                         </div>
                     </a>
                     <a href="https://www.google.cn/chrome/" target="_blank">
                         <div
-                          style="
-                                margin-left: 15px;
-                                display: flex;
-                                flex-direction: column;
-                                align-items: center;
-                            "
+                          class="div-layout"
                         >
                             <img
                               id="mac_img"
                               src="@/assets/modules/sys/images/login/mac-icon.svg"
-                              style="height: 25px"
+                              class="img-size-2"
                             />
                             <span
-                              style="
-                                    color: #888;
-                                    font-size: 12px;
-                                    line-height: 0;
-                                    margin-top: 7px;
-                                "
+                              class="span-text-4"
                             >Mac</span>
                         </div>
                     </a>
@@ -346,7 +333,7 @@
       destroy-on-close
       class="fp-form-dialog"
     >
-        <el-form :model="fpForm" label-width="auto" style="padding: 10px 60px 0">
+        <el-form :model="fpForm" label-width="auto" class="form-spacing">
             <el-row :gutter="20">
                 <el-col :span="24">
                     <el-form-item label="用户名">
@@ -361,7 +348,7 @@
                               type="primary"
                               :disabled="codeFlag"
                               @click="handleFPCodeClick"
-                              style="margin-left: 10px"
+                              class="button-spacing"
                             >
                                 {{ codeFlag ? `${codeTime}s` : '获取验证码' }}
                             </el-button>
@@ -391,23 +378,26 @@
 
 <script setup>
     import { getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
-    import { getCodeImg } from '@/api/system/login';
-    import Cookies from 'js-cookie';
-    import { encrypt, decrypt } from '@/utils/jsencrypt';
-    import Swiper from 'swiper';
-    import 'swiper/swiper-bundle.min.css';
-    import useUserStore from '@/store/system/user.js';
-    import { getContent } from '@/api/system/system/content';
-    import { normalizeResourceUrl } from '@/utils/resource';
-    import defaultLogo from '@/assets/modules/sys/images/login/logo.png';
-    // 使用 import 直接引入图片路径
+
+import Cookies from 'js-cookie';
+import Swiper from 'swiper';
+
+import { getCodeImg } from '@/api/system/login';
+import { encrypt, decrypt } from '@/utils/jsencrypt';
+import useUserStore from '@/store/system/user.js';
+import { getContent } from '@/api/system/system/content';
+import { normalizeResourceUrl } from '@/utils/resource';
+import defaultLogo from '@/assets/modules/sys/images/login/logo.png';
+// 使用 import 直接引入图片路径
     import banner1 from '@/assets/modules/sys/images/login/banner.png';
-    import banner2 from '@/assets/modules/sys/images/login/banner-2.png';
-    import banner3 from '@/assets/modules/sys/images/login/banner-gy.jpg';
-    import banner4 from '@/assets/modules/sys/images/login/banner-sl.png';
-    import benefitEfficiencyIcon from '@/assets/modules/sys/images/login/hj.gif';
-    import benefitReliableIcon from '@/assets/modules/sys/images/login/kf.png';
-    import benefitOpenIcon from '@/assets/modules/sys/images/login/kk.png';
+import banner2 from '@/assets/modules/sys/images/login/banner-2.png';
+import banner3 from '@/assets/modules/sys/images/login/banner-gy.jpg';
+import banner4 from '@/assets/modules/sys/images/login/banner-sl.png';
+import benefitEfficiencyIcon from '@/assets/modules/sys/images/login/hj.gif';
+import benefitReliableIcon from '@/assets/modules/sys/images/login/kf.png';
+import benefitOpenIcon from '@/assets/modules/sys/images/login/kk.png';
+
+import 'swiper/swiper-bundle.min.css';
 
     const userStore = useUserStore();
     const dialogVisible = ref(false);
@@ -459,15 +449,6 @@
         // {id: 4, image: new URL('@/assets/modules/sys/images/login/banner-sl.png', import.meta.url).href}
     ]);
     const loginimglist = ref([]);
-
-    const getBackgroundStyle = (item) => {
-        return {
-            backgroundImage: `url(${item.image})`,
-            backgroundRepeat: 'no-repeat',
-            backgroundPosition: 'center center',
-            backgroundSize: 'cover'
-        };
-    };
 
     const updateBannerLayerSize = () => {
         const stage = bannerStageRef.value;
@@ -565,8 +546,8 @@
     };
 
     function judgeDate() {
-        var currentTime = new Date();
-        var currentHour = currentTime.getHours();
+        const currentTime = new Date();
+        const currentHour = currentTime.getHours();
         if (currentHour < 12) {
             greetingsTitle.value = '上午好';
         } else if (currentHour < 18) {
@@ -707,9 +688,10 @@
         }
 
         .swiper-slide {
+            display: block;
             width: 100%;
             height: 100%;
-            background-color: #f4f8ff;
+            object-fit: cover;
         }
 
         /*  .swiper-slide-1{
@@ -2189,4 +2171,72 @@
             transform: translate(-50%, calc(-50% - 4px)) scale(1.04);
         }
     }
+</style>
+
+<style scoped>
+.carousel-size {
+  width: 100%;
+  height: 100%;
+}
+
+.form-item-size {
+  width: 100%;
+}
+
+.div-appearance {
+  float: left;
+}
+
+.div-spacing {
+  padding-left: 24px;
+}
+
+.img-size {
+  height: 20px;
+}
+
+.span-text {
+  color: #888;
+  font-size: 12px;
+  line-height: 0;
+  margin-left: 10px;
+}
+
+.span-text-2 {
+  color: #ee2223;
+  font-size: 12px;
+  line-height: 0;
+}
+
+.span-text-3 {
+  color: #888;
+  font-size: 12px;
+  line-height: 0;
+}
+
+.div-layout {
+  margin-left: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.img-size-2 {
+  height: 25px;
+}
+
+.span-text-4 {
+  color: #888;
+  font-size: 12px;
+  line-height: 0;
+  margin-top: 7px;
+}
+
+.form-spacing {
+  padding: 10px 60px 0;
+}
+
+.button-spacing {
+  margin-left: 10px;
+}
 </style>

@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/role/index.vue
+  @description Implements the system system role index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
@@ -94,35 +101,35 @@
             </template>
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['system:role:add']"
                   type="primary"
                   plain
-                  v-hasPermi="['system:role:add']"
                   @click="handleAdd"
                 >
                     <i class="iconfont-mini icon-xinzeng"></i>
                     新增</el-button>
                 <el-button
+                  v-hasPermi="['system:role:edit']"
                   type="primary"
                   plain
                   :disabled="single"
-                  v-hasPermi="['system:role:edit']"
                   @click="handleUpdate"
                 >
                     <i class="iconfont-mini icon-a-xiugaixianxing"></i>
                     修改</el-button>
                 <el-button
+                  v-hasPermi="['system:role:remove']"
                   type="danger"
                   plain
                   :disabled="multiple"
-                  v-hasPermi="['system:role:remove']"
                   @click="handleDelete"
                 >
                     <i class="iconfont-mini icon-a-shanchuxianxing"></i>
                     删除</el-button>
                 <el-button
+                  v-hasPermi="['system:role:export']"
                   type="warning"
                   plain
-                  v-hasPermi="['system:role:export']"
                   @click="handleExport"
                 >
                     <i class="iconfont-mini icon-daochu"></i>
@@ -187,17 +194,17 @@
               </el-tooltip> -->
                         <el-button
                           v-if="scope.row.roleId !== 1"
+                          v-hasPermi="['system:role:edit']"
                           link
                           type="primary"
-                          v-hasPermi="['system:role:edit']"
                           @click="handleUpdate(scope.row)"
                         ><i class="iconfont-mini icon-a-xiugaixianxing"></i>
                 修改</el-button>
               <el-button
                 v-if="scope.row.roleId !== 1 && scope.row.roleId !== 3"
+                v-hasPermi="['system:role:remove']"
                 link
                 type="danger"
-                v-hasPermi="['system:role:remove']"
                 @click="handleDelete(scope.row)"
               >
                 <i class="iconfont-mini icon-a-shanchuxianxing"></i>
@@ -211,20 +218,20 @@
                             <template #reference>
                                 <el-button link type="primary" icon="More">更多</el-button>
                             </template>
-                            <div style="width: 90px" class="butgdlist">
+                            <div class="butgdlist div-size">
                                 <el-button
+                                  v-hasPermi="['system:role:edit']"
                                   link
                                   type="primary"
-                                  v-hasPermi="['system:role:edit']"
                                   @click="handleDataScope(scope.row)"
-                                  style="padding-left: 14px"
+                                  class="button-spacing"
                                 >
                                     <i class="iconfont-mini icon-a-mimaxianxing"></i>
                                     数据权限</el-button>
                                 <el-button
+                                  v-hasPermi="['system:role:edit']"
                                   link
                                   type="primary"
-                                  v-hasPermi="['system:role:edit']"
                                   @click="handleAuthUser(scope.row)"
                                 >
                                     <i class="iconfont-mini icon-a-yonghuzhanghaoxianxing"></i>分配用户</el-button>
@@ -266,7 +273,7 @@
                                       placement="top"
                                     >
                                         <!-- <el-icon style="color: #909399;"><InfoFilled /></el-icon> -->
-                                        <el-icon style="color: #909399"><info-filled /></el-icon>
+                                        <el-icon class="icon-text"><info-filled /></el-icon>
                                     </el-tooltip>
                                     权限字符
                                 </span>
@@ -282,7 +289,7 @@
                               v-model="form.roleSort"
                               controls-position="right"
                               :min="0"
-                              style="width: 100%"
+                              class="input-number-size"
                             />
                         </el-form-item>
                     </el-col>
@@ -409,7 +416,7 @@
         updateRole,
         deptTreeSelect
     } from '@/api/system/system/role.js';
-    import { roleMenuTreeselect, treeselect as menuTreeselect } from '@/api/system/system/menu.js';
+import { roleMenuTreeselect, treeselect as menuTreeselect } from '@/api/system/system/menu.js';
 import useUserStore from '@/store/system/user';
 
     const router = useRouter();
@@ -791,3 +798,21 @@ import useUserStore from '@/store/system/user';
 }
 
 </script>
+
+<style scoped>
+.div-size {
+  width: 90px;
+}
+
+.button-spacing {
+  padding-left: 14px;
+}
+
+.icon-text {
+  color: #909399;
+}
+
+.input-number-size {
+  width: 100%;
+}
+</style>

@@ -22,6 +22,19 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtCronEditor/result.vue
+  @description Provides the shared QtCronEditor component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
+  QtCronEditor shared component.
+  @description Edits a cron expression and displays its schedule.
+  @prop {String} ex ex component property.
+  @emits None This component emits no events.
+-->
 <template>
     <div class="popup-result">
         <p class="title">最近5次运行时间</p>

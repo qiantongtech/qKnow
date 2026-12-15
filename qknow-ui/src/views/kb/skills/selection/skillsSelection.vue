@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kb/skills/selection/skillsSelection.vue
+  @description Implements the kb skills selection skillsSelection view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
   <el-dialog
     title="Skills-多选"

@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/knowledgeBase/components/kmcDel.vue
+  @description Implements the kmc knowledgeBase components kmcDel view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div class="app-container">
         <div class="pagecont-top">
@@ -55,7 +62,7 @@
                         删除范围概览
                     </div>
                     <div class="stats-row">
-                        <div class="stat-card-h" style="animation-delay: 0s">
+                        <div class="stat-card-h div-appearance">
                             <div class="stat-icon-h doc-icon">
                                 <img
                                   src="@/assets/modules/sys/images/index/knowledge-document-count.png"
@@ -71,7 +78,7 @@
                             </div>
                         </div>
 
-                        <div class="stat-card-h" style="animation-delay: 0.1s">
+                        <div class="stat-card-h div-appearance-2">
                             <div class="stat-icon-h category-icon">
                                 <img
                                   src="@/assets/modules/sys/images/index/knowledge-category-count.png"
@@ -87,7 +94,7 @@
                             </div>
                         </div>
 
-                        <div class="stat-card-h" style="animation-delay: 0.2s">
+                        <div class="stat-card-h div-appearance-3">
                             <div class="stat-icon-h test-icon">
                                 <img
                                   src="@/assets/modules/sys/images/index/recall-test-record.png"
@@ -101,7 +108,7 @@
                             </div>
                         </div>
 
-                        <div class="stat-card-h" style="animation-delay: 0.3s">
+                        <div class="stat-card-h div-appearance-4">
                             <div class="stat-icon-h index-icon">
                                 <img
                                   src="@/assets/modules/sys/images/index/knowledge-segment-count.png"
@@ -258,7 +265,6 @@
     const route = useRoute();
     const graphId = route.params.kbId;
     const kmcName = ref('');
-    import { delKnowledgeBase, getKnowledgeBase } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
     import {
         CircleCheckFilled,
         Document,
@@ -267,6 +273,8 @@
         Coin,
         Lock
     } from '@element-plus/icons-vue';
+
+import { delKnowledgeBase, getKnowledgeBase } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
 
     // 统计数据
     const stats = ref({
@@ -822,4 +830,22 @@
             }
         }
     }
+</style>
+
+<style scoped>
+.div-appearance {
+  animation-delay: 0s;
+}
+
+.div-appearance-2 {
+  animation-delay: 0.1s;
+}
+
+.div-appearance-3 {
+  animation-delay: 0.2s;
+}
+
+.div-appearance-4 {
+  animation-delay: 0.3s;
+}
 </style>

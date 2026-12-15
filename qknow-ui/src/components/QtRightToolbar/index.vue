@@ -22,8 +22,26 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtRightToolbar/index.vue
+  @description Provides the shared QtRightToolbar component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
+  QtRightToolbar shared component.
+  @description Provides compact search, refresh, and column visibility actions.
+  @prop {Boolean} showSearch Whether search controls are shown.
+  @prop {Array} columns Column definitions rendered by the table.
+  @prop {Boolean} search Whether the search section is visible.
+  @prop {String} showColumnsType show columns type component property.
+  @prop {Number} gutter Horizontal spacing between toolbar controls.
+  @emits update:showSearch The search visibility changes.
+  @emits queryTable The queryTable event occurs.
+-->
 <template>
-    <div class="top-right-btn" :style="style">
+    <div class="top-right-btn toolbar-spacing" >
         <el-row>
             <el-tooltip
               v-if="search"
@@ -59,7 +77,7 @@
                   v-if="showColumnsType == 'checkbox'"
                   trigger="click"
                   :hide-on-click="false"
-                  style="padding-left: 12px"
+                  class="dropdown-spacing"
                 >
                     <el-button circle icon="Menu" />
                     <template #dropdown>
@@ -185,4 +203,16 @@
         line-height: 30px;
         padding: 0 17px;
     }
+</style>
+
+<style scoped>
+.dropdown-spacing {
+  padding-left: 12px;
+}
+</style>
+
+<style scoped>
+.toolbar-spacing {
+  margin-right: v-bind("style.marginRight || '0px'");
+}
 </style>

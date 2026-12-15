@@ -21,6 +21,14 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/bot/build/components/workflowDebugPanel.vue
+  @description Implements the kb bot build components workflowDebugPanel view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div class="workflow-debug-run-panel">
         <div class="workflow-debug-run-panel__toolbar">
@@ -66,11 +74,14 @@
 
 <script setup>
     import { computed, onBeforeUnmount, ref, watch } from 'vue';
-    import { ProcessFlow } from '@/api/kb/bot/flow.js';
-    import MarkdownIt from 'markdown-it';
-    import hljs from 'highlight.js';
-    import 'highlight.js/styles/xcode.min.css';
-    import DebugOverflowTooltipLabel from './overflowTooltipLabel.vue';
+
+import MarkdownIt from 'markdown-it';
+import hljs from 'highlight.js';
+
+import { ProcessFlow } from '@/api/kb/bot/flow.js';
+import DebugOverflowTooltipLabel from './overflowTooltipLabel.vue';
+
+import 'highlight.js/styles/xcode.min.css';
     const conversationInAbortController = ref(); // 对话进行中 abort 控制器(控制 stream 对话)
 
     const md = new MarkdownIt({

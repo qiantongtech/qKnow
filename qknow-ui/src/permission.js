@@ -22,16 +22,25 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
-import router, { resetRouter } from './router';
+/**
+ * @file src/permission.js
+ * @description Defines permission project behavior.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import { ElMessage } from 'element-plus';
 import NProgress from 'nprogress';
-import 'nprogress/nprogress.css';
+
+import router, { resetRouter } from './router';
 import { getToken } from '@/utils/auth';
 import { isHttp } from '@/utils/validate';
 import { isRelogin } from '@/utils/request';
 import useUserStore from '@/store/system/user';
 import useSettingsStore from '@/store/system/settings';
 import usePermissionStore from '@/store/system/permission';
+
+import 'nprogress/nprogress.css';
 
 NProgress.configure({ showSpinner: false });
 

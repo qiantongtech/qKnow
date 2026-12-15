@@ -21,6 +21,14 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/bot/build/components/nodeConfig/startConfigForm.vue
+  @description Implements the kb bot build components nodeConfig startConfigForm view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div class="start-config-panel">
         <div class="start-config-section">

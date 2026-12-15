@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/layout/components/IframeToggle/index.vue
+  @description Renders the IframeToggle application layout.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <inner-link
       v-for="(item, index) in tagsViewStore.iframeViews"
@@ -34,7 +41,7 @@
 
 <script setup>
     import InnerLink from '../InnerLink/index';
-    import useTagsViewStore from '@/store/system/tagsView';
+import useTagsViewStore from '@/store/system/tagsView';
 
     const route = useRoute();
     const tagsViewStore = useTagsViewStore();

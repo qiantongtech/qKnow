@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/router/ai/public/index.js
+ * @description Defines application route registration and navigation behavior.
+ * @author chuhongen
+ * @created 2026-04-29
+ */
+
 export default [
     {
         path: '/system/ai/modelMarket',

@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/layout/components/Settings/index.vue
+  @description Renders the Settings application layout.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <el-drawer
       v-model="showSettings"
@@ -37,8 +44,7 @@
                 <img src="@/assets/common/icons/theme/dark.svg" alt="dark" />
                 <div
                   v-if="sideTheme === 'theme-dark'"
-                  class="setting-drawer-block-checkbox-select-icon"
-                  style="display: block"
+                  class="setting-drawer-block-checkbox-select-icon div-layout"
                 >
                     <i aria-label="图标: check" class="anticon anticon-check">
                         <svg
@@ -62,8 +68,7 @@
                 <img src="@/assets/common/icons/theme/light.svg" alt="light" />
                 <div
                   v-if="sideTheme === 'theme-light'"
-                  class="setting-drawer-block-checkbox-select-icon"
-                  style="display: block"
+                  class="setting-drawer-block-checkbox-select-icon div-layout"
                 >
                     <i aria-label="图标: check" class="anticon anticon-check">
                         <svg
@@ -146,14 +151,16 @@
 </template>
 
 <script setup>
-    import variables from '@/styles/system/variables.module.scss';
     import axios from 'axios';
-    import { ElLoading, ElMessage } from 'element-plus';
-    import { useDynamicTitle } from '@/utils/dynamicTitle';
-    import useAppStore from '@/store/system/app';
-    import useSettingsStore from '@/store/system/settings';
-    import usePermissionStore from '@/store/system/permission';
-    import { handleThemeStyle } from '@/utils/theme';
+import { ElLoading, ElMessage } from 'element-plus';
+
+import { useDynamicTitle } from '@/utils/dynamicTitle';
+import useAppStore from '@/store/system/app';
+import useSettingsStore from '@/store/system/settings';
+import usePermissionStore from '@/store/system/permission';
+import { handleThemeStyle } from '@/utils/theme';
+
+import variables from '@/styles/system/variables.module.scss';
 
     const { proxy } = getCurrentInstance();
     const appStore = useAppStore();
@@ -282,4 +289,10 @@
             margin: -3px var(--qt-space-2) 0px 0px;
         }
     }
+</style>
+
+<style scoped>
+.div-layout {
+  display: block;
+}
 </style>

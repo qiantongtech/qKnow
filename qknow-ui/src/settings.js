@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/settings.js
+ * @description Defines settings project behavior.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 export default {
     /**
      * 网页标题

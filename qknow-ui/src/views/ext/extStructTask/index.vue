@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/ext/extStructTask/index.vue
+  @description Implements the ext extStructTask index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
   <div ref="app-container" class="app-container">
     <qt-guide-tip tip-id="kg/ext/structTask.list" />
@@ -54,7 +61,7 @@
             v-model="queryParams.status"
             placeholder="任务状态"
             clearable
-            style="width: 200px"
+            class="select-size"
           >
             <el-option
               v-for="dict in ext_task_status"
@@ -70,7 +77,7 @@
             v-model="queryParams.publishStatus"
             placeholder="发布状态"
             clearable
-            style="width: 200px"
+            class="select-size"
           >
             <el-option
               v-for="dict in publish_status"
@@ -97,7 +104,12 @@
         </template>
         <template #actions>
           <el-form-item>
-            <el-button plain type="primary" @click="handleQuery" @mousedown="(e) => e.preventDefault()">
+            <el-button
+              plain
+              type="primary"
+              @click="handleQuery"
+              @mousedown="(e) => e.preventDefault()"
+            >
               <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
             </el-button>
             <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
@@ -109,9 +121,9 @@
       </template>
       <template #actions-data>
         <el-button
+          v-hasPermi="['ext:extStructTask:struct:add']"
           type="primary"
           plain
-          v-hasPermi="['ext:extStructTask:struct:add']"
           @click="routeTo(`/kg/ext/addStructTask`)"
           @mousedown="(e) => e.preventDefault()"
         >
@@ -139,17 +151,7 @@
       <template #default>
       <qt-table
         ref="tableRef"
-        stripe
-        :data="extStructList"
-        :loading="loading"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        :refresh="getList"
-        :default-sort="defaultSort"
-        @selection-change="handleSelectionChange"
-        @sort-change="handleSortChange"
-        @pagination="getList"
+        v-bind="tableStore"
       >
         <template #columns>
         <el-table-column type="selection" :selectable="selectable" width="55" />
@@ -312,10 +314,10 @@
           <template #default="scope">
             <el-button
               v-if="scope.row.publishStatus != 1"
+              v-hasPermi="['ext:extStructTask:struct:edit']"
               link
               type="primary"
               icon="VideoPlay"
-              v-hasPermi="['ext:extStructTask:struct:edit']"
               @click="extraction(scope.row)"
             >执行
             </el-button>
@@ -356,22 +358,22 @@
                   </el-button> -->
                   <el-button
                     v-if="scope.row.publishStatus != 1"
+                    v-hasPermi="['ext:extStructTask:struct:edit']"
                     link
                     type="primary"
                     icon="Edit"
-                    v-hasPermi="['ext:extStructTask:struct:edit']"
                     @click="routeTo(`/kg/ext/editStructTask`, scope.row)"
-                    style="padding-left: 30px"
+                    class="button-spacing"
                   >修改
                   </el-button>
                   <el-button
                     v-if="scope.row.publishStatus != 1"
+                    v-hasPermi="['ext:extStructTask:struct:remove']"
                     link
                     type="danger"
                     icon="Delete"
-                    v-hasPermi="['ext:extStructTask:struct:remove']"
                     @click="handleDelete(scope.row)"
-                    style="padding-left: 18px"
+                    class="button-spacing-2"
                   >删除
                   </el-button>
                 </div>
@@ -384,24 +386,24 @@
                 type="primary"
                 icon="VideoPlay"
                 @click="handleRun(scope.row)"
-                style="margin-left: 12px"
+                class="button-spacing-3"
               >执行一次
               </el-button>
               <el-button
                 v-if="scope.row.publishStatus != 1"
+                v-hasPermi="['ext:extStructTask:struct:edit']"
                 link
                 type="primary"
                 icon="Edit"
-                v-hasPermi="['ext:extStructTask:struct:edit']"
                 @click="handleUpdate(scope.row)"
               >编辑
               </el-button>
               <el-button
                 v-if="scope.row.publishStatus != 1"
+                v-hasPermi="['ext:extStructTask:struct:remove']"
                 link
                 type="danger"
                 icon="Delete"
-                v-hasPermi="['ext:extStructTask:struct:remove']"
                 @click="handleDelete(scope.row)"
               >删除
               </el-button>
@@ -411,7 +413,7 @@
         </template>
         <template #empty>
           <div class="empty-bg">
-            <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+            <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
             <p>暂无记录</p>
           </div>
         </template>
@@ -424,6 +426,8 @@
 </template>
 
 <script setup name="ExtStruct">
+import { ref, watch } from "vue";
+
 import {
   listExtStruct,
   getExtStruct,
@@ -436,7 +440,6 @@ import {
 import { getToken } from "@/utils/auth.js";
 //新增和修改任务页面
 import StructTask from "./structTask.vue";
-import { ref, watch } from "vue";
 const { proxy } = getCurrentInstance();
 
 const { ext_task_status, publish_status, ext_update_type } = proxy.useDict(
@@ -444,7 +447,6 @@ const { ext_task_status, publish_status, ext_update_type } = proxy.useDict(
   "publish_status",
   "ext_update_type"
 );
-const extStructList = ref([]);
 const tableRef = ref(null);
 const searchStore = reactive({ items: [] });
 const structTaskShow = ref(true);
@@ -478,15 +480,12 @@ const getColumnVisibility = (key) => {
 
 const open = ref(false);
 const openDetail = ref(false);
-const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref([]);
 const selectedRows = ref([]);
 const single = ref(true);
 const multiple = ref(true);
-const total = ref(0);
 const title = ref("");
-const defaultSort = ref({ prop: "createTime", order: "desc" });
 const router = useRouter();
 const route = useRoute();
 
@@ -625,31 +624,45 @@ const getTaskDescription = (row) => {
   );
 };
 
-function getList() {
-  loading.value = true;
+const tableStore = reactive({
+  config: {
+    sort: { prop: "orderByColumn", order: "isAsc" },
+    table: {
+      stripe: true,
+      defaultSort: { prop: "createTime", order: "desc" },
+      onSelectionChange: handleSelectionChange,
+    },
+  },
+  columns,
+  func: (params) =>
+    listExtStruct(formatTaskParams(params)).then((response) => ({
+      data: { rows: response.data.rows, total: response.data.total },
+    })),
+  params: queryParams,
+  events: {
+    onPageCurrentChange: syncTableParams,
+    onPageSizeChange: syncTableParams,
+    onSortChange: syncTableParams,
+  },
+});
 
-  if (
-    null != daterangeCreateTime.value &&
-    daterangeCreateTime.value.length == 2
-  ) {
-    const date = daterangeCreateTime.value;
-    const endDate = new Date(date[1]);
-    endDate.setDate(endDate.getDate() + 1);
-    queryParams.value.params.beginCreateTime = date[0];
-    queryParams.value.params.endCreateTime = endDate
-      .toISOString()
-      .split("T")[0];
-    console.log("------queryParams.params-----", queryParams.value);
+function formatTaskParams(params) {
+  const requestParams = { ...params, params: { ...params.params } };
+  if (daterangeCreateTime.value?.length === 2) {
+    const [startDate, endDate] = daterangeCreateTime.value;
+    const nextDay = new Date(endDate);
+    nextDay.setDate(nextDay.getDate() + 1);
+    requestParams.params.beginCreateTime = startDate;
+    requestParams.params.endCreateTime = nextDay.toISOString().split("T")[0];
   }
+  return requestParams;
+}
 
-  listExtStruct(queryParams.value).then((response) => {
-    extStructList.value = response.data.rows.map((item) => ({
-      ...item,
-      // description: getTaskDescription(item),
-    }));
-    total.value = response.data.total;
-    loading.value = false;
-  });
+function syncTableParams(params) {
+  queryParams.value.pageNum = params.pageNum;
+  queryParams.value.pageSize = params.pageSize;
+  queryParams.value.orderByColumn = params.orderByColumn;
+  queryParams.value.isAsc = params.isAsc;
 }
 
 // 取消按钮
@@ -713,14 +726,6 @@ function handleSelectionChange(selection) {
   multiple.value = !selection.length;
 }
 
-/** 排序触发事件 */
-function handleSortChange({ prop, order }) {
-  queryParams.value.orderByColumn = prop;
-  queryParams.value.isAsc = order;
-  queryParams.value.pageNum = 1;
-  getList();
-}
-
 // 任务状态修改
 function handleStatusChange(row) {
   // 保存原始状态
@@ -749,7 +754,7 @@ function handleRun(row) {
     })
     .then(() => {
       proxy.$modal.msgWarning("任务执行中");
-      getList();
+      tableRef.value?.getList();
     })
     .catch(() => {});
 }
@@ -792,7 +797,7 @@ const extraction = (row) => {
       extExecuteExtraction({ id: row.id }).then((res) => {
         if (res && res.code == 200) {
           proxy.$modal.msgSuccess("操作成功,执行中");
-          getList();
+          tableRef.value?.getList();
         }
       });
     })
@@ -803,7 +808,7 @@ const extraction = (row) => {
 const struckOk = (val) => {
   console.log("--------aval--", val);
   proxy.$modal.msgSuccess(val);
-  getList();
+  tableRef.value?.getList();
 };
 
 /** 删除按钮操作 */
@@ -826,7 +831,7 @@ function handleDelete(row) {
         return delExtStruct(row.id);
       })
       .then(() => {
-        getList();
+        tableRef.value?.getList();
         proxy.$modal.msgSuccess("删除成功");
       })
       .catch(() => {});
@@ -853,7 +858,7 @@ function handleDelete(row) {
       return delExtStruct(canDeleteIds);
     })
     .then(() => {
-      getList();
+      tableRef.value?.getList();
       proxy.$modal.msgSuccess("删除成功");
     })
     .catch(() => {});
@@ -992,7 +997,6 @@ function routeTo(link, row) {
   }
 }
 
-getList();
 </script>
 
 <style scoped lang="scss">
@@ -1026,5 +1030,23 @@ getList();
     cursor: pointer;
     font-size: 12px;
   }
+}
+</style>
+
+<style scoped>
+.select-size {
+  width: 200px;
+}
+
+.button-spacing {
+  padding-left: 30px;
+}
+
+.button-spacing-2 {
+  padding-left: 18px;
+}
+
+.button-spacing-3 {
+  margin-left: 12px;
 }
 </style>

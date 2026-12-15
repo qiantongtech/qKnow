@@ -22,13 +22,21 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/utils/request.js
+ * @description Provides shared request utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import axios from 'axios';
 import { ElNotification, ElMessageBox, ElMessage, ElLoading } from 'element-plus';
+import { saveAs } from 'file-saver';
+
 import { getToken } from '@/utils/auth';
 import errorCode from '@/utils/errorCode';
 import { tansParams, blobValidate } from '@/utils/anivia.js';
 import cache from '@/plugins/cache';
-import { saveAs } from 'file-saver';
 import useUserStore from '@/store/system/user';
 
 let downloadLoadingInstance;

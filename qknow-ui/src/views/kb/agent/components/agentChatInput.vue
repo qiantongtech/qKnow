@@ -1,3 +1,12 @@
+
+
+<!--
+  @file src/views/kb/agent/components/agentChatInput.vue
+  @description Implements the kb agent components agentChatInput view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
   <el-footer class="chat-input-footer">
     <form @submit.prevent class="prompt-form">

@@ -21,18 +21,26 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/bot/detail/index.vue
+  @description Implements the kb bot detail index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div ref="app-container" class="app-container">
-        <div v-show="showSearch" class="pagecont-top" style="padding-bottom: 15px">
+        <div v-show="showSearch" class="pagecont-top div-spacing">
             <div class="infotop">
                 <div class="infotop-title mb15">
                     <el-tag class="id-tag">
                         {{ bot.id }}
                     </el-tag>
-                    <span style="margin-left: 8px">
+                    <span class="span-spacing">
                         {{ bot.name || '-' }}
                     </span>
-                    <el-row :gutter="15" class="btn-style" style="margin-left: auto">
+                    <el-row :gutter="15" class="btn-style row-spacing">
                         <el-col :span="1.5">
                             <el-button
                               type="primary"
@@ -44,14 +52,14 @@
                             >
                                 <qt-svg-icon
                                   :iconClass="'fhs'"
-                                  style="width: 1em; height: 1em; margin-right: 3px"
+                                  class="qt-svg-icon-appearance"
                                 />
                                 返回
                             </el-button>
                         </el-col>
                     </el-row>
                 </div>
-                <el-row :gutter="3" style="margin-bottom: 3px">
+                <el-row :gutter="3" class="row-spacing-2">
                     <el-col :span="8">
                         <div class="infotop-row border-top">
                             <div class="infotop-row-lable">Bot 名称</div>
@@ -77,7 +85,7 @@
                         </div>
                     </el-col>
                 </el-row>
-                <el-row :gutter="3" style="margin-bottom: 3px">
+                <el-row :gutter="3" class="row-spacing-2">
                     <el-col :span="8">
                         <div class="infotop-row border-top">
                             <div class="infotop-row-lable">创建人</div>
@@ -128,9 +136,10 @@
 
 <script setup name="botDetail">
     import { useRoute, useRouter } from 'vue-router';
-    import { getBot } from '@/api/kb/bot/bot';
-    import BotLogTable from '@/views/kb/bot/detail/botLogTable.vue';
-    import BotApiKeyTable from '@/views/kb/bot/detail/botApiKeyTable.vue';
+
+import { getBot } from '@/api/kb/bot/bot';
+import BotLogTable from '@/views/kb/bot/detail/botLogTable.vue';
+import BotApiKeyTable from '@/views/kb/bot/detail/botApiKeyTable.vue';
 
     const { proxy } = getCurrentInstance();
     const { kg_bot_type, sys_is_or_not } = proxy.useDict('kg_bot_type', 'sys_is_or_not');
@@ -223,4 +232,28 @@
             }
         }
     }
+</style>
+
+<style scoped>
+.div-spacing {
+  padding-bottom: 15px;
+}
+
+.span-spacing {
+  margin-left: 8px;
+}
+
+.row-spacing {
+  margin-left: auto;
+}
+
+.qt-svg-icon-appearance {
+  width: 1em;
+  height: 1em;
+  margin-right: 3px;
+}
+
+.row-spacing-2 {
+  margin-bottom: 3px;
+}
 </style>

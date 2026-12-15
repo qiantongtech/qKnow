@@ -22,8 +22,15 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/layout/index.vue
+  @description Renders the layout application layout.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
-    <div :class="classObj" class="app-wrapper" :style="{ '--current-color': theme }">
+    <div :class="classObj" class="app-wrapper layout-theme" >
         <div
           v-if="device === 'mobile' && sidebar.opened && !isSpecialPath"
           @click="handleClickOutside"
@@ -45,15 +52,16 @@
 </template>
 
 <script setup>
-    import { useWindowSize } from '@vueuse/core';
-    import Sidebar from './components/Sidebar/index.vue';
-    import { AppMain, Navbar, Settings, TagsView } from './components';
-    import defaultSettings from '@/settings';
-
-    import useAppStore from '@/store/system/app';
-    import useSettingsStore from '@/store/system/settings';
-    import usePermissionStore from '@/store/system/permission';
     import { nextTick, computed, watch, watchEffect, ref } from 'vue';
+
+import { useWindowSize } from '@vueuse/core';
+
+import Sidebar from './components/Sidebar/index.vue';
+import { AppMain, Navbar, Settings, TagsView } from './components';
+import defaultSettings from '@/settings';
+import useAppStore from '@/store/system/app';
+import useSettingsStore from '@/store/system/settings';
+import usePermissionStore from '@/store/system/permission';
 
     const settingsStore = useSettingsStore();
     const permissionStore = usePermissionStore();
@@ -207,4 +215,10 @@
     .mobile .fixed-header {
         width: 100%;
     }
+</style>
+
+<style scoped>
+.layout-theme {
+  --current-color: v-bind("theme");
+}
 </style>

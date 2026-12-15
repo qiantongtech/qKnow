@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/directive/index.js
+ * @description Defines index project behavior.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import hasRole from './permission/hasRole';
 import hasPermi from './permission/hasPermi';
 import copyText from './common/copyText';

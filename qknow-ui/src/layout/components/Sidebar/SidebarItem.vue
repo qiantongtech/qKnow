@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/layout/components/Sidebar/SidebarItem.vue
+  @description Renders the Sidebar application layout.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div v-if="!item.hidden">
         <template
@@ -43,7 +50,7 @@
                     <qt-svg-icon
                       v-if="!props.isNest"
                       :icon-class="onlyOneChild.meta.icon || (item.meta && item.meta.icon)"
-                      :style="getTitleStyle(onlyOneChild.meta.title)"
+                      class="sidebar-menu-icon" 
                     />
                     <template
                       #title
@@ -63,7 +70,7 @@
             <template v-if="item.meta" #title>
                 <qt-svg-icon
                   :icon-class="item.meta && item.meta.icon"
-                  :style="getTitleStyle(item.meta.title)"
+                  class="sidebar-menu-icon" 
                 />
                 <span :title="hasTitle(item.meta.title)" class="menu-title">{{
                     item.meta.title
@@ -84,9 +91,9 @@
 
 <script setup>
     import { isExternal } from '@/utils/validate';
-    import AppLink from './Link';
-    import { getNormalPath } from '@/utils/anivia.js';
-    import useUserStore from '@/store/system/user.js';
+import AppLink from './Link';
+import { getNormalPath } from '@/utils/anivia.js';
+import useUserStore from '@/store/system/user.js';
     const route = useRoute();
     const router = useRouter();
 
@@ -107,27 +114,6 @@
     });
 
     const onlyOneChild = ref({});
-    const getTitleStyle = (title) => {
-        console.log('🚀 ~ getTitleStyle ~ title:', title);
-        // if (title == '首页' || title == '系统工具') {
-        //   return {
-        //     fontSize: '19px !important',
-        //     width: '19px !important',
-        //     height: '19px !important'
-        //   };
-        // } else if (title == '知识中心') {
-        //   return {
-        //     fontSize: '17px !important',
-        //     width: '17px !important',
-        //     height: '17px !important'
-        //   };
-        // }
-        return {
-            fontSize: '19px !important',
-            width: '19px !important',
-            height: '19px !important'
-        };
-    };
 
     const demo = (e) => {
         console.log(e, props.isNest, 111111);
@@ -135,10 +121,8 @@
     };
 
     function hasOneShowingChild(children = [], parent) {
-        if (!children) {
-            children = [];
-        }
-        const showingChildren = children.filter((item) => {
+        const childRoutes = Array.isArray(children) ? children : [];
+        const showingChildren = childRoutes.filter((item) => {
             if (item.hidden) {
                 return false;
             } else {
@@ -205,3 +189,11 @@
         router.push(targetPath);
     }
 </script>
+
+<style scoped>
+.sidebar-menu-icon {
+  width: 19px !important;
+  height: 19px !important;
+  font-size: 19px !important;
+}
+</style>

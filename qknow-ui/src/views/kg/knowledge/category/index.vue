@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kg/knowledge/category/index.vue
+  @description Implements the kg knowledge category index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-guide-tip tip-id="kg/knowledge/category.list" />
@@ -41,9 +48,9 @@
             </template>
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['kg:knowledge:category:add']"
                   type="primary"
                   plain
-                  v-hasPermi="['kg:knowledge:category:add']"
                   @click="handleAdd"
                   @mousedown="(e) => e.preventDefault()"
                 >
@@ -63,30 +70,30 @@
             <qt-table v-bind="tableStore" ref="tableRef">
                 <template #operation="{ row }">
                     <el-button
+                      v-hasPermi="['kg:knowledge:category:add']"
                       link
                       type="primary"
                       icon="Plus"
-                      v-hasPermi="['kg:knowledge:category:add']"
                       @click="handleAdd(row)"
                     >新增</el-button>
                     <el-button
+                      v-hasPermi="['kg:knowledge:category:edit']"
                       link
                       type="primary"
                       icon="Edit"
-                      v-hasPermi="['kg:knowledge:category:edit']"
                       @click="handleUpdate(row)"
                     >修改</el-button>
                     <el-button
+                      v-hasPermi="['kg:knowledge:category:remove']"
                       link
                       type="danger"
                       icon="Delete"
-                      v-hasPermi="['kg:knowledge:category:remove']"
                       @click="handleDelete(row)"
                     >删除</el-button>
                 </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
@@ -143,7 +150,7 @@
                               placeholder="请输入显示顺序"
                               controls-position="right"
                               :min="0"
-                              style="width: 100%"
+                              class="input-number-size"
                             />
                         </el-form-item>
                     </el-col>
@@ -173,15 +180,16 @@
 </template>
 
 <script setup name="Category">
-    import {
+    import { ref } from 'vue';
+
+import {
         getAllList,
         getCategory,
         delCategory,
         addCategory,
         updateCategory
     } from '@/api/kg/knowledge/category';
-    import { ref } from 'vue';
-    import { listDocument } from '@/api/kg/knowledge/document.js';
+import { listDocument } from '@/api/kg/knowledge/document.js';
 
     const { proxy } = getCurrentInstance();
 
@@ -441,4 +449,10 @@
         padding: var(--qt-space-4);
         line-height: 22px;
     }
+</style>
+
+<style scoped>
+.input-number-size {
+  width: 100%;
+}
 </style>

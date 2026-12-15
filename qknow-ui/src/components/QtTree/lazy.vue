@@ -22,10 +22,30 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtTree/lazy.vue
+  @description Provides the shared QtTree component.
+  @author zilaeu
+  @created 2026-05-14
+-->
+
+<!--
+  QtTree shared component.
+  @description Renders hierarchical records with selection, search, and resize controls.
+  @prop {Array} deptOptions dept options component property.
+  @prop {Number} leftWidth left width component property.
+  @prop {String} placeholder Text displayed while the value is empty.
+  @prop {Boolean} defaultExpand default expand component property.
+  @prop {Boolean} loading Whether the component is loading data.
+  @emits node-click The node click event occurs.
+  @emits update:deptName The update deptName event occurs.
+  @emits update:leftWidth The update leftWidth event occurs.
+  @emits nodeload-click The nodeload click event occurs.
+-->
 <template>
     <el-aside
-      :style="{ width: `${leftWidth}px`, marginLeft: leftWidth == 0 ? '-15px' : '0px' }"
-      class="left-pane"
+      
+      class="left-pane tree-pane-size"
     >
         <div v-loading="loading" class="left-tree">
             <!-- 搜索框 -->
@@ -80,8 +100,7 @@
                         <el-icon
                           v-if="data.loadSuccess"
                           title="加载成功"
-                          style="color: #22c55e; margin-left: 6px"
-                          class="iconimg"
+                          class="iconimg icon-text"
                         >
                             <circle-check-filled />
                         </el-icon>
@@ -89,8 +108,7 @@
                           v-if="data.loadError"
                           title="加载失败，点击重试"
                           @click.stop="retryLoad(node)"
-                          style="color: #facc15; margin-left: 6px; cursor: pointer"
-                          class="iconimg"
+                          class="iconimg icon-text-2"
                         >
                             <warn-triangle-filled />
                         </el-icon>
@@ -102,8 +120,8 @@
             <div
               v-if="contextMenuVisible"
               @click.stop
-              :style="{ top: `${contextMenuY}px`, left: `${contextMenuX}px` }"
-              class="context-menu"
+              
+              class="context-menu tree-context-position"
             >
                 <ul>
                     <li @click="generateSQL('SELECT')">SELECT</li>
@@ -127,23 +145,25 @@
 
 <script setup name="QtLazyTree">
     import { ref, watch, onMounted, onBeforeUnmount, getCurrentInstance } from 'vue';
-    import { debounce } from 'lodash-es';
-    import {
+
+import { debounce } from 'lodash-es';
+import {
         ArrowLeft,
         ArrowRight,
         CircleCheckFilled,
         WarnTriangleFilled
     } from '@element-plus/icons-vue';
-    import datasourceDmIcon from '@/assets/common/images/datasource/db/type/img-dm.png';
-    import datasourceOracleIcon from '@/assets/common/images/datasource/db/type/img-oracle.png';
-    import datasourceMysqlIcon from '@/assets/common/images/datasource/db/type/img-mysql.png';
-    import datasourceHiveIcon from '@/assets/common/images/datasource/db/type/img-hive.png';
-    import datasourceSqlServerIcon from '@/assets/common/images/datasource/db/type/img-sql-server.png';
-    import datasourceKafkaIcon from '@/assets/common/images/datasource/db/type/img-kafka.png';
-    import datasourceHdfsIcon from '@/assets/common/images/datasource/db/type/img-hdfs.png';
-    import datasourceShellIcon from '@/assets/common/images/datasource/db/type/img-shell.png';
-    import datasourceKingbaseIcon from '@/assets/common/images/datasource/db/type/img-kingbase.png';
-    import datasourceDorisIcon from '@/assets/common/icons/datasource/db/type/icon-doris.svg';
+
+import datasourceDmIcon from '@/assets/common/images/datasource/db/type/img-dm.png';
+import datasourceOracleIcon from '@/assets/common/images/datasource/db/type/img-oracle.png';
+import datasourceMysqlIcon from '@/assets/common/images/datasource/db/type/img-mysql.png';
+import datasourceHiveIcon from '@/assets/common/images/datasource/db/type/img-hive.png';
+import datasourceSqlServerIcon from '@/assets/common/images/datasource/db/type/img-sql-server.png';
+import datasourceKafkaIcon from '@/assets/common/images/datasource/db/type/img-kafka.png';
+import datasourceHdfsIcon from '@/assets/common/images/datasource/db/type/img-hdfs.png';
+import datasourceShellIcon from '@/assets/common/images/datasource/db/type/img-shell.png';
+import datasourceKingbaseIcon from '@/assets/common/images/datasource/db/type/img-kingbase.png';
+import datasourceDorisIcon from '@/assets/common/icons/datasource/db/type/icon-doris.svg';
 
     const { proxy } = getCurrentInstance();
 
@@ -483,4 +503,31 @@
     .context-menu li:hover {
         background-color: #f0f0f0;
     }
+</style>
+
+<style scoped>
+.icon-text {
+  color: #22c55e;
+  margin-left: 6px;
+}
+
+.icon-text-2 {
+  color: #facc15;
+  margin-left: 6px;
+  cursor: pointer;
+}
+</style>
+
+<style scoped>
+.tree-pane-size {
+  width: v-bind("leftWidth + 'px'");
+  margin-left: v-bind("leftWidth == 0 ? '-15px' : '0px'");
+}
+</style>
+
+<style scoped>
+.tree-context-position {
+  top: v-bind("contextMenuY + 'px'");
+  left: v-bind("contextMenuX + 'px'");
+}
 </style>

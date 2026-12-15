@@ -23,6 +23,13 @@
 -->
 
 <!--
+  @file src/components/QtTreeSelect/index.vue
+  @description Provides the shared QtTreeSelect component.
+  @author gpz
+  @created 2026-12-09
+-->
+
+<!--
   This file is part of qData.
 
   Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
@@ -46,21 +53,31 @@
   Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
 -->
 
+<!--
+  QtTreeSelect shared component.
+  @description Selects a node from a searchable hierarchy.
+  @prop {Object} objMap obj map component property.
+  @prop {Boolean} accordion accordion component property.
+  @prop {String|Number} value Currently selected or displayed value.
+  @prop {Array} options Available options or dictionary entries.
+  @prop {String} placeholder Text displayed while the value is empty.
+  @emits update:value The update value event occurs.
+-->
 <template>
   <div class="el-tree-select">
     <el-select
-      style="width: 100%"
       v-model="valueId"
       ref="treeSelect"
       :filterable="true"
       :clearable="true"
-      @clear="clearHandle"
       :filter-method="selectFilterData"
       :placeholder="placeholder"
+      popper-class="qt-tree-select-dropdown"
+      @clear="clearHandle"
+      class="select-size"
     >
       <el-option :value="valueId" :label="valueTitle">
         <el-tree
-          id="tree-option"
           ref="selectTree"
           :accordion="accordion"
           :data="options"
@@ -163,7 +180,8 @@ function clearHandle() {
   clearSelected()
 }
 function clearSelected() {
-  const allNode = document.querySelectorAll('#tree-option .el-tree-node')
+  const treeRoot = proxy.$refs.selectTree?.$el || proxy.$refs.selectTree
+  const allNode = treeRoot?.querySelectorAll('.el-tree-node') || []
   allNode.forEach((element) => element.classList.remove('is-current'))
 }
 
@@ -177,17 +195,17 @@ watch(valueId, () => {
 </script>
 
 <style lang='scss' scoped>
-.el-scrollbar .el-scrollbar__view .el-select-dropdown__item {
+:global(.qt-tree-select-dropdown .el-select-dropdown__item) {
   padding: 0;
   background-color: var(--qt-surface-background, #fff);
   height: auto;
 }
 
-.el-select-dropdown__item.selected {
+:global(.qt-tree-select-dropdown .el-select-dropdown__item.selected) {
   font-weight: var(--qt-font-weight-regular, normal);
 }
 
-ul li .el-tree .el-tree-node__content {
+:deep(.el-tree-node__content) {
   height: auto;
   padding: 0 var(--qt-space-5, 20px);
   box-sizing: border-box;
@@ -199,5 +217,11 @@ ul li .el-tree .el-tree-node__content {
 :deep(.el-tree-node__content:focus) {
   background-color: var(--qt-table-row-hover-background, #ecf5ff);
   color: var(--qt-primary, #409eff);
+}
+</style>
+
+<style scoped>
+.select-size {
+  width: 100%;
 }
 </style>

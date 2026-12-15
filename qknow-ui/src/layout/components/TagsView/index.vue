@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/layout/components/TagsView/index.vue
+  @description Renders the TagsView application layout.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div id="tags-view-container" class="tags-view-container">
         <scroll-pane ref="scrollPaneRef" @scroll="handleScroll" class="tags-view-wrapper">
@@ -34,35 +41,34 @@
               @contextmenu.prevent="openMenu(tag, $event)"
               :class="isActive(tag) ? 'active' : ''"
               class="tags-view-item"
-              :style="activeStyle(tag)"
+              
             >
                 {{ tag.title }}
                 <span v-if="!isAffix(tag)" @click.prevent.stop="closeSelectedTag(tag)">
                     <close
-                      class="el-icon-close"
-                      style="width: 1em; height: 1em; vertical-align: middle"
+                      class="el-icon-close close-alignment"
                     />
                 </span>
             </router-link>
         </scroll-pane>
-        <ul v-show="visible" :style="{ left: left + 'px', top: top + 'px' }" class="contextmenu">
+        <ul v-show="visible"  class="contextmenu tags-context-menu">
             <li @click="refreshSelectedTag(selectedTag)">
-                <refresh-right style="width: 1em; height: 1em" /> 刷新页面
+                <refresh-right class="refresh-right-size" /> 刷新页面
             </li>
             <li v-if="!isAffix(selectedTag)" @click="closeSelectedTag(selectedTag)">
-                <close style="width: 1em; height: 1em" /> 关闭当前
+                <close class="refresh-right-size" /> 关闭当前
             </li>
             <li @click="closeOthersTags">
-                <circle-close style="width: 1em; height: 1em" /> 关闭其他
+                <circle-close class="refresh-right-size" /> 关闭其他
             </li>
             <li v-if="!isFirstView()" @click="closeLeftTags">
-                <back style="width: 1em; height: 1em" /> 关闭左侧
+                <back class="refresh-right-size" /> 关闭左侧
             </li>
             <li v-if="!isLastView()" @click="closeRightTags">
-                <right style="width: 1em; height: 1em" /> 关闭右侧
+                <right class="refresh-right-size" /> 关闭右侧
             </li>
             <li @click="closeAllTags(selectedTag)">
-                <circle-close style="width: 1em; height: 1em" /> 全部关闭
+                <circle-close class="refresh-right-size" /> 全部关闭
             </li>
         </ul>
     </div>
@@ -70,10 +76,10 @@
 
 <script setup>
     import ScrollPane from './ScrollPane';
-    import { getNormalPath } from '@/utils/anivia.js';
-    import useTagsViewStore from '@/store/system/tagsView';
-    import useSettingsStore from '@/store/system/settings';
-    import usePermissionStore from '@/store/system/permission';
+import { getNormalPath } from '@/utils/anivia.js';
+import useTagsViewStore from '@/store/system/tagsView';
+import useSettingsStore from '@/store/system/settings';
+import usePermissionStore from '@/store/system/permission';
 
     const visible = ref(false);
     const top = ref(0);
@@ -110,14 +116,6 @@
 
     function isActive(r) {
         return r.path === route.path;
-    }
-
-    function activeStyle(tag) {
-        if (!isActive(tag)) return {};
-        return {
-            'background-color': theme.value,
-            'border-color': theme.value
-        };
     }
 
     function isAffix(tag) {
@@ -460,4 +458,31 @@
             }
         }
     }
+</style>
+
+<style scoped>
+.close-alignment {
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}
+
+.refresh-right-size {
+  width: 1em;
+  height: 1em;
+}
+</style>
+
+<style scoped>
+.tags-context-menu {
+  left: v-bind("left + 'px'");
+  top: v-bind("top + 'px'");
+}
+</style>
+
+<style scoped>
+.tags-view-item.active {
+  background-color: v-bind("theme");
+  border-color: v-bind("theme");
+}
 </style>

@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/store/project/project.js
+ * @description Manages shared project application state.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 export const useProjectStore = defineStore('project', {
     state: () => ({
         project: {}

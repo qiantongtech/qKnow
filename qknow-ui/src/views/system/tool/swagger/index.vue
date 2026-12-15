@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/tool/swagger/index.vue
+  @description Implements the system tool swagger index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <script setup>
     import { getCurrentInstance } from 'vue';
 

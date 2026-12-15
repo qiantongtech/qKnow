@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/tool/gen/editTable.vue
+  @description Implements the system tool gen editTable view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div class="data-body">
         <el-card class="app-container">
@@ -161,9 +168,9 @@
                                       :label="dict.dictName"
                                       :value="dict.dictType"
                                     >
-                                        <span style="float: left">{{ dict.dictName }}</span>
+                                        <span class="span-appearance">{{ dict.dictName }}</span>
                                         <span
-                                          style="float: right; color: #8492a6; font-size: 13px"
+                                          class="span-text"
                                         >{{ dict.dictType }}</span>
                                     </el-option>
                                 </el-select>
@@ -176,7 +183,7 @@
                 </el-tab-pane>
             </el-tabs>
             <el-form label-width="100px">
-                <div style="text-align: center; margin-left: -100px; margin-top: 10px">
+                <div class="div-alignment">
                     <el-button @click="close()">返回</el-button>
                     <el-button type="primary" @click="submitForm()">提交</el-button>
                 </div>
@@ -187,9 +194,9 @@
 
 <script setup name="GenEdit">
     import { getGenTable, updateGenTable } from '@/api/system/tool/gen.js';
-    import { optionselect as getDictOptionselect } from '@/api/system/system/dict/type.js';
-    import basicInfoForm from './basicInfoForm.vue';
-    import genInfoForm from './genInfoForm.vue';
+import { optionselect as getDictOptionselect } from '@/api/system/system/dict/type.js';
+import basicInfoForm from './basicInfoForm.vue';
+import genInfoForm from './genInfoForm.vue';
 
     const route = useRoute();
     const { proxy } = getCurrentInstance();
@@ -270,4 +277,22 @@
         background-color: var(--qt-surface-background) !important;
         min-height: auto;
     }
+</style>
+
+<style scoped>
+.span-appearance {
+  float: left;
+}
+
+.span-text {
+  float: right;
+  color: #8492a6;
+  font-size: 13px;
+}
+
+.div-alignment {
+  text-align: center;
+  margin-left: -100px;
+  margin-top: 10px;
+}
 </style>

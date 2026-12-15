@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/plugins/modal.js
+ * @description Registers the modal application integration.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import { ElMessage, ElMessageBox, ElNotification, ElLoading } from 'element-plus';
 
 let loadingInstance;

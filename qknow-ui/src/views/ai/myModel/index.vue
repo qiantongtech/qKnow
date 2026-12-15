@@ -21,6 +21,14 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/ai/myModel/index.vue
+  @description Implements the ai myModel index view and its page interactions.
+  @author chuhongen
+  @created 2026-04-29
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-guide-tip tip-id="ai/key.list" />
@@ -100,9 +108,9 @@
                           type="primary"
                           plain
                           @click="addItem"
-                          style="margin-bottom: 15px"
+                          class="button-spacing"
                         >新增密钥</el-button>
-                        <el-table :data="form.platformKeyList" style="width: 100%">
+                        <el-table :data="form.platformKeyList" class="table-size">
                             <el-table-column label="名称" align="center" prop="name">
                                 <template #default="scope">
                                     <el-input
@@ -169,7 +177,7 @@
 
 <script setup name="Key">
     import { listByPlatform, removeKey, submitBatch, myModelPage } from '@/api/ai/modelMarket/key';
-    import Card from '@/views/ai/modelMarket/card.vue';
+import Card from '@/views/ai/modelMarket/card.vue';
 
     const { proxy } = getCurrentInstance();
     const { ai_apikey_status, ai_model_platform } = proxy.useDict(
@@ -398,18 +406,18 @@
         open.value = false;
     }
 
-    function routeTo(link, row) {
-        link = '/system/ai/myModel/detail';
-        if (link !== '' && link.indexOf('http') !== -1) {
-            window.location.href = link;
+    function routeTo(_link, row) {
+        const routePath = '/system/ai/myModel/detail';
+        if (routePath !== '' && routePath.indexOf('http') !== -1) {
+            window.location.href = routePath;
             return;
         }
-        if (link !== '') {
-            if (link === router.currentRoute.value.path) {
+        if (routePath !== '') {
+            if (routePath === router.currentRoute.value.path) {
                 window.location.reload();
             } else {
                 router.push({
-                    path: link,
+                    path: routePath,
                     query: {
                         platform: row.platform
                     }
@@ -466,4 +474,14 @@
     :deep(.card-container) {
         padding: 15px 0px;
     }
+</style>
+
+<style scoped>
+.button-spacing {
+  margin-bottom: 15px;
+}
+
+.table-size {
+  width: 100%;
+}
 </style>

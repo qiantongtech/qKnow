@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/knowledgeBase/components/querySet.vue
+  @description Implements the kmc knowledgeBase components querySet view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div class="app-container">
         <el-form
@@ -46,8 +53,7 @@
                         <div
                           v-show="form.indexingTechnique !== 'economy'"
                           @click="form.searchMethod = 'semantic_search'"
-                          class="search-method-item"
-                          style="display: inline-flex"
+                          class="search-method-item div-layout"
                         >
                             <el-radio
                               v-model="form.searchMethod"
@@ -628,7 +634,7 @@
                         检索规则
                     </div>
                 </div>
-                <div class="search-rule-card economy-card" style="padding-top: 20px">
+                <div class="search-rule-card economy-card div-spacing">
                     <el-form-item prop="topK" class="form-item-inline">
                         <div class="label-input-icon">
                             <div class="label-input">
@@ -667,7 +673,13 @@
 </template>
 
 <script setup>
-    import {
+    // 修正导入
+    import { reactive, ref, watch, watchEffect, nextTick, getCurrentInstance } from 'vue';
+
+import { WarningFilled } from '@element-plus/icons-vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import {
         addKnowledgeBase,
         getRerank,
         getTextEmbedding,
@@ -678,9 +690,6 @@
         updateKnowledgeBaseRole,
         changeKnowledgeValid
     } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
-    import { WarningFilled } from '@element-plus/icons-vue'; // 修正导入
-    import { reactive, ref, watch, watchEffect, nextTick, getCurrentInstance } from 'vue';
-    import { useRoute, useRouter } from 'vue-router';
 
     const { proxy } = getCurrentInstance();
     const { kmc_know_valid } = proxy.useDict('kmc_know_valid');
@@ -947,10 +956,8 @@
         (newKbId) => {
             kbid = newKbId;
             handleUpdate(newKbId);
-            if (newKbId == undefined) {
-                newKbId = 0;
-            }
-            handleDataScope(newKbId);
+            const dataScopeKbId = newKbId == undefined ? 0 : newKbId;
+            handleDataScope(dataScopeKbId);
         },
         { deep: true, immediate: true }
     );
@@ -1659,4 +1666,14 @@
     :deep(.score-rule-posi-mix .el-form-item__error) {
         margin-left: 28px !important; // 距离输入框底部的距离
     }
+</style>
+
+<style scoped>
+.div-layout {
+  display: inline-flex;
+}
+
+.div-spacing {
+  padding-top: 20px;
+}
 </style>

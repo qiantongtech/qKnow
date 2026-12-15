@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/ext/extSchemaRelation/index.vue
+  @description Implements the ext extSchemaRelation index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-guide-tip tip-id="kg/relation.list" />
@@ -45,7 +52,7 @@
                       placeholder="请选择"
                       clearable
                       filterable
-                      style="width: 200px"
+                      class="select-size"
                     >
                         <el-option
                           v-for="item in selectOptions"
@@ -61,7 +68,7 @@
                       placeholder="请选择"
                       clearable
                       filterable
-                      style="width: 200px"
+                      class="select-size"
                     >
                         <el-option
                           v-for="item in selectOptions"
@@ -76,9 +83,9 @@
         </template>
         <template #actions-data>
             <el-button
+              v-hasPermi="['ext:extSchemaRelation:relation:add']"
               type="primary"
               plain
-              v-hasPermi="['ext:extSchemaRelation:relation:add']"
               @click="handleAdd"
               @mousedown="(e) => e.preventDefault()"
             >
@@ -118,17 +125,7 @@
         <template #default>
             <qt-table
               ref="tableRef"
-              stripe
-              :data="relationList"
-              :loading="loading"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              :refresh="getList"
-              :default-sort="defaultSort"
-              @selection-change="handleSelectionChange"
-              @sort-change="handleSortChange"
-              @pagination="getList"
+              v-bind="tableStore"
             >
                 <template #columns>
                 <!--        <el-table-column type="selection" width="55" align="center" />-->
@@ -252,17 +249,17 @@
                 >
                     <template #default="scope">
                         <el-button
+                          v-hasPermi="['ext:extSchemaRelation:relation:edit']"
                           link
                           type="primary"
                           icon="Edit"
-                          v-hasPermi="['ext:extSchemaRelation:relation:edit']"
                           @click="handleUpdate(scope.row)"
                         >修改</el-button>
                         <el-button
+                          v-hasPermi="['ext:extSchemaRelation:relation:remove']"
                           link
                           type="danger"
                           icon="Delete"
-                          v-hasPermi="['ext:extSchemaRelation:relation:remove']"
                           @click="handleDelete(scope.row)"
                         >删除</el-button>
                         <!--            <el-button link type="primary" icon="view" @click="handleDetail(scope.row)"-->
@@ -275,7 +272,7 @@
                 </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
@@ -501,7 +498,7 @@
                           type="primary"
                           :underline="false"
                           @click="importTemplate"
-                          style="font-size: 12px; vertical-align: baseline"
+                          class="link-text"
                         >下载模板</el-link>
                     </div>
                 </template>
@@ -517,20 +514,20 @@
 </template>
 
 <script setup name="Relation">
-    import {
+    import moment from 'moment';
+
+import {
         listRelation,
         getRelation,
         delRelation,
         addRelation,
         updateRelation
     } from '@/api/ext/extSchemaRelation/relation';
-    import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
-    import { getToken } from '@/utils/auth.js';
-    import moment from 'moment';
+import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
+import { getToken } from '@/utils/auth.js';
 
     const { proxy } = getCurrentInstance();
 
-    const relationList = ref([]);
     const tableRef = ref(null);
 
     // 列显隐信息
@@ -556,14 +553,11 @@
 
     const open = ref(false);
     const openDetail = ref(false);
-    const loading = ref(true);
     const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
     const title = ref('');
-    const defaultSort = ref({ prop: 'createTime', order: 'desc' });
     const router = useRouter();
     const selectOptions = ref([]);
 
@@ -619,14 +613,32 @@
     });
 
     /** 查询关系配置列表 */
-    function getList() {
-        loading.value = true;
-        relationList.value = [];
-        listRelation(queryParams.value).then((response) => {
-            relationList.value = response.data.rows;
-            total.value = response.data.total;
-            loading.value = false;
-        });
+    const tableStore = reactive({
+        config: {
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
+            table: {
+                stripe: true,
+                defaultSort: { prop: 'createTime', order: 'descending' },
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns,
+        func: (params) => listRelation(params).then((response) => ({
+            data: { rows: response.data.rows, total: response.data.total }
+        })),
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncTableParams,
+            onPageSizeChange: syncTableParams,
+            onSortChange: syncTableParams
+        }
+    });
+
+    function syncTableParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
+        queryParams.value.orderByColumn = params.orderByColumn;
+        queryParams.value.isAsc = params.isAsc;
     }
     function handleDel() {
         // 多选删除
@@ -701,15 +713,13 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
         queryParams.value.startSchemaId = null;
         queryParams.value.endSchemaId = null;
-        queryParams.value.pageNum = 1;
         tableRef.value?.resetQuery();
     }
 
@@ -718,14 +728,6 @@
         ids.value = selection.map((item) => item.id);
         single.value = selection.length != 1;
         multiple.value = !selection.length;
-    }
-
-    /** 排序触发事件 */
-    function handleSortChange({ prop, order }) {
-        queryParams.value.orderByColumn = prop;
-        queryParams.value.isAsc = order;
-        queryParams.value.pageNum = 1;
-        getList();
     }
 
     /** 新增按钮操作 */
@@ -776,7 +778,7 @@
                         .then((response) => {
                             proxy.$modal.msgSuccess('修改成功');
                             open.value = false;
-                            getList();
+                            tableRef.value?.getList();
                         })
                         .catch((error) => {});
                 } else {
@@ -784,7 +786,7 @@
                         .then((response) => {
                             proxy.$modal.msgSuccess('新增成功');
                             open.value = false;
-                            getList();
+                            tableRef.value?.getList();
                         })
                         .catch((error) => {});
                 }
@@ -801,7 +803,7 @@
                 return delRelation(_ids);
             })
             .then(() => {
-                getList();
+                tableRef.value?.getList();
                 proxy.$modal.msgSuccess('删除成功');
             })
             .catch(() => {});
@@ -856,7 +858,7 @@
             '导入结果',
             { dangerouslyUseHTMLString: true }
         );
-        getList();
+        tableRef.value?.getList();
     };
     /** ---------------------------------**/
 
@@ -880,5 +882,15 @@
     }
 
     getAllList();
-    getList();
 </script>
+
+<style scoped>
+.select-size {
+  width: 200px;
+}
+
+.link-text {
+  font-size: 12px;
+  vertical-align: baseline;
+}
+</style>

@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/kmcDocument/selection/add.vue
+  @description Implements the kmc kmcDocument selection add view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div class="app-container">
         <div class="pagecont-bottom">
@@ -42,7 +49,7 @@
                               disabled
                               v-model="form.knowledgeBaseId"
                               placeholder="请选择知识库"
-                              style="width: 755px"
+                              class="select-size"
                             >
                                 <el-option
                                   v-for="item in knowledgeBaseList"
@@ -67,7 +74,7 @@
                               placeholder="请选择所属分类"
                               check-strictly
                               @change="handleTypeChange"
-                              style="width: 755px"
+                              class="select-size"
                             />
                         </el-form-item>
                     </el-col>
@@ -79,7 +86,7 @@
                             <el-input
                               v-model="form.description"
                               placeholder="请输入文件描述"
-                              style="width: 755px"
+                              class="select-size"
                             />
                         </el-form-item>
                     </el-col>
@@ -110,7 +117,7 @@
                                   v-model="form.jsonStyle"
                                   clearable
                                   placeholder="请选择数据风格"
-                                  style="width: 755px"
+                                  class="select-size"
                                 >
                                     <el-option
                                       v-for="item in jsonStyleDict"
@@ -130,7 +137,7 @@
                 <el-row v-if="form.fileType === 'json'" :gutter="20">
                     <el-col :span="24">
                         <el-form-item label="文件路径" prop="path">
-                            <div style="width: 755px">
+                            <div class="select-size">
                                 <big-file-import
                                   ref="bigFileImportRef"
                                   v-model="form.path"
@@ -143,7 +150,7 @@
                 <el-row v-else :gutter="20">
                     <el-col :span="24">
                         <el-form-item label="文件路径" prop="path">
-                            <div style="width: 755px">
+                            <div class="select-size">
                                 <qt-file-drag-upload
                                   v-model="form.path"
                                   :fileName="form.name"
@@ -187,7 +194,7 @@
                     </div>
                 </div>
                 <div v-if="form.mode == 'custom'" class="item-box">
-                    <div class="itema-two" style="border: 0">
+                    <div class="itema-two div-appearance">
                         <div class="two-item">
                             <div class="icontitle">
                                 <span>分段标识符</span>
@@ -206,7 +213,7 @@
                                 <el-input
                                   v-model="form.separator"
                                   placeholder="请输入内容"
-                                  style="width: 250px"
+                                  class="input-size"
                                 ></el-input>
                             </div>
                         </div>
@@ -218,7 +225,7 @@
                                 <el-input-number
                                   v-model="form.maxTokens"
                                   controls-position="right"
-                                  style="width: 250px"
+                                  class="input-size"
                                 ></el-input-number>
                             </div>
                         </div>
@@ -241,7 +248,7 @@
                                   v-model="form.chunkOverlap"
                                   controls-position="right"
                                   @change="handleChange"
-                                  style="width: 250px"
+                                  class="input-size"
                                 ></el-input-number>
                             </div>
                         </div>
@@ -277,18 +284,19 @@
 </template>
 
 <script setup>
-    import QtFileDragUpload from '@/components/QtFileDragUpload/index.vue';
-    import { kmcCategoryTree } from '@/api/kmc/kmcCategory/kmcCategory.js';
-    import { getKmcKnowledgeBaseList } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
-    import {
+    import moment from 'moment/moment.js';
+
+import QtFileDragUpload from '@/components/QtFileDragUpload/index.vue';
+import { kmcCategoryTree } from '@/api/kmc/kmcCategory/kmcCategory.js';
+import { getKmcKnowledgeBaseList } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
+import {
         addDocument,
         updateDocument,
         getDocument,
         getOne
     } from '@/api/kmc/kmcDocument/kmcDocument.js';
-    import { getChatModelDict } from '@/api/ai/myModel/myModel.js';
-    import moment from 'moment/moment.js';
-    import BigFileImport from '@/views/kmc/kmcDocument/selection/bigFileImport.vue';
+import { getChatModelDict } from '@/api/ai/myModel/myModel.js';
+import BigFileImport from '@/views/kmc/kmcDocument/selection/bigFileImport.vue';
     const platForm = ref('aliyun-oss-qt');
     const { proxy } = getCurrentInstance();
     const title = ref('新增知识文件');
@@ -828,4 +836,18 @@
     :deep(.el-checkbox__input.is-checked + .el-checkbox__label) {
         color: var(--qt-text-primary);
     }
+</style>
+
+<style scoped>
+.select-size {
+  width: 755px;
+}
+
+.div-appearance {
+  border: 0;
+}
+
+.input-size {
+  width: 250px;
+}
 </style>

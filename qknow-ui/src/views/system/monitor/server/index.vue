@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/monitor/server/index.vue
+  @description Implements the system monitor server index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div class="app-container">
         <el-row>
@@ -29,10 +36,10 @@
                 <el-card>
                     <template
                       #header
-                    ><cpu style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">CPU</span></template>
+                    ><cpu class="cpu-alignment" />
+                        <span class="span-alignment">CPU</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
-                        <table cellspacing="0" style="width: 100%">
+                        <table cellspacing="0" class="table-size">
                             <thead>
                                 <tr>
                                     <th class="el-table__cell is-leaf">
@@ -94,10 +101,10 @@
                 <el-card>
                     <template
                       #header
-                    ><tickets style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">内存</span></template>
+                    ><tickets class="cpu-alignment" />
+                        <span class="span-alignment">内存</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
-                        <table cellspacing="0" style="width: 100%">
+                        <table cellspacing="0" class="table-size">
                             <thead>
                                 <tr>
                                     <th class="el-table__cell is-leaf">
@@ -190,10 +197,10 @@
                 <el-card>
                     <template
                       #header
-                    ><monitor style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">服务器信息</span></template>
+                    ><monitor class="cpu-alignment" />
+                        <span class="span-alignment">服务器信息</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
-                        <table cellspacing="0" style="width: 100%">
+                        <table cellspacing="0" class="table-size">
                             <tbody>
                                 <tr>
                                     <td class="el-table__cell is-leaf">
@@ -241,10 +248,10 @@
                 <el-card>
                     <template
                       #header
-                    ><coffee-cup style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">Java虚拟机信息</span></template>
+                    ><coffee-cup class="cpu-alignment" />
+                        <span class="span-alignment">Java虚拟机信息</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
-                        <table cellspacing="0" style="width: 100%; table-layout: fixed">
+                        <table cellspacing="0" class="table-appearance">
                             <tbody>
                                 <tr>
                                     <td class="el-table__cell is-leaf">
@@ -322,10 +329,10 @@
                 <el-card>
                     <template
                       #header
-                    ><message-box style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">磁盘状态</span></template>
+                    ><message-box class="cpu-alignment" />
+                        <span class="span-alignment">磁盘状态</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
-                        <table cellspacing="0" style="width: 100%">
+                        <table cellspacing="0" class="table-size">
                             <thead>
                                 <tr>
                                     <th class="el-table__cell el-table__cell is-leaf">
@@ -405,3 +412,24 @@
 
     getList();
 </script>
+
+<style scoped>
+.cpu-alignment {
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}
+
+.span-alignment {
+  vertical-align: middle;
+}
+
+.table-size {
+  width: 100%;
+}
+
+.table-appearance {
+  width: 100%;
+  table-layout: fixed;
+}
+</style>

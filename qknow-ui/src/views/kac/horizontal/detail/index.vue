@@ -22,9 +22,16 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kac/horizontal/detail/index.vue
+  @description Implements the kac horizontal detail index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-15
+-->
+
 <template>
-    <div ref="appContainer" v-loading="loading" class="app-container app-detail-page">
-        <section class="detail-hero" :style="{ backgroundImage: `url(${heroBg})` }">
+    <div v-loading="loading" ref="appContainer" class="app-container app-detail-page">
+        <section class="detail-hero detail-hero-background" >
             <div class="hero-main">
                 <div class="app-logo">
                     <img :src="getAppIcon(applyDetail)" alt="" />
@@ -81,7 +88,7 @@
                         <span></span>
                         核心价值
                     </div>
-                    <div class="value-card" :style="{ backgroundImage: `url(${valueBg})` }">
+                    <div class="value-card detail-value-background" >
                         <p v-html="coreValueHtml"></p>
                         <div class="value-metrics">
                             <div v-for="item in coreMetrics" :key="item.title">
@@ -153,8 +160,8 @@
 
             <aside
               v-if="visibleMountedResourceGroups.length"
-              class="resource-panel"
-              :style="mainPanelHeight ? { maxHeight: `${mainPanelHeight}px` } : undefined"
+              class="resource-panel detail-panel-height"
+              
             >
                 <div class="section-title resource-title">
                     <span></span>
@@ -277,7 +284,6 @@
 </template>
 
 <script setup name="Horizontal">
-    import { useRoute, useRouter } from 'vue-router';
     import {
         computed,
         getCurrentInstance,
@@ -289,31 +295,36 @@
         toRefs,
         watch
     } from 'vue';
-    import { Clock } from '@element-plus/icons-vue';
-    import Kmc from '@/views/kac/horizontal/detail/kmc.vue';
-    import Kg from '@/views/kac/horizontal/detail/kg.vue';
-    import Bot from '@/views/kac/horizontal/detail/bot.vue';
-    import { copy, getApply, getByApplyIdId, updateApply } from '@/api/kac/apply/apply.js';
-    import { listKnowledge as listKacKnowledge } from '@/api/kac/applyKnowledge/applyKnowledge.js';
-    import { listKacGraph } from '@/api/kac/applyGraph/applyGraph.js';
-    import { listKacBot } from '@/api/kac/applyBot/applyBot.js';
-    import { listKnowledgeBase } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
-    // import { listSimple } from "@/api/kg/graph/graph.js";
-    import { listBot } from '@/api/kb/bot/bot.js';
-    import { ElMessage } from 'element-plus';
 
-    import heroBg from '@/assets/modules/app/images/app-detail/hero-banner.png';
-    import valueBg from '@/assets/modules/app/images/app-detail/value-bg.png';
-    import appFeather from '@/assets/modules/app/images/app-detail/app-feather.png';
-    import sceneMedia from '@/assets/modules/app/images/app-detail/scene-media.png';
-    import sceneWriting from '@/assets/modules/app/images/app-detail/scene-writing.png';
-    import sceneTranslation from '@/assets/modules/app/images/app-detail/scene-translation.png';
-    import heatFlameIcon from '@/assets/modules/app/images/overview/heat-flame.svg';
-    import kbIcon from '@/assets/modules/app/images/app-detail/icon-kb.png';
-    import iconKbCard from '@/assets/modules/app/images/app-detail/icon-kb-card.png';
-    import graphIcon from '@/assets/modules/app/images/app-detail/icon-graph.png';
-    import botIcon from '@/assets/modules/app/images/app-detail/icon-bot.png';
-    import botCardIcon from '@/assets/modules/app/images/app-detail/icon-bot-card.png';
+import { useRoute, useRouter } from 'vue-router';
+import { Clock } from '@element-plus/icons-vue';
+import { ElMessage } from 'element-plus';
+
+import Kmc from '@/views/kac/horizontal/detail/kmc.vue';
+import Kg from '@/views/kac/horizontal/detail/kg.vue';
+import Bot from '@/views/kac/horizontal/detail/bot.vue';
+import { copy, getApply, getByApplyIdId, updateApply } from '@/api/kac/apply/apply.js';
+import { listKnowledge as listKacKnowledge } from '@/api/kac/applyKnowledge/applyKnowledge.js';
+import { listKacGraph } from '@/api/kac/applyGraph/applyGraph.js';
+import { listKacBot } from '@/api/kac/applyBot/applyBot.js';
+import { listKnowledgeBase } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
+// import { listSimple } from "@/api/kg/graph/graph.js";
+    import { listBot } from '@/api/kb/bot/bot.js';
+import heroBg from '@/assets/modules/app/images/app-detail/hero-banner.png';
+import valueBg from '@/assets/modules/app/images/app-detail/value-bg.png';
+import appFeather from '@/assets/modules/app/images/app-detail/app-feather.png';
+import sceneMedia from '@/assets/modules/app/images/app-detail/scene-media.png';
+import sceneWriting from '@/assets/modules/app/images/app-detail/scene-writing.png';
+import sceneTranslation from '@/assets/modules/app/images/app-detail/scene-translation.png';
+import heatFlameIcon from '@/assets/modules/app/images/overview/heat-flame.svg';
+import kbIcon from '@/assets/modules/app/images/app-detail/icon-kb.png';
+import iconKbCard from '@/assets/modules/app/images/app-detail/icon-kb-card.png';
+import graphIcon from '@/assets/modules/app/images/app-detail/icon-graph.png';
+import botIcon from '@/assets/modules/app/images/app-detail/icon-bot.png';
+import botCardIcon from '@/assets/modules/app/images/app-detail/icon-bot-card.png';
+
+const heroBackground = `url("${heroBg}")`;
+const valueBackground = `url("${valueBg}")`;
 
     const route = useRoute();
     const router = useRouter();
@@ -1987,4 +1998,22 @@
     aside {
         margin-bottom: 0;
     }
+</style>
+
+<style scoped>
+.detail-hero-background {
+  background-image: v-bind("heroBackground");
+}
+</style>
+
+<style scoped>
+.detail-value-background {
+  background-image: v-bind("valueBackground");
+}
+</style>
+
+<style scoped>
+.detail-panel-height {
+  max-height: v-bind("mainPanelHeight ? mainPanelHeight + 'px' : 'none'");
+}
 </style>

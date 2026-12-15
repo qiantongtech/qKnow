@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/api/kac/plugin/plugin.js
+ * @description Defines API requests for the kac module.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import request from '@/utils/request';
 
 // 查询插件管理列表

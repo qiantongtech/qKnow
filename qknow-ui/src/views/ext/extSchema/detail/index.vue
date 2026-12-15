@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/ext/extSchema/detail/index.vue
+  @description Implements the ext extSchema detail index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
@@ -84,17 +91,7 @@
         <template #default>
             <qt-table
               ref="tableRef"
-              stripe
-              :data="attributeList"
-              :loading="loading"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              :refresh="getList"
-              :default-sort="defaultSort"
-              @selection-change="handleSelectionChange"
-              @sort-change="handleSortChange"
-              @pagination="getList"
+              v-bind="tableStore"
             >
                 <template #columns>
                 <el-table-column type="selection" width="55" align="center" />
@@ -278,7 +275,7 @@
                 </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
@@ -579,7 +576,7 @@
                           type="primary"
                           :underline="false"
                           @click="importTemplate"
-                          style="font-size: 12px; vertical-align: baseline"
+                          class="link-text"
                         >下载模板</el-link>
                     </div>
                 </template>
@@ -595,20 +592,20 @@
 </template>
 
 <script setup name="Attribute">
-    import {
+    import { useRoute, useRouter } from 'vue-router';
+import moment from 'moment';
+
+import {
         listAttribute,
         getAttribute,
         delAttribute,
         addAttribute,
         updateAttribute
     } from '@/api/ext/extSchemaAttribute/attribute';
-    import { getToken } from '@/utils/auth.js';
-    import { useRoute, useRouter } from 'vue-router';
-    import moment from 'moment';
+import { getToken } from '@/utils/auth.js';
 
     const { proxy } = getCurrentInstance();
     const { ext_data_type, ext_data_check } = proxy.useDict('ext_data_type', 'ext_data_check');
-    const attributeList = ref([]);
     const tableRef = ref(null);
     const searchStore = reactive({
         items: [
@@ -639,14 +636,11 @@
 
     const open = ref(false);
     const openDetail = ref(false);
-    const loading = ref(true);
     const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
     const title = ref('');
-    const defaultSort = ref({ prop: 'createTime', order: 'desc' });
     let receptionId = ref(0);
     let receptionName = ref('');
     let receptionPageNum = ref(1);
@@ -738,16 +732,32 @@
     const { queryParams, form, rules } = toRefs(data);
 
     /** 查询概念属性列表 */
-    function getList() {
-        loading.value = true;
-        if (receptionId != null) {
-            queryParams.value.schemaId = receptionId;
+    const tableStore = reactive({
+        config: {
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
+            table: {
+                stripe: true,
+                defaultSort: { prop: 'createTime', order: 'descending' },
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns,
+        func: (params) => listAttribute({ ...params, schemaId: receptionId }).then((response) => ({
+            data: { rows: response.data.rows, total: response.data.total }
+        })),
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncTableParams,
+            onPageSizeChange: syncTableParams,
+            onSortChange: syncTableParams
         }
-        listAttribute(queryParams.value).then((response) => {
-            attributeList.value = response.data.rows;
-            total.value = response.data.total;
-            loading.value = false;
-        });
+    });
+
+    function syncTableParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
+        queryParams.value.orderByColumn = params.orderByColumn;
+        queryParams.value.isAsc = params.isAsc;
     }
     function handleDel() {}
     // 取消按钮
@@ -788,7 +798,6 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
         tableRef.value?.resetQuery();
     }
 
@@ -796,7 +805,6 @@
     function resetQuery() {
         queryParams.value.name = null;
         queryParams.value.nameCode = null;
-        queryParams.value.pageNum = 1;
         tableRef.value?.resetQuery();
     }
 
@@ -805,14 +813,6 @@
         ids.value = selection.map((item) => item.id);
         single.value = selection.length != 1;
         multiple.value = !selection.length;
-    }
-
-    /** 排序触发事件 */
-    function handleSortChange({ prop, order }) {
-        queryParams.value.orderByColumn = prop;
-        queryParams.value.isAsc = order;
-        queryParams.value.pageNum = 1;
-        getList();
     }
 
     /** 新增按钮操作 */
@@ -876,7 +876,7 @@
                         .then((response) => {
                             proxy.$modal.msgSuccess('修改成功');
                             open.value = false;
-                            getList();
+                            tableRef.value?.getList();
                         })
                         .catch((error) => {});
                 } else {
@@ -884,7 +884,7 @@
                         .then((response) => {
                             proxy.$modal.msgSuccess('新增成功');
                             open.value = false;
-                            getList();
+                            tableRef.value?.getList();
                         })
                         .catch((error) => {});
                 }
@@ -902,7 +902,7 @@
                 return delAttribute(_ids);
             })
             .then(() => {
-                getList();
+                tableRef.value?.getList();
                 proxy.$modal.msgSuccess('删除成功');
             })
             .catch(() => {});
@@ -957,7 +957,7 @@
             '导入结果',
             { dangerouslyUseHTMLString: true }
         );
-        getList();
+        tableRef.value?.getList();
     };
     /** ---------------------------------**/
 
@@ -966,5 +966,11 @@
         proxy.$tab.closeOpenPage(obj);
     }
 
-    getList();
 </script>
+
+<style scoped>
+.link-text {
+  font-size: 12px;
+  vertical-align: baseline;
+}
+</style>

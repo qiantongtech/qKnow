@@ -31,7 +31,7 @@ $qt-list-cards: (
   '.app-main-inner > .app-container > .el-container > .el-main > .qt-wrap > .qt-wrap--content.full',
   '.app-main-inner > .app-container > .el-tabs > .el-tabs__content > .el-tab-pane > .qt-wrap > .qt-wrap--content.full',
   // 模型版本对比页：接入同一 flex 撑满链，使"全部字段"卡片贴合主内容区底部
-  '.app-main-inner > .app-container.stagingIndex'
+  '.app-main-inner > .app-container.staging-index'
 );
 
 .main-container:has(#{$qt-list-cards}) {

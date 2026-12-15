@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kac/horizontal/detail/kmc.vue
+  @description Implements the kac horizontal detail kmc view and its page interactions.
+  @author chuhongen
+  @created 2026-05-15
+-->
+
 <template>
     <!--  <div class="justify-between mb15">-->
     <!--    <el-row :gutter="15" class="btn-style">-->
@@ -37,19 +44,7 @@
     >
     <qt-table
       ref="associationTableRef"
-      :columns="columns"
-      :data="associationList"
-      :loading="loading"
-      :total="total"
-      :refresh="refreshAssociationList"
-      :params="queryParams"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      stripe
-      height="58vh"
-      :default-sort="defaultSort"
-      @sort-change="handleSortChange"
-      @pagination="getList"
+      v-bind="tableStore"
     >
         <template #columns>
         <el-table-column
@@ -156,7 +151,7 @@
         </template>
         <template #empty>
             <div class="empty-bg">
-                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                 <p>暂无记录</p>
             </div>
         </template>
@@ -192,21 +187,7 @@
         </template>
         <qt-table
           ref="knowledgeTableRef"
-          :columns="knowledgePickerColumns"
-          :data="knowledgeSelectList"
-          :loading="knowledgeLoading"
-          :total="knowledgeTotal"
-          :refresh="refreshKnowledgeSelectList"
-          :params="queryParamsKnowledge"
-          v-model:page="queryParamsKnowledge.pageNum"
-          v-model:limit="queryParamsKnowledge.pageSize"
-          stripe
-          row-key="id"
-          :row-class-name="getTableRowClassName"
-          highlight-current-row
-          @row-click="handleKnowledgeRowClick"
-          @pagination="getKnowledgeSelectList"
-          style="width: 1000px"
+          v-bind="knowledgeTableStore"
         >
             <template #columns>
             <el-table-column
@@ -293,19 +274,15 @@
         getKnowledge,
         updateKnowledge
     } from '@/api/kac/applyKnowledge/applyKnowledge.js';
-    import { listKnowledgeBase } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
+import { listKnowledgeBase } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
 
     const { proxy } = getCurrentInstance();
 
-    const associationList = ref([]);
     const knowledgeBaseOptions = ref([]);
     const knowledgeName = ref('');
 
     const knowledgeDialogTitle = ref('');
     const knowledgeDialogOpen = ref(false);
-    const knowledgeLoading = ref(true);
-    const knowledgeSelectList = ref([]);
-    const knowledgeTotal = ref(0);
     const selectedKnowledge = ref(null);
     const associationTableRef = ref(null);
     const knowledgeTableRef = ref(null);
@@ -342,13 +319,10 @@
         return column.visible;
     };
 
-    const loading = ref(true);
     const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
-    const defaultSort = ref({ prop: 'createTime', order: 'desc' });
     const open = ref(false);
     const openDetail = ref(false);
     const title = ref('');
@@ -391,6 +365,74 @@
         { label: '最后更新时间', prop: 'updateTime', width: 180, minWidth: 180 }
     ];
 
+    const tableStore = reactive({
+        config: {
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
+            table: {
+                stripe: true,
+                height: '58vh',
+                defaultSort: { prop: 'createTime', order: 'descending' }
+            }
+        },
+        columns,
+        func: (params) => listKnowledge({ ...params, applyId: props.applyId }).then((response) => ({
+            data: { rows: response.data.rows, total: response.data.total }
+        })),
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncAssociationParams,
+            onPageSizeChange: syncAssociationParams,
+            onSortChange: syncAssociationParams
+        }
+    });
+
+    const knowledgeTableStore = reactive({
+        config: {
+            initResquest: false,
+            table: {
+                stripe: true,
+                rowKey: 'id',
+                rowClassName: getTableRowClassName,
+                highlightCurrentRow: true,
+                class: 'qt-table-size',
+                onRowClick: handleKnowledgeRowClick
+            }
+        },
+        columns: knowledgePickerColumns,
+        func: (params) => listKnowledgeBase(params).then((response) => ({
+            data: { rows: response.data.rows, total: response.data.total }
+        })),
+        params: queryParamsKnowledge,
+        events: {
+            onPageCurrentChange: syncKnowledgePickerParams,
+            onPageSizeChange: syncKnowledgePickerParams,
+            onDataLoaded: selectCurrentKnowledgeRow
+        }
+    });
+
+    function syncAssociationParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
+        queryParams.value.orderByColumn = params.orderByColumn;
+        queryParams.value.isAsc = params.isAsc;
+    }
+
+    function syncKnowledgePickerParams(params) {
+        queryParamsKnowledge.value.pageNum = params.pageNum;
+        queryParamsKnowledge.value.pageSize = params.pageSize;
+    }
+
+    function selectCurrentKnowledgeRow(rows) {
+        if (!selectedKnowledge.value || !knowledgeTableRef.value) return;
+        const current = rows.find((item) => item.id == selectedKnowledge.value.id);
+        if (current) {
+            selectedKnowledge.value = current;
+            knowledgeTableRef.value.elTableRef?.setCurrentRow(current);
+            return;
+        }
+        knowledgeTableRef.value.elTableRef?.setCurrentRow();
+    }
+
     const getKnowledgeInfo = (id, field) => {
         if (!id) return '-';
         const target = knowledgeBaseOptions.value.find((item) => item.id == id);
@@ -398,22 +440,8 @@
     };
 
     /** 查询应用关联知识库列表 */
-    function refreshAssociationList() {
-        loading.value = true;
-        queryParams.value.applyId = props.applyId;
-        return listKnowledge(queryParams.value).then((response) => {
-            associationList.value = response.data.rows;
-            total.value = response.data.total;
-            loading.value = false;
-        });
-    }
-
     function getList() {
-        if (associationTableRef.value) {
-            associationTableRef.value.getList();
-            return;
-        }
-        return refreshAssociationList();
+        return associationTableRef.value?.getList();
     }
 
     // 监听父组件传递的知识库列表变化
@@ -423,7 +451,6 @@
             if (newList && newList.length > 0) {
                 console.log('newList', newList);
                 knowledgeBaseOptions.value = newList;
-                getList();
             }
         },
         { immediate: true, deep: true }
@@ -448,15 +475,7 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
-        getList();
-    }
-
-    /** 排序触发事件 */
-    function handleSortChange(sortState) {
-        queryParams.value.orderByColumn = sortState.prop;
-        queryParams.value.isAsc = sortState.order;
-        getList();
+        associationTableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
@@ -496,45 +515,14 @@
             form.value = response.data;
             knowledgeName.value = getKnowledgeInfo(form.value.knowledgeId, 'name');
             knowledgeDialogTitle.value = '替换关联知识库';
-            knowledgeLoading.value = true;
             queryParamsKnowledge.value.pageNum = 1;
             queryParamsKnowledge.value.name = null;
             selectedKnowledge.value = form.value.knowledgeId
                 ? { id: form.value.knowledgeId }
                 : null;
             knowledgeDialogOpen.value = true;
-            getKnowledgeSelectList();
+            nextTick(() => knowledgeTableRef.value?.resetQuery());
         });
-    }
-
-    function refreshKnowledgeSelectList() {
-        knowledgeLoading.value = true;
-        return listKnowledgeBase(queryParamsKnowledge.value).then((response) => {
-            knowledgeLoading.value = false;
-            knowledgeSelectList.value = response.data.rows;
-            knowledgeTotal.value = response.data.total;
-            nextTick(() => {
-                if (selectedKnowledge.value && knowledgeTableRef.value) {
-                    const data = knowledgeSelectList.value.find(
-                        (item) => item.id == selectedKnowledge.value.id
-                    );
-                    if (data) {
-                        selectedKnowledge.value = data;
-                        knowledgeTableRef.value.elTableRef?.setCurrentRow(data);
-                    } else {
-                        knowledgeTableRef.value.elTableRef?.setCurrentRow();
-                    }
-                }
-            });
-        });
-    }
-
-    function getKnowledgeSelectList() {
-        if (knowledgeTableRef.value) {
-            knowledgeTableRef.value.getList();
-            return;
-        }
-        return refreshKnowledgeSelectList();
     }
 
     function handleKnowledgeRowClick(row) {
@@ -566,13 +554,10 @@
     }
 
     function handleQueryKnowledge() {
-        queryParamsKnowledge.value.pageNum = 1;
         knowledgeTableRef.value?.resetQuery();
     }
 
     function resetQueryKnowledge() {
-        queryParamsKnowledge.value.pageNum = 1;
-        queryParamsKnowledge.value.pageSize = 10;
         queryParamsKnowledge.value.name = null;
         knowledgeTableRef.value?.resetQuery();
     }
@@ -592,4 +577,10 @@
     :deep(.el-table .selected-row > td.el-table__cell) {
         background-color: #e6f7ff !important;
     }
+</style>
+
+<style scoped>
+.qt-table-size {
+  width: 1000px;
+}
 </style>

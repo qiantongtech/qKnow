@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/knowledgeBase/components/card.vue
+  @description Implements the kmc knowledgeBase components card view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div class="card-container">
         <div
@@ -46,7 +53,7 @@
                     </div>
                 </div>
 
-                <el-divider style="margin: 7px 0px; width: 100%" />
+                <el-divider class="divider-appearance" />
 
                 <!-- 统计项 + 标签 + 封面图 -->
                 <div class="card-bottom">
@@ -61,7 +68,7 @@
                                   class="item"
                                 >
                                     <img
-                                      src="@/assets/modules/kmc/icons/FileNum.svg"
+                                      src="@/assets/modules/kmc/icons/file-num.svg"
                                       alt="文件数"
                                       class="stat-icon"
                                     />
@@ -76,7 +83,7 @@
                                   class="item"
                                 >
                                     <img
-                                      src="@/assets/modules/kmc/icons/IndexWay.svg"
+                                      src="@/assets/modules/kmc/icons/index-way.svg"
                                       alt="索引方式"
                                       class="stat-icon"
                                     />
@@ -93,7 +100,7 @@
                                   class="item"
                                 >
                                     <img
-                                      src="@/assets/modules/kmc/icons/CreateTime.svg"
+                                      src="@/assets/modules/kmc/icons/create-time.svg"
                                       alt="时间"
                                       class="stat-icon"
                                     />
@@ -110,7 +117,7 @@
                                   class="item"
                                 >
                                     <img
-                                      src="@/assets/modules/kmc/icons/CreateBy.svg"
+                                      src="@/assets/modules/kmc/icons/create-by.svg"
                                       alt="创建人"
                                       class="stat-icon"
                                     />
@@ -408,4 +415,11 @@
             }
         }
     }
+</style>
+
+<style scoped>
+.divider-appearance {
+  margin: 7px 0px;
+  width: 100%;
+}
 </style>

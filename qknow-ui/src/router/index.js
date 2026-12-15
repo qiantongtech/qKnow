@@ -22,8 +22,17 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/router/index.js
+ * @description Defines application route registration and navigation behavior.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import { createWebHistory, createRouter } from 'vue-router';
-import { clearCancelTokens } from '@/utils/request'; // 确保导入路径正确
+
+import { clearCancelTokens } from '@/utils/request';
+// 确保导入路径正确
 
 /* 系统模块公共路由 */
 import systemPublicRouter from './system/public/index.js';
@@ -37,7 +46,6 @@ import kbPublicRouter from './kb/public/index.js';
 import kgPublicRouter from './kg/public/index.js';
 /* 应用中心模块动态路由 */
 import kacPublicRouter from './kac/public/index.js';
-
 /* 系统模块动态路由 */
 import systemDynamicRouter from './system/dynamic/index.js';
 /* 知识库模块动态路由 */

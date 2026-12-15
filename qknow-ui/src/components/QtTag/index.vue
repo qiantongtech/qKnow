@@ -21,15 +21,28 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/components/QtTag/index.vue
+  @description Provides the shared QtTag component.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
+<!--
+  QtTag shared component.
+  @description Renders one status or category tag.
+  @prop {String} type Display type or behavior variant.
+  @prop {String} name Text displayed by the tag or label.
+  @prop {String} size Component size variant.
+  @prop {String} styleType Visual style variant for the tag.
+  @emits None This component emits no events.
+-->
 <template>
     <span
-      class="tag"
+      class="tag tag-colors"
       :class="[styleType, type, size, { 'tag-pill': isPillStyle, 'tag-rect': isRectStyle }]"
-      :style="{
-            backgroundColor: computedBackgroundColor,
-            color: computedColor,
-            borderColor: computedBorderColor
-        }"
+      
     >
         {{ name }}
     </span>
@@ -270,4 +283,12 @@
         opacity: 0.6;
         cursor: not-allowed;
     }
+</style>
+
+<style scoped>
+.tag-colors {
+  background-color: v-bind("computedBackgroundColor");
+  color: v-bind("computedColor");
+  border-color: v-bind("computedBorderColor");
+}
 </style>

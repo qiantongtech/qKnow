@@ -21,6 +21,20 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/components/QtTag/demo.vue
+  @description Provides the shared QtTag component.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
+<!--
+  QtTag shared component.
+  @description Renders one status or category tag.
+  @prop None This component accepts no props.
+  @emits None This component emits no events.
+-->
 <template>
     <div class="demo-container">
         <div class="demo-header">
@@ -162,9 +176,11 @@
 </template>
 
 <script setup name="QtTagDemo">
-    import { useRouter } from 'vue-router';
     import { ref } from 'vue';
-    import QtTag from './index.vue';
+
+import { useRouter } from 'vue-router';
+
+import QtTag from './index.vue';
 
     const router = useRouter();
 

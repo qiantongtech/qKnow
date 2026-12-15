@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/ext/extStructTask/add/relationMapping.vue
+  @description Implements the ext extStructTask add relationMapping view and its page interactions.
+  @author jinwang
+  @created 2025-12-30
+-->
+
 <!-- RelationMapping.vue -->
 <template>
     <div>
@@ -43,11 +50,11 @@
         </div>
 
         <el-form
+          v-loading="loading"
           ref="formRef"
           :model="formData"
           :rules="rules"
           :label-width="formLabelWidth"
-          v-loading="loading"
           @submit.prevent
         >
             <div

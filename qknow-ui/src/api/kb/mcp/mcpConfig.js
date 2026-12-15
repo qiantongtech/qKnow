@@ -22,6 +22,12 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/api/kb/mcp/mcpConfig.js
+ * @description Defines API requests for the kb module.
+ * @author chenjinyao
+ * @created 2026-07-27
+ */
 
 import request from '@/utils/request'
 

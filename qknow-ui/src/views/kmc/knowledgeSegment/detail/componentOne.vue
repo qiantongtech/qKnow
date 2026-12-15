@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/knowledgeSegment/detail/componentOne.vue
+  @description Implements the kmc knowledgeSegment detail componentOne view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <qt-wrap
       :columns="tableStore.columns"
@@ -30,18 +37,18 @@
     >
         <template #actions-data>
             <el-button
+              v-hasPermi="['knowledgeSegment:knowledgeSegment:add']"
               type="primary"
               plain
-              v-hasPermi="['knowledgeSegment:knowledgeSegment:add']"
               @click="handleAdd"
               @mousedown="(e) => e.preventDefault()"
             >
                 <i class="iconfont-mini icon-xinzeng mr5"></i>新增
             </el-button>
             <el-button
+              v-hasPermi="['knowledgeSegment:knowledgeSegment:export']"
               type="warning"
               plain
-              v-hasPermi="['knowledgeSegment:knowledgeSegment:export']"
               @click="handleExport"
               @mousedown="(e) => e.preventDefault()"
             >
@@ -50,20 +57,7 @@
         </template>
     <qt-table
       ref="tableRef"
-      :columns="tableStore.columns"
-      :data="knowledgeSegmentList"
-      :loading="loading"
-      :total="total"
-      :refresh="refreshSegmentList"
-      :params="queryParams"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      stripe
-      height="374px"
-      :default-sort="defaultSort"
-      @selection-change="handleSelectionChange"
-      @sort-change="handleSortChange"
-      @pagination="getList"
+      v-bind="tableStore"
     >
         <template #columns>
         <el-table-column type="selection" width="55" align="center" />
@@ -155,24 +149,24 @@
         >
             <template #default="scope">
                 <el-button
+                  v-hasPermi="['knowledgeSegment:knowledgeSegment:edit']"
                   link
                   type="primary"
                   icon="Edit"
-                  v-hasPermi="['knowledgeSegment:knowledgeSegment:edit']"
                   @click="handleUpdate(scope.row)"
                 >修改</el-button>
                 <el-button
+                  v-hasPermi="['knowledgeSegment:knowledgeSegment:remove']"
                   link
                   type="danger"
                   icon="Delete"
-                  v-hasPermi="['knowledgeSegment:knowledgeSegment:remove']"
                   @click="handleDelete(scope.row)"
                 >删除</el-button>
                 <el-button
+                  v-hasPermi="['knowledgeSegment:knowledgeSegment:edit']"
                   link
                   type="primary"
                   icon="view"
-                  v-hasPermi="['knowledgeSegment:knowledgeSegment:edit']"
                   @click="handleDetail(scope.row)"
                 >详情</el-button>
             </template>
@@ -181,7 +175,7 @@
         </template>
         <template #empty>
             <div class="empty-bg">
-                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                 <p>暂无记录</p>
             </div>
         </template>
@@ -199,7 +193,7 @@
         <template #header="{ close, titleId, titleClass }">
             <span role="heading" aria-level="2" class="el-dialog__title">
                 {{ title }}
-                <el-icon size="20" style="color: #909399; font-size: 16px">
+                <el-icon size="20" class="icon-text">
                     <info-filled />
                 </el-icon>
             </span>
@@ -267,7 +261,7 @@
         <template #header="{ close, titleId, titleClass }">
             <span role="heading" aria-level="2" class="el-dialog__title">
                 {{ title }}
-                <el-icon size="20" style="color: #909399; font-size: 16px">
+                <el-icon size="20" class="icon-text">
                     <info-filled />
                 </el-icon>
             </span>
@@ -333,7 +327,6 @@
     const { proxy } = getCurrentInstance();
     const { sync_status, segment_type } = proxy.useDict('sync_status', 'segment_type');
 
-    const knowledgeSegmentList = ref([]);
     const tableRef = ref(null);
 
     // 列显隐信息
@@ -385,13 +378,10 @@
 
     const open = ref(false);
     const openDetail = ref(false);
-    const loading = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
     const title = ref('');
-    const defaultSort = ref({ prop: 'createTime', order: 'desc' });
 
     const data = reactive({
         knowledgeSegmentDetail: {},
@@ -416,18 +406,32 @@
     const { queryParams, form, knowledgeSegmentDetail, rules } = toRefs(data);
 
     const tableStore = reactive({
-        columns: [
-            ...columns.value.filter((column) => [0, 7, 9, 10, 12, 15, 21, 28].includes(column.key))
-        ]
+        config: {
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
+            table: {
+                stripe: true,
+                height: '374px',
+                defaultSort: { prop: 'createTime', order: 'descending' },
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns: columns.value.filter((column) => [0, 7, 9, 10, 12, 15, 21, 28].includes(column.key)),
+        func: (params) => listKnowledgeSegment(params).then((response) => ({
+            data: { rows: response.data.rows, total: response.data.total }
+        })),
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncTableParams,
+            onPageSizeChange: syncTableParams,
+            onSortChange: syncTableParams
+        }
     });
 
-    function refreshSegmentList() {
-        loading.value = true;
-        return listKnowledgeSegment(queryParams.value).then((response) => {
-            knowledgeSegmentList.value = response.data.rows;
-            total.value = response.data.total;
-            loading.value = false;
-        });
+    function syncTableParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
+        queryParams.value.orderByColumn = params.orderByColumn;
+        queryParams.value.isAsc = params.isAsc;
     }
 
     /** 查询文件分段列表 */
@@ -484,7 +488,6 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
         tableRef.value?.resetQuery();
     }
 
@@ -498,13 +501,6 @@
         ids.value = selection.map((item) => item.id);
         single.value = selection.length != 1;
         multiple.value = !selection.length;
-    }
-
-    /** 排序触发事件 */
-    function handleSortChange(column, prop, order) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
-        getList();
     }
 
     /** 新增按钮操作 */
@@ -587,5 +583,11 @@
         );
     }
 
-    onMounted(() => getList());
 </script>
+
+<style scoped>
+.icon-text {
+  color: #909399;
+  font-size: 16px;
+}
+</style>

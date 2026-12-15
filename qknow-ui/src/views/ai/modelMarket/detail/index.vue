@@ -21,15 +21,23 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/ai/modelMarket/detail/index.vue
+  @description Implements the ai modelMarket detail index view and its page interactions.
+  @author chuhongen
+  @created 2026-04-29
+-->
+
 <template>
     <div ref="app-container" class="app-container">
-        <div v-show="showSearch" class="pagecont-top" style="padding-bottom: 15px">
+        <div v-show="showSearch" class="pagecont-top div-spacing">
             <div class="infotop">
                 <div class="infotop-title mb15">
-                    <span style="margin-left: 8px">
+                    <span class="span-spacing">
                         {{ modelDetail.name }}
                     </span>
-                    <el-row :gutter="15" class="btn-style" style="margin-left: auto">
+                    <el-row :gutter="15" class="btn-style row-spacing">
                         <el-col :span="1.5">
                             <el-button
                               type="primary"
@@ -41,14 +49,14 @@
                             >
                                 <qt-svg-icon
                                   :iconClass="'fhs'"
-                                  style="width: 1em; height: 1em; margin-right: 3px"
+                                  class="qt-svg-icon-appearance"
                                 />
                                 返回
                             </el-button>
                         </el-col>
                     </el-row>
                 </div>
-                <el-row :gutter="3" style="margin-bottom: 3px">
+                <el-row :gutter="3" class="row-spacing-2">
                     <el-col :span="8">
                         <div class="infotop-row border-top">
                             <div class="infotop-row-lable">模型名称</div>
@@ -106,9 +114,10 @@
 </template>
 
 <script setup name="ModelMarketDetail">
-    import { listByPlatform, getByPlatform } from '@/api/ai/modelMarket/key.js';
     import { useRoute } from 'vue-router';
-    import ModelTable from './modelTable.vue';
+
+import { listByPlatform, getByPlatform } from '@/api/ai/modelMarket/key.js';
+import ModelTable from './modelTable.vue';
 
     const { proxy } = getCurrentInstance();
     const { ai_apikey_status, ai_model_platform, ai_deploy_type } = proxy.useDict(
@@ -196,4 +205,28 @@
             }
         }
     }
+</style>
+
+<style scoped>
+.div-spacing {
+  padding-bottom: 15px;
+}
+
+.span-spacing {
+  margin-left: 8px;
+}
+
+.row-spacing {
+  margin-left: auto;
+}
+
+.qt-svg-icon-appearance {
+  width: 1em;
+  height: 1em;
+  margin-right: 3px;
+}
+
+.row-spacing-2 {
+  margin-bottom: 3px;
+}
 </style>

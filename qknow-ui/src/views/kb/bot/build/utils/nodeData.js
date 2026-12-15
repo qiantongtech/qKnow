@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/views/kb/bot/build/utils/nodeData.js
+ * @description Implements the kb bot build utils nodeData.js view and its page interactions.
+ * @author chuhongen
+ * @created 2026-05-07
+ */
+
 function isPlainObject(value) {
     return Object.prototype.toString.call(value) === '[object Object]';
 }

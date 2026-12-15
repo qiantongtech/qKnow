@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/knowledgeSegment/detail/componentTwo.vue
+  @description Implements the kmc knowledgeSegment detail componentTwo view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div class="justify-between mb15">
         <el-row :gutter="10" class="btn-style">

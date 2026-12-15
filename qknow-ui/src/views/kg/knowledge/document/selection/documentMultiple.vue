@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kg/knowledge/document/selection/documentMultiple.vue
+  @description Implements the kg knowledge document selection documentMultiple view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <el-dialog
       title="知识文件"

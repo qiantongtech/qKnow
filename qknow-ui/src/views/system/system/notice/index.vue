@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/notice/index.vue
+  @description Implements the system system notice index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
   <div ref="app-container" class="app-container">
     <qt-wrap
@@ -83,9 +90,9 @@
       </template>
       <template #actions-data>
         <el-button
+          v-hasPermi="['system:notice:add']"
           type="primary"
           plain
-          v-hasPermi="['system:notice:add']"
           @click="handleAdd"
         >
           <i class="iconfont-mini icon-xinzeng"></i>
@@ -103,10 +110,10 @@
             >
            -->
         <el-button
+          v-hasPermi="['system:notice:remove']"
           type="danger"
           plain
           :disabled="multiple"
-          v-hasPermi="['system:notice:remove']"
           icon="Delete"
           @click="handleDelete"
         >
@@ -172,25 +179,25 @@
         >
           <template #default="scope">
             <el-button
+              v-hasPermi="['system:notice:edit']"
               link
               type="primary"
-              v-hasPermi="['system:notice:edit']"
               @click="handleUpdate(scope.row)"
             >
               <i class="iconfont-mini icon-a-xiugaixianxing"></i>
               修改</el-button>
             <el-button
+              v-hasPermi="['system:notice:remove']"
               link
               type="danger"
-              v-hasPermi="['system:notice:remove']"
               icon="Delete"
               @click="handleDelete(scope.row)"
             >
               删除</el-button>
             <el-button
+              v-hasPermi="['system:notice:query']"
               link
               type="primary"
-              v-hasPermi="['system:notice:query']"
               icon="view"
               @click="handleView(scope.row)"
             >

@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/store/system/dict.js
+ * @description Manages shared dict application state.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 const useDictStore = defineStore('dict', {
     state: () => ({
         dict: new Array()
@@ -53,7 +60,6 @@ const useDictStore = defineStore('dict', {
         },
         // 删除字典
         removeDict(_key) {
-            var bln = false;
             try {
                 for (let i = 0; i < this.dict.length; i++) {
                     if (this.dict[i].key == _key) {
@@ -62,9 +68,9 @@ const useDictStore = defineStore('dict', {
                     }
                 }
             } catch (e) {
-                bln = false;
+                return false;
             }
-            return bln;
+            return false;
         },
         // 清空字典
         cleanDict() {

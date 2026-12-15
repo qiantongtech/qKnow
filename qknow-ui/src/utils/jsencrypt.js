@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/utils/jsencrypt.js
+ * @description Provides shared jsencrypt utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import JSEncrypt from 'jsencrypt/bin/jsencrypt.min';
 
 // 密钥对生成 http://web.chacuo.net/netrsakeypair

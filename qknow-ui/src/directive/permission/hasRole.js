@@ -23,6 +23,13 @@
  */
 
 /**
+ * @file src/directive/permission/hasRole.js
+ * @description Defines hasRole project behavior.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
+/**
  * v-hasRole 角色权限处理
  * Copyright (c) 2019 qiantong
  */

@@ -22,9 +22,16 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/sso.vue
+  @description Implements the system sso view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
-    <div id="loader-wrapper">
-        <div id="loader"></div>
+    <div class="loader-wrapper">
+        <div class="loader"></div>
         <div class="loader-section section-left"></div>
         <div class="loader-section section-right"></div>
         <div class="load-title">正在登录统一身份认证中心，请耐心等待~~</div>
@@ -34,8 +41,8 @@
 <script setup>
     import { useRouter } from 'vue-router';
 
-    import { codeLogin } from '@/api/system/ssoAuth.js';
-    import useUserStore from '@/store/system/user.js';
+import { codeLogin } from '@/api/system/ssoAuth.js';
+import useUserStore from '@/store/system/user.js';
 
     defineOptions({
         name: 'sso',
@@ -82,7 +89,7 @@
         padding: 0.2em 0;
     }
 
-    #loader-wrapper {
+    .loader-wrapper {
         position: fixed;
         top: 0;
         left: 0;
@@ -91,7 +98,7 @@
         z-index: 999999;
     }
 
-    #loader {
+    .loader {
         display: block;
         position: relative;
         left: 50%;
@@ -110,7 +117,7 @@
         z-index: 1001;
     }
 
-    #loader:before {
+    .loader:before {
         content: '';
         position: absolute;
         top: 5px;
@@ -127,7 +134,7 @@
         animation: spin 3s linear infinite;
     }
 
-    #loader:after {
+    .loader:after {
         content: '';
         position: absolute;
         top: 15px;
@@ -170,7 +177,7 @@
         }
     }
 
-    #loader-wrapper .loader-section {
+    .loader-wrapper .loader-section {
         position: fixed;
         top: 0;
         width: 51%;
@@ -182,15 +189,15 @@
         transform: translateX(0);
     }
 
-    #loader-wrapper .loader-section.section-left {
+    .loader-wrapper .loader-section.section-left {
         left: 0;
     }
 
-    #loader-wrapper .loader-section.section-right {
+    .loader-wrapper .loader-section.section-right {
         right: 0;
     }
 
-    .loaded #loader-wrapper .loader-section.section-left {
+    .loaded .loader-wrapper .loader-section.section-left {
         -webkit-transform: translateX(-100%);
         -ms-transform: translateX(-100%);
         transform: translateX(-100%);
@@ -198,7 +205,7 @@
         transition: all 0.7s 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
     }
 
-    .loaded #loader-wrapper .loader-section.section-right {
+    .loaded .loader-wrapper .loader-section.section-right {
         -webkit-transform: translateX(100%);
         -ms-transform: translateX(100%);
         transform: translateX(100%);
@@ -206,13 +213,13 @@
         transition: all 0.7s 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
     }
 
-    .loaded #loader {
+    .loaded .loader {
         opacity: 0;
         -webkit-transition: all var(--qt-motion-duration) ease-out;
         transition: all var(--qt-motion-duration) ease-out;
     }
 
-    .loaded #loader-wrapper {
+    .loaded .loader-wrapper {
         visibility: hidden;
         -webkit-transform: translateY(-100%);
         -ms-transform: translateY(-100%);
@@ -221,7 +228,7 @@
         transition: all var(--qt-motion-duration) 1s ease-out;
     }
 
-    .no-js #loader-wrapper {
+    .no-js .loader-wrapper {
         display: none;
     }
 
@@ -229,7 +236,7 @@
         color: #222222;
     }
 
-    #loader-wrapper .load-title {
+    .loader-wrapper .load-title {
         font-family: 'Open Sans';
         color: var(--qt-text-inverse);
         font-size: 19px;
@@ -242,7 +249,7 @@
         line-height: 30px;
     }
 
-    #loader-wrapper .load-title span {
+    .loader-wrapper .load-title span {
         font-weight: var(--qt-font-weight-regular);
         font-style: italic;
         font-size: 13px;

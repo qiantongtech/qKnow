@@ -22,8 +22,16 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
-import request from '@/utils/request.js';
+/**
+ * @file src/api/app/chat/message/index.js
+ * @description Defines API requests for the app module.
+ * @author chuhongen
+ * @created 2026-05-07
+ */
+
 import { fetchEventSource } from '@microsoft/fetch-event-source';
+
+import request from '@/utils/request.js';
 import { getToken } from '@/utils/auth';
 // import { data } from 'vis-network';
 

@@ -22,16 +22,17 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/layout/components/Sidebar/index.vue
+  @description Renders the Sidebar application layout.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div
       :class="{ 'has-logo': showLogo, 'navbar-logo': displayLogo }"
-      :style="{
-            backgroundColor:
-                sideTheme === 'theme-dark'
-                    ? variables.menuBackground
-                    : variables.menuLightBackground,
-            height: sidebar.hide ? '60px' : '100%'
-        }"
+      class="sidebar-surface" 
     >
         <logo v-if="showLogo" :collapse="isCollapse" :class="{ 'navbar-logo': displayLogo }" />
         <el-scrollbar v-if="!sidebar.hide" wrap-class="scrollbar-wrapper" :class="sideTheme">
@@ -56,8 +57,8 @@
                   :key="route.path + index"
                   :item="route"
                   :base-path="route.path"
-                  :style="{ '--bgColor': theme }"
-                  class="sidebar-item"
+                  
+                  class="sidebar-item sidebar-theme"
                 />
             </el-menu>
         </el-scrollbar>
@@ -113,12 +114,13 @@
 
 <script setup>
     import Logo from './Logo';
-    import SidebarItem from './SidebarItem';
-    import variables from '@/styles/system/variables.module.scss';
-    import useAppStore from '@/store/system/app';
-    import useSettingsStore from '@/store/system/settings';
-    import usePermissionStore from '@/store/system/permission';
-    import defaultSettings from '@/settings';
+import SidebarItem from './SidebarItem';
+import useAppStore from '@/store/system/app';
+import useSettingsStore from '@/store/system/settings';
+import usePermissionStore from '@/store/system/permission';
+import defaultSettings from '@/settings';
+
+import variables from '@/styles/system/variables.module.scss';
 
     const route = useRoute();
     const appStore = useAppStore();
@@ -171,7 +173,7 @@
     /* 选中子菜单颜色 */
     .theme-dark {
         :deep(div .nest-menu li.is-active) {
-            background-color: var(--bgColor) !important;
+            background-color: var(--bg-color) !important;
         }
     }
     .navbar-logo {
@@ -356,4 +358,17 @@
             }
         }
     }
+</style>
+
+<style scoped>
+.sidebar-surface {
+  background-color: v-bind("sideTheme === 'theme-dark' ? variables.menuBackground : variables.menuLightBackground");
+  height: v-bind("sidebar.hide ? '60px' : '100%'");
+}
+</style>
+
+<style scoped>
+.sidebar-theme {
+  --bg-color: v-bind("theme");
+}
 </style>

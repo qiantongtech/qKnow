@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/api/system/system/post.js
+ * @description Defines API requests for the system module.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import request from '@/utils/request.js';
 
 // 查询岗位列表

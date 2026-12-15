@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file vite/plugins/setup-extend.js
+ * @description Configures the setup-extend build plugin.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import setupExtend from 'unplugin-vue-setup-extend-plus/vite';
 
 export default function createSetupExtend() {

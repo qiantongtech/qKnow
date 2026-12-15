@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/index.vue
+  @description Implements the system index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
   <div class="app-container staging-index">
     <!-- 演示环境重要提醒 -->
@@ -42,7 +49,7 @@
                 上午好，{{ userStore.nickName }} ，祝你开心每一天！
               </div>
               <div class="info-con-desc">
-                <span style="color: var(--el-color-primary)"> 系统管理员 </span>
+                <span class="span-text"> 系统管理员 </span>
                 <el-divider direction="vertical" />
                 {{ xljtcont }}
                 <!-- 不要再纠缠于“长期”和“短期”，很多时候长期已经成为了现在不做事情的借口 -->
@@ -259,7 +266,7 @@
             <!-- <el-link type="primary" :underline="false">查看更多 </el-link> -->
           </div>
           <div class="border-item-body">
-            <el-table :data="module9" height="100%" style="width: 100%">
+            <el-table :data="module9" height="100%" class="table-size">
               <el-table-column
                 fixed
                 prop="id"
@@ -383,10 +390,6 @@
 </template>
 
 <script setup name="Index">
-import useUserStore from "@/store/system/user";
-import { listNotice } from "@/api/system/system/notice.js";
-import QtWeather from "@/components/QtWeather/index.vue";
-import * as echarts from "echarts";
 // eslint-disable-next-line no-unused-vars
 import {
   onBeforeUnmount,
@@ -396,6 +399,12 @@ import {
   watch,
   getCurrentInstance,
 } from "vue";
+
+import * as echarts from "echarts";
+
+import useUserStore from "@/store/system/user";
+import { listNotice } from "@/api/system/system/notice.js";
+import QtWeather from "@/components/QtWeather/index.vue";
 
 let { proxy } = getCurrentInstance();
 const { ext_task_status, publish_status } = proxy.useDict(
@@ -1433,10 +1442,6 @@ onMounted(() => {
   }
 }
 
-.module-2 #mobile12 .wtleft {
-  width: 30%;
-}
-
 .module-3 {
   display: flex;
 
@@ -2044,5 +2049,15 @@ onMounted(() => {
       margin-bottom: 15px;
     }
   }
+}
+</style>
+
+<style scoped>
+.span-text {
+  color: var(--el-color-primary);
+}
+
+.table-size {
+  width: 100%;
 }
 </style>

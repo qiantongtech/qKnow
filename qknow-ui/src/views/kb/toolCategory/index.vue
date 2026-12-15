@@ -22,11 +22,18 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kb/toolCategory/index.vue
+  @description Implements the kb toolCategory index view and its page interactions.
+  @author fangbiao
+  @created 2026-07-07
+-->
+
 <template>
   <div ref="app-container" class="app-container">
     <qt-wrap
       v-model:show-search="showSearch"
-      :columns="columns"
+      :columns="tableStore.columns"
       :table-ref="tableRef"
       :config="{ fullContent: false, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15' }"
     >
@@ -51,9 +58,9 @@
       </template>
       <template #actions-data>
         <el-button
+          v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
           type="primary"
           plain
-          v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
           @click="handleAdd"
           @mousedown="(e) => e.preventDefault()"
         >
@@ -65,22 +72,15 @@
           @click="toggleExpandAll"
           class="toggle-expand-all"
         >
-          <qt-svg-icon v-if="isExpandAll" icon-class="toggle"/>
-          <qt-svg-icon v-else icon-class="expand"/>
+          <qt-svg-icon v-if="isExpandAll" icon-class="toggle" />
+          <qt-svg-icon v-else icon-class="expand" />
           <span>{{ isExpandAll ? '折叠' : '展开' }}</span>
         </el-button>
       </template>
       <template #default>
       <qt-table
         ref="tableRef"
-        v-if="refreshTable"
-        :data="kmcCategoryList"
-        :loading="loading"
-        :refresh="getList"
-        row-key="id"
-        :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
-        :default-expand-all="isExpandAll"
-        @sort-change="handleSortChange"
+        v-bind="tableStore"
       >
         <template #columns>
         <el-table-column
@@ -149,26 +149,26 @@
         >
           <template #default="scope">
             <el-button
+              v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
               link
               type="primary"
               icon="Plus"
-              v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
               @click="handleAdd(scope.row)"
             >新增
             </el-button>
             <el-button
+              v-hasPermi="['kmc:kmcCategory:kmcCategory:edit']"
               link
               type="primary"
               icon="Edit"
-              v-hasPermi="['kmc:kmcCategory:kmcCategory:edit']"
               @click="handleUpdate(scope.row)"
             >修改
             </el-button>
             <el-button
+              v-hasPermi="['kmc:kmcCategory:kmcCategory:remove']"
               link
               type="danger"
               icon="Delete"
-              v-hasPermi="['kmc:kmcCategory:kmcCategory:remove']"
               @click="handleDelete(scope.row)"
             >删除
             </el-button>
@@ -178,7 +178,7 @@
         </template>
         <template #empty>
           <div class="empty-bg">
-            <img src="@/assets/common/images/empty-state/noData.png" alt=""/>
+            <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
             <p>暂无记录</p>
           </div>
         </template>
@@ -224,7 +224,7 @@
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="分类名称" prop="name">
-              <el-input v-model="form.name" placeholder="请输入分类名称"/>
+              <el-input v-model="form.name" placeholder="请输入分类名称" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -236,7 +236,7 @@
                 placeholder="请输入显示顺序"
                 controls-position="right"
                 :min="0"
-                style="width: 100%"
+                class="input-number-size"
               />
             </el-form-item>
           </el-col>
@@ -336,6 +336,10 @@
 </template>
 
 <script setup name="kbToolCategory">
+import {ref} from 'vue';
+
+import moment from 'moment/moment.js';
+
 import {
   getToolCategory,
   delToolCategory,
@@ -343,13 +347,10 @@ import {
   updateToolCategory,
   getAllList
 } from '@/api/kb/tool/toolCategory';
-import moment from 'moment/moment.js';
 import {listDocument} from '@/api/kmc/kmcDocument/kmcDocument.js';
-import {ref} from 'vue';
 
 const {proxy} = getCurrentInstance();
 
-const kmcCategoryList = ref([]);
 const tableRef = ref(null);
 const searchStore = reactive({
   items: [{ label: '分类名称', prop: 'name', component: { is: 'input' } }]
@@ -374,17 +375,14 @@ const getColumnVisibility = (key) => {
 
 const open = ref(false);
 const openDetail = ref(false);
-const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
-const total = ref(0);
 const title = ref('');
 const router = useRouter();
 const route = useRoute();
 const categoryOptions = ref([]);
-const refreshTable = ref(true);
 const isExpandAll = ref(true);
 const result = ref(true);
 
@@ -413,14 +411,21 @@ const data = reactive({
 
 const {queryParams, form, rules} = toRefs(data);
 
-/** 查询工具分类列表 */
-function getList() {
-  loading.value = true;
-  getAllList(queryParams.value).then((response) => {
-    kmcCategoryList.value = proxy.handleTree(response.data, 'id');
-    loading.value = false;
-  });
-}
+const tableStore = reactive({
+  config: {
+    notPagination: true,
+    table: {
+      rowKey: 'id',
+      treeProps: { children: 'children', hasChildren: 'hasChildren' },
+      defaultExpandAll: isExpandAll.value
+    }
+  },
+  columns: columns.value,
+  func: (params) => getAllList(params).then((response) => ({
+    data: proxy.handleTree(response.data, 'id')
+  })),
+  params: queryParams
+});
 
 // 取消按钮
 function cancel() {
@@ -475,13 +480,6 @@ function resetQuery() {
   queryParams.value.name = null;
   queryParams.value.pageNum = 1;
   tableRef.value?.resetQuery();
-}
-
-/** 排序触发事件 */
-function handleSortChange({ prop, order }) {
-  queryParams.value.orderByColumn = prop;
-  queryParams.value.isAsc = order;
-  getList();
 }
 
 /** 新增按钮操作 */
@@ -546,7 +544,7 @@ function submitForm() {
             .then((response) => {
               proxy.$modal.msgSuccess('修改成功');
               open.value = false;
-              getList();
+              tableRef.value?.getList();
             })
             .catch((error) => {
             });
@@ -555,7 +553,7 @@ function submitForm() {
             .then((response) => {
               proxy.$modal.msgSuccess('新增成功');
               open.value = false;
-              getList();
+              tableRef.value?.getList();
             })
             .catch((error) => {
             });
@@ -590,7 +588,7 @@ function handleDelete(row) {
                 return delToolCategory(_ids);
               })
               .then(() => {
-                getList();
+                tableRef.value?.getList();
                 proxy.$modal.msgSuccess('删除成功');
               })
               .catch(() => {
@@ -622,19 +620,22 @@ function routeTo(link, row) {
 
 /** 展开/折叠操作 */
 function toggleExpandAll() {
-  refreshTable.value = false;
   isExpandAll.value = !isExpandAll.value;
-  nextTick(() => {
-    refreshTable.value = true;
-  });
+  tableStore.config.table.defaultExpandAll = isExpandAll.value;
+  tableRef.value?.reload();
 }
 
-getList();
 </script>
 
 <style scoped>
 .toggle-expand-all .svg-icon {
   font-size: 10px;
   margin-right: 6px;
+}
+</style>
+
+<style scoped>
+.input-number-size {
+  width: 100%;
 }
 </style>

@@ -22,12 +22,31 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtStorageFileStep/index.vue
+  @description Provides the shared QtStorageFileStep component.
+  @author chuhongen
+  @created 2026-08-25
+-->
+
+<!--
+  QtStorageFileStep shared component.
+  @description Renders QtStorageFileStep content and handles its bound interactions.
+  @prop {Object} connection connection component property.
+  @prop {Boolean} pageMode page mode component property.
+  @prop {Function} loadTreeApi load tree api component property.
+  @prop {Function} listFilesApi list files api component property.
+  @prop {Function} previewFileApi preview file api component property.
+  @prop {Function} downloadFileApi download file api component property.
+  @prop {Array} supportedExtensions supported extensions component property.
+  @emits None This component emits no events.
+-->
 <template>
   <div class="storage-file-step" :class="{ 'storage-file-step--page': pageMode }">
     <aside
-      class="directory-pane"
+      class="directory-pane storage-left-pane"
       :class="{ 'directory-pane--collapsed': leftPaneWidth === 0 }"
-      :style="{ width: `${leftPaneWidth}px` }"
+      
     >
       <el-input
         v-model="treeKeyword"
@@ -108,8 +127,8 @@
 
       <div class="file-list-panel">
         <el-table
-          ref="tableRef"
           v-loading="fileLoading"
+          ref="tableRef"
           :data="fileRows"
           row-key="path"
           height="100%"
@@ -161,7 +180,7 @@
             min-width="210"
             show-overflow-tooltip
           />
-          <el-table-column v-if="getColumnVisibility(4)" label="文件大小" width="90" >
+          <el-table-column v-if="getColumnVisibility(4)" label="文件大小" width="90">
             <template #default="{ row }">{{ row.directory ? '-' : formatSize(row.size) }}</template>
           </el-table-column>
           <el-table-column
@@ -208,8 +227,10 @@
 
 <script setup name="QtStorageFileStep">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+
 import { ArrowLeft, ArrowRight, Download, Search, View } from '@element-plus/icons-vue';
 import { saveAs } from 'file-saver';
+
 import {
   downloadStorageFile,
   getStorageDirectoryTree,
@@ -876,3 +897,8 @@ defineExpose({
 }
 </style>
 
+<style scoped>
+.storage-left-pane {
+  width: v-bind("leftPaneWidth + 'px'");
+}
+</style>

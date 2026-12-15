@@ -22,13 +22,29 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtMarkdownView/index.vue
+  @description Provides the shared QtMarkdownView component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
+  QtMarkdownView shared component.
+  @description Renders markdown content with syntax highlighting.
+  @prop {Number} messageId message id component property.
+  @prop {String} content content component property.
+  @prop {Array} documentIdList document id list component property.
+  @prop {Array} documentNameList document name list component property.
+  @emits None This component emits no events.
+-->
 <template>
     <div ref="contentRef" class="markdown-view markdown-body">
         <!-- 深度思考   -->
         <div
           v-if="deepThinking !== ''"
           v-html="deepThinking"
-          style="background-color: #ddd; padding: 5px; border-radius: 5px"
+          class="div-appearance"
         ></div>
         <!-- 对话输出 -->
         <div v-html="renderedMarkdown"></div>
@@ -78,18 +94,20 @@
 
 <script setup name="QtMarkdownView">
     import { useClipboard } from '@vueuse/core';
-    import MarkdownIt from 'markdown-it';
-    import 'highlight.js/styles/xcode.min.css';
-    import '@/assets/modules/ai/styles/dify-table.css';
-    import hljs from 'highlight.js';
-    import { renderContent } from '@/utils/app/chat/chat.js';
-    import { listByMessage } from '@/api/retriever/resources';
-    import { getFileFormat } from '../../utils/app/chat/chat.js';
-    import word from '@/assets/modules/ai/images/office/word-document.png';
-    import excel from '@/assets/modules/ai/images/office/excel-document.png';
-    import pdf from '@/assets/modules/ai/images/office/pdf-document.png';
-    import ppt from '@/assets/modules/ai/images/office/powerpoint-document.png';
-    import tet from '@/assets/modules/ai/images/office/text-document.png';
+import MarkdownIt from 'markdown-it';
+import hljs from 'highlight.js';
+
+import { renderContent } from '@/utils/app/chat/chat.js';
+import { listByMessage } from '@/api/retriever/resources';
+import { getFileFormat } from '../../utils/app/chat/chat.js';
+import word from '@/assets/modules/ai/images/office/word-document.png';
+import excel from '@/assets/modules/ai/images/office/excel-document.png';
+import pdf from '@/assets/modules/ai/images/office/pdf-document.png';
+import ppt from '@/assets/modules/ai/images/office/powerpoint-document.png';
+import tet from '@/assets/modules/ai/images/office/text-document.png';
+
+import 'highlight.js/styles/xcode.min.css';
+import '@/assets/modules/ai/styles/dify-table.css';
 
     // 定义组件属性
     const props = defineProps({
@@ -452,4 +470,12 @@
             }
         }
     }
+</style>
+
+<style scoped>
+.div-appearance {
+  background-color: #ddd;
+  padding: 5px;
+  border-radius: 5px;
+}
 </style>

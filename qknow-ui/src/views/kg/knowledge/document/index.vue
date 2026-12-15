@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kg/knowledge/document/index.vue
+  @description Implements the kg knowledge document index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
   <div ref="app-container" class="app-container">
     <qt-guide-tip tip-id="kg/knowledge/document.list" />
@@ -51,30 +58,30 @@
           </template>
           <template #actions-data>
             <el-button
+              v-hasPermi="['kg:knowledge:document:add']"
               type="primary"
               plain
-              v-hasPermi="['kg:knowledge:document:add']"
               @click="handleAdd"
               @mousedown="(e) => e.preventDefault()"
             >
               <i class="iconfont-mini icon-xinzeng mr5"></i>新增
             </el-button>
             <el-button
+              v-hasPermi="['kg:knowledge:document:remove']"
               type="danger"
               plain
               :disabled="multiple"
               icon="Delete"
-              v-hasPermi="['kg:knowledge:document:remove']"
               @click="handleDelete"
               @mousedown="(e) => e.preventDefault()"
             >
               删除
             </el-button>
             <el-button
+              v-hasPermi="['kg:knowledge:document:add']"
               type="primary"
               plain
               icon="Refresh"
-              v-hasPermi="['kg:knowledge:document:add']"
               @click="showStorageSync"
               @mousedown="(e) => e.preventDefault()"
             >
@@ -83,19 +90,7 @@
           </template>
           <qt-table
             ref="tableRef"
-            :columns="columns"
-            :data="documentList"
-            :loading="loading"
-            :total="total"
-            :refresh="refreshDocuments"
-            :params="queryParams"
-            v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize"
-            stripe
-            :default-sort="defaultSort"
-            @selection-change="handleSelectionChange"
-            @sort-change="handleSortChange"
-            @pagination="getList"
+            v-bind="tableStore"
           >
             <template #columns>
             <el-table-column type="selection" width="55" align="center" />
@@ -256,9 +251,9 @@
                   </template>
                   <div class="card-button-group">
                     <el-button
+                      v-hasPermi="['kg:knowledge:document:edit']"
                       link
                       type="primary"
-                      v-hasPermi="['kg:knowledge:document:edit']"
                       @click="handleUpdate(scope.row)"
                     >
                       <template
@@ -267,9 +262,9 @@
                       修改
                     </el-button>
                     <el-button
+                      v-hasPermi="['kg:knowledge:document:remove']"
                       link
                       type="danger"
-                      v-hasPermi="['kg:knowledge:document:remove']"
                       @click="handleDelete(scope.row)"
                     >
                       <template
@@ -285,7 +280,7 @@
             </template>
             <template #empty>
               <div class="empty-bg">
-                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                 <p>暂无记录</p>
               </div>
             </template>
@@ -421,6 +416,11 @@
 </template>
 
 <script setup name="Document">
+import { ref } from "vue";
+
+import { ElMessage } from "element-plus";
+import { ArrowDown, Edit, Delete } from "@element-plus/icons-vue";
+
 import QtTree from "@/components/QtTree";
 import {
   getFileTypes,
@@ -430,9 +430,6 @@ import {
   addDocument,
   updateDocument,
 } from "@/api/kg/knowledge/document";
-import { ref } from "vue";
-import { ElMessage } from "element-plus";
-import { ArrowDown, Edit, Delete } from "@element-plus/icons-vue";
 import { filePreview } from "@/utils/kkFileView.js";
 import { getFileFormat } from "@/utils/app/chat/chat.js";
 import QtFileDragUpload from "@/components/QtFileDragUpload/index.vue";
@@ -449,7 +446,6 @@ const { proxy } = getCurrentInstance();
 const { kmc_file_type } = proxy.useDict("kmc_file_type");
 
 const deptTreeRef = ref(null);
-const documentList = ref([]);
 const tableRef = ref(null);
 
 const searchStore = reactive({
@@ -495,13 +491,10 @@ const getColumnVisibility = (key) => {
 
 const open = ref(false);
 const openDetail = ref(false);
-const loading = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
-const total = ref(0);
 const title = ref("");
-const defaultSort = ref({ prop: "createTime", order: "desc" });
 const router = useRouter();
 
 const leftWidth = ref(300); // 初始左侧宽度
@@ -539,9 +532,17 @@ const data = reactive({
 
 const { queryParams, form, rules } = toRefs(data);
 
-/** 查询知识文件列表 */
-function refreshDocuments() {
-  loading.value = true;
+const tableStore = reactive({
+  config: {
+    sort: { prop: "orderByColumn", order: "isAsc" },
+    table: {
+      stripe: true,
+      defaultSort: { prop: "createTime", order: "descending" },
+      onSelectionChange: handleSelectionChange,
+    },
+  },
+  columns,
+  func: (params) => {
   const fileSizes = [
     "0.52",
     "1.34",
@@ -554,14 +555,29 @@ function refreshDocuments() {
     "0.95",
     "3.78",
   ];
-  return listDocument(queryParams.value).then((response) => {
-    documentList.value = response.data.rows.map((row, index) => ({
-      ...row,
-      fileSize: fileSizes[index % fileSizes.length],
+    return listDocument(params).then((response) => ({
+      data: {
+        rows: response.data.rows.map((row, index) => ({
+          ...row,
+          fileSize: fileSizes[index % fileSizes.length],
+        })),
+        total: response.data.total,
+      },
     }));
-    total.value = response.data.total;
-    loading.value = false;
-  });
+  },
+  params: queryParams,
+  events: {
+    onPageCurrentChange: syncTableParams,
+    onPageSizeChange: syncTableParams,
+    onSortChange: syncTableParams,
+  },
+});
+
+function syncTableParams(params) {
+  queryParams.value.pageNum = params.pageNum;
+  queryParams.value.pageSize = params.pageSize;
+  queryParams.value.orderByColumn = params.orderByColumn;
+  queryParams.value.isAsc = params.isAsc;
 }
 
 function getList() {
@@ -648,7 +664,6 @@ function reset() {
 
 /** 搜索按钮操作 */
 function handleQuery() {
-  queryParams.value.pageNum = 1;
   tableRef.value?.resetQuery();
   //请求树形数据
   // getCategoryTree();
@@ -675,13 +690,6 @@ function handleSelectionChange(selection) {
   ids.value = selection.map((item) => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
-}
-
-/** 排序触发事件 */
-function handleSortChange(column, prop, order) {
-  queryParams.value.orderByColumn = column.prop;
-  queryParams.value.isAsc = column.order;
-  getList();
 }
 
 /** 新增按钮操作 */
@@ -852,7 +860,6 @@ function previewRefactoring(row) {
 }
 
 onMounted(() => {
-  getList();
   getCategoryTree();
 });
 </script>

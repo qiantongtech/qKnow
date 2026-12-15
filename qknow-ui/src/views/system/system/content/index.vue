@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/content/index.vue
+  @description Implements the system system content index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <main class="system-config app-container">
         <el-form
@@ -94,9 +101,10 @@
 
 <script setup>
     import { getCurrentInstance, onMounted, ref } from 'vue';
-    import { getContent, updateContent } from '@/api/system/system/content';
-    import QtImageUpload from '@/components/QtImageUpload/index.vue';
-    import { normalizeResourceUrl } from '@/utils/resource';
+
+import { getContent, updateContent } from '@/api/system/system/content';
+import QtImageUpload from '@/components/QtImageUpload/index.vue';
+import { normalizeResourceUrl } from '@/utils/resource';
 
     const { proxy } = getCurrentInstance();
     const formRef = ref(null);

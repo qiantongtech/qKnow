@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/api/ext/extTaskLog/extTaskLog.js
+ * @description Defines API requests for the ext module.
+ * @author fangbiao
+ * @created 2026-01-29
+ */
+
 import request from '@/utils/request';
 
 // 查询抽取任务执行日志列表

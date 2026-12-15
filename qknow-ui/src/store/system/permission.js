@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/store/system/permission.js
+ * @description Manages shared permission application state.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import auth from '@/plugins/auth';
 import router, { constantRoutes, dynamicRoutes } from '@/router';
 import { getRouters } from '@/api/system/menu.js';
@@ -109,7 +116,7 @@ function filterAsyncRouter(asyncRouterMap, lastRouter = false, type = false) {
 }
 
 function filterChildren(childrenMap, lastRouter = false) {
-    var children = [];
+    let children = [];
     childrenMap.forEach((el, index) => {
         if (el.children && el.children.length) {
             if (el.component === 'ParentView' && !lastRouter) {
@@ -171,14 +178,10 @@ export function filterDynamicRoutes(routes) {
 }
 
 export const loadView = (view) => {
-    let res;
-    for (const path in modules) {
-        const dir = path.split('views/')[1].split('.vue')[0];
-        if (dir === view) {
-            res = () => modules[path]();
-        }
-    }
-    return res;
+    const entries = Object.keys(modules);
+    const path = entries.find((entry) => entry.split('views/')[1].split('.vue')[0] === view)
+        || entries.find((entry) => entry.split('views/')[1].split('.vue')[0] === `${view}/index`);
+    return path ? () => modules[path]() : undefined;
 };
 
 export default usePermissionStore;

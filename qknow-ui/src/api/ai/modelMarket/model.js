@@ -21,6 +21,14 @@
  *
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
+
+/**
+ * @file src/api/ai/modelMarket/model.js
+ * @description Defines API requests for the ai module.
+ * @author chuhongen
+ * @created 2026-04-29
+ */
+
 import request from '@/utils/request';
 
 // 查询AI 模型列表

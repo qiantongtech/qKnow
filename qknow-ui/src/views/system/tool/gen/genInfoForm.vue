@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/tool/gen/genInfoForm.vue
+  @description Implements the system tool gen genInfoForm view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <el-form
       ref="genInfoForm"
@@ -60,8 +67,8 @@
                           placement="top"
                         >
                             <el-icon
-                              style="color: #909399; margin-top: 9px"
-                            ><info-filled/></el-icon>
+                              class="icon-text"
+                            ><info-filled /></el-icon>
                         </el-tooltip>
                     </template>
                     <el-input v-model="info.packageName" />
@@ -77,8 +84,8 @@
                           placement="top"
                         >
                             <el-icon
-                              style="color: #909399; margin-top: 9px"
-                            ><info-filled/></el-icon>
+                              class="icon-text"
+                            ><info-filled /></el-icon>
                         </el-tooltip>
                     </template>
                     <el-input v-model="info.moduleName" />
@@ -91,8 +98,8 @@
                         生成业务名
                         <el-tooltip content="可理解为功能英文名，例如 user" placement="top">
                             <el-icon
-                              style="color: #909399; margin-top: 9px"
-                            ><info-filled/></el-icon>
+                              class="icon-text"
+                            ><info-filled /></el-icon>
                         </el-tooltip>
                     </template>
                     <el-input v-model="info.businessName" />
@@ -105,8 +112,8 @@
                         生成功能名
                         <el-tooltip content="用作类描述，例如 用户" placement="top">
                             <el-icon
-                              style="color: #909399; margin-top: 9px"
-                            ><info-filled/></el-icon>
+                              class="icon-text"
+                            ><info-filled /></el-icon>
                         </el-tooltip>
                     </template>
                     <el-input v-model="info.functionName" />
@@ -122,8 +129,8 @@
                           placement="top"
                         >
                             <el-icon
-                              style="color: #909399; margin-top: 9px"
-                            ><info-filled/></el-icon>
+                              class="icon-text"
+                            ><info-filled /></el-icon>
                         </el-tooltip>
                     </template>
                     <el-radio v-model="info.genType" value="0">zip压缩包</el-radio>
@@ -137,8 +144,8 @@
                         上级菜单
                         <el-tooltip content="分配到指定菜单下，例如 系统管理" placement="top">
                             <el-icon
-                              style="color: #909399; margin-top: 9px"
-                            ><info-filled/></el-icon>
+                              class="icon-text"
+                            ><info-filled /></el-icon>
                         </el-tooltip>
                     </template>
                     <qt-tree-select
@@ -146,7 +153,7 @@
                       :options="menuOptions"
                       :objMap="{ value: 'menuId', label: 'menuName', children: 'children' }"
                       placeholder="请选择系统菜单"
-                      style="width: 100%"
+                      class="qt-tree-select-size"
                     />
                 </el-form-item>
             </el-col>
@@ -160,8 +167,8 @@
                           placement="top"
                         >
                             <el-icon
-                              style="color: #909399; margin-top: 9px"
-                            ><info-filled/></el-icon>
+                              class="icon-text"
+                            ><info-filled /></el-icon>
                         </el-tooltip>
                     </template>
                     <el-input v-model="info.genPath">
@@ -194,8 +201,8 @@
                             树编码字段
                             <el-tooltip content="树显示的编码字段名， 如：dept_id" placement="top">
                                 <el-icon
-                                  style="color: #909399; margin-top: 9px"
-                                ><info-filled/></el-icon>
+                                  class="icon-text"
+                                ><info-filled /></el-icon>
                             </el-tooltip>
                         </template>
                         <el-select v-model="info.treeCode" placeholder="请选择">
@@ -217,8 +224,8 @@
                               placement="top"
                             >
                                 <el-icon
-                                  style="color: #909399; margin-top: 9px"
-                                ><info-filled/></el-icon>
+                                  class="icon-text"
+                                ><info-filled /></el-icon>
                             </el-tooltip>
                         </template>
                         <el-select v-model="info.treeParentCode" placeholder="请选择">
@@ -240,8 +247,8 @@
                               placement="top"
                             >
                                 <el-icon
-                                  style="color: #909399; margin-top: 9px"
-                                ><info-filled/></el-icon>
+                                  class="icon-text"
+                                ><info-filled /></el-icon>
                             </el-tooltip>
                         </template>
                         <el-select v-model="info.treeName" placeholder="请选择">
@@ -266,8 +273,8 @@
                             关联子表的表名
                             <el-tooltip content="关联子表的表名， 如：sys_user" placement="top">
                                 <el-icon
-                                  style="color: #909399; margin-top: 9px"
-                                ><info-filled/></el-icon>
+                                  class="icon-text"
+                                ><info-filled /></el-icon>
                             </el-tooltip>
                         </template>
                         <el-select
@@ -290,8 +297,8 @@
                             子表关联的外键名
                             <el-tooltip content="子表关联的外键名， 如：user_id" placement="top">
                                 <el-icon
-                                  style="color: #909399; margin-top: 9px"
-                                ><info-filled/></el-icon>
+                                  class="icon-text"
+                                ><info-filled /></el-icon>
                             </el-tooltip>
                         </template>
                         <el-select v-model="info.subTableFkName" placeholder="请选择">
@@ -348,7 +355,7 @@
     }
 
     function setSubTableColumns(value) {
-        for (var item in props.tables) {
+        for (const item in props.tables) {
             const name = props.tables[item].tableName;
             if (value === name) {
                 subColumns.value = props.tables[item].columns;
@@ -382,3 +389,14 @@
 
     getMenuTreeselect();
 </script>
+
+<style scoped>
+.icon-text {
+  color: #909399;
+  margin-top: 9px;
+}
+
+.qt-tree-select-size {
+  width: 100%;
+}
+</style>

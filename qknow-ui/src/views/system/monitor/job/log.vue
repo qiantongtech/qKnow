@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/monitor/job/log.vue
+  @description Implements the system monitor job log view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
@@ -51,7 +58,7 @@
                       placeholder="请输入任务名称"
                       clearable
                       @keyup.enter="handleQuery"
-                      style="width: 240px"
+                      class="input-size"
                     />
                 </el-form-item>
                 <el-form-item label="任务组名" prop="jobGroup">
@@ -59,7 +66,7 @@
                       v-model="queryParams.jobGroup"
                       placeholder="请选择任务组名"
                       clearable
-                      style="width: 240px"
+                      class="input-size"
                     >
                         <el-option
                           v-for="dict in sys_job_group"
@@ -74,7 +81,7 @@
                       v-model="queryParams.status"
                       placeholder="请选择执行状态"
                       clearable
-                      style="width: 240px"
+                      class="input-size"
                     >
                         <el-option
                           v-for="dict in sys_common_status"
@@ -84,7 +91,7 @@
                         />
                     </el-select>
                 </el-form-item>
-                <el-form-item label="执行时间" style="width: 308px">
+                <el-form-item label="执行时间" class="form-item-size">
                     <el-date-picker
                       v-model="dateRange"
                       value-format="YYYY-MM-DD"
@@ -99,25 +106,25 @@
             </template>
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['monitor:job:remove']"
                   type="danger"
                   plain
                   icon="Delete"
                   :disabled="multiple"
-                  v-hasPermi="['monitor:job:remove']"
                   @click="handleDelete"
                 >删除</el-button>
                 <el-button
+                  v-hasPermi="['monitor:job:remove']"
                   type="danger"
                   plain
                   icon="Delete"
-                  v-hasPermi="['monitor:job:remove']"
                   @click="handleClean"
                 >清空</el-button>
                 <el-button
+                  v-hasPermi="['monitor:job:export']"
                   type="warning"
                   plain
                   icon="Download"
-                  v-hasPermi="['monitor:job:export']"
                   @click="handleExport"
                 >导出</el-button>
                 <el-button
@@ -182,10 +189,10 @@
                 <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
                     <template #default="scope">
                         <el-button
+                          v-hasPermi="['monitor:job:query']"
                           link
                           type="primary"
                           icon="View"
-                          v-hasPermi="['monitor:job:query']"
                           @click="handleView(scope.row)"
                         >详细</el-button>
                     </template>
@@ -259,7 +266,7 @@
 
 <script setup name="JobLog">
     import { getJob } from '@/api/system/monitor/job.js';
-    import { listJobLog, delJobLog, cleanJobLog } from '@/api/system/monitor/jobLog.js';
+import { listJobLog, delJobLog, cleanJobLog } from '@/api/system/monitor/jobLog.js';
 
     const { proxy } = getCurrentInstance();
     const { sys_common_status, sys_job_group } = proxy.useDict(
@@ -412,4 +419,14 @@
         padding: 0px 10px;
         min-height: 34px;
     }
+</style>
+
+<style scoped>
+.input-size {
+  width: 240px;
+}
+
+.form-item-size {
+  width: 308px;
+}
 </style>

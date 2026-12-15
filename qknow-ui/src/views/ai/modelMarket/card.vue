@@ -21,6 +21,14 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/ai/modelMarket/card.vue
+  @description Implements the ai modelMarket card view and its page interactions.
+  @author chuhongen
+  @created 2026-04-29
+-->
+
 <template>
     <div class="card-container">
         <div v-for="(item, index) in data" :key="item.id" class="card">
@@ -78,7 +86,7 @@
                 >
                     <!-- 具名插槽 #content 替代 content 属性，这里写tooltip的弹窗内容 -->
                     <template #content>
-                        <div style="width: 450px; font-size: 14px; color: #333; padding: 7px">
+                        <div class="div-text">
                             {{ item.description }}
                         </div>
                     </template>
@@ -90,8 +98,8 @@
                 </el-tooltip>
                 <div class="card-bottom-button">
                     <el-button
-                      type="primary"
                       v-hasPermi="['ai:modelMarket:key:edit']"
+                      type="primary"
                       @click="handleUpdate(item)"
                       class="card-bottom-operation"
                     >
@@ -102,9 +110,9 @@
                     </el-button>
 
                     <el-button
+                      v-hasPermi="['ai:modelMarket:key:query']"
                       type="primary"
                       :disabled="item.status === 0"
-                      v-hasPermi="['ai:modelMarket:key:query']"
                       @click="routeTo('', item)"
                       class="card-bottom-operation"
                     >
@@ -121,9 +129,9 @@
 
 <script setup>
     import ollama from '@/assets/modules/ai/icons/ollama.svg';
-    import tongyi from '@/assets/modules/ai/icons/tongyi.svg';
-    import deepseek from '@/assets/modules/ai/icons/deepseek.svg';
-    import openai from '@/assets/modules/ai/icons/chatgpt.svg';
+import tongyi from '@/assets/modules/ai/icons/tongyi.svg';
+import deepseek from '@/assets/modules/ai/icons/deepseek.svg';
+import openai from '@/assets/modules/ai/icons/chatgpt.svg';
 
     const { proxy } = getCurrentInstance();
 
@@ -418,4 +426,13 @@
         box-shadow: 0 0px 8px rgba(0, 0, 0, 0.2) !important; /* 阴影效果*/
         /* border: none !important; 去掉原生的边框 */
     }
+</style>
+
+<style scoped>
+.div-text {
+  width: 450px;
+  font-size: 14px;
+  color: #333;
+  padding: 7px;
+}
 </style>

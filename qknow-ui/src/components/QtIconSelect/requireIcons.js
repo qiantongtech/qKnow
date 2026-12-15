@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/components/QtIconSelect/requireIcons.js
+ * @description Provides the shared QtIconSelect component.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 let icons = [];
 const modules = import.meta.glob('./../../assets/common/icons/svg/*.svg');
 for (const path in modules) {

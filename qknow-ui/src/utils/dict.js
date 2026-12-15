@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/utils/dict.js
+ * @description Provides shared dict utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import useDictStore from '@/store/system/dict';
 import { getDicts } from '@/api/system/system/dict/data';
 

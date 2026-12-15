@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/layout/components/AppMain.vue
+  @description Renders the components application layout.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <!-- eslint-disable vue/require-toggle-inside-transition -->
 <template>
     <section class="app-main">
@@ -40,7 +47,7 @@
 
 <script setup>
     import iframeToggle from './IframeToggle/index';
-    import useTagsViewStore from '@/store/system/tagsView';
+import useTagsViewStore from '@/store/system/tagsView';
 
     const tagsViewStore = useTagsViewStore();
 </script>

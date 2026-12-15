@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kb/tool/index.vue
+  @description Implements the kb tool index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
   <div ref="app-container" class="app-container">
     <el-container>
@@ -52,20 +59,20 @@
           </template>
           <template #actions-data>
             <el-button
+              v-hasPermi="['kb:tool:tool:add']"
               type="primary"
               plain
-              v-hasPermi="['kb:tool:tool:add']"
               @click="handleAdd"
               @mousedown="(e) => e.preventDefault()"
             >
               <i class="iconfont-mini icon-xinzeng mr5"></i>新增
             </el-button>
             <el-button
+              v-hasPermi="['kb:tool:tool:remove']"
               type="danger"
               icon="Delete"
               plain
               :disabled="multiple"
-              v-hasPermi="['kb:tool:tool:remove']"
               @click="handleDelete"
               @mousedown="(e) => e.preventDefault()"
             >删除
@@ -74,20 +81,10 @@
           <template #default>
           <qt-table
             ref="tableRef"
-            stripe
-            :data="toolList"
-            :loading="loading"
-            :total="total"
-            v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize"
-            :refresh="getList"
-            :default-sort="defaultSort"
-            @selection-change="handleSelectionChange"
-            @sort-change="handleSortChange"
-            @pagination="getList"
+            v-bind="tableStore"
           >
             <template #columns>
-            <el-table-column type="selection" width="55" align="center"/>
+            <el-table-column type="selection" width="55" align="center" />
             <el-table-column
               v-if="getColumnVisibility(0)"
               label="编号"
@@ -212,19 +209,19 @@
                   @click="handleDebug"
                 >调试</el-button>
                 <el-button
+                  v-hasPermi="['kb:tool:tool:edit']"
                   link
                   type="primary"
                   icon="Edit"
-                  v-hasPermi="['kb:tool:tool:edit']"
                   :disabled="scope.row.status === 1"
                   @click="handleUpdate(scope.row)"
                 >修改
                 </el-button>
                 <el-button
+                  v-hasPermi="['kb:tool:tool:remove']"
                   link
                   type="danger"
                   icon="Delete"
-                  v-hasPermi="['kb:tool:tool:remove']"
                   :disabled="scope.row.status === 1"
                   @click="handleDelete(scope.row)"
                 >删除
@@ -234,7 +231,7 @@
             </template>
             <template #empty>
               <div class="empty-bg">
-                <img src="@/assets/common/images/empty-state/noData.png" alt=""/>
+                <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                 <p>暂无记录</p>
               </div>
             </template>
@@ -269,7 +266,7 @@
           <el-row :gutter="20">
             <el-col :span="24">
               <el-form-item label="名称" prop="name">
-                <el-input v-model="form.name" placeholder="请输入名称"/>
+                <el-input v-model="form.name" placeholder="请输入名称" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -343,11 +340,11 @@
                   type="primary"
                   plain
                   @click="addItem"
-                  style="margin-bottom: 15px"
+                  class="button-spacing"
                 >
                   <i class="iconfont-mini icon-xinzeng mr5"></i>新增
                 </el-button>
-                <el-table :data="form.paramList" style="width: 100%">
+                <el-table :data="form.paramList" class="table-size">
                   <el-table-column
                     label="参数名"
                     width="150"
@@ -355,7 +352,7 @@
                     prop="name"
                   >
                     <template #default="scope">
-                      <el-input v-model="scope.row.name" type="text" placeholder="请输入参数名"/>
+                      <el-input v-model="scope.row.name" type="text" placeholder="请输入参数名" />
                     </template>
                   </el-table-column>
                   <el-table-column
@@ -369,7 +366,7 @@
                         v-model="scope.row.type"
                         :filterable="true"
                         placeholder="请选择类型"
-                        style="width: 100%"
+                        class="table-size"
                       >
                         <el-option
                           v-for="dict in param_data_type"
@@ -382,7 +379,7 @@
                   </el-table-column>
                   <el-table-column label="描述" align="left" prop="description">
                     <template #default="scope">
-                      <el-input v-model="scope.row.description" type="text" placeholder="请输入描述"/>
+                      <el-input v-model="scope.row.description" type="text" placeholder="请输入描述" />
                     </template>
                   </el-table-column>
                   <el-table-column
@@ -419,15 +416,14 @@
           <el-row :gutter="20">
             <el-col :span="24">
               <el-form-item label="工具内容" prop="description">
-                <div style="height: 400px; display: flex;flex-direction: column;align-items: center;width: 100%;">
-
+                <div class="div-layout">
 
                   <div
-                    style="height: 3vh;display: flex;width: 100%;flex-direction: row;align-items: center;justify-content: space-between;"
+                    class="div-layout-2"
                   >
                     <div class="tip-content">
                       <el-icon>
-                        <info-filled/>
+                        <info-filled />
                       </el-icon>
                       <span>添加 Groovy 执行脚本，Groovy 语法可以参考</span>
                       <el-button
@@ -436,7 +432,7 @@
                         plain
                         @click="showGtoovyDoc"
                       >
-                        <p style="font-size: 12px;">官方文档</p>
+                        <p class="p-text">官方文档</p>
                       </el-button>
                     </div>
 
@@ -449,9 +445,7 @@
                     >AI 生成</el-button>
                   </div>
 
-
-
-                  <monaco-editor :code="form.content" ref="monacoEditor"/>
+                  <monaco-editor :code="form.content" ref="monacoEditor" />
                 </div>
 
               </el-form-item>
@@ -471,16 +465,17 @@
 </template>
 
 <script setup name="KbTool">
+import {ref} from "vue";
+
+import {ElMessage} from "element-plus";
+
 import {listTool, getTool, delTool, addTool, updateTool, updateMcpStatus} from '@/api/kb/tool/tool';
 import {getAllList} from '@/api/kb/tool/toolCategory';
 import QtTree from '@/components/QtTree';
-import {ref} from "vue";
 import {categoryTree} from "@/api/kb/tool/toolCategory.js";
 import MonacoEditor from './toolEditor.vue'
-import {ElMessage} from "element-plus";
 
 const {proxy} = getCurrentInstance();
-const toolList = ref([]);
 const tableRef = ref(null);
 
 // 列显隐信息
@@ -505,14 +500,11 @@ const getColumnVisibility = (key) => {
 
 const open = ref(false);
 const openDetail = ref(false);
-const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
-const total = ref(0);
 const title = ref('');
-const defaultSort = ref({prop: 'createTime', order: 'desc'});
 const router = useRouter();
 const leftWidth = ref(300); // 初始左侧宽度
 let startX = 0; // 鼠标按下时的初始位置
@@ -627,14 +619,33 @@ const handleInputConfirm = () => {
   inputValue.value = '';
 };
 
-/** 查询工具管理列表 */
-function getList() {
-  loading.value = true;
-  listTool(queryParams.value).then((response) => {
-    toolList.value = response.data.rows;
-    total.value = response.data.total;
-    loading.value = false;
-  });
+const tableStore = reactive({
+  config: {
+    sort: { prop: 'orderByColumn', order: 'isAsc' },
+    table: {
+      stripe: true,
+      defaultSort: { prop: 'createTime', order: 'desc' },
+      onSelectionChange: handleSelectionChange,
+    },
+  },
+  columns,
+  func: (params) =>
+    listTool(params).then((response) => ({
+      data: { rows: response.data.rows, total: response.data.total },
+    })),
+  params: queryParams,
+  events: {
+    onPageCurrentChange: syncTableParams,
+    onPageSizeChange: syncTableParams,
+    onSortChange: syncTableParams,
+  },
+});
+
+function syncTableParams(params) {
+  queryParams.value.pageNum = params.pageNum;
+  queryParams.value.pageSize = params.pageSize;
+  queryParams.value.orderByColumn = params.orderByColumn;
+  queryParams.value.isAsc = params.isAsc;
 }
 
 // 取消按钮
@@ -674,7 +685,6 @@ function reset() {
 
 /** 搜索按钮操作 */
 function handleQuery() {
-  queryParams.value.pageNum = 1;
   tableRef.value?.resetQuery();
 }
 
@@ -729,13 +739,6 @@ function collectIds(node, ids) {
   }
 }
 
-/** 排序触发事件 */
-function handleSortChange({prop, order}) {
-  queryParams.value.orderByColumn = prop;
-  queryParams.value.isAsc = order;
-  getList();
-}
-
 /** 新增按钮操作 */
 function handleAdd() {
   reset();
@@ -785,7 +788,7 @@ function submitForm() {
             .then((response) => {
               proxy.$modal.msgSuccess('修改成功');
               open.value = false;
-              getList();
+              tableRef.value?.getList();
             })
             .catch((error) => {
             });
@@ -794,7 +797,7 @@ function submitForm() {
             .then((response) => {
               proxy.$modal.msgSuccess('新增成功');
               open.value = false;
-              getList();
+              tableRef.value?.getList();
             })
             .catch((error) => {
             });
@@ -812,7 +815,7 @@ function handleDelete(row) {
         return delTool(_ids);
       })
       .then(() => {
-        getList();
+        tableRef.value?.getList();
         proxy.$modal.msgSuccess('删除成功');
       })
       .catch(() => {
@@ -916,7 +919,6 @@ function routeTo(link, row) {
   }
 }
 
-getList();
 treeQuery();
 getCategoryOptions();
 </script>
@@ -966,5 +968,36 @@ getCategoryOptions();
   right: -6px !important;
   border-radius: 3px;
   background: rgba(0,0,0,0.05);
+}
+</style>
+
+<style scoped>
+.button-spacing {
+  margin-bottom: 15px;
+}
+
+.table-size {
+  width: 100%;
+}
+
+.div-layout {
+  height: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.div-layout-2 {
+  height: 3vh;
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.p-text {
+  font-size: 12px;
 }
 </style>

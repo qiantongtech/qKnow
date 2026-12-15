@@ -21,6 +21,20 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/components/QtGuideTip/index.vue
+  @description Provides the shared QtGuideTip component.
+  @author chuhongen
+  @created 2026-05-13
+-->
+
+<!--
+  QtGuideTip shared component.
+  @description Displays contextual guidance at the top of a page.
+  @prop {String} tipId tip id component property.
+  @emits None This component emits no events.
+-->
 <template>
     <div v-if="visible" :class="['guide-tip', config.type]">
         <div class="tip-header">
@@ -53,9 +67,11 @@
 
 <script setup name="QtGuideTip">
     import { ref, onMounted, onActivated, computed } from 'vue';
-    import { guideTipConfig } from './guideTipConfig';
-    import { useRouter } from 'vue-router';
-    import useUserStore from '@/store/system/user';
+
+import { useRouter } from 'vue-router';
+
+import { guideTipConfig } from './guideTipConfig';
+import useUserStore from '@/store/system/user';
 
     const { proxy } = getCurrentInstance();
     const userStore = useUserStore();

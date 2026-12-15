@@ -22,6 +22,20 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtStorageDocumentStep/index.vue
+  @description Provides the shared QtStorageDocumentStep component.
+  @author chuhongen
+  @created 2026-08-25
+-->
+
+<!--
+  QtStorageDocumentStep shared component.
+  @description Renders QtStorageDocumentStep content and handles its bound interactions.
+  @prop {Number|String} knowledgeBaseId knowledge base id component property.
+  @prop {Boolean} hasSemiStructured has semi structured component property.
+  @emits None This component emits no events.
+-->
 <template>
   <el-form
     ref="formRef"
@@ -112,7 +126,9 @@
 
 <script setup name="QtStorageDocumentStep">
 import { computed, onMounted, reactive, ref, watch } from "vue";
+
 import { InfoFilled } from "@element-plus/icons-vue";
+
 import { kmcCategoryTree } from "@/api/kmc/kmcCategory/kmcCategory.js";
 import { getKmcKnowledgeBaseList } from "@/api/kmc/knowledgeBase/knowledgeBase.js";
 

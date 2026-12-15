@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kb/tool/selection/methodMultipleSelection.vue
+  @description Implements the kb tool selection methodMultipleSelection view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
   <el-dialog
     title="工具方法-多选"

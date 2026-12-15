@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/knowledgeSegment/index.vue
+  @description Implements the kmc knowledgeSegment index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
@@ -67,7 +74,12 @@
                     </template>
                     <template #actions>
                         <el-form-item>
-                            <el-button plain type="primary" @click="handleQuery" @mousedown="(e) => e.preventDefault()">
+                            <el-button
+                              plain
+                              type="primary"
+                              @click="handleQuery"
+                              @mousedown="(e) => e.preventDefault()"
+                            >
                                 <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
                             </el-button>
                             <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
@@ -80,30 +92,30 @@
 
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:add']"
                   type="primary"
                   plain
-                  v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:add']"
                   @click="handleAdd"
                   @mousedown="(e) => e.preventDefault()"
                 >
                     <i class="iconfont-mini icon-xinzeng mr5"></i>新增
                 </el-button>
                 <el-button
+                  v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:remove']"
                   type="danger"
                   plain
                   :disabled="multiple"
                   icon="Delete"
-                  v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:remove']"
                   @click="handleDelete"
                   @mousedown="(e) => e.preventDefault()"
                 >
                     删除
                 </el-button>
                 <el-button
+                  v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:export']"
                   type="warning"
                   plain
                   :disabled="multiple"
-                  v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:export']"
                   @click="handleSegmentExport"
                 >
                     <i class="iconfont-mini icon-daochu"></i>
@@ -116,19 +128,7 @@
             <qt-table
               v-if="model === 'text_model' || model === 'qa_model'"
               ref="tableRef"
-              :columns="columns"
-              :data="knowledgeSegmentList"
-              :loading="loading"
-              :total="total"
-              :refresh="getList"
-              :params="queryParams"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              stripe
-              :default-sort="defaultSort"
-              @selection-change="handleSelectionChange"
-              @sort-change="handleSortChange"
-              @pagination="getList"
+              v-bind="tableStore"
             >
                 <template #columns>
                 <el-table-column type="selection" width="55" align="center" />
@@ -223,26 +223,26 @@
                     <template #default="scope">
                         <el-button
                           v-if="!scope.row.parentId && model === 'hierarchical_model'"
+                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:query']"
                           link
                           type="primary"
                           icon="Plus"
-                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:query']"
                           @click="handleAdd(scope.row)"
                         >新增
                         </el-button>
                         <el-button
+                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:edit']"
                           link
                           type="primary"
                           icon="Edit"
-                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:edit']"
                           @click="handleUpdate(scope.row)"
                         >修改
                         </el-button>
                         <el-button
+                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:remove']"
                           link
                           type="danger"
                           icon="Delete"
-                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:remove']"
                           @click="handleDelete(scope.row)"
                         >删除
                         </el-button>
@@ -252,7 +252,7 @@
                 </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
@@ -260,20 +260,7 @@
             <qt-table
               v-if="model === 'hierarchical_model'"
               ref="tableRef"
-              :columns="columns"
-              :data="knowledgeSegmentList"
-              :loading="loading"
-              :total="total"
-              :refresh="getList"
-              :params="queryParams"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              row-key="id"
-              :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
-              :default-expand-all="isExpandAll"
-              :default-sort="defaultSort"
-              @sort-change="handleSortChange"
-              @pagination="getList"
+              v-bind="tableStore"
             >
                 <template #columns>
                 <el-table-column
@@ -341,26 +328,26 @@
                     <template #default="scope">
                         <el-button
                           v-if="!scope.row.parentId && model === 'hierarchical_model'"
+                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:query']"
                           link
                           type="primary"
                           icon="Plus"
-                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:query']"
                           @click="handleAdd(scope.row)"
                         >新增
                         </el-button>
                         <el-button
+                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:edit']"
                           link
                           type="primary"
                           icon="Edit"
-                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:edit']"
                           @click="handleUpdate(scope.row)"
                         >修改
                         </el-button>
                         <el-button
+                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:remove']"
                           link
                           type="danger"
                           icon="Delete"
-                          v-hasPermi="['kmc:knowledgeSegment:knowledgesegment:remove']"
                           @click="handleDelete(scope.row)"
                         >删除
                         </el-button>
@@ -370,7 +357,7 @@
                 </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
@@ -403,14 +390,14 @@
                             <el-select
                               v-model="form.parentId"
                               placeholder="请选择上级分段"
-                              style="width: 350px"
+                              class="select-size"
                             >
                                 <el-option
                                   v-for="item in allLevelNodesList"
                                   :key="item.qmSegmentId"
                                   :label="item.content"
                                   :value="item.qmSegmentId"
-                                  style="width: 350px"
+                                  class="select-size"
                                 >
                                 </el-option>
                             </el-select>
@@ -546,7 +533,7 @@
                           type="primary"
                           :underline="false"
                           @click="importTemplate"
-                          style="font-size: 12px; vertical-align: baseline"
+                          class="link-text"
                         >下载模板
                         </el-link>
                     </div>
@@ -572,13 +559,12 @@
         addKnowledgeSegment,
         updateKnowledgeSegment
     } from '@/api/kmc/knowledgeSegment/knowledgeSegment';
-    import { getToken } from '@/utils/auth.js';
-    import SegmentExportDialog from '@/views/kmc/knowledgeSegment/selection/segmentExportDialog.vue';
+import { getToken } from '@/utils/auth.js';
+import SegmentExportDialog from '@/views/kmc/knowledgeSegment/selection/segmentExportDialog.vue';
     const route = useRoute();
     const { proxy } = getCurrentInstance();
     const { sync_status, segment_type } = proxy.useDict('sync_status', 'segment_type');
 
-    const knowledgeSegmentList = ref([]);
     const tableRef = ref(null);
 
     const keywordList = ref(['']);
@@ -603,13 +589,10 @@
 
     const open = ref(false);
     const openDetail = ref(false);
-    const loading = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
     const title = ref('');
-    const defaultSort = ref({ prop: 'createTime', order: 'desc' });
     const router = useRouter();
     const model = ref(proxy.$route.query.mode);
     const segmentExportDialogRef = ref(null);
@@ -694,31 +677,56 @@
     }
     setColumnsByMode();
 
-    /** 查询文件分段列表 */
-    function getList() {
-        loading.value = true;
-        queryParams.value.documentId = Number(proxy.$route.query.id);
-        if (proxy.$route.query.mode === 'hierarchical_model') {
-            //判断是否是分层的数据
-            queryParams.value.parent = true;
-            listKnowledgeSegmentTree(queryParams.value).then((response) => {
-                knowledgeSegmentList.value = proxy.handleTree(response.data.rows, 'qmSegmentId');
-                total.value = response.data.total;
-                loading.value = false;
-            });
-        } else {
-            queryParams.value.parent = false;
-            listKnowledgeSegment(queryParams.value).then((response) => {
-                knowledgeSegmentList.value = response.data.rows;
-                if (knowledgeSegmentList.value != null && knowledgeSegmentList.value.length > 0) {
-                    knowledgeSegmentList.value.forEach((item) => {
-                        item.keywordList = JSON.parse(item.keywords);
-                    });
-                }
-                total.value = response.data.total;
-                loading.value = false;
-            });
+    const tableStore = reactive({
+        config: {
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
+            table: {
+                stripe: true,
+                rowKey: 'id',
+                treeProps: { children: 'children', hasChildren: 'hasChildren' },
+                defaultSort: { prop: 'createTime', order: 'descending' },
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns,
+        func: (params) => {
+            const isHierarchical = proxy.$route.query.mode === 'hierarchical_model';
+            const requestParams = {
+                ...params,
+                documentId: Number(proxy.$route.query.id),
+                parent: isHierarchical
+            };
+            const request = isHierarchical
+                ? listKnowledgeSegmentTree(requestParams).then((response) => ({
+                    rows: proxy.handleTree(response.data.rows, 'qmSegmentId'),
+                    total: response.data.total
+                }))
+                : listKnowledgeSegment(requestParams).then((response) => ({
+                    rows: response.data.rows.map((item) => ({
+                        ...item,
+                        keywordList: JSON.parse(item.keywords)
+                    })),
+                    total: response.data.total
+                }));
+            return request.then((data) => ({ data }));
+        },
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncTableParams,
+            onPageSizeChange: syncTableParams,
+            onSortChange: syncTableParams
         }
+    });
+
+    function syncTableParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
+        queryParams.value.orderByColumn = params.orderByColumn;
+        queryParams.value.isAsc = params.isAsc;
+    }
+
+    function getList() {
+        return tableRef.value?.getList();
     }
 
     function allLevelNodes() {
@@ -780,7 +788,6 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
         tableRef.value?.resetQuery();
     }
 
@@ -794,13 +801,6 @@
         ids.value = selection.map((item) => item.id);
         single.value = selection.length != 1;
         multiple.value = !selection.length;
-    }
-
-    /** 排序触发事件 */
-    function handleSortChange(column, prop, order) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
-        getList();
     }
 
     /** 新增按钮操作 */
@@ -981,7 +981,6 @@
         segmentExportDialogRef.value.open();
     }
 
-    getList();
     allLevelNodes();
 </script>
 
@@ -994,4 +993,15 @@
         text-overflow: ellipsis; /* 溢出时显示省略号 */
         white-space: normal; /* 允许换行 */
     }
+</style>
+
+<style scoped>
+.select-size {
+  width: 350px;
+}
+
+.link-text {
+  font-size: 12px;
+  vertical-align: baseline;
+}
 </style>

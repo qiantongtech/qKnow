@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file eslint.config.js
+ * @description Configures project JavaScript and Vue lint rules.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import js from '@eslint/js';
 import pluginVue from 'eslint-plugin-vue';
 import globals from 'globals';

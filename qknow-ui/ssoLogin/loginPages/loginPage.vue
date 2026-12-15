@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file ssoLogin/loginPages/loginPage.vue
+  @description Implements the single sign-on entry and page.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <!-- 上次登录用户登录页面登录页面样式二 -->
     <div class="login-two sys-info sys-info-wrap">
@@ -29,7 +36,7 @@
             <div class="swiper left-swiper">
                 <div class="swiper-wrapper">
                     <div class="swiper-slide swiper-slide-1"></div>
-                    <el-carousel arrow="never" autoplay style="width: 100%; heght: 100%">
+                    <el-carousel arrow="never" autoplay class="carousel-appearance">
                         <el-carousel-item v-for="item in loginimglist" :key="item.id">
                             <div :class="'swiper-slide swiper-slide-' + item.id"></div>
                         </el-carousel-item>
@@ -95,12 +102,12 @@
                             </div>
                         </el-form-item>
 
-                        <el-form-item style="width: 100%">
+                        <el-form-item class="form-item-size">
                             <el-button
                               :loading="loading"
                               type="primary"
                               @click.prevent="handleLogin"
-                              style="width: 100%"
+                              class="form-item-size"
                             >
                                 <span v-if="!loading">登 录</span>
                                 <span v-else>登 录 中...</span>
@@ -116,14 +123,14 @@
             </div>
             <div>
                 <div class="description">
-                    <div class="contact" style="float: left">
+                    <div class="contact div-appearance">
                         <img src="@/assets/modules/sys/images/login/phone.png" />
                         <div>
                             <p>联系电话：</p>
                             <p>400-660-8208</p>
                         </div>
                     </div>
-                    <div class="contact" style="margin-left: 24px">
+                    <div class="contact div-spacing">
                         <img src="@/assets/modules/sys/images/login/email.png" />
                         <div>
                             <p>电子邮箱：</p>
@@ -132,59 +139,39 @@
                     </div>
                 </div>
                 <div class="chrome-wrap">
-                    <img src="@/assets/modules/sys/images/sso-login/chrome.png" style="height: 20px" />
+                    <img src="@/assets/modules/sys/images/sso-login/chrome.png" class="img-size" />
                     <span
-                      style="color: #999999; font-size: 12px; line-height: 0; margin-left: 10px"
+                      class="span-text"
                     >为保证最佳浏览效果，请使用</span>
-                    <span style="color: #ee2223; font-size: 12px; line-height: 0">Chrome</span>
+                    <span class="span-text-2">Chrome</span>
                     <span
-                      style="color: #999999; font-size: 12px; line-height: 0"
+                      class="span-text-3"
                     >浏览器，点击下载安装</span>
                     <a href="https://ikm.yonyou.com/chromepath/ChromeStandaloneSetup64.exe">
                         <div
-                          style="
-                                margin-left: 15px;
-                                display: flex;
-                                flex-direction: column;
-                                align-items: center;
-                            "
+                          class="div-layout"
                         >
                             <img
                               id="window_img"
                               src="@/assets/modules/sys/images/sso-login/win.svg"
-                              style="height: 25px"
+                              class="img-size-2"
                             />
                             <span
-                              style="
-                                    color: #999999;
-                                    font-size: 12px;
-                                    line-height: 0;
-                                    margin-top: 7px;
-                                "
+                              class="span-text-4"
                             >Window</span>
                         </div>
                     </a>
                     <a href="https://ikm.yonyou.com/chromepath/GoogleChromeForMac.dmg">
                         <div
-                          style="
-                                margin-left: 15px;
-                                display: flex;
-                                flex-direction: column;
-                                align-items: center;
-                            "
+                          class="div-layout"
                         >
                             <img
                               id="mac_img"
                               src="@/assets/modules/sys/images/sso-login/ios.svg"
-                              style="height: 25px"
+                              class="img-size-2"
                             />
                             <span
-                              style="
-                                    color: #999999;
-                                    font-size: 12px;
-                                    line-height: 0;
-                                    margin-top: 7px;
-                                "
+                              class="span-text-4"
                             >Mac</span>
                         </div>
                     </a>
@@ -207,7 +194,7 @@
       :append-to="$refs['app-container']"
       class="fp-form-dialog"
     >
-        <el-form :model="fpForm" label-width="auto" style="padding: 10px 60px 0">
+        <el-form :model="fpForm" label-width="auto" class="form-spacing">
             <el-form-item label="用户名">
                 <el-input v-model="fpForm.name" placeholder="请输入手机号或用户名" />
             </el-form-item>
@@ -219,7 +206,7 @@
                       type="primary"
                       :disabled="codeFlag"
                       @click="handleFPCodeClick"
-                      style="margin-left: 10px"
+                      class="button-spacing"
                     >{{ codeFlag ? `${codeTime}s` : '获取验证码' }}</el-button>
                 </div>
             </el-form-item>
@@ -243,12 +230,15 @@
 
 <script setup>
     import { ref } from 'vue';
-    import { getCodeImg, ssoLoginPage } from '@/api/system/ssoLoginPage.js';
-    import Cookies from 'js-cookie';
-    import { encrypt, decrypt } from '@/utils/jsencrypt';
-    import Swiper from 'swiper';
-    import 'swiper/swiper-bundle.min.css';
-    import useUserStore from '@/store/system/user.js';
+
+import Cookies from 'js-cookie';
+import Swiper from 'swiper';
+
+import { getCodeImg, ssoLoginPage } from '@/api/system/ssoLoginPage.js';
+import { encrypt, decrypt } from '@/utils/jsencrypt';
+import useUserStore from '@/store/system/user.js';
+
+import 'swiper/swiper-bundle.min.css';
 
     const userStore = useUserStore();
     const dialogVisible = ref(false);
@@ -756,4 +746,72 @@
             }
         }
     }
+</style>
+
+<style scoped>
+.carousel-appearance {
+  width: 100%;
+  height: 100%;
+}
+
+.form-item-size {
+  width: 100%;
+}
+
+.div-appearance {
+  float: left;
+}
+
+.div-spacing {
+  margin-left: 24px;
+}
+
+.img-size {
+  height: 20px;
+}
+
+.span-text {
+  color: #999999;
+  font-size: 12px;
+  line-height: 0;
+  margin-left: 10px;
+}
+
+.span-text-2 {
+  color: #ee2223;
+  font-size: 12px;
+  line-height: 0;
+}
+
+.span-text-3 {
+  color: #999999;
+  font-size: 12px;
+  line-height: 0;
+}
+
+.div-layout {
+  margin-left: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.img-size-2 {
+  height: 25px;
+}
+
+.span-text-4 {
+  color: #999999;
+  font-size: 12px;
+  line-height: 0;
+  margin-top: 7px;
+}
+
+.form-spacing {
+  padding: 10px 60px 0;
+}
+
+.button-spacing {
+  margin-left: 10px;
+}
 </style>

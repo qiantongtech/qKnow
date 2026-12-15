@@ -23,6 +23,13 @@
 -->
 
 <!--
+  @file src/components/QtBreadcrumb/index.vue
+  @description Provides the shared QtBreadcrumb component.
+  @author gpz
+  @created 2026-12-09
+-->
+
+<!--
   This file is part of qData.
 
   Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
@@ -46,8 +53,14 @@
   Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
 -->
 
+<!--
+  QtBreadcrumb shared component.
+  @description Displays the current route hierarchy.
+  @prop None This component accepts no props.
+  @emits None This component emits no events.
+-->
 <template>
-  <el-breadcrumb class="app-breadcrumb" separator="/">
+  <el-breadcrumb separator="/" class="app-breadcrumb">
     <transition-group name="breadcrumb">
       <el-breadcrumb-item v-for="(item,index) in levelList" :key="item.path">
         <span v-if="item.redirect === 'noRedirect' || index == levelList.length - 1" class="no-redirect">{{ item.meta.title }}</span>

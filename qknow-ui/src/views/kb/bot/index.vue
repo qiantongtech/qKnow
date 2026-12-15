@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kb/bot/index.vue
+  @description Implements the kb bot index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
   <div ref="app-container" class="app-container">
     <qt-wrap
@@ -43,19 +50,19 @@
       </template>
       <template #actions-data>
         <el-button
+          v-hasPermi="['kb:bot:bot:add']"
           type="primary"
           plain
-          v-hasPermi="['kb:bot:bot:add']"
           @click="handleAdd"
           @mousedown="(e) => e.preventDefault()"
         >
           <i class="iconfont-mini icon-xinzeng mr5"></i>新增
         </el-button>
         <el-button
+          v-hasPermi="['kb:bot:bot:remove']"
           type="danger"
           plain
           :disabled="multiple"
-          v-hasPermi="['kb:bot:bot:remove']"
           @click="handleDelete"
           @mousedown="(e) => e.preventDefault()"
         >
@@ -74,18 +81,8 @@
       <template #default>
       <qt-table
         ref="tableRef"
-        stripe
-        :data="botList"
-        :loading="loading"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        :refresh="getList"
+        v-bind="tableStore"
         :hide-empty-pagination="false"
-        :default-sort="defaultSort"
-        @sort-change="handleSortChange"
-        @selection-change="handleSelectionChange"
-        @pagination="getList"
       >
         <template #columns>
         <el-table-column type="selection" width="55" align="center" />
@@ -235,18 +232,18 @@
         >
           <template #default="scope">
             <el-button
+              v-hasPermi="['kb:bot:bot:query']"
               link
               type="primary"
               icon="view"
-              v-hasPermi="['kb:bot:bot:query']"
               @click="handleDetail(scope.row)"
             >详情
             </el-button>
             <el-button
+              v-hasPermi="['kb:bot:bot:query']"
               link
               type="primary"
               icon="Operation"
-              v-hasPermi="['kb:bot:bot:query']"
               @click="handleBuild(scope.row)"
             >构建
             </el-button>
@@ -262,24 +259,24 @@
               </template>
               <div class="card-button-group">
                 <el-button
+                  v-hasPermi="['kb:bot:bot:edit']"
                   link
                   type="primary"
                   icon="Edit"
                   :disabled="
                     scope.row.builtinFlag === 1 && !checkRole(['admin'])
                   "
-                  v-hasPermi="['kb:bot:bot:edit']"
                   @click="handleUpdate(scope.row)"
                 >修改
                 </el-button>
                 <el-button
+                  v-hasPermi="['kb:bot:bot:remove']"
                   link
                   type="danger"
                   icon="Delete"
                   :disabled="
                     scope.row.builtinFlag === 1 && !checkRole(['admin'])
                   "
-                  v-hasPermi="['kb:bot:bot:remove']"
                   @click="handleDelete(scope.row)"
                 >删除
                 </el-button>
@@ -290,7 +287,7 @@
         </template>
         <template #empty>
           <div class="empty-bg">
-            <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+            <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
             <p>暂无记录</p>
           </div>
         </template>
@@ -368,9 +365,10 @@
 </template>
 
 <script setup name="Bot">
+import { useRoute, useRouter } from "vue-router";
+
 import { listBot, getBot, delBot, addBot, updateBot } from "@/api/kb/bot/bot";
 import { getToken } from "@/utils/auth.js";
-import { useRoute, useRouter } from "vue-router";
 import { checkRole } from "@/utils/permission";
 
 const { proxy } = getCurrentInstance();
@@ -379,7 +377,6 @@ const { kg_bot_type, sys_is_or_not } = proxy.useDict(
   "sys_is_or_not"
 );
 const router = useRouter();
-const botList = ref([]);
 const tableRef = ref(null);
 
 // 列显隐信息
@@ -412,14 +409,11 @@ const listLayoutConfig = {
 
 const open = ref(false);
 const openDetail = ref(false);
-const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
-const total = ref(0);
 const title = ref("");
-const defaultSort = ref({ prop: "createTime", order: "desc" });
 const botType = ref(0);
 const botTypeName = ref("");
 
@@ -495,15 +489,33 @@ watch(
   { immediate: true }
 );
 
-/** 查询bot 管理列表 */
-function getList() {
-  queryParams.value.type = botType.value;
-  loading.value = true;
-  listBot(queryParams.value).then((response) => {
-    botList.value = response.data.rows;
-    total.value = response.data.total;
-    loading.value = false;
-  });
+const tableStore = reactive({
+  config: {
+    sort: { prop: "orderByColumn", order: "isAsc" },
+    table: {
+      stripe: true,
+      defaultSort: { prop: "createTime", order: "desc" },
+      onSelectionChange: handleSelectionChange,
+    },
+  },
+  columns,
+  func: (params) =>
+    listBot({ ...params, type: botType.value }).then((response) => ({
+      data: { rows: response.data.rows, total: response.data.total },
+    })),
+  params: queryParams,
+  events: {
+    onPageCurrentChange: syncPaginationParams,
+    onPageSizeChange: syncPaginationParams,
+    onSortChange: syncPaginationParams,
+  },
+});
+
+function syncPaginationParams(params) {
+  queryParams.value.pageNum = params.pageNum;
+  queryParams.value.pageSize = params.pageSize;
+  queryParams.value.orderByColumn = params.orderByColumn;
+  queryParams.value.isAsc = params.isAsc;
 }
 
 /** 详情按钮操作 */
@@ -549,7 +561,6 @@ function reset() {
 
 /** 搜索按钮操作 */
 function handleQuery() {
-  queryParams.value.pageNum = 1;
   tableRef.value?.resetQuery();
 }
 
@@ -563,13 +574,6 @@ function handleSelectionChange(selection) {
   ids.value = selection.map((item) => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
-}
-
-/** 排序触发事件 */
-function handleSortChange({prop, order}) {
-  queryParams.value.orderByColumn = prop;
-  queryParams.value.isAsc = order;
-  getList();
 }
 
 /** 新增按钮操作 */
@@ -634,7 +638,7 @@ function submitForm() {
           .then((response) => {
             proxy.$modal.msgSuccess("修改成功");
             open.value = false;
-            getList();
+            tableRef.value?.getList();
           })
           .catch((error) => {});
       } else {
@@ -642,7 +646,7 @@ function submitForm() {
           .then((response) => {
             proxy.$modal.msgSuccess("新增成功");
             open.value = false;
-            getList();
+            tableRef.value?.getList();
           })
           .catch((error) => {});
       }
@@ -659,13 +663,12 @@ function handleDelete(row) {
       return delBot(_ids);
     })
     .then(() => {
-      getList();
+      tableRef.value?.getList();
       proxy.$modal.msgSuccess("删除成功");
     })
     .catch(() => {});
 }
 
-getList();
 </script>
 
 <style lang="scss" scoped>

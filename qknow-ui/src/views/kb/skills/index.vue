@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kb/skills/index.vue
+  @description Implements the kb skills index view and its page interactions.
+  @author chenjinyao
+  @created 2026-07-27
+-->
+
 <template>
   <div ref="app-container" class="app-container">
     <qt-wrap
@@ -43,29 +50,29 @@
       </template>
       <template #actions-data>
         <el-button
+          v-hasPermi="['kb:skills:skills:add']"
           type="primary"
           plain
-          v-hasPermi="['kb:skills:skills:add']"
           @click="handleAdd"
           @mousedown="(e) => e.preventDefault()"
         >
           <i class="iconfont-mini icon-xinzeng mr5"></i>新增
         </el-button>
         <el-button
+          v-hasPermi="['kb:skills:skills:remove']"
           type="danger"
           icon="Delete"
           plain
           :disabled="multiple"
-          v-hasPermi="['kb:skills:skills:remove']"
           @click="handleDelete"
           @mousedown="(e) => e.preventDefault()"
         >
           删除
         </el-button>
         <el-button
+          v-hasPermi="['kb:skills:skills:add']"
           type="info"
           plain
-          v-hasPermi="['kb:skills:skills:add']"
           @click="handleBatchImport"
           @mousedown="(e) => e.preventDefault()"
         >
@@ -75,20 +82,10 @@
       <template #default>
       <qt-table
         ref="tableRef"
-        stripe
-        :data="skillsList"
-        :loading="loading"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        :refresh="getList"
-        :default-sort="defaultSort"
-        @selection-change="handleSelectionChange"
-        @sort-change="handleSortChange"
-        @pagination="getList"
+        v-bind="tableStore"
       >
         <template #columns>
-        <el-table-column type="selection" width="55" align="center"/>
+        <el-table-column type="selection" width="55" align="center" />
         <el-table-column
           v-if="getColumnVisibility(0)"
           label="编号"
@@ -174,18 +171,18 @@
         >
           <template #default="scope">
             <el-button
+              v-hasPermi="['kb:skills:skills:query']"
               link
               type="primary"
               icon="View"
-              v-hasPermi="['kb:skills:skills:query']"
               @click="handlePreview(scope.row)"
             >预览
             </el-button>
             <el-button
+              v-hasPermi="['kb:skills:skills:query']"
               link
               type="primary"
               icon="Download"
-              v-hasPermi="['kb:skills:skills:query']"
               @click="handleDownload(scope.row)"
             >下载
             </el-button>
@@ -200,20 +197,20 @@
               </template>
               <div class="card-button-group">
                 <el-button
+                  v-hasPermi="['kb:skills:skills:edit']"
                   link
                   type="primary"
                   icon="Edit"
                   :disabled="scope.row.status === 0"
-                  v-hasPermi="['kb:skills:skills:edit']"
                   @click="handleUpdate(scope.row)"
                 >修改
                 </el-button>
                 <el-button
+                  v-hasPermi="['kb:skills:skills:remove']"
                   link
                   type="danger"
                   icon="Delete"
                   :disabled="scope.row.status === 0"
-                  v-hasPermi="['kb:skills:skills:remove']"
                   @click="handleDelete(scope.row)"
                 >删除
                 </el-button>
@@ -225,7 +222,7 @@
         </template>
         <template #empty>
           <div class="empty-bg">
-            <img src="@/assets/common/images/empty-state/noData.png" alt=""/>
+            <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
             <p>暂无记录</p>
           </div>
         </template>
@@ -267,7 +264,7 @@
                 />
                 <div class="tip-content">
                   <el-icon>
-                    <info-filled/>
+                    <info-filled />
                   </el-icon>
                   <span>
                       只能包含小写英文和连字符，这是技能的唯一代码标识。
@@ -290,7 +287,7 @@
                 />
                 <div class="tip-content">
                   <el-icon>
-                    <info-filled/>
+                    <info-filled />
                   </el-icon>
                   <span>
                       用一句话说明该技能的用途和触发场景，这决定了 AI 能否准确调用它。
@@ -358,7 +355,7 @@
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="指令" prop="prompt">
-              <div style="white-space: pre-wrap;">
+              <div class="div-appearance">
                 {{ form.prompt }}
               </div>
             </el-form-item>
@@ -445,14 +442,14 @@
 </template>
 
 <script setup name="Skills">
+import {ElMessageBox} from "element-plus";
+
 import {listSkills, getSkills, delSkills, addSkills, updateSkills, batchImportSkills, previewSkillMd, downloadSkill} from "@/api/kb/skills/skills";
 import {getToken} from "@/utils/auth.js";
 import QtFileUploadSkills from "@/components/QtFileUploadSkills/index.vue";
-import {ElMessageBox} from "element-plus";
 
 const { proxy } = getCurrentInstance();
 const platForm = ref("aliyun-oss-qt");
-const skillsList = ref([]);
 const tableRef = ref(null);
 const { sys_normal_disable } = proxy.useDict(
     'sys_normal_disable'
@@ -483,14 +480,11 @@ const getColumnVisibility = (key) => {
 
 const open = ref(false);
 const openDetail = ref(false);
-const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
-const total = ref(0);
 const title = ref("");
-const defaultSort = ref({prop: "createTime", order: "desc"});
 const router = useRouter();
 
 // 预览相关状态
@@ -577,14 +571,33 @@ const searchStore = reactive({
 });
 const formFileName = ref("");
 
-/** 查询skills列表 */
-function getList() {
-  loading.value = true;
-  listSkills(queryParams.value).then(response => {
-    skillsList.value = response.data.rows;
-    total.value = response.data.total;
-    loading.value = false;
-  });
+const tableStore = reactive({
+  config: {
+    sort: { prop: "orderByColumn", order: "isAsc" },
+    table: {
+      stripe: true,
+      defaultSort: { prop: "createTime", order: "desc" },
+      onSelectionChange: handleSelectionChange,
+    },
+  },
+  columns,
+  func: (params) =>
+    listSkills(params).then((response) => ({
+      data: { rows: response.data.rows, total: response.data.total },
+    })),
+  params: queryParams,
+  events: {
+    onPageCurrentChange: syncTableParams,
+    onPageSizeChange: syncTableParams,
+    onSortChange: syncTableParams,
+  },
+});
+
+function syncTableParams(params) {
+  queryParams.value.pageNum = params.pageNum;
+  queryParams.value.pageSize = params.pageSize;
+  queryParams.value.orderByColumn = params.orderByColumn;
+  queryParams.value.isAsc = params.isAsc;
 }
 
 // 取消按钮
@@ -618,7 +631,6 @@ function reset() {
 
 /** 搜索按钮操作 */
 function handleQuery() {
-  queryParams.value.pageNum = 1;
   tableRef.value?.resetQuery();
 }
 
@@ -632,13 +644,6 @@ function handleSelectionChange(selection) {
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
-}
-
-/** 排序触发事件 */
-function handleSortChange({prop, order}) {
-  queryParams.value.orderByColumn = prop;
-  queryParams.value.isAsc = order;
-  getList();
 }
 
 /** 新增按钮操作 */
@@ -716,14 +721,14 @@ function submitForm() {
         updateSkills(form.value).then(response => {
           proxy.$modal.msgSuccess("修改成功");
           open.value = false;
-          getList();
+          tableRef.value?.getList();
         }).catch(error => {
         });
       } else {
         addSkills(form.value).then(response => {
           proxy.$modal.msgSuccess("新增成功");
           open.value = false;
-          getList();
+          tableRef.value?.getList();
         }).catch(error => {
         });
       }
@@ -737,7 +742,7 @@ function handleDelete(row) {
   proxy.$modal.confirm('是否确认删除skills编号为"' + _ids + '"的数据项？').then(function () {
     return delSkills(_ids);
   }).then(() => {
-    getList();
+    tableRef.value?.getList();
     proxy.$modal.msgSuccess("删除成功");
   }).catch(() => {
   });
@@ -764,7 +769,7 @@ const handleFileSuccess = (response, file, fileList) => {
   upload.isUploading = false;
   proxy.$refs["uploadRef"].handleRemove(file);
   proxy.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", {dangerouslyUseHTMLString: true});
-  getList();
+  tableRef.value?.getList();
 };
 
 /** 导入按钮操作 */
@@ -811,7 +816,7 @@ function submitBatchImport() {
         }
         groupedSkips[reason].push(info.name);
       });
-      getList();
+      tableRef.value?.getList();
       batchImportOpen.value = false;
       const successNames = result.successNames || [];
       let innerContent = `<div style="padding: 10px 20px 0;">导入完成：成功 <b>${successCount}</b> 个，跳过 <b>${skipCount}</b> 个（共 <b>${totalCount}</b> 个）</div>`;
@@ -856,7 +861,6 @@ function submitBatchImport() {
   });
 }
 
-getList();
 </script>
 
 <style lang="scss" scoped>
@@ -928,5 +932,11 @@ getList();
   right: -6px !important;
   border-radius: 3px;
   background: rgba(0,0,0,0.05);
+}
+</style>
+
+<style scoped>
+.div-appearance {
+  white-space: pre-wrap;
 }
 </style>

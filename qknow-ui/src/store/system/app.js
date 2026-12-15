@@ -22,7 +22,15 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/store/system/app.js
+ * @description Manages shared app application state.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import Cookies from 'js-cookie';
+
 import bus from '@/utils/bus';
 
 const useAppStore = defineStore('app', {

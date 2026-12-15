@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/views/flyflow/stores/flow.ts
+ * @description Implements the flyflow stores flow.ts view and its page interactions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 // /*
 //  * @Date: 2022-08-25 14:13:11
 //  * @LastEditors: StavinLi 495727881@qq.com

@@ -21,6 +21,14 @@
  *
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
+
+/**
+ * @file src/api/kb/bot/botLog.js
+ * @description Defines API requests for the kb module.
+ * @author fangbiao
+ * @created 2026-01-29
+ */
+
 import request from '@/utils/request';
 
 // 查询 bot 访问日志

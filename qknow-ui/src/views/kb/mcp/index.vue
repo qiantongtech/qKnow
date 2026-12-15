@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kb/mcp/index.vue
+  @description Implements the kb mcp index view and its page interactions.
+  @author fangbiao
+  @created 2026-07-30
+-->
+
 <template>
   <div ref="app-container" class="app-container">
     <qt-wrap
@@ -43,20 +50,20 @@
       </template>
       <template #actions-data>
         <el-button
+          v-hasPermi="['kb:mcp:mcpconfig:add']"
           type="primary"
           plain
-          v-hasPermi="['kb:mcp:mcpconfig:add']"
           @click="handleAdd"
           @mousedown="(e) => e.preventDefault()"
         >
           <i class="iconfont-mini icon-xinzeng mr5"></i>新增
         </el-button>
         <el-button
+          v-hasPermi="['kb:mcp:mcpconfig:remove']"
           type="danger"
           plain
           :disabled="multiple"
           icon="Delete"
-          v-hasPermi="['kb:mcp:mcpconfig:remove']"
           @click="handleDelete"
           @mousedown="(e) => e.preventDefault()"
         >删除
@@ -65,20 +72,10 @@
       <template #default>
       <qt-table
         ref="tableRef"
-        stripe
-        :data="mcpConfigList"
-        :loading="loading"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        :refresh="getList"
-        :default-sort="defaultSort"
-        @selection-change="handleSelectionChange"
-        @sort-change="handleSortChange"
-        @pagination="getList"
+        v-bind="tableStore"
       >
         <template #columns>
-        <el-table-column type="selection" width="55" align="center"/>
+        <el-table-column type="selection" width="55" align="center" />
         <el-table-column
           v-if="getColumnVisibility(0)"
           label="编号"
@@ -118,7 +115,7 @@
         >
           <template #default="scope">
             <div>
-              <qt-dict-tag :options="bot_mcp_type" :value="scope.row.type"/>
+              <qt-dict-tag :options="bot_mcp_type" :value="scope.row.type" />
             </div>
           </template>
         </el-table-column>
@@ -185,18 +182,18 @@
         >
           <template #default="scope">
             <el-button
+              v-hasPermi="['kb:mcp:mcpconfig:query']"
               link
               type="primary"
               icon="view"
-              v-hasPermi="['kb:mcp:mcpconfig:query']"
               @click="routeTo('/kb/mcp/mcpConfigDetail',scope.row)"
             >详情
             </el-button>
             <el-button
+              v-hasPermi="['kb:mcp:mcpconfig:edit']"
               link
               type="primary"
               icon="Refresh"
-              v-hasPermi="['kb:mcp:mcpconfig:edit']"
               @click="handleSync(scope.row)"
             >同步
             </el-button>
@@ -211,19 +208,19 @@
               </template>
               <div class="card-button-group">
                 <el-button
+                  v-hasPermi="['kb:mcp:mcpconfig:edit']"
                   link
                   type="primary"
                   icon="Edit"
-                  v-hasPermi="['kb:mcp:mcpconfig:edit']"
                   :disabled="scope.row.status === 1"
                   @click="handleUpdate(scope.row)"
                 >修改
                 </el-button>
                 <el-button
+                  v-hasPermi="['kb:mcp:mcpconfig:remove']"
                   link
                   type="danger"
                   icon="Delete"
-                  v-hasPermi="['kb:mcp:mcpconfig:remove']"
                   :disabled="scope.row.status === 1"
                   @click="handleDelete(scope.row)"
                 >删除
@@ -235,7 +232,7 @@
         </template>
         <template #empty>
           <div class="empty-bg">
-            <img src="@/assets/common/images/empty-state/noData.png" alt=""/>
+            <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
             <p>暂无记录</p>
           </div>
         </template>
@@ -267,7 +264,7 @@
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="名称" prop="name">
-              <el-input v-model="form.name" placeholder="请输入名称"/>
+              <el-input v-model="form.name" placeholder="请输入名称" />
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -287,7 +284,7 @@
                 v-model="form.type"
                 :filterable="true"
                 placeholder="请选择类型"
-                style="width: 100%"
+                class="select-size"
               >
                 <el-option
                   v-for="dict in bot_mcp_type"
@@ -303,7 +300,7 @@
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="url" prop="url">
-              <el-input v-model="form.url" placeholder="请输入 url"/>
+              <el-input v-model="form.url" placeholder="请输入 url" />
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -312,18 +309,18 @@
                 type="primary"
                 plain
                 @click="addItem"
-                style="margin-bottom: 15px"
+                class="button-spacing"
               >
                 <i class="iconfont-mini icon-xinzeng mr5"></i>新增</el-button>
-              <el-table :data="form.urlHeaderList" style="width: 100%">
+              <el-table :data="form.urlHeaderList" class="select-size">
                 <el-table-column label="键" align="center" prop="name">
                   <template #default="scope">
-                    <el-input v-model="scope.row.key" type="text" placeholder="请输入键"/>
+                    <el-input v-model="scope.row.key" type="text" placeholder="请输入键" />
                   </template>
                 </el-table-column>
                 <el-table-column label="值" align="center" prop="url">
                   <template #default="scope">
-                    <el-input v-model="scope.row.val" type="text" placeholder="请输入值"/>
+                    <el-input v-model="scope.row.val" type="text" placeholder="请输入值" />
                   </template>
                 </el-table-column>
                 <!-- 操作列 -->
@@ -344,10 +341,10 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter="20" style="display: none">
+        <el-row :gutter="20" class="row-layout">
           <el-col :span="24">
             <el-form-item label="命令" prop="command">
-              <el-input v-model="form.command" type="textarea" placeholder="请输入内容"/>
+              <el-input v-model="form.command" type="textarea" placeholder="请输入内容" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -377,7 +374,6 @@ import {
 
 const {proxy} = getCurrentInstance();
 
-const mcpConfigList = ref([]);
 const tableRef = ref(null);
 const {bot_mcp_type, bot_mcp_status} = proxy.useDict("bot_mcp_type", "bot_mcp_status");
 
@@ -403,14 +399,11 @@ const getColumnVisibility = (key) => {
 
 const open = ref(false);
 const openDetail = ref(false);
-const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
-const total = ref(0);
 const title = ref("");
-const defaultSort = ref({prop: "createTime", order: "desc"});
 const router = useRouter();
 const statusDict = [
   {
@@ -463,14 +456,33 @@ const searchStore = reactive({
   ],
 });
 
-/** 查询mcp 配置列表 */
-function getList() {
-  loading.value = true;
-  listMcpConfig(queryParams.value).then(response => {
-    mcpConfigList.value = response.data.rows;
-    total.value = response.data.total;
-    loading.value = false;
-  });
+const tableStore = reactive({
+  config: {
+    sort: { prop: "orderByColumn", order: "isAsc" },
+    table: {
+      stripe: true,
+      defaultSort: { prop: "createTime", order: "descending" },
+      onSelectionChange: handleSelectionChange,
+    },
+  },
+  columns,
+  func: (params) =>
+    listMcpConfig(params).then((response) => ({
+      data: { rows: response.data.rows, total: response.data.total },
+    })),
+  params: queryParams,
+  events: {
+    onPageCurrentChange: syncTableParams,
+    onPageSizeChange: syncTableParams,
+    onSortChange: syncTableParams,
+  },
+});
+
+function syncTableParams(params) {
+  queryParams.value.pageNum = params.pageNum;
+  queryParams.value.pageSize = params.pageSize;
+  queryParams.value.orderByColumn = params.orderByColumn;
+  queryParams.value.isAsc = params.isAsc;
 }
 
 // 取消按钮
@@ -508,7 +520,6 @@ function reset() {
 
 /** 搜索按钮操作 */
 function handleQuery() {
-  queryParams.value.pageNum = 1;
   tableRef.value?.resetQuery();
 }
 
@@ -522,13 +533,6 @@ function handleSelectionChange(selection) {
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
-}
-
-/** 排序触发事件 */
-function handleSortChange({prop, order}) {
-  queryParams.value.orderByColumn = prop;
-  queryParams.value.isAsc = order;
-  getList();
 }
 
 /** 新增按钮操作 */
@@ -560,14 +564,14 @@ function submitForm() {
         updateMcpConfig(form.value).then(response => {
           proxy.$modal.msgSuccess("修改成功");
           open.value = false;
-          getList();
+          tableRef.value?.getList();
         }).catch(error => {
         });
       } else {
         addMcpConfig(form.value).then(response => {
           proxy.$modal.msgSuccess("新增成功");
           open.value = false;
-          getList();
+          tableRef.value?.getList();
         }).catch(error => {
         });
       }
@@ -581,7 +585,7 @@ function handleDelete(row) {
   proxy.$modal.confirm('是否确认删除 mcp 配置编号为"' + _ids + '"的数据项？').then(function () {
     return delMcpConfig(_ids);
   }).then(() => {
-    getList();
+    tableRef.value?.getList();
     proxy.$modal.msgSuccess("删除成功");
   }).catch(() => {
   });
@@ -595,7 +599,7 @@ function handleSync(row) {
       .then(function () {
         return syncMcpTool(_ids);
       }).then(() => {
-    getList();
+    tableRef.value?.getList();
     proxy.$modal.msgSuccess("同步成功");
   }).catch(() => {
   });
@@ -700,7 +704,6 @@ function list2mapStr(form) {
   }
 }
 
-getList();
 </script>
 
 <style lang="scss" scoped>
@@ -725,5 +728,19 @@ getList();
   right: -6px !important;
   border-radius: 3px;
   background: rgba(0,0,0,0.05);
+}
+</style>
+
+<style scoped>
+.select-size {
+  width: 100%;
+}
+
+.button-spacing {
+  margin-bottom: 15px;
+}
+
+.row-layout {
+  display: none;
 }
 </style>

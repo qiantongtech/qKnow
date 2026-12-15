@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/layout/components/index.js
+ * @description Renders the components application layout.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 export { default as AppMain } from './AppMain';
 export { default as Navbar } from './Navbar';
 export { default as Settings } from './Settings';

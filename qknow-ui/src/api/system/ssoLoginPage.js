@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/api/system/ssoLoginPage.js
+ * @description Defines API requests for the system module.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import request from '@/utils/ssoRequest.js';
 
 // 统一身份认证登录方法

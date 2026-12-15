@@ -21,13 +21,22 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/codeNative/javaEditor.vue
+  @description Implements the kb codeNative javaEditor view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div ref="editorContainer" class="editor"></div>
 </template>
 
 <script setup>
     import { ref, onMounted, onUnmounted } from 'vue';
-    import * as monaco from 'monaco-editor';
+
+import * as monaco from 'monaco-editor';
 
     const editorContainer = ref(null);
     let editor = null;

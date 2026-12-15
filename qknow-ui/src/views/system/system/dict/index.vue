@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/dict/index.vue
+  @description Implements the system system dict index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
@@ -94,35 +101,35 @@
             </template>
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['system:dict:add']"
                   type="primary"
                   plain
-                  v-hasPermi="['system:dict:add']"
                   @click="handleAdd"
                 >
                     <i class="iconfont-mini icon-xinzeng"></i>
                     新增</el-button>
                 <el-button
+                  v-hasPermi="['system:dict:edit']"
                   type="primary"
                   plain
                   :disabled="single"
-                  v-hasPermi="['system:dict:edit']"
                   @click="handleUpdate"
                 >
                     <i class="iconfont-mini icon-a-xiugaixianxing"></i>
                     修改</el-button>
                 <el-button
+                  v-hasPermi="['system:dict:remove']"
                   type="danger"
                   plain
                   :disabled="multiple"
-                  v-hasPermi="['system:dict:remove']"
                   @click="handleDelete"
                 >
                     <i class="iconfont-mini icon-a-shanchuxianxing"></i>
                     删除</el-button>
                 <el-button
+                  v-hasPermi="['system:dict:export']"
                   type="warning"
                   plain
-                  v-hasPermi="['system:dict:export']"
                   @click="handleExport"
                 >
                     <i class="iconfont-mini icon-daochu"></i>
@@ -135,9 +142,9 @@
                 >
                     <i class="iconfont-mini icon-daoru"></i> 下载</el-button>
                 <el-button
+                  v-hasPermi="['system:dict:remove']"
                   type="danger"
                   plain
-                  v-hasPermi="['system:dict:remove']"
                   @click="handleRefreshCache"
                 >
                     <i class="iconfont-mini icon-a-shuaxinxianxing"></i>
@@ -193,17 +200,17 @@
                 >
                     <template #default="scope">
                         <el-button
+                          v-hasPermi="['system:dict:edit']"
                           link
                           type="primary"
-                          v-hasPermi="['system:dict:edit']"
                           @click="handleUpdate(scope.row)"
                         >
                             <i class="iconfont-mini icon-a-xiugaixianxing"></i>
                             修改</el-button>
                         <el-button
+                          v-hasPermi="['system:dict:remove']"
                           link
                           type="danger"
-                          v-hasPermi="['system:dict:remove']"
                           @click="handleDelete(scope.row)"
                         >
                             <i class="iconfont-mini icon-a-shanchuxianxing"></i>
@@ -276,7 +283,7 @@
 
 <script setup name="Dict">
     import useDictStore from '@/store/system/dict.js';
-    import {
+import {
         listType,
         getType,
         delType,
@@ -284,7 +291,7 @@
         updateType,
         refreshCache
     } from '@/api/system/system/dict/type.js';
-    import { genCode } from '@/api/system/tool/gen.js';
+import { genCode } from '@/api/system/tool/gen.js';
 
     const { proxy } = getCurrentInstance();
     const { sys_normal_disable } = proxy.useDict('sys_normal_disable');

@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kac/horizontal/detail/kg.vue
+  @description Implements the kac horizontal detail kg view and its page interactions.
+  @author chuhongen
+  @created 2026-05-15
+-->
+
 <template>
     <qt-wrap
       :columns="columns"
@@ -30,20 +37,7 @@
     >
     <qt-table
       ref="associationTableRef"
-      :columns="columns"
-      :data="associationList"
-      :loading="loading"
-      :total="total"
-      :refresh="refreshAssociationList"
-      :params="queryParams"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      stripe
-      height="58vh"
-      :default-sort="defaultSort"
-      @selection-change="handleSelectionChange"
-      @sort-change="handleSortChange"
-      @pagination="getList"
+      v-bind="tableStore"
     >
         <template #columns>
         <el-table-column
@@ -148,7 +142,7 @@
         </template>
         <template #empty>
             <div class="empty-bg">
-                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                 <p>暂无记录</p>
             </div>
         </template>
@@ -184,21 +178,7 @@
         </template>
         <qt-table
           ref="graphTableRef"
-          :columns="graphPickerColumns"
-          :data="graphSelectList"
-          :loading="graphLoading"
-          :total="graphTotal"
-          :refresh="refreshGraphSelectList"
-          :params="queryParamsGraph"
-          v-model:page="queryParamsGraph.pageNum"
-          v-model:limit="queryParamsGraph.pageSize"
-          stripe
-          row-key="id"
-          :row-class-name="getTableRowClassName"
-          highlight-current-row
-          @row-click="handleGraphRowClick"
-          @pagination="getGraphSelectList"
-          style="width: 1000px"
+          v-bind="graphTableStore"
         >
             <template #columns>
             <el-table-column
@@ -278,15 +258,11 @@
 
     const { proxy } = getCurrentInstance();
 
-    const associationList = ref([]);
     const graphAllList = ref([]);
     const graphName = ref('');
 
     const graphDialogTitle = ref('');
     const graphDialogOpen = ref(false);
-    const graphLoading = ref(true);
-    const graphSelectList = ref([]);
-    const graphTotal = ref(0);
     const selectedGraph = ref(null);
     const associationTableRef = ref(null);
     const graphTableRef = ref(null);
@@ -325,13 +301,10 @@
         return column.visible;
     };
 
-    const loading = ref(true);
     const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
-    const defaultSort = ref({ prop: 'createTime', order: 'desc' });
     const data = reactive({
         form: {},
         queryParams: {
@@ -370,6 +343,86 @@
         { label: '最后更新时间', prop: 'updateTime', width: 180, minWidth: 180 }
     ];
 
+    const tableStore = reactive({
+        config: {
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
+            table: {
+                stripe: true,
+                height: '58vh',
+                defaultSort: { prop: 'createTime', order: 'descending' },
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns,
+        func: (params) => listKacGraph({ ...params, applyId: props.applyId }).then((response) => ({
+            data: { rows: response.data.rows, total: response.data.total }
+        })),
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncAssociationParams,
+            onPageSizeChange: syncAssociationParams,
+            onSortChange: syncAssociationParams
+        }
+    });
+
+    const graphTableStore = reactive({
+        config: {
+            initResquest: false,
+            table: {
+                stripe: true,
+                rowKey: 'id',
+                rowClassName: getTableRowClassName,
+                highlightCurrentRow: true,
+                class: 'qt-table-size',
+                onRowClick: handleGraphRowClick
+            }
+        },
+        columns: graphPickerColumns,
+        func: (params) => {
+            const keyword = params.name?.trim().toLowerCase();
+            const rows = graphAllList.value.filter((item) =>
+                !keyword || [item.name, item.description].some((value) =>
+                    String(value || '').toLowerCase().includes(keyword)
+                )
+            );
+            const pageNum = Number(params.pageNum) || 1;
+            const pageSize = Number(params.pageSize) || 10;
+            const start = (pageNum - 1) * pageSize;
+            return Promise.resolve({
+                data: { rows: rows.slice(start, start + pageSize), total: rows.length }
+            });
+        },
+        params: queryParamsGraph,
+        events: {
+            onPageCurrentChange: syncGraphPickerParams,
+            onPageSizeChange: syncGraphPickerParams,
+            onDataLoaded: selectCurrentGraphRow
+        }
+    });
+
+    function syncAssociationParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
+        queryParams.value.orderByColumn = params.orderByColumn;
+        queryParams.value.isAsc = params.isAsc;
+    }
+
+    function syncGraphPickerParams(params) {
+        queryParamsGraph.value.pageNum = params.pageNum;
+        queryParamsGraph.value.pageSize = params.pageSize;
+    }
+
+    function selectCurrentGraphRow(rows) {
+        if (!selectedGraph.value || !graphTableRef.value) return;
+        const current = rows.find((item) => item.id == selectedGraph.value.id);
+        if (current) {
+            selectedGraph.value = current;
+            graphTableRef.value.elTableRef?.setCurrentRow(current);
+            return;
+        }
+        graphTableRef.value.elTableRef?.setCurrentRow();
+    }
+
     const getGraphInfo = (id, field) => {
         if (!id) return '-';
         const target = graphAllList.value.find((item) => item.id == id);
@@ -380,23 +433,8 @@
         return target[field] != null && target[field] !== '' ? target[field] : '-';
     };
 
-    /** 查询应用关联知识图谱列表 */
-    function refreshAssociationList() {
-        loading.value = true;
-        queryParams.value.applyId = props.applyId;
-        return listKacGraph(queryParams.value).then((response) => {
-            associationList.value = response.data.rows;
-            total.value = response.data.total;
-            loading.value = false;
-        });
-    }
-
     function getList() {
-        if (associationTableRef.value) {
-            associationTableRef.value.getList();
-            return;
-        }
-        return refreshAssociationList();
+        return associationTableRef.value?.getList();
     }
 
     // 监听父组件传递的知识图谱列表变化
@@ -405,7 +443,9 @@
         (newList) => {
             if (newList && newList.length > 0) {
                 graphAllList.value = newList;
-                loading.value = false;
+                if (graphDialogOpen.value) {
+                    nextTick(() => graphTableRef.value?.resetQuery());
+                }
             }
         },
         { immediate: true, deep: true }
@@ -430,8 +470,7 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
-        getList();
+        associationTableRef.value?.resetQuery();
     }
 
     // 多选框选中数据
@@ -439,13 +478,6 @@
         ids.value = selection.map((item) => item.id);
         single.value = selection.length != 1;
         multiple.value = !selection.length;
-    }
-
-    /** 排序触发事件 */
-    function handleSortChange(sortState) {
-        queryParams.value.orderByColumn = sortState.prop;
-        queryParams.value.isAsc = sortState.order;
-        getList();
     }
 
     /** 重置按钮操作 */
@@ -485,42 +517,12 @@
             form.value = response.data;
             graphName.value = getGraphInfo(form.value.graphId, 'name');
             graphDialogTitle.value = '替换关联知识图谱';
-            graphLoading.value = true;
             queryParamsGraph.value.pageNum = 1;
             queryParamsGraph.value.name = null;
             selectedGraph.value = form.value.graphId ? { id: form.value.graphId } : null;
             graphDialogOpen.value = true;
-            getGraphSelectList();
+            nextTick(() => graphTableRef.value?.resetQuery());
         });
-    }
-
-    function refreshGraphSelectList() {
-        // graphLoading.value = true;
-        // listSimple(queryParamsGraph.value).then(response => {
-        //   graphLoading.value = false;
-        //   graphSelectList.value = response.data.rows;
-        //   graphTotal.value = response.data.total;
-        //   nextTick(() => {
-        //     // 【修复点 2】：利用 nextTick 确保列表 DOM 渲染后，通知表格进行选中高亮
-        //     if (selectedGraph.value && graphTableRef.value) {
-        //       const data = graphSelectList.value.find(item => item.id == selectedGraph.value.id);
-        //       if (data) {
-        //         selectedGraph.value = data;
-        //         graphTableRef.value.elTableRef?.setCurrentRow(data); // 触发 Element 原生高亮
-        //       } else {
-        //         graphTableRef.value.elTableRef?.setCurrentRow(); // 未找到则清除高亮
-        //       }
-        //     }
-        //   });
-        // });
-    }
-
-    function getGraphSelectList() {
-        if (graphTableRef.value) {
-            graphTableRef.value.getList();
-            return;
-        }
-        return refreshGraphSelectList();
     }
 
     function handleGraphRowClick(row) {
@@ -553,13 +555,10 @@
     }
 
     function handleQueryGraph() {
-        queryParamsGraph.value.pageNum = 1;
         graphTableRef.value?.resetQuery();
     }
 
     function resetQueryGraph() {
-        queryParamsGraph.value.pageNum = 1;
-        queryParamsGraph.value.pageSize = 10;
         queryParamsGraph.value.name = null;
         graphTableRef.value?.resetQuery();
     }
@@ -571,7 +570,6 @@
         return '';
     }
 
-    getList();
 </script>
 
 <style lang="scss" scoped>
@@ -582,4 +580,10 @@
     :deep(.el-table .selected-row > td.el-table__cell) {
         background-color: #e6f7ff !important;
     }
+</style>
+
+<style scoped>
+.qt-table-size {
+  width: 1000px;
+}
 </style>

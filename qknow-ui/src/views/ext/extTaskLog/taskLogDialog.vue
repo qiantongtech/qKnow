@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/ext/extTaskLog/taskLogDialog.vue
+  @description Implements the ext extTaskLog taskLogDialog view and its page interactions.
+  @author fangbiao
+  @created 2026-01-29
+-->
+
 <template>
     <el-dialog v-model="logIsShow">
         <template #header>
@@ -34,17 +41,8 @@
         >
             <qt-table
               ref="tableRef"
-              stripe
-              :data="taskLogList"
-              :loading="loading"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              :refresh="getList"
-              :default-sort="defaultSort"
+              v-bind="tableStore"
               :tooltip-options="tooltipOptions"
-              @sort-change="handleSortChange"
-              @pagination="getList"
             >
                 <template #columns>
                 <el-table-column
@@ -120,7 +118,7 @@
                 </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
@@ -149,15 +147,7 @@
             >
             <qt-table
               ref="detailTableRef"
-              stripe
-              :data="taskLogDetailList"
-              :loading="detailPageLoading"
-              :total="detailPageTotal"
-              v-model:page="logDetailParams.pageNum"
-              v-model:limit="logDetailParams.pageSize"
-              :refresh="getDetailList"
-              @sort-change="handleLogDetailSortChange"
-              @pagination="getDetailList"
+              v-bind="detailTableStore"
             >
                 <template #columns>
                 <el-table-column
@@ -188,7 +178,7 @@
                 </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
@@ -227,8 +217,6 @@
 
     const { proxy } = getCurrentInstance();
 
-    const taskLogList = ref([]);
-    const taskLogDetailList = ref([]);
     const tableRef = ref(null);
     const detailTableRef = ref(null);
     const { ext_log_status } = proxy.useDict('ext_log_status');
@@ -248,12 +236,7 @@
     const open = ref(false);
     const centerDialogVisible = ref(false);
     const errorMsg = ref('');
-    const loading = ref(true);
-    const detailPageLoading = ref(true);
-    const total = ref(0);
-    const detailPageTotal = ref(0);
     const logId = ref(0);
-    const defaultSort = ref({ prop: 'startTime', order: 'desc' });
     const logDetailParams = ref({
         pageNum: 1,
         pageSize: 10,
@@ -283,23 +266,69 @@
 
     const { queryParams, form } = toRefs(data);
 
-    /** 查询抽取任务执行日志详情列表 */
-    function getList() {
-        loading.value = true;
-        queryParams.value.taskId = taskId;
-        queryParams.value.taskType = taskType;
-        listTaskLog(queryParams.value).then((response) => {
-            taskLogList.value = response.data.rows;
-            total.value = response.data.total;
-            loading.value = false;
-        });
+    const tableStore = reactive({
+        config: {
+            initResquest: false,
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
+            table: {
+                stripe: true,
+                defaultSort: { prop: 'startTime', order: 'descending' }
+            }
+        },
+        columns,
+        func: (params) => listTaskLog({
+            ...params,
+            taskId: taskId.value,
+            taskType: taskType.value
+        }).then((response) => ({
+            data: { rows: response.data.rows, total: response.data.total }
+        })),
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncTableParams,
+            onPageSizeChange: syncTableParams,
+            onSortChange: syncTableParams
+        }
+    });
+
+    const detailTableStore = reactive({
+        config: {
+            initResquest: false,
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
+            table: {
+                stripe: true,
+                defaultSort: { prop: 'createTime', order: 'descending' }
+            }
+        },
+        columns: detailColumns,
+        func: getDetailList,
+        params: logDetailParams,
+        events: {
+            onPageCurrentChange: syncDetailTableParams,
+            onPageSizeChange: syncDetailTableParams,
+            onSortChange: syncDetailTableParams
+        }
+    });
+
+    function syncTableParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
+        queryParams.value.orderByColumn = params.orderByColumn;
+        queryParams.value.isAsc = params.isAsc;
+    }
+
+    function syncDetailTableParams(params) {
+        logDetailParams.value.pageNum = params.pageNum;
+        logDetailParams.value.pageSize = params.pageSize;
+        logDetailParams.value.orderByColumn = params.orderByColumn;
+        logDetailParams.value.isAsc = params.isAsc;
     }
 
     function show(taskIds, taskTypes) {
         logIsShow.value = true;
         taskId.value = taskIds;
         taskType.value = taskTypes;
-        getList();
+        nextTick(() => tableRef.value?.resetQuery());
     }
 
     /**
@@ -307,22 +336,16 @@
      * @param row
      */
     function showLogDetail(row) {
-        if (row) {
-            logId.value = row.id;
-            logDetailParams.value.pageNum = 1;
-        }
-        return getDetailList();
+        logId.value = row.id;
+        logDetailParams.value.pageNum = 1;
+        open.value = true;
+        nextTick(() => detailTableRef.value?.resetQuery());
     }
 
-    function getDetailList() {
-        detailPageLoading.value = true;
-        logDetailParams.value.logId = logId.value;
-        return getDetailPage(logDetailParams.value).then((response) => {
-            taskLogDetailList.value = response.data.rows;
-            detailPageTotal.value = response.data.total;
-            detailPageLoading.value = false;
-            open.value = true;
-        });
+    function getDetailList(params) {
+        return getDetailPage({ ...params, logId: logId.value }).then((response) => ({
+            data: { rows: response.data.rows, total: response.data.total }
+        }));
     }
 
     // 取消按钮
@@ -349,22 +372,6 @@
             remark: null
         };
         proxy.resetForm('taskLogDetailRef');
-    }
-
-    /** 排序触发事件 */
-    function handleSortChange({ prop, order }) {
-        queryParams.value.orderByColumn = prop;
-        queryParams.value.isAsc = order;
-        queryParams.value.pageNum = 1;
-        getList();
-    }
-
-    /** 日志详情排序触发事件 */
-    function handleLogDetailSortChange({ prop, order }) {
-        logDetailParams.value.orderByColumn = prop;
-        logDetailParams.value.isAsc = order;
-        logDetailParams.value.pageNum = 1;
-        getDetailList();
     }
 
     /** 详情按钮操作 */

@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kac/horizontal/detail/bot.vue
+  @description Implements the kac horizontal detail bot view and its page interactions.
+  @author chuhongen
+  @created 2026-05-15
+-->
+
 <template>
     <!--  <div class="justify-between mb15">-->
     <!--    <el-row :gutter="15" class="btn-style">-->
@@ -37,20 +44,7 @@
     >
     <qt-table
       ref="associationTableRef"
-      :columns="columns"
-      :data="associationList"
-      :loading="loading"
-      :total="total"
-      :refresh="refreshAssociationList"
-      :params="queryParams"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      stripe
-      height="58vh"
-      :default-sort="defaultSort"
-      @selection-change="handleSelectionChange"
-      @sort-change="handleSortChange"
-      @pagination="getList"
+      v-bind="tableStore"
     >
         <template #columns>
         <el-table-column
@@ -161,7 +155,7 @@
         </template>
         <template #empty>
             <div class="empty-bg">
-                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                 <p>暂无记录</p>
             </div>
         </template>
@@ -197,21 +191,7 @@
         </template>
         <qt-table
           ref="botTableRef"
-          :columns="botPickerColumns"
-          :data="botSelectList"
-          :loading="botLoading"
-          :total="botTotal"
-          :refresh="refreshBotSelectList"
-          :params="queryParamsBot"
-          v-model:page="queryParamsBot.pageNum"
-          v-model:limit="queryParamsBot.pageSize"
-          stripe
-          row-key="id"
-          :row-class-name="getTableRowClassName"
-          highlight-current-row
-          @row-click="handleBotRowClick"
-          @pagination="getBotSelectList"
-          style="width: 1000px"
+          v-bind="botTableStore"
         >
             <template #columns>
             <el-table-column
@@ -299,16 +279,16 @@
                 <div class="check-status-wrapper">
                     <div v-if="checking" class="check-status">
                         <el-icon class="is-loading"><loading /></el-icon>
-                        <span style="color: #333333">正在进行Bot适配性检测...</span>
+                        <span class="span-text">正在进行Bot适配性检测...</span>
                     </div>
                     <div v-else-if="checkResult !== null" class="check-status">
-                        <el-icon v-if="checkResult.passed" style="color: #14a339">
+                        <el-icon v-if="checkResult.passed" class="icon-text">
                             <circle-check />
                         </el-icon>
-                        <el-icon v-else style="color: #f56c6c">
+                        <el-icon v-else class="icon-text-2">
                             <circle-close />
                         </el-icon>
-                        <span :style="{ color: checkResult.passed ? '#14a339' : '#ec544d' }">
+                        <span :class="checkResult.passed ? 'connection-check--passed' : 'connection-check--failed'">
                             {{
                                 checkResult.passed
                                     ? '适配性检测通过'
@@ -338,23 +318,20 @@
 </template>
 
 <script setup name="Method">
-    import { listKacBot, getKacBot, updateKacBot, addKacBot } from '@/api/kac/applyBot/applyBot.js';
-    import { listBot } from '@/api/kb/bot/bot.js';
     import { Loading, CircleCheck, CircleClose } from '@element-plus/icons-vue';
+
+import { listKacBot, getKacBot, updateKacBot, addKacBot } from '@/api/kac/applyBot/applyBot.js';
+import { listBot } from '@/api/kb/bot/bot.js';
 
     const { proxy } = getCurrentInstance();
 
     const { kg_bot_type, sys_is_or_not } = proxy.useDict('kg_bot_type', 'sys_is_or_not');
 
-    const associationList = ref([]);
     const botAllList = ref([]);
     const botName = ref('');
 
     const botDialogTitle = ref('');
     const botDialogOpen = ref(false);
-    const botLoading = ref(true);
-    const botSelectList = ref([]);
-    const botTotal = ref(0);
     const selectedBot = ref(null);
     const associationTableRef = ref(null);
     const botTableRef = ref(null);
@@ -397,13 +374,10 @@
         return column.visible;
     };
 
-    const loading = ref(true);
     const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
-    const defaultSort = ref({ prop: 'createTime', order: 'desc' });
     const open = ref(false);
     const openDetail = ref(false);
     const title = ref('');
@@ -459,6 +433,75 @@
         { label: '最后更新时间', prop: 'updateTime', width: 180, minWidth: 180 }
     ];
 
+    const tableStore = reactive({
+        config: {
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
+            table: {
+                stripe: true,
+                height: '58vh',
+                defaultSort: { prop: 'createTime', order: 'descending' },
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns,
+        func: (params) => listKacBot({ ...params, applyId: props.applyId }).then((response) => ({
+            data: { rows: response.data.rows, total: response.data.total }
+        })),
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncAssociationParams,
+            onPageSizeChange: syncAssociationParams,
+            onSortChange: syncAssociationParams
+        }
+    });
+
+    const botTableStore = reactive({
+        config: {
+            initResquest: false,
+            table: {
+                stripe: true,
+                rowKey: 'id',
+                rowClassName: getTableRowClassName,
+                highlightCurrentRow: true,
+                class: 'qt-table-size',
+                onRowClick: handleBotRowClick
+            }
+        },
+        columns: botPickerColumns,
+        func: (params) => listBot(params).then((response) => ({
+            data: { rows: response.data.rows, total: response.data.total }
+        })),
+        params: queryParamsBot,
+        events: {
+            onPageCurrentChange: syncBotPickerParams,
+            onPageSizeChange: syncBotPickerParams,
+            onDataLoaded: selectCurrentBotRow
+        }
+    });
+
+    function syncAssociationParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
+        queryParams.value.orderByColumn = params.orderByColumn;
+        queryParams.value.isAsc = params.isAsc;
+    }
+
+    function syncBotPickerParams(params) {
+        queryParamsBot.value.pageNum = params.pageNum;
+        queryParamsBot.value.pageSize = params.pageSize;
+    }
+
+    function selectCurrentBotRow(rows) {
+        if (!selectedBot.value || !botTableRef.value) return;
+        const current = rows.find((item) => item.id == selectedBot.value.id);
+        if (current) {
+            selectedBot.value = current;
+            botTableRef.value.elTableRef?.setCurrentRow(current);
+            return;
+        }
+        botTableRef.value.elTableRef?.setCurrentRow();
+    }
+
     const getBotInfo = (id, field) => {
         if (!id) return '-';
         const target = botAllList.value.find((item) => item.id == id);
@@ -466,23 +509,8 @@
         return target && target[field] != null && target[field] !== '' ? target[field] : '-';
     };
 
-    /** 查询应用关联Bot列表 */
-    function refreshAssociationList() {
-        loading.value = true;
-        queryParams.value.applyId = props.applyId;
-        return listKacBot(queryParams.value).then((response) => {
-            associationList.value = response.data.rows;
-            total.value = response.data.total;
-            loading.value = false;
-        });
-    }
-
     function getList() {
-        if (associationTableRef.value) {
-            associationTableRef.value.getList();
-            return;
-        }
-        return refreshAssociationList();
+        return associationTableRef.value?.getList();
     }
 
     // 监听父组件传递的Bot列表变化
@@ -491,8 +519,6 @@
         (newList) => {
             if (newList && newList.length > 0) {
                 botAllList.value = newList;
-                // 数据加载完成，结束loading
-                loading.value = false;
             }
         },
         { immediate: true, deep: true }
@@ -500,8 +526,7 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
-        getList();
+        associationTableRef.value?.resetQuery();
     }
 
     // 多选框选中数据
@@ -509,13 +534,6 @@
         ids.value = selection.map((item) => item.id);
         single.value = selection.length != 1;
         multiple.value = !selection.length;
-    }
-
-    /** 排序触发事件 */
-    function handleSortChange(sortState) {
-        queryParams.value.orderByColumn = sortState.prop;
-        queryParams.value.isAsc = sortState.order;
-        getList();
     }
 
     /** 重置按钮操作 */
@@ -562,14 +580,13 @@
             form.value = response.data;
             botName.value = getBotInfo(form.value.botId, 'name');
             botDialogTitle.value = '替换关联BOT';
-            botLoading.value = true;
             queryParamsBot.value.pageNum = 1;
             queryParamsBot.value.name = null;
             selectedBot.value = form.value.botId ? { id: form.value.botId } : null;
             checking.value = false;
             checkResult.value = null;
             botDialogOpen.value = true;
-            getBotSelectList();
+            nextTick(() => botTableRef.value?.resetQuery());
         });
     }
 
@@ -601,41 +618,10 @@
     function openBotDialog() {
         botDialogOpen.value = true;
         botDialogTitle.value = '选择关联BOT';
-        botLoading.value = true;
         queryParamsBot.value.pageNum = 1;
         queryParamsBot.value.name = null;
         selectedBot.value = form.value.botId ? { id: form.value.botId } : null;
-        getBotSelectList();
-    }
-
-    function refreshBotSelectList() {
-        botLoading.value = true;
-        return listBot(queryParamsBot.value).then((response) => {
-            botLoading.value = false;
-            botSelectList.value = response.data.rows;
-            botTotal.value = response.data.total;
-            nextTick(() => {
-                if (selectedBot.value && botTableRef.value) {
-                    const data = botSelectList.value.find(
-                        (item) => item.id == selectedBot.value.id
-                    );
-                    if (data) {
-                        selectedBot.value = data;
-                        botTableRef.value.elTableRef?.setCurrentRow(data);
-                    } else {
-                        botTableRef.value.elTableRef?.setCurrentRow();
-                    }
-                }
-            });
-        });
-    }
-
-    function getBotSelectList() {
-        if (botTableRef.value) {
-            botTableRef.value.getList();
-            return;
-        }
-        return refreshBotSelectList();
+        nextTick(() => botTableRef.value?.resetQuery());
     }
 
     function handleBotRowClick(row) {
@@ -703,13 +689,10 @@
     }
 
     function handleQueryBot() {
-        queryParamsBot.value.pageNum = 1;
         botTableRef.value?.resetQuery();
     }
 
     function resetQueryBot() {
-        queryParamsBot.value.pageNum = 1;
-        queryParamsBot.value.pageSize = 10;
         queryParamsBot.value.name = null;
         queryParamsBot.value.type = null;
         queryParamsBot.value.builtinFlag = null;
@@ -723,7 +706,6 @@
         return '';
     }
 
-    getList();
 </script>
 
 <style scoped>
@@ -759,4 +741,31 @@
         display: flex;
         gap: var(--qt-space-2);
     }
+</style>
+
+<style scoped>
+.qt-table-size {
+  width: 1000px;
+}
+
+.span-text {
+  color: #333333;
+}
+
+.icon-text {
+  color: #14a339;
+}
+
+.icon-text-2 {
+  color: #f56c6c;
+}
+</style>
+
+<style scoped>
+.connection-check--passed {
+  color: #14a339;
+}
+.connection-check--failed {
+  color: #ec544d;
+}
 </style>

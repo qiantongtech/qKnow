@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/ext/extStructTask/add/tableMapping.vue
+  @description Implements the ext extStructTask add tableMapping view and its page interactions.
+  @author jinwang
+  @created 2025-12-30
+-->
+
 <!-- TableMapping.vue -->
 <template>
     <div>

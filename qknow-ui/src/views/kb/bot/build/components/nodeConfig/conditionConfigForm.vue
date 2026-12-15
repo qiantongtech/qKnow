@@ -21,6 +21,14 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/bot/build/components/nodeConfig/conditionConfigForm.vue
+  @description Implements the kb bot build components nodeConfig conditionConfigForm view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div class="condition-editor">
         <div class="condition-editor-header">

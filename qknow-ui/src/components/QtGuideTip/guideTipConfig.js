@@ -23,6 +23,13 @@
  */
 
 /**
+ * @file src/components/QtGuideTip/guideTipConfig.js
+ * @description Provides the shared QtGuideTip component.
+ * @author chuhongen
+ * @created 2026-05-13
+ */
+
+/**
  * guideTipConfig 使用说明
  *
  * guideTipConfig 是一个统一管理页面提示信息的配置对象，用于在前端展示各种提示框。

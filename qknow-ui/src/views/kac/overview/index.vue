@@ -22,10 +22,17 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kac/overview/index.vue
+  @description Implements the kac overview index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-15
+-->
+
 <template>
     <div class="overview-page">
         <div class="overview-top">
-            <section class="overview-hero" :style="{ backgroundImage: `url(${bannerImage})` }">
+            <section class="overview-hero overview-hero-background" >
                 <div class="hero-copy">
                     <h1>应用中心</h1>
                     <h2>汇聚行业解决方案，赋能业务智能升级</h2>
@@ -120,19 +127,23 @@
 
 <script setup name="Overview">
     import { computed, onMounted, reactive, ref } from 'vue';
-    import { ArrowRight } from '@element-plus/icons-vue';
-    import { useRouter } from 'vue-router';
-    import Card from '@/views/kac/horizontal/components/card.vue';
-    import SolutionCard from '@/views/kac/mySolution/components/solutionCard.vue';
-    // import { listApply } from "@/api/kac/apply/apply.js";
+
+import { ArrowRight } from '@element-plus/icons-vue';
+import { useRouter } from 'vue-router';
+
+import Card from '@/views/kac/horizontal/components/card.vue';
+import SolutionCard from '@/views/kac/mySolution/components/solutionCard.vue';
+// import { listApply } from "@/api/kac/apply/apply.js";
     // import { listSolution } from "@/api/kac/solution/solution";
     import useUserStore from '@/store/system/user.js';
-    import bannerImage from '@/assets/modules/app/images/overview/banner.png';
-    import quickSolutionIcon from '@/assets/modules/app/images/overview/quick-solution.png';
-    import quickHorizontalIcon from '@/assets/modules/app/images/overview/quick-horizontal.png';
-    import quickVerticalIcon from '@/assets/modules/app/images/overview/quick-vertical.png';
-    import quickMySolutionIcon from '@/assets/modules/app/images/overview/quick-my-solution.png';
-    import quickMyAppIcon from '@/assets/modules/app/images/overview/quick-my-app.png';
+import bannerImage from '@/assets/modules/app/images/overview/banner.png';
+import quickSolutionIcon from '@/assets/modules/app/images/overview/quick-solution.png';
+import quickHorizontalIcon from '@/assets/modules/app/images/overview/quick-horizontal.png';
+import quickVerticalIcon from '@/assets/modules/app/images/overview/quick-vertical.png';
+import quickMySolutionIcon from '@/assets/modules/app/images/overview/quick-my-solution.png';
+import quickMyAppIcon from '@/assets/modules/app/images/overview/quick-my-app.png';
+
+const bannerBackground = `url("${bannerImage}")`;
 
     const router = useRouter();
     const userStore = useUserStore();
@@ -855,4 +866,10 @@
     aside {
         margin-bottom: 0;
     }
+</style>
+
+<style scoped>
+.overview-hero-background {
+  background-image: v-bind("bannerBackground");
+}
 </style>

@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/user/profile/userAvatar.vue
+  @description Implements the system system user profile userAvatar view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div @click="editCropper()" class="user-info-head">
         <img :src="options.img" title="点击上传头像" class="img-circle img-lg" />
@@ -34,7 +41,7 @@
           @close="closeDialog"
         >
             <el-row>
-                <el-col :xs="24" :md="12" :style="{ height: '350px' }">
+                <el-col :xs="24" :md="12" class="avatar-crop-column" >
                     <vue-cropper
                       v-if="visible"
                       ref="cropper"
@@ -48,9 +55,9 @@
                       @realTime="realTime"
                     />
                 </el-col>
-                <el-col :xs="24" :md="12" :style="{ height: '350px' }">
+                <el-col :xs="24" :md="12" class="avatar-crop-column" >
                     <div class="avatar-upload-preview">
-                        <img :src="options.previews.url" :style="options.previews.img" />
+                        <img :src="options.previews.url" class="avatar-preview-image"  />
                     </div>
                 </el-col>
             </el-row>
@@ -90,10 +97,12 @@
 </template>
 
 <script setup>
-    import 'vue-cropper/dist/index.css';
     import { VueCropper } from 'vue-cropper';
-    import { uploadAvatar } from '@/api/system/system/user.js';
-    import useUserStore from '@/store/system/user.js';
+
+import { uploadAvatar } from '@/api/system/system/user.js';
+import useUserStore from '@/store/system/user.js';
+
+import 'vue-cropper/dist/index.css';
 
     const userStore = useUserStore();
     const { proxy } = getCurrentInstance();
@@ -139,8 +148,8 @@
 
     /** 图片缩放 */
     function changeScale(num) {
-        num = num || 1;
-        proxy.$refs.cropper.changeScale(num);
+        const scale = num || 1;
+        proxy.$refs.cropper.changeScale(scale);
     }
 
     /** 上传预处理 */
@@ -208,4 +217,19 @@
         line-height: 110px;
         border-radius: 50%;
     }
+</style>
+
+<style scoped>
+.avatar-crop-column {
+  height: 350px;
+}
+</style>
+
+<style scoped>
+.avatar-preview-image {
+  width: v-bind("options.previews.img?.width || 'auto'");
+  height: v-bind("options.previews.img?.height || 'auto'");
+  transform: v-bind("options.previews.img?.transform || 'none'");
+  transform-origin: v-bind("options.previews.img?.transformOrigin || 'center'");
+}
 </style>

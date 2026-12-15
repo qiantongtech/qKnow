@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/plugins/index.js
+ * @description Registers the index application integration.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import tab from './tab';
 import auth from './auth';
 import cache from './cache';

@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file vite/plugins/index.js
+ * @description Configures the index build plugin.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import vue from '@vitejs/plugin-vue';
 
 import createAutoImport from './auto-import';

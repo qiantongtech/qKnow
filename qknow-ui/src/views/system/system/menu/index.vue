@@ -22,10 +22,18 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/menu/index.vue
+  @description Implements the system system menu index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
           v-model:show-search="showSearch"
+          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
             fullContent: false,
@@ -37,7 +45,6 @@
         >
             <template #search>
                 <qt-search-bar
-                  ref="searchRef"
                   :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
                   :params="queryParams"
                   @query="handleQuery"
@@ -83,9 +90,9 @@
             </template>
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['system:menu:add']"
                   type="primary"
                   plain
-                  v-hasPermi="['system:menu:add']"
                   @click="handleAdd"
                 >
                     <i class="iconfont-mini icon-xinzeng"></i>
@@ -96,13 +103,7 @@
             </template>
             <qt-table
               ref="tableRef"
-              v-if="refreshTable"
-              :data="menuList"
-              :loading="loading"
-              :refresh="getList"
-              row-key="menuId"
-              :default-expand-all="isExpandAll"
-              :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
+              v-bind="tableStore"
             >
                 <template #columns>
                 <el-table-column
@@ -176,25 +177,25 @@
                 >
                     <template #default="scope">
                         <el-button
+                          v-hasPermi="['system:menu:edit']"
                           link
                           type="primary"
-                          v-hasPermi="['system:menu:edit']"
                           @click="handleUpdate(scope.row)"
                         >
                             <i class="iconfont-mini icon-a-xiugaixianxing"></i>
                             修改</el-button>
                         <el-button
+                          v-hasPermi="['system:menu:add']"
                           link
                           type="primary"
-                          v-hasPermi="['system:menu:add']"
                           @click="handleAdd(scope.row)"
                         >
                             <i class="iconfont-mini icon-xinzeng"></i>
                             新增</el-button>
                         <el-button
+                          v-hasPermi="['system:menu:remove']"
                           link
                           type="danger"
-                          v-hasPermi="['system:menu:remove']"
                           @click="handleDelete(scope.row)"
                         >
                             <i class="iconfont-mini icon-a-shanchuxianxing"></i>
@@ -260,13 +261,12 @@
                                             <qt-svg-icon
                                               v-if="form.icon"
                                               :icon-class="form.icon"
-                                              class="el-input__icon"
-                                              style="height: 32px; width: 16px"
+                                              class="el-input__icon qt-svg-icon-size"
                                             />
                                             <el-icon
                                               v-else
-                                              style="height: 32px; width: 16px"
-                                            ><search/></el-icon>
+                                              class="qt-svg-icon-size"
+                                            ><search /></el-icon>
                                         </template>
                                     </el-input>
                                 </template>
@@ -284,7 +284,7 @@
                               v-model="form.orderNum"
                               controls-position="right"
                               :min="0"
-                              style="width: 100%"
+                              class="input-number-size"
                             />
                         </el-form-item>
                     </el-col>
@@ -301,7 +301,7 @@
                                       content="默认不填则和路由地址相同：如地址为：`user`，则名称为`User`（注意：因为router会删除名称相同路由，为避免名字的冲突，特殊情况下请自定义，保证唯一性）"
                                       placement="top"
                                     >
-                                        <el-icon style="color: #909399"><info-filled /></el-icon>
+                                        <el-icon class="icon-text"><info-filled /></el-icon>
                                     </el-tooltip>
                                     路由名称
                                 </span>
@@ -317,7 +317,7 @@
                                       content="访问的路由地址，如：`user`，如外网地址需内链访问则以`http(s)://`开头"
                                       placement="top"
                                     >
-                                        <el-icon style="color: #909399"><info-filled /></el-icon>
+                                        <el-icon class="icon-text"><info-filled /></el-icon>
                                     </el-tooltip>
                                     路由地址
                                 </span>
@@ -333,7 +333,7 @@
                                       content="选择是外链则路由地址需要以`http(s)://`开头"
                                       placement="top"
                                     >
-                                        <el-icon style="color: #909399"><info-filled /></el-icon>
+                                        <el-icon class="icon-text"><info-filled /></el-icon>
                                     </el-tooltip>
                                     是否外链
                                 </span>
@@ -353,7 +353,7 @@
                                       content="访问的组件路径，如：`system/user/index`，默认在`views`目录下"
                                       placement="top"
                                     >
-                                        <el-icon style="color: #909399"><info-filled /></el-icon>
+                                        <el-icon class="icon-text"><info-filled /></el-icon>
                                     </el-tooltip>
                                     组件路径
                                 </span>
@@ -374,7 +374,7 @@
                                       content="控制器中定义的权限字符，如：@PreAuthorize(`@ss.hasPermi('system:user:list')`)"
                                       placement="top"
                                     >
-                                        <el-icon style="color: #909399"><info-filled /></el-icon>
+                                        <el-icon class="icon-text"><info-filled /></el-icon>
                                     </el-tooltip>
                                     权限字符
                                 </span>
@@ -394,7 +394,7 @@
                                       content='访问路由的默认传递参数，如：`{"id": 1, "name": "ry"}`'
                                       placement="top"
                                     >
-                                        <el-icon style="color: #909399"><info-filled /></el-icon>
+                                        <el-icon class="icon-text"><info-filled /></el-icon>
                                     </el-tooltip>
                                     路由参数
                                 </span>
@@ -409,7 +409,7 @@
                                       content="选择是则会被`keep-alive`缓存，需要匹配组件的`name`和地址保持一致"
                                       placement="top"
                                     >
-                                        <el-icon style="color: #909399"><info-filled /></el-icon>
+                                        <el-icon class="icon-text"><info-filled /></el-icon>
                                     </el-tooltip>
                                     是否缓存
                                 </span>
@@ -428,7 +428,7 @@
                                       content="选择隐藏则路由将不会出现在侧边栏，但仍然可以访问"
                                       placement="top"
                                     >
-                                        <el-icon style="color: #909399"><info-filled /></el-icon>
+                                        <el-icon class="icon-text"><info-filled /></el-icon>
                                     </el-tooltip>
                                     显示状态
                                 </span>
@@ -450,7 +450,7 @@
                                       content="选择停用则路由将不会出现在侧边栏，也不能被访问"
                                       placement="top"
                                     >
-                                        <el-icon style="color: #909399"><info-filled /></el-icon>
+                                        <el-icon class="icon-text"><info-filled /></el-icon>
                                     </el-tooltip>
                                     菜单状态
                                 </span>
@@ -478,8 +478,8 @@
 
 <script setup name="Menu">
     import { addMenu, delMenu, getMenu, listMenu, updateMenu } from '@/api/system/system/menu.js';
-    import QtSvgIcon from '@/components/QtSvgIcon/index.vue';
-    import QtIconSelect from '@/components/QtIconSelect/index.vue';
+import QtSvgIcon from '@/components/QtSvgIcon/index.vue';
+import QtIconSelect from '@/components/QtIconSelect/index.vue';
 
     const { proxy } = getCurrentInstance();
     const { sys_show_hide, sys_normal_disable } = proxy.useDict(
@@ -487,16 +487,12 @@
         'sys_normal_disable'
     );
 
-    const menuList = ref([]);
     const open = ref(false);
-    const loading = ref(true);
     const showSearch = ref(true);
     const tableRef = ref(null);
-    const searchRef = ref(null);
     const title = ref('');
     const menuOptions = ref([]);
     const isExpandAll = ref(false);
-    const refreshTable = ref(true);
     const iconSelectRef = ref(null);
 
     const data = reactive({
@@ -514,14 +510,30 @@
 
     const { queryParams, form, rules } = toRefs(data);
 
-    /** 查询菜单列表 */
-    function getList() {
-        loading.value = true;
-        listMenu(queryParams.value).then((response) => {
-            menuList.value = proxy.handleTree(response.data, 'menuId');
-            loading.value = false;
-        });
-    }
+    const tableStore = reactive({
+        config: {
+            notPagination: true,
+            table: {
+                rowKey: 'menuId',
+                defaultExpandAll: isExpandAll.value,
+                treeProps: { children: 'children', hasChildren: 'hasChildren' }
+            }
+        },
+        columns: [
+            { prop: 'menuName', label: '菜单名称', width: 160, minWidth: 160, showOverflowTooltip: true },
+            { prop: 'icon', label: '图标', width: 100, minWidth: 100 },
+            { prop: 'orderNum', label: '排序', width: 60, minWidth: 60 },
+            { prop: 'perms', label: '权限标识', showOverflowTooltip: true },
+            { prop: 'component', label: '组件路径', showOverflowTooltip: true },
+            { prop: 'status', label: '状态', width: 80, minWidth: 80 },
+            { prop: 'createTime', label: '创建时间', width: 160, minWidth: 160 },
+            { prop: 'actions', label: '操作', width: 240, minWidth: 240, fixed: 'right' }
+        ],
+        func: (params) => listMenu(params).then((response) => ({
+            data: { rows: proxy.handleTree(response.data, 'menuId') }
+        })),
+        params: queryParams
+    });
 
     /** 查询菜单下拉树结构 */
     function getTreeselect() {
@@ -568,13 +580,12 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
-        searchRef.value?.resetFields();
-        handleQuery();
+        tableRef.value?.resetQuery();
     }
 
     /** 新增按钮操作 */
@@ -592,11 +603,9 @@
 
     /** 展开/折叠操作 */
     function toggleExpandAll() {
-        refreshTable.value = false;
         isExpandAll.value = !isExpandAll.value;
-        nextTick(() => {
-            refreshTable.value = true;
-        });
+        tableStore.config.table.defaultExpandAll = isExpandAll.value;
+        tableRef.value?.reload();
     }
 
     /** 修改按钮操作 */
@@ -615,16 +624,16 @@
         proxy.$refs['menuRef'].validate((valid) => {
             if (valid) {
                 if (form.value.menuId != undefined) {
-                    updateMenu(form.value).then((response) => {
+                    updateMenu(form.value).then(() => {
                         proxy.$modal.msgSuccess('修改成功');
                         open.value = false;
-                        getList();
+                        tableRef.value?.getList();
                     });
                 } else {
-                    addMenu(form.value).then((response) => {
+                    addMenu(form.value).then(() => {
                         proxy.$modal.msgSuccess('新增成功');
                         open.value = false;
-                        getList();
+                        tableRef.value?.getList();
                     });
                 }
             }
@@ -639,11 +648,25 @@
                 return delMenu(row.menuId);
             })
             .then(() => {
-                getList();
+                tableRef.value?.getList();
                 proxy.$modal.msgSuccess('删除成功');
             })
             .catch(() => {});
     }
 
-    getList();
 </script>
+
+<style scoped>
+.qt-svg-icon-size {
+  height: 32px;
+  width: 16px;
+}
+
+.input-number-size {
+  width: 100%;
+}
+
+.icon-text {
+  color: #909399;
+}
+</style>

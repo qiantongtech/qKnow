@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/utils/auth.js
+ * @description Provides shared auth utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import Cookies from 'js-cookie';
 
 const TokenKey = 'Admin-Token';

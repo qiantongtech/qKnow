@@ -23,6 +23,13 @@
 -->
 
 <!--
+  @file src/components/QtIconSelect/index.vue
+  @description Provides the shared QtIconSelect component.
+  @author gpz
+  @created 2026-12-09
+-->
+
+<!--
   This file is part of qData.
 
   Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
@@ -46,15 +53,21 @@
   Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
 -->
 
+<!--
+  QtIconSelect shared component.
+  @description Selects an icon from the available icon set.
+  @prop {String} activeIcon active icon component property.
+  @emits selected The selected event occurs.
+-->
 <template>
   <div class="icon-body">
     <el-input
       v-model="iconName"
-      class="icon-search"
       clearable
       placeholder="请输入图标名称"
       @clear="filterIcons"
       @input="filterIcons"
+      class="icon-search"
     >
       <template #suffix><i class="el-icon-search el-input__icon" /></template>
     </el-input>
@@ -67,7 +80,7 @@
           class="icon-item-wrapper"
         >
           <div :class="['icon-item', { active: activeIcon === item }]">
-            <qt-svg-icon :icon-class="item" class-name="icon" style="height: 25px;width: 16px;" />
+            <qt-svg-icon :icon-class="item" class-name="icon" class="qt-svg-icon-size" />
             <span>{{ item }}</span>
           </div>
         </div>
@@ -162,4 +175,11 @@ defineExpose({
       }
     }
   }
+</style>
+
+<style scoped>
+.qt-svg-icon-size {
+  height: 25px;
+  width: 16px;
+}
 </style>

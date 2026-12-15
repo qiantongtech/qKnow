@@ -23,14 +23,23 @@
  */
 
 /**
+ * @file src/utils/opBase.js
+ * @description Provides shared opBase utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
+/**
  * 存放一些节点操作的公共方法
  */
 import { Shape, DataUri } from '@antv/x6';
 import { History } from '@antv/x6-plugin-history';
 import { Export } from '@antv/x6-plugin-export';
 import { Selection } from '@antv/x6-plugin-selection';
-import '@/styles/system/global.scss';
+
 import { baseConfig, cuPort } from '@/utils/graph';
+
+import '@/styles/system/global.scss';
 /**
  * 插件使用
  */

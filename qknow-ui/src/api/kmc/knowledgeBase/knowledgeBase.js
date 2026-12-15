@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/api/kmc/knowledgeBase/knowledgeBase.js
+ * @description Defines API requests for the kmc module.
+ * @author fangbiao
+ * @created 2026-01-29
+ */
+
 import request from '@/utils/request';
 
 // 查询知识库列表

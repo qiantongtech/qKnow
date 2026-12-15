@@ -1,3 +1,12 @@
+
+
+/**
+ * @file src/utils/resource.js
+ * @description Provides shared resource utility functions.
+ * @author chuhongen
+ * @created 2026-12-02
+ */
+
 const baseApi = (import.meta.env.VITE_APP_BASE_API || '').replace(/\/$/, '');
 
 export function normalizeStoredResourceUrl(url) {

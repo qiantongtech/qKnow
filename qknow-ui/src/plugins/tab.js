@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/plugins/tab.js
+ * @description Registers the tab application integration.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import useTagsViewStore from '@/store/system/tagsView';
 import router from '@/router';
 

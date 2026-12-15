@@ -21,6 +21,14 @@
  *
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
+
+/**
+ * @file src/api/kmc/kmcDocumentLog/kmcDocumentLog.js
+ * @description Defines API requests for the kmc module.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import request from '@/utils/request';
 
 // 查询文件操作日志列表

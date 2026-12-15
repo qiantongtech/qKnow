@@ -21,6 +21,14 @@
  *
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
+
+/**
+ * @file src/router/system/public/index.js
+ * @description Defines application route registration and navigation behavior.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 /* Layout */
 import Layout from '@/layout/index.vue';
 /* AI模块公共路由 */

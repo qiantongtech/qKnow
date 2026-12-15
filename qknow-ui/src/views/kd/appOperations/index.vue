@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kd/appOperations/index.vue
+  @description Implements the kd appOperations index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-13
+-->
+
 <template>
     <div class="app-container integrated-dashboard">
         <div v-loading="pageLoading" class="app-operation-shell">
@@ -64,10 +71,6 @@
                               :src="card.icon"
                               :alt="card.title"
                               class="summary-card__icon-image"
-                              :style="{
-                                    width: `${card.iconSize}px`,
-                                    height: `${card.iconSize}px`
-                                }"
                             />
                         </div>
                     </div>
@@ -124,10 +127,14 @@
                                   :key="item.name"
                                   class="industry-legend__item"
                                 >
-                                    <span
-                                      class="industry-legend__dot"
-                                      :style="{ backgroundColor: item.color }"
-                                    ></span>
+                                    <svg aria-hidden="true" viewBox="0 0 8 8" class="industry-legend__dot">
+                                        <circle
+                                          cx="4"
+                                          cy="4"
+                                          r="4"
+                                          :fill="item.color"
+                                        />
+                                    </svg>
                                     <span class="industry-legend__label">{{ item.name }}</span>
                                     <span class="industry-legend__value">{{ item.value }}个</span>
                                 </div>
@@ -255,12 +262,14 @@
 
 <script setup name="AppOperation">
     import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-    import * as echarts from 'echarts';
-    import { Clock, InfoFilled, PieChart, TrendCharts } from '@element-plus/icons-vue';
-    import appsAiFillIcon from '@/assets/common/icons/svg/apps-ai-fill.svg';
-    import archiveStackFillIcon from '@/assets/common/icons/svg/archive-stack-fill.svg';
-    import briefcaseFillIcon from '@/assets/common/icons/svg/briefcase-4-fill.svg';
-    import progressFillIcon from '@/assets/common/icons/svg/progress-6-fill.svg';
+
+import * as echarts from 'echarts';
+import { Clock, InfoFilled, PieChart, TrendCharts } from '@element-plus/icons-vue';
+
+import appsAiFillIcon from '@/assets/common/icons/svg/apps-ai-fill.svg';
+import archiveStackFillIcon from '@/assets/common/icons/svg/archive-stack-fill.svg';
+import briefcaseFillIcon from '@/assets/common/icons/svg/briefcase-4-fill.svg';
+import progressFillIcon from '@/assets/common/icons/svg/progress-6-fill.svg';
 
     const isDemo = import.meta.env.VITE_APP_MODE === 'demo';
 
@@ -503,7 +512,7 @@
     }
 
     async function fetchAppOperationDashboard() {
-        // TODO: 后端接口就绪后，在这里接入真实数据。
+        // TODO(ld): 接入正式应用运营看板接口，2026-06-29。
         // const { data } = await getAppOperationDashboard();
         // return {
         //   mode: "live",
@@ -909,6 +918,8 @@
         position: relative;
         z-index: 1;
         display: block;
+        width: 33px;
+        height: 33px;
         object-fit: contain;
         filter: brightness(0) invert(1);
     }
@@ -1119,6 +1130,7 @@
         width: 8px;
         height: 8px;
         border-radius: var(--qt-radius-small);
+        overflow: visible;
     }
 
     .industry-legend__label {

@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/config/index.vue
+  @description Implements the system system config index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
@@ -94,43 +101,43 @@
             </template>
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['system:config:add']"
                   type="primary"
                   plain
-                  v-hasPermi="['system:config:add']"
                   @click="handleAdd"
                 >
                     <i class="iconfont-mini icon-xinzeng"></i>
                     新增</el-button>
                 <el-button
+                  v-hasPermi="['system:config:edit']"
                   type="primary"
                   plain
                   :disabled="single"
-                  v-hasPermi="['system:config:edit']"
                   @click="handleUpdate"
                 >
                     <i class="iconfont-mini icon-a-xiugaixianxing"></i>
                     修改</el-button>
                 <el-button
+                  v-hasPermi="['system:config:remove']"
                   type="danger"
                   plain
                   :disabled="multiple"
-                  v-hasPermi="['system:config:remove']"
                   @click="handleDelete"
                 >
                     <i class="iconfont-mini icon-a-shanchuxianxing"></i>
                     删除</el-button>
                 <el-button
+                  v-hasPermi="['system:config:export']"
                   type="warning"
                   plain
-                  v-hasPermi="['system:config:export']"
                   @click="handleExport"
                 >
                     <i class="iconfont-mini icon-daochu"></i>
                     导出</el-button>
                 <el-button
+                  v-hasPermi="['system:config:remove']"
                   type="danger"
                   plain
-                  v-hasPermi="['system:config:remove']"
                   @click="handleRefreshCache"
                 >
                     <i class="iconfont-mini icon-a-shuaxinxianxing"></i>
@@ -192,17 +199,17 @@
                 >
                     <template #default="scope">
                         <el-button
+                          v-hasPermi="['system:config:edit']"
                           link
                           type="primary"
-                          v-hasPermi="['system:config:edit']"
                           @click="handleUpdate(scope.row)"
                         >
                             <i class="iconfont-mini icon-a-xiugaixianxing"></i>
                             修改</el-button>
                         <el-button
+                          v-hasPermi="['system:config:remove']"
                           link
                           type="danger"
-                          v-hasPermi="['system:config:remove']"
                           @click="handleDelete(scope.row)"
                         >
                             <i class="iconfont-mini icon-a-shanchuxianxing"></i>

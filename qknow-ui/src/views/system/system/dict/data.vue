@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/dict/data.vue
+  @description Implements the system system dict data view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
@@ -84,33 +91,33 @@
             </template>
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['system:dict:add']"
                   type="primary"
                   plain
                   icon="Plus"
-                  v-hasPermi="['system:dict:add']"
                   @click="handleAdd"
                 >新增</el-button>
                 <el-button
+                  v-hasPermi="['system:dict:edit']"
                   type="primary"
                   plain
                   icon="Edit"
                   :disabled="single"
-                  v-hasPermi="['system:dict:edit']"
                   @click="handleUpdate"
                 >修改</el-button>
                 <el-button
+                  v-hasPermi="['system:dict:remove']"
                   type="danger"
                   plain
                   icon="Delete"
                   :disabled="multiple"
-                  v-hasPermi="['system:dict:remove']"
                   @click="handleDelete"
                 >删除</el-button>
                 <el-button
+                  v-hasPermi="['system:dict:export']"
                   type="warning"
                   plain
                   icon="Download"
-                  v-hasPermi="['system:dict:export']"
                   @click="handleExport"
                 >导出</el-button>
                 <el-button
@@ -171,17 +178,17 @@
                 >
                     <template #default="scope">
                         <el-button
+                          v-hasPermi="['system:dict:edit']"
                           link
                           type="primary"
                           icon="Edit"
-                          v-hasPermi="['system:dict:edit']"
                           @click="handleUpdate(scope.row)"
                         >修改</el-button>
                         <el-button
+                          v-hasPermi="['system:dict:remove']"
                           link
                           type="danger"
                           icon="Delete"
-                          v-hasPermi="['system:dict:remove']"
                           @click="handleDelete(scope.row)"
                         >删除</el-button>
                     </template>
@@ -232,7 +239,7 @@
                               v-model="form.dictSort"
                               controls-position="right"
                               :min="0"
-                              style="width: 100%"
+                              class="input-number-size"
                             />
                         </el-form-item>
                     </el-col>
@@ -282,8 +289,8 @@
 
 <script setup name="Data">
     import useDictStore from '@/store/system/dict.js';
-    import { optionselect as getDictOptionselect, getType } from '@/api/system/system/dict/type.js';
-    import {
+import { optionselect as getDictOptionselect, getType } from '@/api/system/system/dict/type.js';
+import {
         listData,
         getData,
         delData,
@@ -500,3 +507,9 @@
     getTypes(route.params && route.params.dictId);
     getTypeList();
 </script>
+
+<style scoped>
+.input-number-size {
+  width: 100%;
+}
+</style>

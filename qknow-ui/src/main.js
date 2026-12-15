@@ -22,38 +22,40 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/main.js
+ * @description Defines main project behavior.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import { createApp } from "vue";
 
 import Cookies from "js-cookie";
-
 import ElementPlus from "element-plus";
 import AniviaComponents from "anivia-components";
-import "anivia-components/style.css";
-import "element-plus/dist/index.css";
-import "element-plus/theme-chalk/base.css";
 import locale from "element-plus/es/locale/lang/zh-cn";
+// svg icon
+import "virtual:svg-icons-register";
 
-import "@/styles/index.scss"; // global css
-import "@/assets/common/icons/iconfont/iconfont.css"; // iconfont css
-import "@/assets/common/icons/iconfont/fontNew/iconfont.css"; // iconfont css
+// iconfont css
 
 import App from "./App";
 import store from "./store";
 import router from "./router";
-import directive from "./directive"; // directive
+import directive from "./directive";
+// directive
 
 // Registration instructions
-import plugins from "./plugins"; // plugins
+import plugins from "./plugins";
+// plugins
 import { download } from "@/utils/request";
 // Introducing a custom event bus
 import bus from "@/utils/bus";
-
-// svg icon
-import "virtual:svg-icons-register";
 import QtSvgIcon from "@/components/QtSvgIcon";
 import elementIcons from "@/components/QtSvgIcon/svgicon";
-
-import "./permission"; // permission control
+import "./permission";
+// permission control
 
 import { useDict } from "@/utils/dict";
 import {
@@ -64,7 +66,6 @@ import {
   selectDictLabel,
   selectDictLabels,
 } from "@/utils/anivia.js";
-
 // Public components
 import QtPagination from "@/components/QtPagination";
 import QtRightToolbar from "@/components/QtRightToolbar";
@@ -83,6 +84,15 @@ import QtTagGroup from "@/components/QtTagGroup";
 import QtDictTag from "@/components/QtDictTag";
 import QtFormItem from "@/components/QtFormItem";
 import QtTag from "@/components/QtTag";
+
+import "anivia-components/style.css";
+import "element-plus/dist/index.css";
+import "element-plus/theme-chalk/base.css";
+import "@/styles/index.scss";
+// global css
+import "@/assets/common/icons/iconfont/iconfont.css";
+// iconfont css
+import "@/assets/common/icons/iconfont/fontNew/iconfont.css";
 
 const app = createApp(App);
 // Initialize multilingual (must be done before using store / element-plus)

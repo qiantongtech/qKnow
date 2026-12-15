@@ -23,6 +23,13 @@
 -->
 
 <!--
+  @file src/components/QtHeaderSearch/index.vue
+  @description Provides the shared QtHeaderSearch component.
+  @author gpz
+  @created 2026-12-09
+-->
+
+<!--
   This file is part of qData.
 
   Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
@@ -46,10 +53,16 @@
   Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
 -->
 
+<!--
+  QtHeaderSearch shared component.
+  @description Searches available routes and commands from the application header.
+  @prop None This component accepts no props.
+  @emits None This component emits no events.
+-->
 <template>
   <div :class="{ 'show': show }" class="header-search">
     <!--    <qt-svg-icon class-name="search-icon" icon-class="search_new_icon" @click.stop="click" />-->
-    <i class="iconfont icon-a-chaxunxianxing" style="font-size: 20px" @click.stop="click"></i>
+    <i @click.stop="click" class="iconfont icon-a-chaxunxianxing i-text"></i>
     <el-select
       ref="headerSearchSelectRef"
       v-model="search"
@@ -58,8 +71,8 @@
       default-first-option
       remote
       placeholder="请输入菜单内容"
-      class="header-search-select"
       @change="change"
+      class="header-search-select"
     >
       <el-option
         v-for="option in options"
@@ -243,5 +256,11 @@ watch(searchPool, (list) => {
     border-radius: var(--qt-radius-small, 2px);
   }
 
+}
+</style>
+
+<style scoped>
+.i-text {
+  font-size: 20px;
 }
 </style>

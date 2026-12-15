@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/knowledgeBase/index.vue
+  @description Implements the kmc knowledgeBase index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-guide-tip tip-id="kmc/knowledgeBase.list" />
@@ -70,11 +77,11 @@
                         <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
                     </el-button>
                 </el-form-item>
-                <el-form-item style="float: right; margin-right: auto">
+                <el-form-item class="form-item-appearance">
                     <el-button
+                      v-hasPermi="['kmc:knowledgeBase:knowledgebase:add']"
                       type="primary"
                       plain
-                      v-hasPermi="['kmc:knowledgeBase:knowledgebase:add']"
                       @click="handleAdd"
                       @mousedown="(e) => e.preventDefault()"
                     >
@@ -233,8 +240,7 @@
                         <el-form-item
                           label="状态"
                           prop="validFlag"
-                          class="status-form-item"
-                          style="display: flex; align-items: center"
+                          class="status-form-item form-item-layout"
                         >
                             <el-radio-group v-model="form.validFlag">
                                 <el-radio
@@ -275,7 +281,10 @@
 
 <script setup name="KnowledgeBase">
     import { nextTick, ref, reactive, toRefs } from 'vue';
-    import {
+
+import { Trophy } from '@element-plus/icons-vue';
+
+import {
         listKnowledgeBase,
         getRole,
         addKnowledgeBase,
@@ -285,8 +294,7 @@
         getTextEmbedding,
         delKnowledgeBase
     } from '@/api/kmc/knowledgeBase/knowledgeBase';
-    import Card from './components/card.vue';
-    import { Trophy } from '@element-plus/icons-vue';
+import Card from './components/card.vue';
 
     const { proxy } = getCurrentInstance();
     const { kmc_know_valid } = proxy.useDict('kmc_know_valid');
@@ -742,4 +750,16 @@
         font-size: var(--qt-font-size-base);
         font-family: PingFangSC-Regular-;
     }
+</style>
+
+<style scoped>
+.form-item-appearance {
+  float: right;
+  margin-right: auto;
+}
+
+.form-item-layout {
+  display: flex;
+  align-items: center;
+}
 </style>

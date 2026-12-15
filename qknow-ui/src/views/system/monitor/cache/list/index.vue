@@ -22,30 +22,37 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/monitor/cache/list/index.vue
+  @description Implements the system monitor cache list index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div class="app-container">
         <el-row :gutter="10">
             <el-col :span="8">
-                <el-card style="height: calc(100vh - 125px)">
+                <el-card class="card-size">
                     <template #header>
-                        <collection style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">缓存列表</span>
+                        <collection class="collection-alignment" />
+                        <span class="span-alignment">缓存列表</span>
                         <el-button
                           link
                           type="primary"
                           icon="Refresh"
                           @click="refreshCacheNames()"
-                          style="float: right; padding: 3px 0"
+                          class="button-appearance"
                         ></el-button>
                     </template>
                     <el-table
-                      stripe
                       v-loading="loading"
+                      stripe
                       :data="cacheNames"
                       :height="tableHeight"
                       highlight-current-row
                       @row-click="getCacheKeys"
-                      style="width: 100%"
+                      class="table-size"
                     >
                         <el-table-column label="序号" width="60" type="index"></el-table-column>
 
@@ -83,26 +90,26 @@
             </el-col>
 
             <el-col :span="8">
-                <el-card style="height: calc(100vh - 125px)">
+                <el-card class="card-size">
                     <template #header>
-                        <key style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">键名列表</span>
+                        <key class="collection-alignment" />
+                        <span class="span-alignment">键名列表</span>
                         <el-button
                           link
                           type="primary"
                           icon="Refresh"
                           @click="refreshCacheKeys()"
-                          style="float: right; padding: 3px 0"
+                          class="button-appearance"
                         ></el-button>
                     </template>
                     <el-table
-                      stripe
                       v-loading="subLoading"
+                      stripe
                       :data="cacheKeys"
                       :height="tableHeight"
                       highlight-current-row
                       @row-click="handleCacheValue"
-                      style="width: 100%"
+                      class="table-size"
                     >
                         <el-table-column label="序号" width="60" type="index"></el-table-column>
                         <el-table-column
@@ -132,15 +139,15 @@
             </el-col>
 
             <el-col :span="8">
-                <el-card :bordered="false" style="height: calc(100vh - 125px)">
+                <el-card :bordered="false" class="card-size">
                     <template #header>
-                        <document style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">缓存内容</span>
+                        <document class="collection-alignment" />
+                        <span class="span-alignment">缓存内容</span>
                         <el-button
                           link
                           type="primary"
                           @click="handleClearCacheAll()"
-                          style="float: right; padding: 3px 0"
+                          class="button-appearance"
                         >
                             <i class="iconfont-mini icon-a-shuaxinxianxing mr5"></i>
                             清理全部</el-button>
@@ -272,3 +279,28 @@
 
     getCacheNames();
 </script>
+
+<style scoped>
+.card-size {
+  height: calc(100vh - 125px);
+}
+
+.collection-alignment {
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}
+
+.span-alignment {
+  vertical-align: middle;
+}
+
+.button-appearance {
+  float: right;
+  padding: 3px 0;
+}
+
+.table-size {
+  width: 100%;
+}
+</style>

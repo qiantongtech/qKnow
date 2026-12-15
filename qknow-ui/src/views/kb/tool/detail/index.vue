@@ -22,18 +22,25 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kb/tool/detail/index.vue
+  @description Implements the kb tool detail index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div ref="app-container" class="app-container">
-        <div v-show="showSearch" class="pagecont-top" style="padding-bottom: 15px">
+        <div v-show="showSearch" class="pagecont-top div-spacing">
             <div class="infotop">
                 <div class="infotop-title mb15">
                     <el-tag class="id-tag">
                         {{ toolDetail.id }}
                     </el-tag>
-                    <span style="margin-left: 8px">
+                    <span class="span-spacing">
                         {{ toolDetail.name || '-' }}
                     </span>
-                    <el-row :gutter="15" class="btn-style" style="margin-left: auto">
+                    <el-row :gutter="15" class="btn-style row-spacing">
                         <el-col :span="1.5">
                             <el-button
                               type="primary"
@@ -45,14 +52,14 @@
                             >
                                 <qt-svg-icon
                                   :iconClass="'fhs'"
-                                  style="width: 1em; height: 1em; margin-right: 3px"
+                                  class="qt-svg-icon-appearance"
                                 />
                                 返回
                             </el-button>
                         </el-col>
                     </el-row>
                 </div>
-                <el-row :gutter="3" style="margin-bottom: 3px">
+                <el-row :gutter="3" class="row-spacing-2">
                     <el-col :span="8">
                         <div class="infotop-row border-top">
                             <div class="infotop-row-lable">标签</div>
@@ -88,7 +95,7 @@
                         </div>
                     </el-col>
                 </el-row>
-                <el-row style="margin-bottom: 3px">
+                <el-row class="row-spacing-2">
                     <el-col :span="24">
                         <div class="infotop-row border-top">
                             <div class="infotop-row-lable">描述</div>
@@ -122,9 +129,10 @@
 </template>
 
 <script setup name="Tool">
-    import { getTool } from '@/api/kb/tool/tool';
     import { useRoute } from 'vue-router';
-    import Method from '@/views/kb/tool/detail/method.vue';
+
+import { getTool } from '@/api/kb/tool/tool';
+import Method from '@/views/kb/tool/detail/method.vue';
     const { proxy } = getCurrentInstance();
 
     const activeName = ref('1');
@@ -214,4 +222,28 @@
             }
         }
     }
+</style>
+
+<style scoped>
+.div-spacing {
+  padding-bottom: 15px;
+}
+
+.span-spacing {
+  margin-left: 8px;
+}
+
+.row-spacing {
+  margin-left: auto;
+}
+
+.qt-svg-icon-appearance {
+  width: 1em;
+  height: 1em;
+  margin-right: 3px;
+}
+
+.row-spacing-2 {
+  margin-bottom: 3px;
+}
 </style>

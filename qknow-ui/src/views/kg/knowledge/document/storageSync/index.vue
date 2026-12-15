@@ -1,3 +1,12 @@
+
+
+<!--
+  @file src/views/kg/knowledge/document/storageSync/index.vue
+  @description Implements the kg knowledge document storageSync index view and its page interactions.
+  @author chuhongen
+  @created 2026-08-25
+-->
+
 <template>
   <div class="app-container storage-sync-page">
     <div class="custom-card">
@@ -89,10 +98,12 @@
 
 <script setup name="KgKnowledgeDocumentStorageSync">
 import { nextTick, ref } from 'vue';
+
 import { ElMessage } from 'element-plus';
-import QtStorageConnectionStep from '@/components/QtThirdStorage/connectionStep.vue';
-import QtStorageFileSelectStep from '@/components/QtThirdStorage/fileSelectStep.vue';
-import QtKgStorageDocumentStep from '@/components/QtThirdStorage/knowledgeGraphStorageStep.vue';
+
+import QtStorageConnectionStep from '@/components/QtStorageConnectionStep/index.vue';
+import QtStorageFileSelectStep from '@/components/QtStorageFileSelectStep/index.vue';
+import QtKgStorageDocumentStep from '@/components/QtKgStorageDocumentStep/index.vue';
 import {
   downloadStorageFile,
   getStorageDirectoryTree,

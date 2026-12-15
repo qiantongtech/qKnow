@@ -21,6 +21,14 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/bot/build/components/overflowTooltipLabel.vue
+  @description Implements the kb bot build components overflowTooltipLabel view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <el-tooltip :content="text" placement="top" :disabled="!isOverflowing || !text">
         <span ref="labelRef" class="debug-overflow-tooltip-label">

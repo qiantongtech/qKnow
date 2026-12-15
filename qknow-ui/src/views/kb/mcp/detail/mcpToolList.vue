@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kb/mcp/detail/mcpToolList.vue
+  @description Implements the kb mcp detail mcpToolList view and its page interactions.
+  @author fangbiao
+  @created 2026-07-30
+-->
+
 <template>
   <qt-table
     stripe
@@ -60,7 +67,7 @@
     </template>
     <template #empty>
       <div class="empty-bg">
-        <img src="@/assets/common/images/empty-state/noData.png" alt=""/>
+        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
         <p>暂无记录</p>
       </div>
     </template>

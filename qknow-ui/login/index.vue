@@ -22,8 +22,15 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file login/index.vue
+  @description Implements the primary sign-in entry and page.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
-    <div ref="app-container" style="height: 100%" class="app-container">
+    <div ref="app-container" class="app-container div-size">
         <sys-info-two ref="sysInfoTwo"> </sys-info-two>
     </div>
 </template>
@@ -41,4 +48,10 @@
         background-color: #ffffff;
         min-height: 100%;
     }
+</style>
+
+<style scoped>
+.div-size {
+  height: 100%;
+}
 </style>

@@ -1,3 +1,18 @@
+
+
+<!--
+  @file src/components/QtKgStorageDocumentStep/index.vue
+  @description Provides the shared QtKgStorageDocumentStep component.
+  @author chuhongen
+  @created 2026-08-25
+-->
+
+<!--
+  QtKgStorageDocumentStep shared component.
+  @description Renders QtKgStorageDocumentStep content and handles its bound interactions.
+  @prop None This component accepts no props.
+  @emits None This component emits no events.
+-->
 <template>
   <el-form
     ref="formRef"
@@ -59,6 +74,7 @@
 
 <script setup name="QtKgStorageDocumentStep">
 import { onMounted, reactive, ref } from "vue";
+
 import { getFileTypes } from "@/api/kg/knowledge/document";
 
 const formRef = ref();

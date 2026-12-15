@@ -22,9 +22,18 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/monitor/online/index.vue
+  @description Implements the system monitor online index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
+          :columns="tableStore.columns"
+          :table-ref="tableRef"
           :config="{
             fullContent: false,
             searchClass: 'pagecont-top',
@@ -64,14 +73,7 @@
             </template>
             <qt-table
               ref="tableRef"
-              :data="visibleOnlineList"
-              :loading="loading"
-              :total="total"
-              :refresh="getList"
-              v-model:page="pageNum"
-              v-model:limit="pageSize"
-              :config="{ table: { stripe: true } }"
-              @pagination="getList"
+              v-bind="tableStore"
             >
                 <template #columns>
                 <el-table-column
@@ -145,9 +147,9 @@
                 >
                     <template #default="scope">
                         <el-button
+                          v-hasPermi="['monitor:online:forceLogout']"
                           link
                           type="danger"
-                          v-hasPermi="['monitor:online:forceLogout']"
                           @click="handleForceLogout(scope.row)"
                         >
                             <i class="iconfont-mini icon-a-shanchuxianxing"></i>
@@ -165,12 +167,6 @@
 
     const { proxy } = getCurrentInstance();
 
-    const onlineList = ref([]);
-    const visibleOnlineList = computed(() =>
-        onlineList.value.slice((pageNum.value - 1) * pageSize.value, pageNum.value * pageSize.value)
-    );
-    const loading = ref(true);
-    const total = ref(0);
     const pageNum = ref(1);
     const pageSize = ref(10);
     const tableRef = ref(null);
@@ -181,20 +177,41 @@
         userName: undefined
     });
 
-    /** 查询登录日志列表 */
-    function getList() {
-        loading.value = true;
-        initData(queryParams.value).then((response) => {
-            onlineList.value = response.rows;
-            total.value = response.total;
-            loading.value = false;
-        });
+    const tableStore = reactive({
+        config: { table: { stripe: true } },
+        columns: [
+            { prop: 'tokenId', label: '会话编号' },
+            { prop: 'userName', label: '登录名称' },
+            { prop: 'deptName', label: '所属部门' },
+            { prop: 'ipaddr', label: '主机' },
+            { prop: 'loginLocation', label: '登录地点' },
+            { prop: 'os', label: '操作系统' },
+            { prop: 'browser', label: '浏览器' },
+            { prop: 'loginTime', label: '登录时间', width: 180, minWidth: 180 },
+            { prop: 'actions', label: '操作', width: 240, minWidth: 240 }
+        ],
+        func: (params) => initData(params).then((response) => ({
+            data: {
+                rows: response.rows ?? response.data?.rows ?? [],
+                total: response.total ?? response.data?.total ?? 0
+            }
+        })),
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncPagination,
+            onPageSizeChange: syncPagination
+        }
+    });
+
+    function syncPagination(params) {
+        pageNum.value = params.pageNum;
+        pageSize.value = params.pageSize;
     }
 
     /** 搜索按钮操作 */
     function handleQuery() {
         pageNum.value = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
@@ -211,11 +228,10 @@
                 return forceLogout(row.tokenId);
             })
             .then(() => {
-                getList();
+                tableRef.value?.getList();
                 proxy.$modal.msgSuccess('删除成功');
             })
             .catch(() => {});
     }
 
-    getList();
 </script>

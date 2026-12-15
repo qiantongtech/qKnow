@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/knowledgeSegment/detail/index.vue
+  @description Implements the kmc knowledgeSegment detail index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <!-- 复杂详情路由模板
     {
         path: '/kmc/knowledgeSegment',
@@ -41,7 +48,7 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <div v-show="showSearch" class="pagecont-top" style="padding-bottom: 15px">
+        <div v-show="showSearch" class="pagecont-top div-spacing">
             <div class="infotop">
                 <div class="infotop-title mb15">
                     {{ knowledgeSegmentDetail.id }}
@@ -130,10 +137,11 @@
 </template>
 
 <script setup name="KnowledgeSegment">
-    import { getKnowledgeSegment } from '@/api/kmc/knowledgeSegment/knowledgeSegment';
     import { useRoute } from 'vue-router';
-    import ComponentOne from '@/views/kmc/knowledgeSegment/detail/componentOne.vue';
-    import ComponentTwo from '@/views/kmc/knowledgeSegment/detail/componentTwo.vue';
+
+import { getKnowledgeSegment } from '@/api/kmc/knowledgeSegment/knowledgeSegment';
+import ComponentOne from '@/views/kmc/knowledgeSegment/detail/componentOne.vue';
+import ComponentTwo from '@/views/kmc/knowledgeSegment/detail/componentTwo.vue';
 
     const { proxy } = getCurrentInstance();
     const { sync_status, segment_type } = proxy.useDict('sync_status', 'segment_type');
@@ -173,3 +181,9 @@
 
     getKnowledgeSegmentDetailById();
 </script>
+
+<style scoped>
+.div-spacing {
+  padding-bottom: 15px;
+}
+</style>

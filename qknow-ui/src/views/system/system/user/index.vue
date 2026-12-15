@@ -22,9 +22,16 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/user/index.vue
+  @description Implements the system system user index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
-        <el-container style="90%">
+        <el-container>
             <!-- 左侧可调整的部分 -->
             <qt-tree
               :deptOptions="treeDeptOptions"
@@ -108,47 +115,47 @@
                     </template>
                     <template #actions-data>
                         <el-button
+                          v-hasPermi="['system:user:add']"
                           type="primary"
                           plain
-                          v-hasPermi="['system:user:add']"
                           @click="handleAdd"
                         >
                             <i class="iconfont-mini icon-xinzeng"></i>
                             新增
                         </el-button>
                         <el-button
+                          v-hasPermi="['system:user:edit']"
                           type="primary"
                           plain
                           :disabled="single"
-                          v-hasPermi="['system:user:edit']"
                           @click="handleUpdate"
                         >
                             <i class="iconfont-mini icon-a-xiugaixianxing"></i>
                             修改
                         </el-button>
                         <el-button
+                          v-hasPermi="['system:user:remove']"
                           type="danger"
                           plain
                           :disabled="multiple"
-                          v-hasPermi="['system:user:remove']"
                           @click="handleDelete"
                         >
                             <i class="iconfont-mini icon-a-shanchuxianxing"></i>
                             删除
                         </el-button>
                         <el-button
+                          v-hasPermi="['system:user:import']"
                           type="info"
                           plains
-                          v-hasPermi="['system:user:import']"
                           @click="handleImport"
                         >
                             <i class="iconfont-mini icon-daoru"></i>
                             导入
                         </el-button>
                         <el-button
+                          v-hasPermi="['system:user:export']"
                           type="warning"
                           plain
-                          v-hasPermi="['system:user:export']"
                           @click="handleExport"
                         >
                             <i class="iconfont-mini icon-daochu"></i>
@@ -159,47 +166,47 @@
                         <template #columns>
                         <el-table-column type="selection" width="50" align="center" />
                         <el-table-column
-                          key="userId"
                           v-if="!columns[0].hide"
+                          key="userId"
                           label="用户编号"
                           align="center"
                           prop="userId"
                         />
                         <el-table-column
-                          key="userName"
                           v-if="!columns[1].hide"
+                          key="userName"
                           label="用户名称"
                           align="center"
                           prop="userName"
                           :show-overflow-tooltip="true"
                         />
                         <el-table-column
-                          key="nickName"
                           v-if="!columns[2].hide"
+                          key="nickName"
                           label="用户昵称"
                           align="center"
                           prop="nickName"
                           :show-overflow-tooltip="true"
                         />
                         <el-table-column
-                          key="deptName"
                           v-if="!columns[3].hide"
+                          key="deptName"
                           label="部门"
                           align="center"
                           prop="dept.deptName"
                           :show-overflow-tooltip="true"
                         />
                         <el-table-column
-                          key="phonenumber"
                           v-if="!columns[4].hide"
+                          key="phonenumber"
                           label="手机号码"
                           align="center"
                           prop="phonenumber"
                           width="120"
                         />
                         <el-table-column
-                          key="status"
                           v-if="!columns[5].hide"
+                          key="status"
                           label="状态"
                           align="center"
                         >
@@ -245,9 +252,9 @@
                 </el-tooltip> -->
                                 <el-button
                                   v-if="scope.row.userId !== 1"
+                                  v-hasPermi="['system:user:edit']"
                                   link
                                   type="primary"
-                                  v-hasPermi="['system:user:edit']"
                                   @click="handleUpdate(scope.row)"
                                 >
                                     <i class="iconfont-mini icon-a-xiugaixianxing"></i>
@@ -255,9 +262,9 @@
                                 </el-button>
                                 <el-button
                                   v-if="scope.row.userId !== 1"
+                                  v-hasPermi="['system:user:remove']"
                                   link
                                   type="danger"
-                                  v-hasPermi="['system:user:remove']"
                                   @click="handleDelete(scope.row)"
                                 >
                                     <i class="iconfont-mini icon-a-shanchuxianxing"></i>
@@ -272,20 +279,20 @@
                                     <template #reference>
                                         <el-button link type="primary" icon="More">更多</el-button>
                                     </template>
-                                    <div style="width: 90px" class="butgdlist">
+                                    <div class="butgdlist div-size">
                                         <el-button
+                                          v-hasPermi="['system:user:resetPwd']"
                                           link
                                           type="primary"
-                                          v-hasPermi="['system:user:resetPwd']"
                                           @click="handleResetPwd(scope.row)"
-                                          style="padding-left: 14px"
+                                          class="button-spacing"
                                         >
                                             <i class="iconfont-mini icon-a-mimaxianxing"></i>重置密码
                                         </el-button>
                                         <el-button
+                                          v-hasPermi="['system:user:edit']"
                                           link
                                           type="primary"
-                                          v-hasPermi="['system:user:edit']"
                                           @click="handleAuthRole(scope.row)"
                                         >
                                             <i
@@ -513,7 +520,7 @@
                           type="primary"
                           :underline="false"
                           @click="importTemplate"
-                          style="font-size: 12px; vertical-align: baseline"
+                          class="link-text"
                         >下载模板
                         </el-link>
                     </div>
@@ -530,10 +537,11 @@
 </template>
 
 <script setup name="User">
-    import { getToken } from '@/utils/auth.js';
     import Cookies from 'js-cookie';
-    import QtTree from '@/components/QtTree';
-    import {
+
+import { getToken } from '@/utils/auth.js';
+import QtTree from '@/components/QtTree';
+import {
         changeUserStatus,
         listUser,
         resetUserPwd,
@@ -1004,4 +1012,19 @@
         border-right: 2px solid var(--el-color-primary);
         color: var(--el-color-primary);
     }
+</style>
+
+<style scoped>
+.div-size {
+  width: 90px;
+}
+
+.button-spacing {
+  padding-left: 14px;
+}
+
+.link-text {
+  font-size: 12px;
+  vertical-align: baseline;
+}
 </style>

@@ -23,6 +23,13 @@
 -->
 
 <!--
+  @file src/components/QtRightToolbar/index2.vue
+  @description Provides the shared QtRightToolbar component.
+  @author gpz
+  @created 2026-12-09
+-->
+
+<!--
   This file is part of qData.
 
   Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
@@ -46,15 +53,32 @@
   Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
 -->
 
+<!--
+  QtRightToolbar shared component.
+  @description Provides compact search, refresh, and column visibility actions.
+  @prop {Boolean} showSearch Whether search controls are shown.
+  @prop {Array} columns Column definitions rendered by the table.
+  @prop {Boolean} search Whether the search section is visible.
+  @prop {String} showColumnsType show columns type component property.
+  @prop {Number} gutter Horizontal spacing between toolbar controls.
+  @emits update:showSearch The search visibility changes.
+  @emits queryTable The queryTable event occurs.
+-->
 <template>
-  <div class="top-right-btn" :style="style">
+  <div class="top-right-btn toolbar-spacing" >
     <el-row>
-      <el-tooltip class="item" effect="dark" :content="showSearch ? '隐藏搜索' : '显示搜索'" placement="top" v-if="search">
+      <el-tooltip
+        v-if="search"
+        effect="dark"
+        :content="showSearch ? '隐藏搜索' : '显示搜索'"
+        placement="top"
+        class="item"
+      >
         <!-- <el-button class="zhankaishouqi" type="primary" :icon="showSearch ? 'ArrowDownBold' : 'ArrowUpBold'" @click="toggleSearch()">{{showSearch ? '收起' : '展开'}}</el-button> -->
-        <el-button class="zhankaishouqi" type="primary"  @click="toggleSearch()">
+        <el-button type="primary" @click="toggleSearch()" class="zhankaishouqi">
           <span>{{showSearch ? '收起' : '展开'}}</span>
-          <el-icon v-if="showSearch" style="margin-left:5px"><ArrowUpBold /></el-icon>
-          <el-icon v-else style="margin-left:5px"><ArrowDownBold /></el-icon>
+          <el-icon v-if="showSearch" class="icon-spacing"><ArrowUpBold /></el-icon>
+          <el-icon v-else class="icon-spacing"><ArrowDownBold /></el-icon>
         </el-button>
       </el-tooltip>
     </el-row>
@@ -157,5 +181,17 @@ function checkboxChange(event, label) {
 :deep(.el-dropdown-menu__item) {
   line-height: 30px;
   padding: 0 17px;
+}
+</style>
+
+<style scoped>
+.icon-spacing {
+  margin-left: 5px;
+}
+</style>
+
+<style scoped>
+.toolbar-spacing {
+  margin-right: v-bind("style.marginRight || '0px'");
 }
 </style>

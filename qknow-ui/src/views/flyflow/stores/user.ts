@@ -22,11 +22,18 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/views/flyflow/stores/user.ts
+ * @description Implements the flyflow stores user.ts view and its page interactions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 // import {defineStore} from "pinia";
 //
 // import {loginApi, loginByTokenApi, logoutApi,loginAtDingTalkApi} from "../api/auth";
 // import {getUserInfo} from "../api/user";
-// //TODO
+// // 登录模块待与当前认证状态实现对齐后再恢复此旧版本。
 // import store from "@/store";
 //
 // import {LoginData} from "../api/auth/types";
@@ -35,7 +42,7 @@
 // import {useStorage} from "@vueuse/core";
 //
 // import {ref} from 'vue'
-// //TODO
+// // 路由重置逻辑保留在旧登录实现中，恢复前需与当前路由模块对齐。
 // import { resetRouter } from "@/router";
 // export const useUserStore = defineStore("user", () => {
 //     // state
@@ -140,7 +147,7 @@
 //         return new Promise<void>((resolve, reject) => {
 //             logoutApi()
 //                 .then(() => {
-//                     //TODO 修改这里  返回登录
+//                     // 注销后的路由目标需与登录入口配置保持一致。
 //                     resetRouter();
 //                     resetToken();
 //                     location.reload(); // 清空路由

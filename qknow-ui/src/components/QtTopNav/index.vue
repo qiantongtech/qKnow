@@ -22,6 +22,19 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtTopNav/index.vue
+  @description Provides the shared QtTopNav component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
+  QtTopNav shared component.
+  @description Renders the horizontal application navigation menu.
+  @prop None This component accepts no props.
+  @emits getRouter The getRouter event occurs.
+-->
 <template>
     <el-menu
       ref="menuRef"
@@ -29,13 +42,13 @@
       mode="horizontal"
       :ellipsis="false"
       @select="handleSelect"
-      class="custom-topmenu"
+      class="custom-topmenu topmenu-container"
     >
         <template v-for="(item, index) in topMenus" :key="item.path">
             <el-menu-item
               v-if="index < visibleNumber"
               :index="item.path"
-              :style="{ '--theme': theme }"
+              class="topmenu-theme" 
             >
                 <qt-svg-icon
                   v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
@@ -49,8 +62,9 @@
         <el-sub-menu
           v-if="topMenus.length > visibleNumber"
           index="more"
-          :style="{ '--theme': theme }"
-          class="more-top-menu"
+          popper-class="topmenu-popup"
+          
+          class="more-top-menu topmenu-theme"
         >
             <template #title>
                 <qt-svg-icon icon-class="menu" />
@@ -90,10 +104,10 @@
 
 <script setup name="QtTopNav">
     import { isHttp } from '@/utils/validate';
-    import useAppStore from '@/store/system/app';
-    import useSettingsStore from '@/store/system/settings';
-    import usePermissionStore from '@/store/system/permission';
-    import useTagsViewStore from '@/store/system/tagsView';
+import useAppStore from '@/store/system/app';
+import useSettingsStore from '@/store/system/settings';
+import usePermissionStore from '@/store/system/permission';
+import useTagsViewStore from '@/store/system/tagsView';
     const { proxy } = getCurrentInstance();
     // 顶部栏初始数
     const visibleNumber = ref(0);
@@ -419,7 +433,7 @@
         border-bottom: none;
     }
 
-    .topmenu-container.el-menu--horizontal > .el-menu-item {
+    .custom-topmenu > .el-menu-item {
         font-size: 16px;
         font-weight: var(--qt-font-weight-bold);
         float: left;
@@ -440,7 +454,7 @@
     }
 
     /* sub-menu item */
-    .topmenu-container.el-menu--horizontal > .el-sub-menu .el-sub-menu__title {
+    .custom-topmenu > .el-sub-menu .el-sub-menu__title {
         font-size: 16px;
         font-weight: var(--qt-font-weight-bold);
         float: left;
@@ -460,44 +474,43 @@
             box-shadow 0.22s ease;
     }
 
-    .topmenu-container.el-menu--horizontal > .el-menu-item.is-active,
-    .el-menu--horizontal > .el-sub-menu.is-active .el-submenu__title,
-    .el-menu--horizontal > .el-sub-menu.is-active .el-sub-menu__title {
+    .custom-topmenu > .el-menu-item.is-active,
+    .custom-topmenu .is-active > .el-submenu__title,
+    .custom-topmenu .is-active > .el-sub-menu__title {
         background-color: var(--qt-primary) !important;
         border-bottom: none !important;
         color: var(--qt-text-inverse) !important;
         box-shadow: 0 6px 16px rgba(var(--qt-primary-rgb), 0.18);
     }
 
-    .topmenu-container.el-menu--horizontal > .el-menu-item.is-active .svg-icon,
-    .el-menu--horizontal > .el-sub-menu.is-active .el-sub-menu__title .svg-icon {
+    .custom-topmenu .is-active .svg-icon {
         color: var(--qt-text-inverse) !important;
     }
 
     /* 背景色隐藏 */
-    .topmenu-container.el-menu--horizontal > .el-menu-item:not(.is-disabled):focus,
-    .topmenu-container.el-menu--horizontal > .el-menu-item:not(.is-disabled):hover,
-    .topmenu-container.el-menu--horizontal > .el-sub-menu .el-sub-menu__title:hover {
+    .custom-topmenu > .el-menu-item:not(.is-disabled):focus,
+    .custom-topmenu > .el-menu-item:not(.is-disabled):hover,
+    .custom-topmenu > .el-sub-menu .el-sub-menu__title:hover {
         background-color: var(--qt-primary) !important;
         color: var(--qt-text-inverse) !important;
         border-bottom: none !important;
         box-shadow: 0 6px 16px rgba(var(--qt-primary-rgb), 0.18);
     }
 
-    .topmenu-container.el-menu--horizontal > .el-menu-item.is-active:not(.is-disabled):focus,
-    .topmenu-container.el-menu--horizontal > .el-menu-item.is-active:not(.is-disabled):hover,
-    .el-menu--horizontal > .el-sub-menu.is-active .el-sub-menu__title:hover {
+    .custom-topmenu > .el-menu-item.is-active:focus,
+    .custom-topmenu > .el-menu-item.is-active:hover,
+    .custom-topmenu .is-active > .el-sub-menu__title:hover {
         background-color: var(--qt-primary) !important;
         color: var(--qt-text-inverse) !important;
     }
 
     /* 图标右间距 */
-    .topmenu-container .svg-icon {
+    .custom-topmenu .svg-icon {
         margin-right: var(--qt-space-1);
         transition: color 0.22s ease;
     }
 
-    .topmenu-container .topmenu-measure {
+    .custom-topmenu .topmenu-measure {
         position: absolute;
         left: 0;
         top: 0;
@@ -510,7 +523,7 @@
         white-space: nowrap;
     }
 
-    .topmenu-container .topmenu-measure-item {
+    .custom-topmenu .topmenu-measure-item {
         box-sizing: border-box;
         display: flex;
         align-items: center;
@@ -526,21 +539,15 @@
         white-space: nowrap;
     }
 
-    .topmenu-container .topmenu-measure-arrow {
+    .custom-topmenu .topmenu-measure-arrow {
         width: 14px;
         height: 14px;
         margin-left: var(--qt-space-2);
         flex-shrink: 0;
     }
 
-    .topmenu-container.el-menu--horizontal > .el-menu-item:not(.is-disabled):focus .svg-icon,
-    .topmenu-container.el-menu--horizontal > .el-menu-item:not(.is-disabled):hover .svg-icon,
-    .topmenu-container.el-menu--horizontal > .el-sub-menu .el-sub-menu__title:hover .svg-icon {
-        color: var(--qt-text-inverse) !important;
-    }
-
     /* topmenu more arrow */
-    .topmenu-container .el-sub-menu .el-sub-menu__icon-arrow {
+    .custom-topmenu .el-sub-menu__icon-arrow {
         position: static;
         flex-shrink: 0;
         vertical-align: middle;
@@ -548,27 +555,33 @@
         margin-top: 0px;
     }
 
-    .hide-sidebar .topmenu-container .el-sub-menu .el-sub-menu__icon-arrow {
+    .hide-sidebar .custom-topmenu .el-sub-menu__icon-arrow {
         margin-right: var(--qt-space-5);
     }
 
-    .topmenu-container .more-top-menu .el-sub-menu__title .svg-icon,
-    .topmenu-container .more-top-menu .el-sub-menu__icon-arrow {
+    .custom-topmenu .more-top-menu .svg-icon,
+    .custom-topmenu .more-top-menu .el-sub-menu__icon-arrow {
         flex-shrink: 0;
         color: inherit;
         filter: drop-shadow(0.45px 0 0 currentColor) drop-shadow(0 0.45px 0 currentColor);
     }
 
-    .topmenu-container .more-top-menu .el-sub-menu__title {
+    .custom-topmenu .more-top-menu .el-sub-menu__title {
         white-space: nowrap;
     }
 
-    .el-menu--horizontal .el-menu .el-menu-item {
+    .topmenu-popup .el-menu-item {
         height: 40px !important;
         line-height: 40px !important;
-
-        .svg-icon {
-            margin-right: 10px;
-        }
     }
+
+    .topmenu-popup .el-menu-item .svg-icon {
+        margin-right: 10px;
+    }
+</style>
+
+<style scoped>
+.topmenu-theme {
+  --theme: v-bind("theme");
+}
 </style>

@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/user/profile/index.vue
+  @description Implements the system system user profile index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div class="app-container">
         <el-row :gutter="15">
@@ -101,9 +108,9 @@
 
 <script setup name="Profile">
     import userAvatar from './userAvatar.vue';
-    import userInfo from './userInfo.vue';
-    import resetPwd from './resetPwd.vue';
-    import { getUserProfile } from '@/api/system/system/user.js';
+import userInfo from './userInfo.vue';
+import resetPwd from './resetPwd.vue';
+import { getUserProfile } from '@/api/system/system/user.js';
 
     const activeTab = ref('userinfo');
     const state = reactive({

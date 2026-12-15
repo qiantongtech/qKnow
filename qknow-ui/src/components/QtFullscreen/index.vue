@@ -23,6 +23,13 @@
 -->
 
 <!--
+  @file src/components/QtFullscreen/index.vue
+  @description Provides the shared QtFullscreen component.
+  @author gpz
+  @created 2026-12-09
+-->
+
+<!--
   This file is part of qData.
 
   Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
@@ -46,12 +53,20 @@
   Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
 -->
 
+<!--
+  QtFullscreen shared component.
+  @description Toggles the current page between windowed and fullscreen display.
+  @prop None This component accepts no props.
+  @emits None This component emits no events.
+-->
 <template>
   <div>
     <!--    <qt-svg-icon :icon-class="isFullscreen ? 'exit-fullscreen-new' : 'fullscreen_new_icon'" @click="toggle" :style="{width:'20px',height:'20px',paddingTop:'2px'}"/>-->
 
-    <i :class="isFullscreen ? 'iconfont icon-fullscreen-exit-line' : 'iconfont icon-a-quanpingxianxing'"
-      style="font-size: 20px" @click="toggle"
+    <i
+      @click="toggle"
+      :class="isFullscreen ? 'iconfont icon-fullscreen-exit-line' : 'iconfont icon-a-quanpingxianxing'"
+      class="i-text"
     ></i>
 
   </div>
@@ -71,5 +86,11 @@ const { isFullscreen, enter, exit, toggle } = useFullscreen();
   width: 20px;
   height: 20px;
   vertical-align: 10px;
+}
+</style>
+
+<style scoped>
+.i-text {
+  font-size: 20px;
 }
 </style>

@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kb/bot/detail/botApiKeyTable.vue
+  @description Implements the kb bot detail botApiKeyTable view and its page interactions.
+  @author fangbiao
+  @created 2026-05-15
+-->
+
 <template>
     <div class="justify-between mb15">
         <el-row :gutter="15" class="btn-style">
@@ -132,7 +139,7 @@
         </template>
         <template #empty>
             <div class="empty-bg">
-                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                 <p>暂无记录</p>
             </div>
         </template>
@@ -141,7 +148,7 @@
 
 <script setup name="botLogTable">
     import { apiKeyPage, delBotApiKey } from '@/api/kb/bot/botApikey.js';
-    import { genBotApiKey } from '@/api/kb/bot/botApikey.js';
+import { genBotApiKey } from '@/api/kb/bot/botApikey.js';
 
     const { proxy } = getCurrentInstance();
     const { bot_run_status } = proxy.useDict('bot_run_status');

@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/ext/extUnstructTask/index.vue
+  @description Implements the ext extUnstructTask index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
   <div ref="app-container" class="app-container">
     <qt-guide-tip tip-id="kg/ext/unstructTask.list" />
@@ -54,7 +61,7 @@
             v-model="queryParams.status"
             placeholder="任务状态"
             clearable
-            style="width: 200px"
+            class="select-size"
           >
             <el-option
               v-for="dict in ext_task_status"
@@ -69,7 +76,7 @@
             v-model="queryParams.publishStatus"
             placeholder="发布状态"
             clearable
-            style="width: 200px"
+            class="select-size"
           >
             <el-option
               v-for="dict in publish_status"
@@ -95,7 +102,12 @@
         </template>
         <template #actions>
           <el-form-item>
-            <el-button plain type="primary" @click="handleQuery" @mousedown="(e) => e.preventDefault()">
+            <el-button
+              plain
+              type="primary"
+              @click="handleQuery"
+              @mousedown="(e) => e.preventDefault()"
+            >
               <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
             </el-button>
             <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
@@ -107,9 +119,9 @@
       </template>
       <template #actions-data>
         <el-button
+          v-hasPermi="['ext:extUnstructTask:unstructtask:add']"
           type="primary"
           plain
-          v-hasPermi="['ext:extUnstructTask:unstructtask:add']"
           @click="handleAdd"
           @mousedown="(e) => e.preventDefault()"
         >
@@ -137,17 +149,7 @@
       <template #default>
       <qt-table
         ref="tableRef"
-        stripe
-        :data="unstructTaskList"
-        :loading="loading"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        :refresh="getList"
-        :default-sort="defaultSort"
-        @selection-change="handleSelectionChange"
-        @sort-change="handleSortChange"
-        @pagination="getList"
+        v-bind="tableStore"
       >
         <template #columns>
         <el-table-column type="selection" :selectable="selectable" width="55" />
@@ -273,22 +275,22 @@
         >
           <template #default="scope">
             <el-button
+              v-hasPermi="['ext:extUnstructTask:unstructtask:edit']"
               link
               type="primary"
               :disabled="scope.row.publishStatus == 1"
               icon="VideoPlay"
-              v-hasPermi="['ext:extUnstructTask:unstructtask:edit']"
               @click="extraction(scope.row)"
-              style="padding-left: 30px"
+              class="button-spacing"
             >
               执行
             </el-button>
             <el-button
+              v-hasPermi="['ext:extUnstructTask:unstructtask:extractResults']"
               link
               type="primary"
               :disabled="scope.row.status !== 2"
               icon="view"
-              v-hasPermi="['ext:extUnstructTask:unstructtask:extractResults']"
               @click="handleResult(scope.row)"
             >抽取结果
             </el-button>
@@ -297,36 +299,36 @@
               <template #reference>
                 <el-button link type="primary" icon="ArrowDown">更多</el-button>
               </template>
-              <div style="width: 90px" class="butgdlist">
+              <div class="butgdlist div-size">
                 <el-button
+                  v-hasPermi="['ext:extUnstructTask:unstructtask:taskLog']"
                   link
                   type="primary"
                   icon="List"
-                  v-hasPermi="['ext:extUnstructTask:unstructtask:taskLog']"
                   @click="showLogDialog(scope.row)"
-                  style="padding-left: 25px"
+                  class="button-spacing-2"
                 >执行日志
                 </el-button>
 
                 <el-button
+                  v-hasPermi="['ext:extUnstructTask:unstructtask:edit']"
                   link
                   type="primary"
                   :disabled="scope.row.publishStatus == 1"
                   icon="Edit"
-                  v-hasPermi="['ext:extUnstructTask:unstructtask:edit']"
                   @click="handleUpdate(scope.row)"
-                  style="padding-left: 30px"
+                  class="button-spacing"
                 >修改
                 </el-button>
 
                 <el-button
+                  v-hasPermi="['ext:extUnstructTask:unstructtask:remove']"
                   link
                   type="danger"
                   :disabled="scope.row.publishStatus == 1"
                   icon="Delete"
-                  v-hasPermi="['ext:extUnstructTask:unstructtask:remove']"
                   @click="handleDelete(scope.row)"
-                  style="padding-left: 30px"
+                  class="button-spacing"
                 >删除
                 </el-button>
               </div>
@@ -337,7 +339,7 @@
         </template>
         <template #empty>
           <div class="empty-bg">
-            <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+            <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
             <p>暂无记录</p>
           </div>
         </template>
@@ -379,17 +381,17 @@
                   :disabled="form.status && form.status != 0"
                   type="primary"
                   plain
-                @click="openDocumentSelection"
+                  @click="openDocumentSelection"
                 >
                   <i class="iconfont icon-upload-cloud-line mr5"></i>导入知识中心文件
                 </el-button>
               </div>
             </el-form-item>
-            <div style="margin: 0px 0 10px 80px">
+            <div class="div-spacing">
               <el-table
+                v-loading="loading"
                 stripe
                 height="300px"
-                v-loading="loading"
                 :data="docTitles"
               >
                 <el-table-column
@@ -422,9 +424,9 @@
                 <template #empty>
                   <div class="empty-bg">
                     <img
-                      src="@/assets/common/images/empty-state/noData.png"
+                      src="@/assets/common/images/empty-state/no-data.png"
                       alt=""
-                      style="width: 100px; height: 100px"
+                      class="img-size"
                     />
                     <p>暂无记录</p>
                   </div>
@@ -442,8 +444,8 @@
                 @click="addItem"
               >导入三元组</el-button>
             </el-form-item>
-            <div style="margin: 0px 0 10px 80px">
-              <el-table :data="form.tableData" style="width: 100%">
+            <div class="div-spacing">
+              <el-table :data="form.tableData" class="table-size">
                 <el-table-column label="起点" min-width="180">
                   <template #default="scope">
                     {{ getLabelByValue(scope.row.startSchemaId) || "-" }}
@@ -515,6 +517,10 @@
 </template>
 
 <script setup name="UnstructTask">
+import { ref } from "vue";
+
+import moment from "moment";
+
 import {
   listUnstructTask,
   getUnstructTask,
@@ -525,12 +531,10 @@ import {
 } from "@/api/ext/extUnstructTask/unstructTask";
 import { getExtSchemaAllList } from "@/api/ext/extSchema/schema";
 import { getToken } from "@/utils/auth.js";
-import moment from "moment";
 import TaskLogDialog from "@/views/ext/extTaskLog/taskLogDialog.vue";
 //选择文件 多选
 import SelectDoc from "@/views/kg/knowledge/document/selection/documentMultiple.vue";
 import RelationMultiple from "@/views/ext/extSchemaRelation/selection/relationMultiple.vue";
-import { ref } from "vue";
 import { listByIds } from "../../../api/ext/extSchemaRelation/relation.js";
 
 const { proxy } = getCurrentInstance();
@@ -539,7 +543,6 @@ const { ext_task_status, publish_status } = proxy.useDict(
   "publish_status"
 );
 
-const unstructTaskList = ref([]);
 const tableRef = ref(null);
 const searchStore = reactive({ items: [] });
 const visible = ref(false);
@@ -574,9 +577,7 @@ const ids = ref([]);
 const selectedRows = ref([]);
 const single = ref(true);
 const multiple = ref(true);
-const total = ref(0);
 const title = ref("");
-const defaultSort = ref({ prop: "createTime", order: "desc" });
 const router = useRouter();
 const docList = ref(null);
 const docTitles = ref(null);
@@ -652,6 +653,8 @@ const data = reactive({
 });
 
 const { queryParams, form, rules } = toRefs(data);
+queryParams.value.pageNum = Number(router.currentRoute.value.query.pageNum) || 1;
+queryParams.value.pageSize = Number(router.currentRoute.value.query.pageSize) || 10;
 
 // 父组件接收子组件发出的事件
 const handleChildClose = () => {
@@ -677,18 +680,17 @@ watch(
   (val) => {
     if (val.query.pageNum) {
       queryParams.value = Object.assign(queryParams.value, {
-        pageNum: val.query.pageNum,
-        pageSize: val.query.pageSize,
+        pageNum: Number(val.query.pageNum),
+        pageSize: Number(val.query.pageSize) || 10,
       });
-      getList();
+      tableStore.config.pagination.params.pageNum = queryParams.value.pageNum;
+      tableStore.config.pagination.params.pageSize = queryParams.value.pageSize;
+      tableRef.value?.resetQuery();
     }
   }
 );
 
 onMounted(() => {
-  queryParams.value.orderByColumn = defaultSort.value.prop;
-  queryParams.value.isAsc = defaultSort.value.order;
-  getList();
   getAllList();
 });
 
@@ -777,31 +779,55 @@ const getTaskDescription = (row) => {
   );
 };
 
-function getList() {
-  loading.value = true;
-
-  if (
-    null != daterangeCreateTime.value &&
-    daterangeCreateTime.value.length == 2
-  ) {
-    const date = daterangeCreateTime.value;
-    const endDate = new Date(date[1]);
-    endDate.setDate(endDate.getDate() + 1);
-    queryParams.value.params.beginCreateTime = date[0];
-    queryParams.value.params.endCreateTime = endDate
-      .toISOString()
-      .split("T")[0];
-    console.log("------queryParams.params-----", queryParams.value);
-  }
-
-  listUnstructTask(queryParams.value).then((response) => {
-    unstructTaskList.value = response.data.rows.map((item) => ({
+const tableStore = reactive({
+  config: {
+    sort: { prop: "orderByColumn", order: "isAsc" },
+    pagination: {
+      params: {
+        pageNum: queryParams.value.pageNum,
+        pageSize: queryParams.value.pageSize,
+      },
+    },
+    table: {
+      stripe: true,
+      defaultSort: { prop: "createTime", order: "desc" },
+      onSelectionChange: handleSelectionChange,
+    },
+  },
+  columns,
+  func: (params) =>
+    listUnstructTask(formatTaskParams(params)).then((response) => ({
+      data: { rows: response.data.rows, total: response.data.total },
+    })),
+  params: queryParams,
+  events: {
+    formatData: (rows) => rows.map((item) => ({
       ...item,
       description: getTaskDescription(item),
-    }));
-    total.value = response.data.total;
-    loading.value = false;
-  });
+    })),
+    onPageCurrentChange: syncTableParams,
+    onPageSizeChange: syncTableParams,
+    onSortChange: syncTableParams,
+  },
+});
+
+function formatTaskParams(params) {
+  const requestParams = { ...params, params: { ...params.params } };
+  if (daterangeCreateTime.value?.length === 2) {
+    const [startDate, endDate] = daterangeCreateTime.value;
+    const nextDay = new Date(endDate);
+    nextDay.setDate(nextDay.getDate() + 1);
+    requestParams.params.beginCreateTime = startDate;
+    requestParams.params.endCreateTime = nextDay.toISOString().split("T")[0];
+  }
+  return requestParams;
+}
+
+function syncTableParams(params) {
+  queryParams.value.pageNum = params.pageNum;
+  queryParams.value.pageSize = params.pageSize;
+  queryParams.value.orderByColumn = params.orderByColumn;
+  queryParams.value.isAsc = params.isAsc;
 }
 
 //删除选中的文件
@@ -852,7 +878,6 @@ function reset() {
 
 /** 搜索按钮操作 */
 function handleQuery() {
-  queryParams.value.pageNum = 1;
   tableRef.value?.resetQuery();
 }
 
@@ -863,7 +888,6 @@ function resetQuery() {
   queryParams.value.publishStatus = null;
   daterangeCreateTime.value = [];
   queryParams.value.params = {};
-  queryParams.value.pageNum = 1;
   tableRef.value?.resetQuery();
 }
 
@@ -873,14 +897,6 @@ function handleSelectionChange(selection) {
   selectedRows.value = selection;
   single.value = selection.length != 1;
   multiple.value = !selection.length;
-}
-
-/** 排序触发事件 */
-function handleSortChange({ prop, order }) {
-  queryParams.value.orderByColumn = prop;
-  queryParams.value.isAsc = order;
-  queryParams.value.pageNum = 1;
-  getList();
 }
 
 /** 新增按钮操作 */
@@ -983,7 +999,7 @@ function submitForm() {
           .then((response) => {
             proxy.$modal.msgSuccess("修改成功");
             open.value = false;
-            getList();
+            tableRef.value?.getList();
           })
           .catch((error) => {});
       } else {
@@ -991,7 +1007,7 @@ function submitForm() {
           .then((response) => {
             proxy.$modal.msgSuccess("新增成功");
             open.value = false;
-            getList();
+            tableRef.value?.getList();
           })
           .catch((error) => {});
       }
@@ -1024,7 +1040,7 @@ function extraction(row) {
         .then((response) => {
           console.log("---执行抽取-------", response);
           proxy.$modal.msgSuccess(response.msg);
-          getList();
+          tableRef.value?.getList();
         })
         .catch((error) => {});
     })
@@ -1049,7 +1065,7 @@ function handleDelete(row) {
         return delUnstructTask(row.id);
       })
       .then(() => {
-        getList();
+        tableRef.value?.getList();
         proxy.$modal.msgSuccess("删除成功");
       })
       .catch(() => {});
@@ -1076,7 +1092,7 @@ function handleDelete(row) {
       return delUnstructTask(canDeleteIds);
     })
     .then(() => {
-      getList();
+      tableRef.value?.getList();
       proxy.$modal.msgSuccess("删除成功");
     })
     .catch(() => {});
@@ -1131,7 +1147,7 @@ const handleFileSuccess = (response, file, fileList) => {
     "导入结果",
     { dangerouslyUseHTMLString: true }
   );
-  getList();
+  tableRef.value?.getList();
 };
 
 /** ---------------------------------**/
@@ -1174,5 +1190,36 @@ function showLogDialog(row) {
     cursor: pointer;
     font-size: 12px;
   }
+}
+</style>
+
+<style scoped>
+.select-size {
+  width: 200px;
+}
+
+.button-spacing {
+  padding-left: 30px;
+}
+
+.div-size {
+  width: 90px;
+}
+
+.button-spacing-2 {
+  padding-left: 25px;
+}
+
+.div-spacing {
+  margin: 0px 0 10px 80px;
+}
+
+.img-size {
+  width: 100px;
+  height: 100px;
+}
+
+.table-size {
+  width: 100%;
 }
 </style>

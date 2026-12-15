@@ -23,6 +23,13 @@
 -->
 
 <!--
+  @file src/components/QtTagGroup/index.vue
+  @description Provides the shared QtTagGroup component.
+  @author gpz
+  @created 2026-12-09
+-->
+
+<!--
   Copyright © 2025-present Jiangsu Qiantong Technology Co., Ltd.
 
   QtTagGroup Component Notes:
@@ -48,12 +55,23 @@
      <QtTagGroup :items="['MySQL', 'Oracle']" align="center" />
 -->
 
+<!--
+  QtTagGroup shared component.
+  @description Arranges and truncates multiple tags in a table cell.
+  @prop {Array} items Items rendered by the component.
+  @prop {Number} maxCount Maximum number of items shown before truncation.
+  @prop {String} type Display type or behavior variant.
+  @prop {Boolean} isDatasource Whether datasource-specific tag formatting is enabled.
+  @prop {String} size Component size variant.
+  @prop {String} align Horizontal alignment of rendered content.
+  @emits None This component emits no events.
+-->
 <template>
   <div
-    class="qt-tag-group"
-    :class="[{ 'is-block': type !== 'none' }]"
-    :style="rootStyle"
     v-if="items && items.length"
+    class="qt-tag-group tag-group-display"
+    :class="[{ 'is-block': type !== 'none' }]"
+    
   >
     <el-tooltip
       v-if="overflow > 0"
@@ -72,10 +90,10 @@
         </div>
       </template>
       <div
-        class="tag-container"
-        :class="[size, { 'is-clamped': type !== 'none' }]"
-        :style="[containerStyle, alignStyle]"
         ref="containerRef"
+        class="tag-container tag-container-layout"
+        :class="[size, { 'is-clamped': type !== 'none' }]"
+        
       >
         <qt-dict-tag
           v-for="(item, idx) in displayItems"
@@ -97,10 +115,10 @@
     </el-tooltip>
     <div
       v-else
-      class="tag-container"
-      :class="[size]"
-      :style="alignStyle"
       ref="containerRef"
+      class="tag-container tag-container-alignment"
+      :class="[size]"
+      
     >
       <qt-dict-tag
         v-for="(item, idx) in displayItems"
@@ -395,5 +413,26 @@ const getItemProps = (item) => {
     gap: var(--qt-space-2);
     max-width: 400px;
   }
+}
+</style>
+
+<style scoped>
+.tag-group-display {
+  display: v-bind("rootStyle.display || 'inline-block'");
+  width: v-bind("rootStyle.width || 'auto'");
+}
+</style>
+
+<style scoped>
+.tag-container-layout {
+  max-height: v-bind("containerStyle.maxHeight || 'none'");
+  overflow: v-bind("containerStyle.overflow || 'visible'");
+  justify-content: v-bind("alignStyle.justifyContent");
+}
+</style>
+
+<style scoped>
+.tag-container-alignment {
+  justify-content: v-bind("alignStyle.justifyContent");
 }
 </style>

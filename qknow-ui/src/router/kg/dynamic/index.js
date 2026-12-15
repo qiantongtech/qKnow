@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/router/kg/dynamic/index.js
+ * @description Defines application route registration and navigation behavior.
+ * @author fangbiao
+ * @created 2026-01-29
+ */
+
 /* Layout */
 import Layout from '@/layout/index.vue';
 

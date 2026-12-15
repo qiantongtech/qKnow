@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/kmcDocument/selection/bigFileImport.vue
+  @description Implements the kmc kmcDocument selection bigFileImport view and its page interactions.
+  @author chenjinyao
+  @created 2026-09-11
+-->
+
 <template>
 
   <div>
@@ -40,12 +47,12 @@
       class="my-big-json-upload"
     >
       <el-icon class="el-icon--upload">
-        <upload-filled/>
+        <upload-filled />
       </el-icon>
       <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
       <template #tip>
         <div class="el-upload__tip">
-          请上传格式为 <b style="color: #f56c6c">json/jsonl</b> 的文件
+          请上传格式为 <b class="b-text">json/jsonl</b> 的文件
         </div>
       </template>
     </el-upload>
@@ -63,7 +70,7 @@
         <div class="ele-upload-list__item-content-action">
           <el-link :underline="false" type="danger" @click="handleDelete(index)">删除</el-link>
         </div>
-        <div style="margin-left:10px ">
+        <div class="div-spacing">
           <el-text :type="uploadProgressMap[file.uid]?.status" class="mx-1">
             {{ uploadProgressMap[file.uid]?.msg }}
           </el-text>
@@ -76,9 +83,10 @@
 
 <script setup name="bigFileImport">
 
-import {getToken} from "@/utils/auth.js";
 import SparkMD5 from 'spark-md5'
 import axios from 'axios'
+
+import {getToken} from "@/utils/auth.js";
 import {uploadCheck, uploadMerge} from '@/api/kmc/knowledgeSegment/knowledgeSegment';
 
 const {proxy} = getCurrentInstance();
@@ -318,5 +326,15 @@ defineExpose({uploadStatus});
   .filelistcont-name {
     margin-right: 10px;
   }
+}
+</style>
+
+<style scoped>
+.b-text {
+  color: #f56c6c;
+}
+
+.div-spacing {
+  margin-left: 10px;
 }
 </style>

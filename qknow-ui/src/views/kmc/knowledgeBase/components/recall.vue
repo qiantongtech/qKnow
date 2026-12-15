@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/knowledgeBase/components/recall.vue
+  @description Implements the kmc knowledgeBase components recall view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
   <div class="app-container">
     <qt-guide-tip tip-id="kmc/recall" />
@@ -43,7 +50,7 @@
           <div class="border-item-body">
             <div class="title">
               <span>源文本</span>
-              <el-button @click="drawer = true" style="margin-left: auto">
+              <el-button @click="drawer = true" class="button-spacing">
                 {{ getSearchName() }}
                 <el-icon class="el-icon--right">
                   <operation />
@@ -123,8 +130,8 @@
           <div class="border-item-head">
             <span class="head-title">召回段落 </span>
           </div>
-          <div class="border-item-body" style="overflow-y: auto">
-            <el-card v-for="item in recallList" :key="item.id" style="margin-bottom: 20px">
+          <div class="border-item-body div-appearance">
+            <el-card v-for="item in recallList" :key="item.id" class="card-spacing">
               <template #header>
                 <div class="title">
                   <img :src="getFileType(item.documentName)" />
@@ -133,7 +140,7 @@
                     :text-inside="true"
                     :stroke-width="16"
                     :percentage="item.score >= 1 ? 100 : item.score * 100"
-                    style="width: 60px; margin-left: auto"
+                    class="progress-appearance"
                   >
                     {{ item.score.toFixed(2) }}
                   </el-progress>
@@ -336,7 +343,7 @@
                   prop="topK"
                   class="form-item-inline topk-rule-position"
                 >
-                  <div class="label-input-icon" style="margin-left: 37px">
+                  <div class="label-input-icon div-spacing">
                     <div class="label-input">
                       <div class="option-label">Top K:</div>
                       <el-input
@@ -425,7 +432,7 @@
                   prop="topK"
                   class="form-item-inline topk-rule-position"
                 >
-                  <div class="label-input-icon" style="margin-left: 37px">
+                  <div class="label-input-icon div-spacing">
                     <div class="label-input">
                       <div class="option-label">Top K:</div>
                       <el-input
@@ -534,7 +541,7 @@
                             "
                             class="select-short"
                           />
-                          <div class="icon-text" style="margin-left: 52px">
+                          <div class="icon-text div-spacing-2">
                             <el-icon class="desc-icon">
                               <warning-filled />
                             </el-icon>
@@ -548,8 +555,7 @@
                               ? 'scoreThreshold'
                               : ''
                           "
-                          class="form-item-inline score-rule-posi-mix"
-                          style="margin-left: -28px"
+                          class="form-item-inline score-rule-posi-mix form-item-spacing"
                         >
                           <div class="option-label score-margin">
                             Score阈值:
@@ -568,7 +574,7 @@
                             "
                             class="select-short"
                           />
-                          <div class="icon-text" style="margin-left: 108px">
+                          <div class="icon-text div-spacing-3">
                             <el-icon class="desc-icon">
                               <warning-filled />
                             </el-icon>
@@ -656,7 +662,7 @@
                             "
                             class="select-short"
                           />
-                          <div class="icon-text" style="margin-left: 52px">
+                          <div class="icon-text div-spacing-2">
                             <el-icon class="desc-icon">
                               <warning-filled />
                             </el-icon>
@@ -670,8 +676,7 @@
                               ? 'scoreThreshold'
                               : ''
                           "
-                          class="form-item-inline score-rule-posi-mix"
-                          style="margin-left: -28px"
+                          class="form-item-inline score-rule-posi-mix form-item-spacing"
                         >
                           <div class="option-label score-margin">
                             Score阈值:
@@ -690,7 +695,7 @@
                             "
                             class="select-short"
                           />
-                          <div class="icon-text" style="margin-left: 108px">
+                          <div class="icon-text div-spacing-3">
                             <el-icon class="desc-icon">
                               <warning-filled />
                             </el-icon>
@@ -723,17 +728,19 @@
 </template>
 
 <script setup>
+import { watchEffect } from "vue";
+
 import MarkdownIt from "markdown-it";
-import "highlight.js/styles/xcode.min.css";
 import hljs from "highlight.js";
-import "@/assets/modules/ai/styles/dify-table-2.css";
+import { WarningFilled, Operation } from "@element-plus/icons-vue";
+
 import useUserStore from "@/store/system/user.js";
 import word from "@/assets/modules/ai/images/office/word-document.png";
 import excel from "@/assets/modules/ai/images/office/excel-document.png";
 import pdf from "@/assets/modules/ai/images/office/pdf-document.png";
 import ppt from "@/assets/modules/ai/images/office/powerpoint-document.png";
 import tet from "@/assets/modules/ai/images/office/text-document.png";
-import { WarningFilled, Operation } from "@element-plus/icons-vue"; // 新增导入WarningFilled
+// 新增导入WarningFilled
 
 import {
   getKnowledgeBase,
@@ -743,7 +750,9 @@ import {
 } from "@/api/kmc/knowledgeBase/knowledgeBase.js";
 import { getFileFormat } from "@/utils/app/chat/chat.js";
 import { listLog } from "@/api/kmc/knowledgeBase/log.js";
-import { watchEffect } from "vue";
+
+import "highlight.js/styles/xcode.min.css";
+import "@/assets/modules/ai/styles/dify-table-2.css";
 
 const { proxy } = getCurrentInstance();
 const userStore = useUserStore();
@@ -1773,5 +1782,40 @@ init();
     cursor: pointer;
     font-size: 12px;
   }
+}
+</style>
+
+<style scoped>
+.button-spacing {
+  margin-left: auto;
+}
+
+.div-appearance {
+  overflow-y: auto;
+}
+
+.card-spacing {
+  margin-bottom: 20px;
+}
+
+.progress-appearance {
+  width: 60px;
+  margin-left: auto;
+}
+
+.div-spacing {
+  margin-left: 37px;
+}
+
+.div-spacing-2 {
+  margin-left: 52px;
+}
+
+.form-item-spacing {
+  margin-left: -28px;
+}
+
+.div-spacing-3 {
+  margin-left: 108px;
 }
 </style>

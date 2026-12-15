@@ -23,6 +23,13 @@
  */
 
 /**
+ * @file src/directive/permission/hasPermi.js
+ * @description Defines hasPermi project behavior.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
+/**
  * v-hasPermi 操作权限处理
  * Copyright (c) 2019 qiantong
  */

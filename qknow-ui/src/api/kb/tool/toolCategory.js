@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/api/kb/tool/toolCategory.js
+ * @description Defines API requests for the kb module.
+ * @author fangbiao
+ * @created 2026-07-07
+ */
+
 import request from '@/utils/request';
 
 // 查询知识分类详细

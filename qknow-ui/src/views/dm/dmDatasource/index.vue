@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/dm/dmDatasource/index.vue
+  @description Implements the dm dmDatasource index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-guide-tip tip-id="kg/dm/dmDatasource.list" />
@@ -48,9 +55,9 @@
             </template>
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['dm:datasource:datasource:add']"
                   type="primary"
                   plain
-                  v-hasPermi="['dm:datasource:datasource:add']"
                   @click="handleAdd"
                   @mousedown="(e) => e.preventDefault()"
                 >
@@ -70,19 +77,8 @@
             </template>
             <qt-table
               ref="tableRef"
-              :data="daDatasourceList"
-              :loading="loading"
-              :total="total"
-              :refresh="getList"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              :config="{ table: { stripe: true }, pagination: { pageSizes: [10, 20, 30, 50] } }"
-              stripe
-              :default-sort="defaultSort"
+              v-bind="tableStore"
               :tooltip-options="{ effect: 'light' }"
-              @selection-change="handleSelectionChange"
-              @sort-change="handleSortChange"
-              @pagination="getList"
             >
                 <template #columns>
                 <el-table-column
@@ -194,9 +190,9 @@
                 >
                     <template #default="scope">
                         <el-button
+                          v-hasPermi="['dm:datasource:datasource:edit']"
                           link
                           type="primary"
-                          v-hasPermi="['dm:datasource:datasource:edit']"
                           @click="handleTestConnection(scope.row, 'table')"
                         >
                             <template
@@ -205,9 +201,9 @@
                             测试连接
                         </el-button>
                         <el-button
+                          v-hasPermi="['dm:datasource:datasource:edit']"
                           link
                           type="primary"
-                          v-hasPermi="['dm:datasource:datasource:edit']"
                           @click="handleDetail(scope.row)"
                         >
                             <template #icon>
@@ -226,12 +222,12 @@
                             </template>
                             <div class="card-button-group">
                                 <el-button
+                                  v-hasPermi="['dm:datasource:datasource:edit']"
                                   link
                                   type="primary"
-                                  v-hasPermi="['dm:datasource:datasource:edit']"
                                   :disabled="scope.row.validFlag"
                                   @click="handleUpdate(scope.row)"
-                                  style="margin-left: 28px"
+                                  class="button-spacing"
                                 >
                                     <template
                                       #icon
@@ -239,12 +235,12 @@
                                     修改
                                 </el-button>
                                 <el-button
+                                  v-hasPermi="['dm:datasource:datasource:remove']"
                                   link
                                   type="danger"
-                                  v-hasPermi="['dm:datasource:datasource:remove']"
                                   :disabled="scope.row.validFlag"
                                   @click="handleDelete(scope.row)"
-                                  style="margin-left: 28px"
+                                  class="button-spacing"
                                 >
                                     <template
                                       #icon
@@ -259,7 +255,7 @@
                 </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
@@ -444,16 +440,7 @@
                     <el-col :span="12">
                         <el-form-item label="数据源类型" prop="datasourceType">
                             <div
-                              style="
-                                    display: flex;
-                                    align-items: center;
-                                    border: 1px solid var(--el-input-border-color, #e4e7ed);
-                                    border-radius: 2px;
-                                    padding: 1px 11px;
-                                    background-color: var(--el-fill-color-light, #f5f7fa);
-                                    height: 32px;
-                                    width: 100%;
-                                "
+                              class="div-layout"
                             >
                                 <el-tag size="small">
                                     {{ getDatasourceLabel(form.datasourceType) }}
@@ -581,7 +568,7 @@
                           type="primary"
                           :underline="false"
                           @click="importTemplate"
-                          style="font-size: 12px; vertical-align: baseline"
+                          class="link-text"
                         >下载模板</el-link>
                     </div>
                 </template>
@@ -599,7 +586,7 @@
 <script setup name="DaDatasource">
     import { View as ViewIcon } from '@element-plus/icons-vue';
 
-    import {
+import {
         listDaDatasource,
         getDaDatasource,
         clientsTest,
@@ -608,11 +595,10 @@
         addDaDatasource,
         updateDaDatasource
     } from '@/api/da/datasource/daDatasource';
-    import { getToken } from '@/utils/auth.js';
+import { getToken } from '@/utils/auth.js';
 
     const { proxy } = getCurrentInstance();
     const { datasource_type } = proxy.useDict('datasource_type');
-    const daDatasourceList = ref([]);
     const tableRef = ref(null);
     const queryRef = ref(null);
     const searchItems = computed(() => [
@@ -659,14 +645,11 @@
 
     const open = ref(false);
     const openDetail = ref(false);
-    const loading = ref(true);
     const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
     const title = ref('');
-    const defaultSort = ref({ prop: 'createTime', order: 'desc' });
     const router = useRouter();
 
     /*** 用户导入参数 */
@@ -723,13 +706,33 @@
     const { queryParams, form, rules } = toRefs(data);
 
     /** 查询数据源列表 */
-    function getList() {
-        loading.value = true;
-        listDaDatasource(queryParams.value).then((response) => {
-            daDatasourceList.value = response.data.rows;
-            total.value = response.data.total;
-            loading.value = false;
-        });
+    const tableStore = reactive({
+        config: {
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
+            table: {
+                stripe: true,
+                defaultSort: { prop: 'createTime', order: 'desc' },
+                onSelectionChange: handleSelectionChange
+            },
+            pagination: { pageSizes: [10, 20, 30, 50] }
+        },
+        columns,
+        func: (params) => listDaDatasource(params).then((response) => ({
+            data: { rows: response.data.rows, total: response.data.total }
+        })),
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncTableParams,
+            onPageSizeChange: syncTableParams,
+            onSortChange: syncTableParams
+        }
+    });
+
+    function syncTableParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
+        queryParams.value.orderByColumn = params.orderByColumn;
+        queryParams.value.isAsc = params.isAsc;
     }
 
     // 取消按钮
@@ -766,8 +769,7 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
@@ -781,13 +783,6 @@
         ids.value = selection.map((item) => item.id);
         single.value = selection.length != 1;
         multiple.value = !selection.length;
-    }
-
-    /** 排序触发事件 */
-    function handleSortChange(column, prop, order) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
-        getList();
     }
 
     /** 新增按钮操作 */
@@ -877,7 +872,7 @@
                         .then((response) => {
                             proxy.$modal.msgSuccess('修改成功');
                             open.value = false;
-                            getList();
+                            tableRef.value?.getList();
                         })
                         .catch((error) => {});
                 } else {
@@ -891,7 +886,7 @@
                         .then((response) => {
                             proxy.$modal.msgSuccess('新增成功');
                             open.value = false;
-                            getList();
+                            tableRef.value?.getList();
                         })
                         .catch((error) => {});
                 }
@@ -910,7 +905,7 @@
                 return updateDaDatasource(row);
             })
             .then(() => {
-                getList();
+                tableRef.value?.getList();
                 proxy.$modal.msgSuccess(text + '成功');
             })
             .catch(() => {});
@@ -925,7 +920,7 @@
                 return delDaDatasource(_ids);
             })
             .then(() => {
-                getList();
+                tableRef.value?.getList();
                 proxy.$modal.msgSuccess('删除成功');
             })
             .catch(() => {});
@@ -980,7 +975,7 @@
             '导入结果',
             { dangerouslyUseHTMLString: true }
         );
-        getList();
+        tableRef.value?.getList();
     };
     /** ---------------------------------**/
 
@@ -1003,9 +998,6 @@
         }
     }
 
-    queryParams.value.orderByColumn = defaultSort.value.prop;
-    queryParams.value.isAsc = defaultSort.value.order;
-    getList();
 </script>
 
 <style scoped lang="scss">
@@ -1042,4 +1034,26 @@
         padding: var(--qt-space-4);
         line-height: 22px;
     }
+</style>
+
+<style scoped>
+.button-spacing {
+  margin-left: 28px;
+}
+
+.div-layout {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--el-input-border-color, #e4e7ed);
+  border-radius: 2px;
+  padding: 1px 11px;
+  background-color: var(--el-fill-color-light, #f5f7fa);
+  height: 32px;
+  width: 100%;
+}
+
+.link-text {
+  font-size: 12px;
+  vertical-align: baseline;
+}
 </style>

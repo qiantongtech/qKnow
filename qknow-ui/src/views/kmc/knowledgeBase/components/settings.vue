@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/knowledgeBase/components/settings.vue
+  @description Implements the kmc knowledgeBase components settings view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div class="app-container">
         <div class="pagecont-top">
@@ -110,8 +117,7 @@
                             <el-form-item
                               label="状态"
                               prop="validFlag"
-                              class="status-form-item"
-                              style="display: flex; align-items: center"
+                              class="status-form-item form-item-layout"
                             >
                                 <el-radio-group v-model="form.validFlag">
                                     <el-radio
@@ -725,7 +731,9 @@
 </template>
 
 <script setup>
-    import {
+    import { Trophy } from '@element-plus/icons-vue';
+
+import {
         addKnowledgeBase,
         getRerank,
         getTextEmbedding,
@@ -736,7 +744,6 @@
         updateKnowledgeBaseRole,
         changeKnowledgeValid
     } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
-    import { Trophy } from '@element-plus/icons-vue';
 
     const { proxy } = getCurrentInstance();
     const { kmc_know_valid } = proxy.useDict('kmc_know_valid');
@@ -833,10 +840,8 @@
         (newKbId) => {
             kbid = newKbId;
             handleUpdate(newKbId);
-            if (newKbId == undefined) {
-                newKbId = 0;
-            }
-            handleDataScope(newKbId);
+            const dataScopeKbId = newKbId == undefined ? 0 : newKbId;
+            handleDataScope(dataScopeKbId);
         },
         { deep: true, immediate: true }
     );
@@ -1644,4 +1649,11 @@
         font-size: var(--qt-font-size-base);
         font-family: PingFangSC-Regular-;
     }
+</style>
+
+<style scoped>
+.form-item-layout {
+  display: flex;
+  align-items: center;
+}
 </style>

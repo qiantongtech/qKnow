@@ -22,6 +22,21 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtCronEditor/index.vue
+  @description Provides the shared QtCronEditor component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
+  QtCronEditor shared component.
+  @description Edits a cron expression and displays its schedule.
+  @prop {Array} hideComponent hide component component property.
+  @prop {String} expression expression component property.
+  @emits hide The hide event occurs.
+  @emits fill The fill event occurs.
+-->
 <template>
     <div>
         <el-tabs type="border-card">
@@ -194,13 +209,13 @@
 
 <script setup name="QtCronEditor">
     import QtCrontabSecond from './second.vue';
-    import QtCrontabMin from './min.vue';
-    import QtCrontabHour from './hour.vue';
-    import QtCrontabDay from './day.vue';
-    import QtCrontabMonth from './month.vue';
-    import QtCrontabWeek from './week.vue';
-    import QtCrontabYear from './year.vue';
-    import QtCrontabResult from './result.vue';
+import QtCrontabMin from './min.vue';
+import QtCrontabHour from './hour.vue';
+import QtCrontabDay from './day.vue';
+import QtCrontabMonth from './month.vue';
+import QtCrontabWeek from './week.vue';
+import QtCrontabYear from './year.vue';
+import QtCrontabResult from './result.vue';
     const { proxy } = getCurrentInstance();
     const emit = defineEmits(['hide', 'fill']);
     const props = defineProps({
@@ -282,13 +297,13 @@
     // 表单选项的子组件校验数字格式（通过-props传递）
     function checkNumber(value, minLimit, maxLimit) {
         // 检查必须为整数
-        value = Math.floor(value);
-        if (value < minLimit) {
-            value = minLimit;
-        } else if (value > maxLimit) {
-            value = maxLimit;
+        let normalizedValue = Math.floor(value);
+        if (normalizedValue < minLimit) {
+            normalizedValue = minLimit;
+        } else if (normalizedValue > maxLimit) {
+            normalizedValue = maxLimit;
         }
-        return value;
+        return normalizedValue;
     }
     // 隐藏弹窗
     function hidePopup() {

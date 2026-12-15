@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/store/system/tagsView.js
+ * @description Manages shared tagsView application state.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 const useTagsViewStore = defineStore('tags-view', {
     state: () => ({
         visitedViews: [],

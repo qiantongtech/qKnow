@@ -23,12 +23,36 @@
 -->
 
 <!--
+  @file src/components/QtTable/index.vue
+  @description Provides the shared QtTable component.
+  @author gpz
+  @created 2026-12-09
+-->
+
+<!--
     qt-table component
     Description: An Element Plus table wrapper with pagination, sorting, dictionaries, icons, links, and other features.
     Note: Do not modify this component without authorization. Contact wy first if there are any issues.
 -->
+<!--
+  QtTable shared component.
+  @description Loads and renders tabular data with column slots, sorting, and pagination.
+  @prop {Object} config Component behavior and presentation configuration.
+  @prop {Array} columns Column definitions rendered by the table.
+  @prop {Function} func Request function that returns the table data.
+  @prop {Array} data Rows or records displayed by the component.
+  @prop {Boolean} loading Whether the component is loading data.
+  @prop {Number} total Total number of records in the result set.
+  @prop {Function} refresh Request callback used by controlled table data.
+  @prop {Boolean} hideEmptyPagination Whether pagination is hidden when the result set is empty.
+  @prop {Object} params Reactive parameters shared by the search form and table request.
+  @prop {Object} events Callbacks for table actions and data formatting.
+  @emits update:page The update page event occurs.
+  @emits update:limit The update limit event occurs.
+  @emits pagination The current page or page size changes.
+-->
 <template>
-  <div class="qt-table" v-loading="controlled ? loading : store.loading">
+  <div v-loading="controlled ? loading : store.loading" class="qt-table">
     <div :class="['qt-table--main', config.table?.class, { 'is-empty': tableData?.length === 0 }]">
       <el-table
         ref="elTableRef"
@@ -41,13 +65,13 @@
         <slot name="columns">
           <template v-for="(column, index) in props.columns" :key="index">
             <el-table-column
-                v-bind="getElColumnData(column)"
-                v-if="!column.hide"
-                :align="column.align || 'center'"
+              v-bind="getElColumnData(column)"
+              v-if="!column.hide"
+              :align="column.align || 'center'"
             >
               <template
-                  #header
-                  v-if="
+                #header
+                v-if="
                     column.tip ||
                     (column.headerTooltip && column.showHeaderTooltip) ||
                     column.required
@@ -58,22 +82,22 @@
                     {{ column.label }}
                   </div>
                   <el-tooltip
-                      v-if="column.tip"
-                      v-bind="column.tip"
-                      :effect="column.tip.effect || 'light'"
-                      :placement="column.tip.placement || 'top'"
+                    v-if="column.tip"
+                    v-bind="column.tip"
+                    :effect="column.tip.effect || 'light'"
+                    :placement="column.tip.placement || 'top'"
                   >
                     <template #content v-if="column.tip.custom">
-                      <div class="tip-content" v-html="column.tip.content"></div>
+                      <div v-html="column.tip.content" class="tip-content"></div>
                     </template>
                     <slot :name="column.tip.slot || 'tip'">
                       <el-icon><InfoFilled /></el-icon>
                     </slot>
                   </el-tooltip>
                   <el-tooltip
-                      v-else-if="column.headerTooltip && column.showHeaderTooltip"
-                      effect="light"
-                      placement="top"
+                    v-else-if="column.headerTooltip && column.showHeaderTooltip"
+                    effect="light"
+                    placement="top"
                   >
                     <template #content>
                       <div v-html="column.headerTooltip"></div>
@@ -85,9 +109,9 @@
               <template #default="scope">
                 <!-- dictionary -->
                 <qt-dict-tag
-                    :options="getDictOptions(column.dict)"
-                    v-if="column.dict"
-                    :value="getPropValue(column.prop, scope.row)"
+                  v-if="column.dict"
+                  :options="getDictOptions(column.dict)"
+                  :value="getPropValue(column.prop, scope.row)"
                 />
 
                 <!-- label -->
@@ -122,9 +146,9 @@
 
                 <!-- icon -->
                 <qt-svg-icon
-                    v-bind="column.svg"
-                    v-if="column.svg"
-                    :icon-class="getPropValue(column.prop, scope.row)"
+                  v-bind="column.svg"
+                  v-if="column.svg"
+                  :icon-class="getPropValue(column.prop, scope.row)"
                 />
 
                 <!-- Uniform processing time -->
@@ -139,18 +163,18 @@
 
                 <!-- Multi-field display -->
                 <div
-                    v-if="column.list"
-                    :class="['flex-column', 'flex-column-gap', column.listClass || 'fz14']"
-                    :style="{ alignItems: column.align || 'center' }"
+                  v-if="column.list"
+                  :class="[['flex-column', 'flex-column-gap', column.listClass || 'fz14'], 'qt-table-list--' + (column.align || 'center')]"
+                  
                 >
                   <template v-for="(item, i) in column.list" :key="i">
                     <div
-                        :class="['flex-center', item.class]"
-                        :title="
+                      :title="
                         item.title
                           ? getPropValue(item.title, scope.row)
                           : getPropValue(item.prop, scope.row)
                       "
+                      :class="['flex-center', item.class]"
                     >
                       <span v-if="item.label" class="mr5">{{ item.label }}</span>
                       <qt-dict-tag
@@ -192,8 +216,8 @@
                       </el-link>
                       <span
                         v-else
-                        class="info-title text-ellipsis"
                         :title="getPropValue(column.info.title, scope.row)"
+                        class="info-title text-ellipsis"
                       >
                         {{ getPropValue(column.info.title, scope.row) || "-" }}
                       </span>
@@ -245,9 +269,9 @@
                     </el-tag>
                   </div>
                   <div
-                      v-if="column.info.desc"
-                      class="info-desc text-ellipsis"
-                      :title="getPropValue(column.info.desc, scope.row)"
+                    v-if="column.info.desc"
+                    :title="getPropValue(column.info.desc, scope.row)"
+                    class="info-desc text-ellipsis"
                   >
                     {{ getPropValue(column.info.desc, scope.row) || "-" }}
                   </div>
@@ -284,7 +308,7 @@
           <slot name="empty">
             <div class="empty-bg">
               <img
-                src="@/assets/common/images/empty-state/noData.png"
+                src="@/assets/common/images/empty-state/no-data.png"
                 alt=""
               />
               <p>暂无数据</p>
@@ -303,12 +327,12 @@
       @pagination="emit('pagination', $event)"
     />
     <div
-        :class="['qt-table--pagination', config.pagination?.class]"
-        v-if="!controlled && !config.notPagination"
-        v-show="config.pagination?.showWhenEmpty || store.total > 0"
+      v-if="!controlled && !config.notPagination"
+      v-show="config.pagination?.showWhenEmpty || store.total > 0"
+      :class="['qt-table--pagination', config.pagination?.class]"
     >
       <!-- 分页区上方独立提示行: 悬浮定位, 不占分页布局空间 -->
-      <div class="qt-table--tip" v-if="$slots['pagination-tip']">
+      <div v-if="$slots['pagination-tip']" class="qt-table--tip">
         <slot name="pagination-tip" />
       </div>
       <qt-pagination
@@ -696,3 +720,14 @@ defineExpose({
 });
 </script>
 
+<style scoped>
+.qt-table-list--left {
+  align-items: flex-start;
+}
+.qt-table-list--right {
+  align-items: flex-end;
+}
+.qt-table-list--center {
+  align-items: center;
+}
+</style>

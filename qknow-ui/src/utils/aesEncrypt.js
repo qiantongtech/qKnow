@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/utils/aesEncrypt.js
+ * @description Provides shared aesEncrypt utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import CryptoJS from 'crypto-js';
 
 const aesKey = import.meta.env.VITE_APP_AES_KEY;

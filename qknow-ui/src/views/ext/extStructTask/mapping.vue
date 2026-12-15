@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/ext/extStructTask/mapping.vue
+  @description Implements the ext extStructTask mapping view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <!-- 结构化抽取任务 数据映射 -->
     <el-dialog
@@ -116,7 +123,7 @@
                 <el-row :gutter="20">
                     <el-col :span="24">
                         <el-form-item label="属性映射" prop="attributeMapping">
-                            <el-table :data="attributeMappingList" style="height: 330px">
+                            <el-table :data="attributeMappingList" class="table-size">
                                 <el-table-column
                                   prop="field"
                                   label="数据表字段"
@@ -165,9 +172,9 @@
 <script setup>
     // import {getTableData} from "@/api/ext/extDatasource/datasource";
     import { getColumnsList } from '@/api/da/datasource/daDatasource';
-    import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
-    import { listAttribute } from '@/api/ext/extSchemaAttribute/attribute';
-    import { listRelation } from '@/api/ext/extSchemaRelation/relation';
+import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
+import { listAttribute } from '@/api/ext/extSchemaAttribute/attribute';
+import { listRelation } from '@/api/ext/extSchemaRelation/relation';
 
     const title = ref('数据映射');
     const total = ref(0);
@@ -231,7 +238,7 @@
         conceptualAttributeList.value = [];
         //获取概念列表
         await getSchemaList();
-        await getTableDetail(); //TODO
+        await getTableDetail();
 
         title.value = val.title;
         visible.value = true;
@@ -468,4 +475,10 @@
     /*        height: 700px !important;*/
     /*    }*/
     /*}*/
+</style>
+
+<style scoped>
+.table-size {
+  height: 330px;
+}
 </style>

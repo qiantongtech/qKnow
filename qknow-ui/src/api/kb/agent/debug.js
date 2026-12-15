@@ -1,4 +1,14 @@
+
+
+/**
+ * @file src/api/kb/agent/debug.js
+ * @description Defines API requests for the kb module.
+ * @author chuhongen
+ * @created 2026-05-07
+ */
+
 import { fetchEventSource } from '@microsoft/fetch-event-source';
+
 import { getToken } from '@/utils/auth';
 
 async function validateStreamResponse(response) {

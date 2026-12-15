@@ -21,6 +21,14 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/bot/build/components/nodeConfig/replyConfigForm.vue
+  @description Implements the kb bot build components nodeConfig replyConfigForm view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div class="reply-config-panel">
         <div class="reply-config-section">
@@ -125,7 +133,8 @@
 
 <script setup>
     import { computed } from 'vue';
-    import { Delete } from '@element-plus/icons-vue';
+
+import { Delete } from '@element-plus/icons-vue';
 
     const props = defineProps({
         outputs: {

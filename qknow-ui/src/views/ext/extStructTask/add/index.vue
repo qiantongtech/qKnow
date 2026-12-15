@@ -22,13 +22,19 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/ext/extStructTask/add/index.vue
+  @description Implements the ext extStructTask add index view and its page interactions.
+  @author jinwang
+  @created 2025-12-30
+-->
+
 <!-- index.vue -->
 <template>
     <div
-      ref="app-container"
       v-loading="loadingInstance"
-      class="app-container"
-      style="background-color: #f0f2f5"
+      ref="app-container"
+      class="app-container div-appearance"
     >
         <div class="custom-card">
             <div class="steps-inner">
@@ -149,26 +155,26 @@
 
 <script setup name="qualityTask">
     import { ref, reactive, toRefs, onMounted, watch, computed } from 'vue';
-    import { useRoute, useRouter } from 'vue-router';
-    import QtCronEditor from '@/components/QtCronEditor/index.vue';
-    import { listDaDatasource, clientsTest } from '@/api/da/datasource/daDatasource';
-    import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
-    import {
+
+import { useRoute, useRouter } from 'vue-router';
+
+import QtCronEditor from '@/components/QtCronEditor/index.vue';
+import { listDaDatasource, clientsTest } from '@/api/da/datasource/daDatasource';
+import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
+import {
         addExtStructDataMapping,
         updateExtStructDataMapping,
         getExtStruct
     } from '@/api/ext/extStructTask/extStruct';
-    import { getColumnsList } from '@/api/da/datasource/daDatasource';
-    import { listRelation } from '@/api/ext/extSchemaRelation/relation';
-
-    // 导入子组件
+import { getColumnsList } from '@/api/da/datasource/daDatasource';
+import { listRelation } from '@/api/ext/extSchemaRelation/relation';
+// 导入子组件
     import BasicInfoForm from './basicInfoForm.vue';
-    import TableMapping from './tableMapping.vue';
-    import RelationMapping from './relationMapping.vue';
-
-    //导入表页面
+import TableMapping from './tableMapping.vue';
+import RelationMapping from './relationMapping.vue';
+//导入表页面
     import ImportTable from '../importTable.vue';
-    //数据映射页面
+//数据映射页面
     import Mapping from '../mapping.vue';
 
     const { proxy } = getCurrentInstance();
@@ -1317,4 +1323,10 @@
     :deep(.custom-mapping .el-dialog__body) {
         height: 700px !important;
     }
+</style>
+
+<style scoped>
+.div-appearance {
+  background-color: #f0f2f5;
+}
 </style>

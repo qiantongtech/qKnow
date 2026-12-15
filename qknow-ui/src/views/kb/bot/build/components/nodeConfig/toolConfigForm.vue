@@ -21,6 +21,14 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/bot/build/components/nodeConfig/toolConfigForm.vue
+  @description Implements the kb bot build components nodeConfig toolConfigForm view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div class="tool-config-panel">
         <div class="tool-config-section">

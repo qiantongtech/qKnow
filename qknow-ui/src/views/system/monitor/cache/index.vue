@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/monitor/cache/index.vue
+  @description Implements the system monitor cache index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div class="app-container">
         <el-row>
@@ -29,10 +36,10 @@
                 <el-card>
                     <template
                       #header
-                    ><monitor style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">基本信息</span></template>
+                    ><monitor class="monitor-alignment" />
+                        <span class="span-alignment">基本信息</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
-                        <table cellspacing="0" style="width: 100%">
+                        <table cellspacing="0" class="table-size">
                             <tbody>
                                 <tr>
                                     <td class="el-table__cell is-leaf">
@@ -156,10 +163,10 @@
                 <el-card>
                     <template
                       #header
-                    ><pie-chart style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">命令统计</span></template>
+                    ><pie-chart class="monitor-alignment" />
+                        <span class="span-alignment">命令统计</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
-                        <div ref="commandstats" style="height: 420px" />
+                        <div ref="commandstats" class="div-size" />
                     </div>
                 </el-card>
             </el-col>
@@ -168,10 +175,10 @@
                 <el-card>
                     <template
                       #header
-                    ><odometer style="width: 1em; height: 1em; vertical-align: middle" />
-                        <span style="vertical-align: middle">内存信息</span></template>
+                    ><odometer class="monitor-alignment" />
+                        <span class="span-alignment">内存信息</span></template>
                     <div class="el-table el-table--enable-row-hover el-table--medium">
-                        <div ref="usedmemory" style="height: 420px" />
+                        <div ref="usedmemory" class="div-size" />
                     </div>
                 </el-card>
             </el-col>
@@ -180,8 +187,9 @@
 </template>
 
 <script setup name="Cache">
-    import { getCache } from '@/api/system/monitor/cache.js';
     import * as echarts from 'echarts';
+
+import { getCache } from '@/api/system/monitor/cache.js';
 
     const cache = ref([]);
     const commandstats = ref(null);
@@ -245,3 +253,23 @@
 
     getList();
 </script>
+
+<style scoped>
+.monitor-alignment {
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}
+
+.span-alignment {
+  vertical-align: middle;
+}
+
+.table-size {
+  width: 100%;
+}
+
+.div-size {
+  height: 420px;
+}
+</style>

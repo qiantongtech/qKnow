@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/knowledgeBase/components/recallLog.vue
+  @description Implements the kmc knowledgeBase components recallLog view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
@@ -45,7 +52,7 @@
                 </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
@@ -55,8 +62,9 @@
 </template>
 
 <script setup name="Log">
-    import { listLog } from '@/api/kmc/knowledgeBase/log';
     import { ref } from 'vue';
+
+import { listLog } from '@/api/kmc/knowledgeBase/log';
 
     const route = useRoute();
 

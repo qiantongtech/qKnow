@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kac/plugin/index.vue
+  @description Implements the kac plugin index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
@@ -47,19 +54,19 @@
             </template>
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['kac:plugin:plugin:add']"
                   type="primary"
                   plain
-                  v-hasPermi="['kac:plugin:plugin:add']"
                   @click="handleAdd"
                   @mousedown="(e) => e.preventDefault()"
                 >
                     <i class="iconfont-mini icon-xinzeng mr5"></i>新增
                 </el-button>
                 <el-button
+                  v-hasPermi="['kac:plugin:plugin:remove']"
                   type="danger"
                   plain
                   :disabled="multiple"
-                  v-hasPermi="['kac:plugin:plugin:remove']"
                   @click="handleDelete"
                   @mousedown="(e) => e.preventDefault()"
                 >
@@ -72,18 +79,7 @@
             </template>
             <qt-table
               ref="tableRef"
-              :data="pluginList"
-              :loading="loading"
-              :total="total"
-              :refresh="getList"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              stripe
-              height="65vh"
-              :default-sort="defaultSort"
-              @selection-change="handleSelectionChange"
-              @sort-change="handleSortChange"
-              @pagination="getList"
+              v-bind="tableStore"
             >
                 <template #columns>
                 <el-table-column type="selection" width="55" align="center" />
@@ -218,10 +214,10 @@
                         <!--            <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"-->
                         <!--                       v-hasPermi="['kac:plugin:plugin:edit']">修改</el-button>-->
                         <el-button
+                          v-hasPermi="['kac:plugin:plugin:remove']"
                           link
                           type="danger"
                           icon="Delete"
-                          v-hasPermi="['kac:plugin:plugin:remove']"
                           @click="handleDelete(scope.row)"
                         >删除</el-button>
                     </template>
@@ -230,7 +226,7 @@
                 </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
@@ -329,7 +325,7 @@
                           type="primary"
                           :underline="false"
                           @click="importTemplate"
-                          style="font-size: 12px; vertical-align: baseline"
+                          class="link-text"
                         >下载模板</el-link>
                     </div>
                 </template>
@@ -352,10 +348,11 @@
     //   addPlugin,
     //   updatePlugin,
     // } from "@/api/kac/plugin/plugin";
-    import { getToken } from '@/utils/auth.js';
-    import QtFileUploadPlugin from '@/components/QtFileUploadPlugin/index.vue';
-    import GraphCover from '@/assets/modules/app/images/wzbx.png';
-    import { WarningFilled } from '@element-plus/icons-vue'; // 修正导入
+    import { WarningFilled } from '@element-plus/icons-vue';
+
+import { getToken } from '@/utils/auth.js';
+import QtFileUploadPlugin from '@/components/QtFileUploadPlugin/index.vue';
+import GraphCover from '@/assets/modules/app/images/wzbx.png'; // 修正导入
 
     const { proxy } = getCurrentInstance();
     const platForm = ref('aliyun-oss-qt');
@@ -825,7 +822,6 @@
             remark: null
         }
     ]);
-    const pluginList = ref([]);
     const tableRef = ref(null);
     const queryRef = ref(null);
     const searchItems = [
@@ -878,14 +874,11 @@
 
     const open = ref(false);
     const openDetail = ref(false);
-    const loading = ref(false);
     const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
     const title = ref('');
-    const defaultSort = ref({ prop: 'createTime', order: 'desc' });
     const router = useRouter();
 
     const updateFormFileName = (newValue) => {
@@ -937,20 +930,29 @@
 
     const { queryParams, form, rules } = toRefs(data);
 
-    /** 查询插件管理列表：当前使用前端假数据，后续接接口时再恢复 listPlugin */
-    function getList() {
-        loading.value = true;
-        const keyword = queryParams.value.name?.trim().toLowerCase();
-        let list = mockPluginList.value.filter((item) => {
+    const tableStore = reactive({
+        config: {
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
+            table: {
+                stripe: true,
+                height: '65vh',
+                defaultSort: { prop: 'createTime', order: 'descending' },
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns,
+        func: (params) => {
+            const keyword = params.name?.trim().toLowerCase();
+            let list = mockPluginList.value.filter((item) => {
             if (!keyword) return true;
             return [item.name, item.description, item.pluginKey, item.fileName]
                 .filter(Boolean)
                 .some((value) => String(value).toLowerCase().includes(keyword));
-        });
+            });
 
-        if (queryParams.value.orderByColumn) {
-            const orderByColumn = queryParams.value.orderByColumn;
-            const isAsc = queryParams.value.isAsc;
+            if (params.orderByColumn) {
+            const orderByColumn = params.orderByColumn;
+            const isAsc = params.isAsc;
             list = [...list].sort((a, b) => {
                 const aValue = a[orderByColumn] ?? '';
                 const bValue = b[orderByColumn] ?? '';
@@ -959,19 +961,27 @@
                 });
                 return isAsc === 'ascending' || isAsc === 'asc' ? result : -result;
             });
-        }
+            }
 
-        total.value = list.length;
-        const pageNum = Number(queryParams.value.pageNum) || 1;
-        const pageSize = Number(queryParams.value.pageSize) || 10;
-        const start = (pageNum - 1) * pageSize;
-        pluginList.value = list.slice(start, start + pageSize);
-        loading.value = false;
-        // listPlugin(queryParams.value).then((response) => {
-        //     pluginList.value = response.data.rows;
-        //     total.value = response.data.total;
-        //     loading.value = false;
-        // });
+            const total = list.length;
+            const pageNum = Number(params.pageNum) || 1;
+            const pageSize = Number(params.pageSize) || 10;
+            const start = (pageNum - 1) * pageSize;
+            return Promise.resolve({ data: { rows: list.slice(start, start + pageSize), total } });
+        },
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncTableParams,
+            onPageSizeChange: syncTableParams,
+            onSortChange: syncTableParams
+        }
+    });
+
+    function syncTableParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
+        queryParams.value.orderByColumn = params.orderByColumn;
+        queryParams.value.isAsc = params.isAsc;
     }
 
     // 取消按钮
@@ -1008,8 +1018,7 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
@@ -1023,13 +1032,6 @@
         ids.value = selection.map((item) => item.id);
         single.value = selection.length != 1;
         multiple.value = !selection.length;
-    }
-
-    /** 排序触发事件 */
-    function handleSortChange(column, prop, order) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
-        getList();
     }
 
     /** 新增按钮操作 */
@@ -1090,7 +1092,7 @@
                     }
                     proxy.$modal.msgSuccess('修改成功');
                     open.value = false;
-                    getList();
+                    tableRef.value?.getList();
                     // updatePlugin(form.value).then(() => {
                     //     proxy.$modal.msgSuccess('修改成功');
                     //     open.value = false;
@@ -1121,7 +1123,7 @@
                     });
                     proxy.$modal.msgSuccess('新增成功');
                     open.value = false;
-                    getList();
+                    tableRef.value?.getList();
                     // addPlugin(form.value).then(() => {
                     //     proxy.$modal.msgSuccess('新增成功');
                     //     open.value = false;
@@ -1217,10 +1219,9 @@
             '导入结果',
             { dangerouslyUseHTMLString: true }
         );
-        getList();
+        tableRef.value?.getList();
     };
 
-    getList();
 </script>
 
 <style scoped lang="scss">
@@ -1238,4 +1239,11 @@
         }
         margin-top: 3px;
     }
+</style>
+
+<style scoped>
+.link-text {
+  font-size: 12px;
+  vertical-align: baseline;
+}
 </style>

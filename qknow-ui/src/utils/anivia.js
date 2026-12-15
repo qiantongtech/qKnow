@@ -23,6 +23,13 @@
  */
 
 /**
+ * @file src/utils/anivia.js
+ * @description Provides shared anivia utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
+/**
  * 通用js方法封装处理
  * Copyright (c) 2019 qiantong
  */
@@ -34,21 +41,22 @@ export function parseTime(time, pattern) {
     }
     const format = pattern || '{y}-{m}-{d} {h}:{i}:{s}';
     let date;
-    if (typeof time === 'object') {
-        date = time;
+    let timestamp = time;
+    if (typeof timestamp === 'object') {
+        date = timestamp;
     } else {
-        if (typeof time === 'string' && /^[0-9]+$/.test(time)) {
-            time = parseInt(time);
-        } else if (typeof time === 'string') {
-            time = time
+        if (typeof timestamp === 'string' && /^[0-9]+$/.test(timestamp)) {
+            timestamp = parseInt(timestamp);
+        } else if (typeof timestamp === 'string') {
+            timestamp = timestamp
                 .replace(new RegExp(/-/gm), '/')
                 .replace('T', ' ')
                 .replace(new RegExp(/\.[\d]{3}/gm), '');
         }
-        if (typeof time === 'number' && time.toString().length === 10) {
-            time = time * 1000;
+        if (typeof timestamp === 'number' && timestamp.toString().length === 10) {
+            timestamp *= 1000;
         }
-        date = new Date(time);
+        date = new Date(timestamp);
     }
     const formatObj = {
         y: date.getFullYear(),
@@ -87,13 +95,13 @@ export function addDateRange(params, dateRange, propName) {
         typeof search.params === 'object' && search.params !== null && !Array.isArray(search.params)
             ? search.params
             : {};
-    dateRange = Array.isArray(dateRange) ? dateRange : [];
+    const ranges = Array.isArray(dateRange) ? dateRange : [];
     if (typeof propName === 'undefined') {
-        search.params['beginTime'] = dateRange[0];
-        search.params['endTime'] = dateRange[1];
+        search.params['beginTime'] = ranges[0];
+        search.params['endTime'] = ranges[1];
     } else {
-        search.params['begin' + propName] = dateRange[0];
-        search.params['end' + propName] = dateRange[1];
+        search.params['begin' + propName] = ranges[0];
+        search.params['end' + propName] = ranges[1];
     }
     return search;
 }
@@ -103,7 +111,7 @@ export function selectDictLabel(datas, value) {
     if (value === undefined) {
         return '';
     }
-    var actions = [];
+    const actions = [];
     Object.keys(datas).some((key) => {
         if (datas[key].value == '' + value) {
             actions.push(datas[key].label);
@@ -121,14 +129,12 @@ export function selectDictLabels(datas, value, separator) {
     if (value === undefined || value.length === 0) {
         return '';
     }
-    if (Array.isArray(value)) {
-        value = value.join(',');
-    }
-    var actions = [];
-    var currentSeparator = undefined === separator ? ',' : separator;
-    var temp = value.split(currentSeparator);
-    Object.keys(value.split(currentSeparator)).some((val) => {
-        var match = false;
+    const valueList = Array.isArray(value) ? value.join(',') : value;
+    const actions = [];
+    const currentSeparator = undefined === separator ? ',' : separator;
+    const temp = valueList.split(currentSeparator);
+    Object.keys(valueList.split(currentSeparator)).some((val) => {
+        let match = false;
         Object.keys(datas).some((key) => {
             if (datas[key].value == '' + temp[val]) {
                 actions.push(datas[key].label + currentSeparator);
@@ -143,19 +149,18 @@ export function selectDictLabels(datas, value, separator) {
 }
 
 // 字符串格式化(%s )
-export function sprintf(str) {
-    var args = arguments,
-        flag = true,
-        i = 1;
-    str = str.replace(/%s/g, function () {
-        var arg = args[i++];
-        if (typeof arg === 'undefined') {
-            flag = false;
+export function sprintf(str, ...values) {
+    let complete = true;
+    let index = 0;
+    const formatted = str.replace(/%s/g, function () {
+        const value = values[index++];
+        if (typeof value === 'undefined') {
+            complete = false;
             return '';
         }
-        return arg;
+        return value;
     });
-    return flag ? str : '';
+    return complete ? formatted : '';
 }
 
 // 转换字符串，undefined,null等转化为""
@@ -168,7 +173,7 @@ export function parseStrEmpty(str) {
 
 // 数据合并
 export function mergeRecursive(source, target) {
-    for (var p in target) {
+    for (const p in target) {
         try {
             if (target[p].constructor == Object) {
                 source[p] = mergeRecursive(source[p], target[p]);
@@ -196,9 +201,9 @@ export function handleTree(data, id, parentId, children) {
         childrenList: children || 'children'
     };
 
-    var childrenListMap = {};
-    var nodeIds = {};
-    var tree = [];
+    const childrenListMap = {};
+    const nodeIds = {};
+    const tree = [];
 
     for (let d of data) {
         let parentId = d[config.parentId];
@@ -241,7 +246,7 @@ export function tansParams(params) {
     let result = '';
     for (const propName of Object.keys(params)) {
         const value = params[propName];
-        var part = encodeURIComponent(propName) + '=';
+        const part = encodeURIComponent(propName) + '=';
         if (value !== null && value !== '' && typeof value !== 'undefined') {
             if (typeof value === 'object') {
                 for (const key of Object.keys(value)) {
@@ -251,7 +256,7 @@ export function tansParams(params) {
                         typeof value[key] !== 'undefined'
                     ) {
                         let params = propName + '[' + key + ']';
-                        var subPart = encodeURIComponent(params) + '=';
+                        const subPart = encodeURIComponent(params) + '=';
                         result += subPart + encodeURIComponent(value[key]) + '&';
                     }
                 }

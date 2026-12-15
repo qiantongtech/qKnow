@@ -22,6 +22,19 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtQianTong/QtGit/index.vue
+  @description Provides the shared QtGit component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
+  QtGit shared component.
+  @description Renders QtGit content and handles its bound interactions.
+  @prop None This component accepts no props.
+  @emits None This component emits no events.
+-->
 <template>
     <div>
         <qt-svg-icon icon-class="github" @click="goto" />

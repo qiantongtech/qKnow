@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/knowledgeBase/selection/knowledgeBaseMultiple.vue
+  @description Implements the kmc knowledgeBase selection knowledgeBaseMultiple view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <el-dialog
       title="知识库-多选"

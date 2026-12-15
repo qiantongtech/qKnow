@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/notice/detail.vue
+  @description Implements the system system notice detail view and its page interactions.
+  @author chuhongen
+  @created 2026-08-25
+-->
+
 <template>
   <div id="top" class="container">
     <p class="title">{{ notice.noticeTitle }}</p>
@@ -39,7 +46,7 @@
         </template>
         <div v-else class="empty">
           <img
-            src="@/assets/common/images/empty-state/noData.png"
+            src="@/assets/common/images/empty-state/no-data.png"
             alt="暂无公告内容"
           />
           <span>暂无公告内容</span>
@@ -51,6 +58,7 @@
 
 <script setup name="NoticeDetail">
 import moment from "moment";
+
 import { getNotice } from "@/api/system/system/notice.js";
 
 const route = useRoute();

@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/utils/permission.js
+ * @description Provides shared permission utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import useUserStore from '@/store/system/user';
 
 /**

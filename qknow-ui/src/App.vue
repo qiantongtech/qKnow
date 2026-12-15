@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/App.vue
+  @description Defines App project behavior.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <!-- 页面内容 -->
     <el-watermark
@@ -39,11 +46,13 @@
 </template>
 
 <script setup>
-    import useSettingsStore from '@/store/system/settings';
-    import { handleThemeStyle } from '@/utils/theme';
-    import { useRoute } from 'vue-router'; // 引入 useRoute 钩子
+    import { useRoute } from 'vue-router';
+import { alertEffects } from 'element-plus';
+
+import useSettingsStore from '@/store/system/settings';
+import { handleThemeStyle } from '@/utils/theme';
+// 引入 useRoute 钩子
     import useUserStore from '@/store/system/user';
-    import { alertEffects } from 'element-plus';
     onMounted(() => {
         nextTick(() => {
             // 初始化ico

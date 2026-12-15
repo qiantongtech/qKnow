@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/layout/components/Navbar.vue
+  @description Renders the components application layout.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
   <div class="navbar">
     <logo
@@ -67,7 +74,7 @@
                 placeholder="请选择所属知识库"
                 popper-class="custom-option-style"
                 @change="knowledgeBaseIdChange"
-                style="width: 200px"
+                class="select-size"
               >
                 <el-option
                   v-for="item in knowledgeBaseOptions"
@@ -118,8 +125,7 @@
               <!--                                style="font-size: 22px"-->
               <!--                            >&#xebe7;</i>-->
               <i
-                class="iconfont icon-a-dingbulingdangxianxing right-menu-item hover-effect"
-                style="font-size: 20px"
+                class="iconfont icon-a-dingbulingdangxianxing right-menu-item hover-effect i-text"
               ></i>
             </el-badge>
           </template>
@@ -286,7 +292,11 @@
 </template>
 
 <script setup>
+import { onMounted, ref, watch } from "vue";
+
 import { ElMessageBox } from "element-plus";
+import picomatch from "picomatch";
+
 import QtBreadcrumb from "@/components/QtBreadcrumb";
 import QtTopNav from "@/components/QtTopNav";
 import QtSidebarToggle from "@/components/QtSidebarToggle";
@@ -302,9 +312,7 @@ import {
   readAll,
 } from "@/api/system/system/message/message";
 import { loginOut } from "@/api/system/ssoAuth.js";
-import { onMounted, ref, watch } from "vue";
 import { listNotice } from "@/api/system/system/notice";
-import picomatch from "picomatch";
 import { getKmcKnowledgeBaseList } from "@/api/kmc/knowledgeBase/knowledgeBase.js";
 
 // 认证模式
@@ -841,4 +849,14 @@ function clearNotification() {
   }
 }
 
+</style>
+
+<style scoped>
+.select-size {
+  width: 200px;
+}
+
+.i-text {
+  font-size: 20px;
+}
 </style>

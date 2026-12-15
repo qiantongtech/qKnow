@@ -199,7 +199,7 @@
 }
 
 /* 表格空态: 全局定义, 挂在 body 上的弹窗也能取到 */
-.emptyBg {
+.empty-bg {
     display: flex;
     align-content: center;
     flex-direction: column;

@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/api/app/chat/type/index.js
+ * @description Defines API requests for the app module.
+ * @author fangbiao
+ * @created 2026-01-29
+ */
+
 import request from '@/utils/request';
 
 // 查询ai应用类型列表

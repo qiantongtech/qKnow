@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/layout/components/Sidebar/Link.vue
+  @description Renders the Sidebar application layout.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <component :is="type" v-bind="linkProps()">
         <slot />

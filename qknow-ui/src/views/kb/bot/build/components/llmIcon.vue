@@ -21,6 +21,14 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/bot/build/components/llmIcon.vue
+  @description Implements the kb bot build components llmIcon view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <svg
       t="1774492152523"

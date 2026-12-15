@@ -22,34 +22,49 @@
   Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtWrap/index.vue
+  @description Provides the shared QtWrap component.
+  @author gpz
+  @created 2026-12-09
+-->
+
+<!--
+  QtWrap shared component.
+  @description Composes search, action, and table sections for a standard list page.
+  @prop {Object} config Component behavior and presentation configuration.
+  @prop {Array} columns Column definitions rendered by the table.
+  @prop {Object} tableRef table ref component property.
+  @emits update:showSearch The search visibility changes.
+-->
 <template>
   <div class="qt-wrap">
     <div
-      :class="searchClasses"
       v-if="$slots.search"
       v-show="showSearch"
+      :class="searchClasses"
     >
       <slot name="search"></slot>
     </div>
     <div :class="contentClasses">
-      <div class="qt-wrap--tabs" v-if="$slots.tabs">
+      <div v-if="$slots.tabs" class="qt-wrap--tabs">
         <slot name="tabs"></slot>
       </div>
-      <div :class="actionsClasses" v-if="config.actions.show">
+      <div v-if="config.actions.show" :class="actionsClasses">
         <div class="data-actions qt-actions-sm">
           <slot name="actions-data"></slot>
         </div>
-        <div class="table-actions" v-if="config.actions.table.show">
+        <div v-if="config.actions.table.show" class="table-actions">
           <el-tooltip
             effect="dark"
             :content="showSearch ? '隐藏搜索' : '显示搜索'"
             placement="top"
           >
             <el-button
+              v-show="config.actions.table.search"
               circle
               :aria-label="showSearch ? '隐藏搜索' : '显示搜索'"
               @click="showSearch = !showSearch"
-              v-show="config.actions.table.search"
             >
               <i class="iconfont icon-a-chaxunxianxing"></i>
             </el-button>
@@ -57,10 +72,10 @@
 
           <el-tooltip effect="dark" content="刷新" placement="top">
             <el-button
+              v-show="config.actions.table.refresh"
               circle
               title="刷新"
               aria-label="刷新"
-              v-show="config.actions.table.refresh"
               @click="handleRefreshClick"
             >
               <i class="iconfont icon-a-shuaxinxianxing"></i>
@@ -69,9 +84,9 @@
 
           <el-tooltip effect="dark" content="显隐列" placement="top">
             <el-dropdown
+              v-show="config.actions.table.columns"
               trigger="click"
               :hide-on-click="false"
-              v-show="config.actions.table.columns"
               popper-class="columns-popper"
             >
               <el-button circle icon="Menu" aria-label="显隐列" />
@@ -94,7 +109,7 @@
           </el-tooltip>
         </div>
       </div>
-      <div class="qt-wrap--main" v-if="$slots.default">
+      <div v-if="$slots.default" class="qt-wrap--main">
         <slot name="default" />
       </div>
     </div>
@@ -103,6 +118,7 @@
 
 <script setup name="QtWrap">
 import { computed } from "vue";
+
 import { merge } from "lodash-es";
 
 const DEFAULT_CONFIG = {

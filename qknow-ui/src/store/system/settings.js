@@ -21,6 +21,14 @@
  *
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
+
+/**
+ * @file src/store/system/settings.js
+ * @description Manages shared settings application state.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import defaultSettings from '@/settings';
 import { useDynamicTitle } from '@/utils/dynamicTitle';
 

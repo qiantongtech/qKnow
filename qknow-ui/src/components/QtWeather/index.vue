@@ -21,6 +21,20 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/components/QtWeather/index.vue
+  @description Provides the shared QtWeather component.
+  @author zilaeu
+  @created 2026-05-13
+-->
+
+<!--
+  QtWeather shared component.
+  @description Renders QtWeather content and handles its bound interactions.
+  @prop None This component accepts no props.
+  @emits None This component emits no events.
+-->
 <template>
     <div class="weather-wrap">
         <div class="weather-top">

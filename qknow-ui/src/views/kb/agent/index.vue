@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kb/agent/index.vue
+  @description Implements the kb agent index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
   <div ref="app-container" class="app-container">
     <el-container>
@@ -44,7 +51,7 @@
                   v-model="form.modelName"
                   placeholder="请选择模型"
                   filterable
-                  style="width: 100%"
+                  class="select-size"
                 >
                   <el-option-group
                     v-for="group in modelOptions"
@@ -89,7 +96,7 @@
                   :step="1"
                   step-strictly
                   controls-position="right"
-                  style="width: 100%"
+                  class="select-size"
                 />
               </el-form-item>
               <el-form-item label="长期记忆">
@@ -149,8 +156,8 @@
                 >
                   <i class="iconfont-mini icon-upload-cloud-line mr5"></i>导入知识库</el-button>
               </el-form-item>
-              <div style="margin: 0 0 10px 80px">
-                <el-table :data="form.knowledges" border style="width: 100%">
+              <div class="div-spacing">
+                <el-table :data="form.knowledges" border class="select-size">
                   <el-table-column prop="name" label="知识库名称">
                     <template #default="{ row }">
                       {{ row.name }}
@@ -183,8 +190,8 @@
                   导入 Agent / 工作流
                 </el-button>
               </el-form-item>
-              <div style="margin: 0 0 10px 80px">
-                <el-table :data="form.callableBots" border style="width: 100%">
+              <div class="div-spacing">
+                <el-table :data="form.callableBots" border class="select-size">
                   <el-table-column prop="name" label="名称" />
                   <el-table-column label="类型" width="100" align="center">
                     <template #default="scope">
@@ -223,8 +230,8 @@
                 >
                   <i class="iconfont-mini icon-upload-cloud-line mr5"></i>导入工具</el-button>
               </el-form-item>
-              <div style="margin: 0 0 10px 80px">
-                <el-table :data="form.tools" border style="width: 100%">
+              <div class="div-spacing">
+                <el-table :data="form.tools" border class="select-size">
                   <el-table-column prop="name" label="工具名称">
                     <template #default="{ row }">
                       {{ row.name }}
@@ -255,8 +262,8 @@
                 >
                   <i class="iconfont-mini icon-upload-cloud-line mr5"></i>导入MCP</el-button>
               </el-form-item>
-              <div style="margin: 0 0 10px 80px">
-                <el-table :data="form.mcp" border style="width: 100%">
+              <div class="div-spacing">
+                <el-table :data="form.mcp" border class="select-size">
                   <el-table-column prop="name" label="MCP名称">
                     <template #default="{ row }">
                       {{ row.name }}
@@ -287,8 +294,8 @@
                 >
                   <i class="iconfont-mini icon-upload-cloud-line mr5"></i>导入Skills</el-button>
               </el-form-item>
-              <div style="margin: 0 0 10px 80px">
-                <el-table :data="form.skills" border style="width: 100%">
+              <div class="div-spacing">
+                <el-table :data="form.skills" border class="select-size">
                   <el-table-column prop="name" label="Skills 名称">
                     <template #default="{ row }">
                       {{ row.name }}
@@ -383,7 +390,6 @@ import knowledgeBaseMultiple from "@/views/kmc/knowledgeBase/selection/knowledge
 import skillsSelection from "@/views/kb/skills/selection/skillsSelection.vue";
 import mcpMultipleSelection from "@/views/kb/mcp/selection/mcpMultipleSelection.vue";
 import CallableBotMultipleSelection from "./components/callableBotSelect.vue";
-
 import { getChatModelDict } from "@/api/ai/myModel/myModel.js";
 import {
   addConfig,
@@ -1267,5 +1273,15 @@ loadAgentConfig();
   margin-right: 3px;
   vertical-align: middle;
   margin-top: -3px;
+}
+</style>
+
+<style scoped>
+.select-size {
+  width: 100%;
+}
+
+.div-spacing {
+  margin: 0 0 10px 80px;
 }
 </style>

@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kb/mcp/selection/mcpMultipleSelection.vue
+  @description Implements the kb mcp selection mcpMultipleSelection view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
   <el-dialog
     title="MCP-多选"

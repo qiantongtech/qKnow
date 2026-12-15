@@ -21,6 +21,14 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/bot/build/components/nodeConfig/loopConfigForm.vue
+  @description Implements the kb bot build components nodeConfig loopConfigForm view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div class="loop-config-panel">
         <div class="loop-config-title node-config-section-title">循环设置</div>
@@ -42,7 +50,7 @@
                       :max="999"
                       controls-position="right"
                       @update:model-value="emitField('maxIterations', $event)"
-                      style="width: 100%"
+                      class="input-number-size"
                     />
                 </div>
             </div>
@@ -91,4 +99,10 @@
         font-weight: 600;
         color: #374151;
     }
+</style>
+
+<style scoped>
+.input-number-size {
+  width: 100%;
+}
 </style>

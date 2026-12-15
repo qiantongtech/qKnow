@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/layout/components/Sidebar/Logo.vue
+  @description Renders the Sidebar application layout.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div class="sidebar-logo-container" :class="{ collapse: collapse }">
         <transition name="sidebar-logo-fade">
@@ -35,13 +42,8 @@
                 <img v-if="logo" :src="displaySimpLogo" class="sidebar-logo" />
                 <h1
                   v-else
-                  class="sidebar-title"
-                  :style="{
-                        color:
-                            sideTheme === 'theme-dark'
-                                ? variables.logoTitleColor
-                                : variables.logoLightTitleColor
-                    }"
+                  class="sidebar-title sidebar-title-color"
+                  
                 >
                     {{ title }}
                 </h1>
@@ -68,19 +70,19 @@
 </template>
 
 <script setup>
-    import variables from '@/styles/system/variables.module.scss';
-    import logo from '@/assets/modules/sys/images/logo/logo.png';
-    import logo2 from '@/assets/modules/sys/images/logo/logo-2.png';
-    import simpLogo from '@/assets/modules/sys/images/logo/simp-logo.png';
-    import logoK from '@/assets/modules/sys/images/logo/logo-k.png';
-    import logoQknow from '@/assets/modules/sys/images/logo/logo-qknow.png';
-
-    import useSettingsStore from '@/store/system/settings';
-    import defaultSettings from '@/settings';
-    import { getContent } from '@/api/system/system/content';
-    import { normalizeResourceUrl } from '@/utils/resource';
-
     import { computed, onBeforeUnmount } from 'vue';
+
+import logo from '@/assets/modules/sys/images/logo/logo.png';
+import logo2 from '@/assets/modules/sys/images/logo/logo-2.png';
+import simpLogo from '@/assets/modules/sys/images/logo/simp-logo.png';
+import logoK from '@/assets/modules/sys/images/logo/logo-k.png';
+import logoQknow from '@/assets/modules/sys/images/logo/logo-qknow.png';
+import useSettingsStore from '@/store/system/settings';
+import defaultSettings from '@/settings';
+import { getContent } from '@/api/system/system/content';
+import { normalizeResourceUrl } from '@/utils/resource';
+
+import variables from '@/styles/system/variables.module.scss';
     const route = useRoute();
     // 使用 ref 来创建响应式的 logo
     const refLogo = ref(null); // 初始化 logo 为 simpLogo.png
@@ -291,4 +293,10 @@
             transform: translateX(0);
         }
     }
+</style>
+
+<style scoped>
+.sidebar-title-color {
+  color: v-bind("sideTheme === 'theme-dark' ? variables.logoTitleColor : variables.logoLightTitleColor");
+}
 </style>

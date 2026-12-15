@@ -22,6 +22,25 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtFileUpload/index.vue
+  @description Provides the shared QtFileUpload component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
+  QtFileUpload shared component.
+  @description Uploads one or more files and reports upload results.
+  @prop {value} modelValue Value bound through v-model.
+  @prop {Number} limit limit component property.
+  @prop {Number} fileSize file size component property.
+  @prop {Array} fileType file type component property.
+  @prop {Boolean} isShowTip is show tip component property.
+  @prop {String} platForm plat form component property.
+  @prop {Boolean} dragFlag drag flag component property.
+  @emits None This component emits no events.
+-->
 <template>
     <div class="upload-file">
         <el-upload
@@ -52,10 +71,10 @@
         <div v-if="showTip" class="el-upload__tip">
             请上传
             <template v-if="fileSize">
-                大小不超过 <b style="color: #f56c6c">{{ fileSize }}MB</b>
+                大小不超过 <b class="b-text">{{ fileSize }}MB</b>
             </template>
             <template v-if="fileType">
-                格式为 <b style="color: #f56c6c">{{ fileType.join('/') }}</b>
+                格式为 <b class="b-text">{{ fileType.join('/') }}</b>
             </template>
             的文件
         </div>
@@ -149,11 +168,9 @@
                 const list = Array.isArray(val) ? val : props.modelValue.split(',');
                 // 然后将数组转为对象数组
                 fileList.value = list.map((item) => {
-                    if (typeof item === 'string') {
-                        item = { name: item, url: item };
-                    }
-                    item.uid = item.uid || new Date().getTime() + temp++;
-                    return item;
+                    const file = typeof item === 'string' ? { name: item, url: item } : { ...item };
+                    file.uid = file.uid || new Date().getTime() + temp++;
+                    return file;
                 });
             } else {
                 fileList.value = [];
@@ -253,10 +270,10 @@
     // 对象转成指定字符串分隔
     function listToString(list, separator) {
         let strs = '';
-        separator = separator || ',';
+        const delimiter = separator || ',';
         for (let i in list) {
             if (list[i].url) {
-                strs += list[i].url + separator;
+                strs += list[i].url + delimiter;
             }
         }
         return strs != '' ? strs.substr(0, strs.length - 1) : '';
@@ -289,4 +306,10 @@
             margin-right: 10px;
         }
     }
+</style>
+
+<style scoped>
+.b-text {
+  color: #f56c6c;
+}
 </style>

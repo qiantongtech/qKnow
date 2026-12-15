@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/knowledgeBase/components/roleTable.vue
+  @description Implements the kmc knowledgeBase components roleTable view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <div class="pagecont-bottom">
@@ -40,8 +47,8 @@
             </div>
             <!-- 表格数据 -->
             <el-table
-              stripe
               v-loading="loading"
+              stripe
               :data="roleList"
               :default-sort="defaultSort"
             >

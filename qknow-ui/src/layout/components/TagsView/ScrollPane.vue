@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/layout/components/TagsView/ScrollPane.vue
+  @description Renders the TagsView application layout.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <el-scrollbar
       ref="scrollContainer"

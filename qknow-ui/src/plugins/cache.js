@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/plugins/cache.js
+ * @description Registers the cache application integration.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 const sessionCache = {
     set(key, value) {
         if (!sessionStorage) {

@@ -22,10 +22,18 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/tool/gen/index.vue
+  @description Implements the system tool gen index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
           v-model:show-search="showSearch"
+          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
             fullContent: false,
@@ -78,44 +86,44 @@
             </template>
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['tool:gen:code']"
                   type="primary"
                   plain
                   :disabled="multiple"
-                  v-hasPermi="['tool:gen:code']"
                   @click="handleGenTable"
                 >
                     <i class="iconfont-mini icon-daoru mr5"></i>
                     生成</el-button>
                 <el-button
+                  v-hasRole="['admin']"
                   type="primary"
                   plain
-                  v-hasRole="['admin']"
                   @click="openCreateTable"
                 >
                     <i class="iconfont-mini icon-xinzeng mr5"></i>
                     创建</el-button>
                 <el-button
+                  v-hasPermi="['tool:gen:import']"
                   type="info"
                   plain
-                  v-hasPermi="['tool:gen:import']"
                   @click="openImportTable"
                 >
                     <i class="iconfont-mini icon-daoru mr5"></i>
                     导入</el-button>
                 <el-button
+                  v-hasPermi="['tool:gen:edit']"
                   type="primary"
                   plain
                   :disabled="single"
-                  v-hasPermi="['tool:gen:edit']"
                   @click="handleEditTable"
                 >
                     <i class="iconfont-mini icon-a-xiugaixianxing mr5"></i>
                     修改</el-button>
                 <el-button
+                  v-hasPermi="['tool:gen:remove']"
                   type="danger"
                   plain
                   :disabled="multiple"
-                  v-hasPermi="['tool:gen:remove']"
                   @click="handleDelete"
                 >
                     <i class="iconfont-mini icon-a-shanchuxianxing mr5"></i>
@@ -123,15 +131,7 @@
             </template>
             <qt-table
               ref="tableRef"
-              :data="tableList"
-              :loading="loading"
-              :total="total"
-              :refresh="getList"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              :config="{ table: { stripe: true } }"
-              @pagination="getList"
-              @selection-change="handleSelectionChange"
+              v-bind="tableStore"
             >
                 <template #columns>
                 <el-table-column type="selection" align="center" width="55"></el-table-column>
@@ -187,9 +187,9 @@
                     <template #default="scope">
                         <el-tooltip content="预览" placement="top">
                             <el-button
+                              v-hasPermi="['tool:gen:preview']"
                               link
                               type="primary"
-                              v-hasPermi="['tool:gen:preview']"
                               @click="handlePreview(scope.row)"
                             >
                                 <i class="iconfont-mini icon-a-yincangxianxing mr5"></i>
@@ -197,9 +197,9 @@
                         </el-tooltip>
                         <el-tooltip content="编辑" placement="top">
                             <el-button
+                              v-hasPermi="['tool:gen:edit']"
                               link
                               type="primary"
-                              v-hasPermi="['tool:gen:edit']"
                               @click="handleEditTable(scope.row)"
                             >
                                 <i class="iconfont-mini icon-a-xiugaixianxing mr5"></i>
@@ -207,9 +207,9 @@
                         </el-tooltip>
                         <el-tooltip content="删除" placement="top">
                             <el-button
+                              v-hasPermi="['tool:gen:remove']"
                               link
                               type="danger"
-                              v-hasPermi="['tool:gen:remove']"
                               @click="handleDelete(scope.row)"
                             >
                                 <i class="iconfont-mini icon-a-shanchuxianxing mr5"></i>
@@ -220,9 +220,9 @@
                         <!--          </el-tooltip>-->
                         <el-tooltip content="生成代码" placement="top">
                             <el-button
+                              v-hasPermi="['tool:gen:code']"
                               link
                               type="primary"
-                              v-hasPermi="['tool:gen:code']"
                               @click="handleGenTable(scope.row)"
                             >
                                 <i class="iconfont-mini icon-daoru mr5"></i>
@@ -262,7 +262,7 @@
                           icon="DocumentCopy"
                           v-copyText="value"
                           v-copyText:callback="copyTextSuccess"
-                          style="float: right"
+                          class="link-appearance"
                         >&nbsp;复制</el-link>
                         <pre>{{ value }}</pre>
                     </div>
@@ -275,21 +275,18 @@
 </template>
 
 <script setup name="Gen">
-    import { listTable, previewTable, delTable, genCode, synchDb } from '@/api/system/tool/gen.js';
-    import router from '@/router/index.js';
-    import importTable from './importTable.vue';
-    import createTable from './createTable.vue';
+import { listTable, previewTable, delTable, genCode } from '@/api/system/tool/gen.js';
+import router from '@/router/index.js';
+import importTable from './importTable.vue';
+import createTable from './createTable.vue';
 
     const route = useRoute();
     const { proxy } = getCurrentInstance();
 
-    const tableList = ref([]);
-    const loading = ref(true);
     const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
     const tableNames = ref([]);
     const dateRange = ref([]);
     const uniqueId = ref('');
@@ -313,6 +310,41 @@
 
     const { queryParams, preview } = toRefs(data);
 
+    const tableStore = reactive({
+        config: {
+            table: {
+                stripe: true,
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns: [
+            { type: 'selection', width: 55, minWidth: 55 },
+            { prop: 'index', label: '序号', width: 55, minWidth: 55 },
+            { prop: 'tableName', label: '表名称', showOverflowTooltip: true },
+            { prop: 'tableComment', label: '表描述', showOverflowTooltip: true },
+            { prop: 'className', label: '实体', showOverflowTooltip: true },
+            { prop: 'createTime', label: '创建时间', width: 160, minWidth: 160 },
+            { prop: 'updateTime', label: '更新时间', width: 160, minWidth: 160 },
+            { prop: 'actions', label: '操作', width: 240, minWidth: 240, fixed: 'right' }
+        ],
+        func: (params) => {
+            const requestParams = proxy.addDateRange({ ...params }, dateRange.value);
+            return listTable(requestParams).then((response) => ({
+                data: { rows: response.rows || [], total: response.total || 0 }
+            }));
+        },
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncPaginationParams,
+            onPageSizeChange: syncPaginationParams
+        }
+    });
+
+    function syncPaginationParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
+    }
+
     onActivated(() => {
         const time = route.query.t;
         if (time != null && time != uniqueId.value) {
@@ -320,24 +352,14 @@
             queryParams.value.pageNum = Number(route.query.pageNum);
             dateRange.value = [];
             searchRef.value?.resetFields();
-            getList();
+            tableRef.value?.getList();
         }
     });
-
-    /** 查询表集合 */
-    function getList() {
-        loading.value = true;
-        listTable(proxy.addDateRange(queryParams.value, dateRange.value)).then((response) => {
-            tableList.value = response.rows;
-            total.value = response.total;
-            loading.value = false;
-        });
-    }
 
     /** 搜索按钮操作 */
     function handleQuery() {
         queryParams.value.pageNum = 1;
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 生成代码操作 */
@@ -348,26 +370,12 @@
             return;
         }
         if (row.genType === '1') {
-            genCode(row.tableName).then((response) => {
+            genCode(row.tableName).then(() => {
                 proxy.$modal.msgSuccess('成功生成到自定义路径：' + row.genPath);
             });
         } else {
             proxy.$download.zip('/tool/gen/batchGenCode?tables=' + tbNames, 'anivia.zip');
         }
-    }
-
-    /** 同步数据库操作 */
-    function handleSynchDb(row) {
-        const tableName = row.tableName;
-        proxy.$modal
-            .confirm('确认要强制同步"' + tableName + '"表结构吗？')
-            .then(function () {
-                return synchDb(tableName);
-            })
-            .then(() => {
-                proxy.$modal.msgSuccess('同步成功');
-            })
-            .catch(() => {});
     }
 
     /** 打开导入表弹窗 */
@@ -427,13 +435,12 @@
                 return delTable(tableIds);
             })
             .then(() => {
-                getList();
+                tableRef.value?.getList();
                 proxy.$modal.msgSuccess('删除成功');
             })
             .catch(() => {});
     }
 
-    getList();
 </script>
 
 <style scoped>
@@ -442,4 +449,10 @@
         height: 444px;
         overflow-y: auto;
     }
+</style>
+
+<style scoped>
+.link-appearance {
+  float: right;
+}
 </style>

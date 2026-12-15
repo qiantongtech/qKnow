@@ -22,18 +22,24 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file login/index.js
+ * @description Implements the primary sign-in entry and page.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import { createApp } from 'vue';
 
 import ElementPlus from 'element-plus';
-import 'element-plus/dist/index.css';
 import locale from 'element-plus/es/locale/lang/zh-cn';
-
 import Cookies from 'js-cookie';
 
+import App from './index.vue';
+
+import 'element-plus/dist/index.css';
 import './index.scss';
 import '@/styles/system/anivia.scss';
-
-import App from './index.vue';
 
 const app = createApp(App);
 

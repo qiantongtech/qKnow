@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kd/botOperation/index.vue
+  @description Implements the kd botOperation index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-13
+-->
+
 <template>
     <div class="app-container integrated-dashboard bot-operation-page">
         <div v-loading="pageLoading" class="bot-operation-shell">
@@ -58,10 +65,7 @@
                               :src="card.icon"
                               :alt="card.title"
                               class="summary-card__icon-image"
-                              :style="{
-                                    width: `${card.iconSize}px`,
-                                    height: `${card.iconSize}px`
-                                }"
+                              :class="{ 'summary-card__icon-image--compact': card.iconSize === 28 }"
                             />
                         </div>
                     </div>
@@ -117,10 +121,14 @@
                                   :key="item.name"
                                   class="type-legend__item"
                                 >
-                                    <span
-                                      class="type-legend__dot"
-                                      :style="{ backgroundColor: item.color }"
-                                    ></span>
+                                    <svg aria-hidden="true" viewBox="0 0 8 8" class="type-legend__dot">
+                                        <circle
+                                          cx="4"
+                                          cy="4"
+                                          r="4"
+                                          :fill="item.color"
+                                        />
+                                    </svg>
                                     <span class="type-legend__label">{{ item.name }}</span>
                                     <span class="type-legend__value">{{ item.value }}个</span>
                                 </div>
@@ -224,8 +232,9 @@
 
 <script setup name="BotOperation">
     import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-    import * as echarts from 'echarts';
-    import {
+
+import * as echarts from 'echarts';
+import {
         Clock,
         Cpu,
         InfoFilled,
@@ -236,11 +245,12 @@
         Timer,
         Warning
     } from '@element-plus/icons-vue';
-    import articleFillIcon from '@/assets/common/icons/svg/article-fill.svg';
-    import alertTriangleFillIcon from '@/assets/common/icons/svg/alert-triangle-fill.svg';
-    import archiveStackFillIcon from '@/assets/common/icons/svg/archive-stack-fill.svg';
-    import chartIcon from '@/assets/common/icons/svg/chart.svg';
-    import progressFillIcon from '@/assets/common/icons/svg/progress-6-fill.svg';
+
+import articleFillIcon from '@/assets/common/icons/svg/article-fill.svg';
+import alertTriangleFillIcon from '@/assets/common/icons/svg/alert-triangle-fill.svg';
+import archiveStackFillIcon from '@/assets/common/icons/svg/archive-stack-fill.svg';
+import chartIcon from '@/assets/common/icons/svg/chart.svg';
+import progressFillIcon from '@/assets/common/icons/svg/progress-6-fill.svg';
 
     const isDemo = import.meta.env.VITE_APP_MODE === 'demo';
 
@@ -437,7 +447,7 @@
     }
 
     async function fetchBotOperationDashboard() {
-        // TODO: 后端接口就绪后，在这里接入真实数据并做格式归一化。
+        // TODO(ld): 接入正式 Bot 看板接口并统一返回结构，2026-06-29。
         // const { data } = await getBotOperationDashboard();
         // return normalizeBotOperationDashboard(data);
         return createEmptyDashboardData();
@@ -866,8 +876,15 @@
         position: relative;
         z-index: 1;
         display: block;
+        width: 33px;
+        height: 33px;
         object-fit: contain;
         filter: brightness(0) invert(1);
+    }
+
+    .summary-card__icon-image--compact {
+        width: 28px;
+        height: 28px;
     }
 
     .analytics-grid {
@@ -1030,6 +1047,7 @@
         width: 8px;
         height: 8px;
         border-radius: var(--qt-radius-small);
+        overflow: visible;
     }
 
     .type-legend__label {

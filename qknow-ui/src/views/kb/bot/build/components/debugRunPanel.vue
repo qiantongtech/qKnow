@@ -21,6 +21,14 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/bot/build/components/debugRunPanel.vue
+  @description Implements the kb bot build components debugRunPanel view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div class="chatflow-debug-run-panel">
         <div v-if="showSections" class="chatflow-debug-run-panel__input-block">
@@ -104,9 +112,10 @@
 
 <script setup>
     import { computed, onBeforeUnmount, ref, watch } from 'vue';
-    import { ProcessChstFlow } from '@/api/kb/bot/flow.js';
-    import ChatflowDebugConversation from './debugConversation.vue';
-    import DebugOverflowTooltipLabel from './overflowTooltipLabel.vue';
+
+import { ProcessChstFlow } from '@/api/kb/bot/flow.js';
+import ChatflowDebugConversation from './debugConversation.vue';
+import DebugOverflowTooltipLabel from './overflowTooltipLabel.vue';
 
     const props = defineProps({
         fields: {

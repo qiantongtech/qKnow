@@ -22,17 +22,24 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/utils/scroll-to.js
+ * @description Provides shared scroll-to utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 Math.easeInOutQuad = function (t, b, c, d) {
-    t /= d / 2;
-    if (t < 1) {
-        return (c / 2) * t * t + b;
+    let normalizedTime = t / (d / 2);
+    if (normalizedTime < 1) {
+        return (c / 2) * normalizedTime * normalizedTime + b;
     }
-    t--;
-    return (-c / 2) * (t * (t - 2) - 1) + b;
+    normalizedTime--;
+    return (-c / 2) * (normalizedTime * (normalizedTime - 2) - 1) + b;
 };
 
 // requestAnimationFrame for Smart Animating http://goo.gl/sx5sts
-var requestAnimFrame = (function () {
+const requestAnimFrame = (function () {
     return (
         window.requestAnimationFrame ||
         window.webkitRequestAnimationFrame ||
@@ -71,16 +78,16 @@ export function scrollTo(to, duration, callback) {
     const change = to - start;
     const increment = 20;
     let currentTime = 0;
-    duration = typeof duration === 'undefined' ? 500 : duration;
-    var animateScroll = function () {
+    const durationMs = typeof duration === 'undefined' ? 500 : duration;
+    const animateScroll = function () {
         // increment the time
         currentTime += increment;
         // find the value with the quadratic in-out easing function
-        var val = Math.easeInOutQuad(currentTime, start, change, duration);
+        const val = Math.easeInOutQuad(currentTime, start, change, durationMs);
         // move the document.body
         move(val);
         // do the animation unless its over
-        if (currentTime < duration) {
+        if (currentTime < durationMs) {
             requestAnimFrame(animateScroll);
         } else {
             if (callback && typeof callback === 'function') {

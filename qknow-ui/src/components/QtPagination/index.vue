@@ -23,6 +23,13 @@
 -->
 
 <!--
+  @file src/components/QtPagination/index.vue
+  @description Provides the shared QtPagination component.
+  @author gpz
+  @created 2026-12-09
+-->
+
+<!--
   This file is part of qData.
 
   Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
@@ -46,6 +53,22 @@
   Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
 -->
 
+<!--
+  QtPagination shared component.
+  @description Controls the current page and page size for a result set.
+  @prop {Number} total Total number of records in the result set.
+  @prop {Number} page page component property.
+  @prop {Number} limit limit component property.
+  @prop {Array} pageSizes page sizes component property.
+  @prop {Number} pagerCount pager count component property.
+  @prop {String} layout layout component property.
+  @prop {Boolean} background background component property.
+  @prop {Boolean} autoScroll auto scroll component property.
+  @prop {Boolean} hidden hidden component property.
+  @emits update:page The update page event occurs.
+  @emits update:limit The update limit event occurs.
+  @emits pagination The current page or page size changes.
+-->
 <template>
   <div :class="{ 'hidden': hidden }" class="pagination-container">
     <el-pagination

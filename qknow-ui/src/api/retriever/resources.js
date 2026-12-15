@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/api/retriever/resources.js
+ * @description Defines API requests for the retriever module.
+ * @author fangbiao
+ * @created 2026-01-29
+ */
+
 import request from '@/utils/request';
 
 // 查询检索的资源列表

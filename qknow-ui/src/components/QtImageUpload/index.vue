@@ -21,6 +21,25 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/components/QtImageUpload/index.vue
+  @description Provides the shared QtImageUpload component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
+  QtImageUpload shared component.
+  @description Uploads and previews an image value.
+  @prop {String|Object|Array} modelValue Value bound through v-model.
+  @prop {Number} limit limit component property.
+  @prop {Number} fileSize file size component property.
+  @prop {Array} fileType file type component property.
+  @prop {Boolean} isShowTip is show tip component property.
+  @prop {String} platForm plat form component property.
+  @emits update:modelValue The bound value changes.
+-->
 <template>
     <div class="component-upload-image">
         <el-upload
@@ -63,14 +82,14 @@
           draggable
           destroy-on-close
         >
-            <img :src="dialogImageUrl" style="display: block; max-width: 100%; margin: 0 auto" />
+            <img :src="dialogImageUrl" class="img-layout" />
         </el-dialog>
     </div>
 </template>
 
 <script setup name="QtImageUpload">
     import { getToken } from '@/utils/auth';
-    import { normalizeResourceUrl, normalizeStoredResourceUrl } from '@/utils/resource';
+import { normalizeResourceUrl, normalizeStoredResourceUrl } from '@/utils/resource';
 
     const props = defineProps({
         modelValue: {
@@ -274,4 +293,12 @@
     :deep(.hide .el-upload--picture-card) {
         display: none;
     }
+</style>
+
+<style scoped>
+.img-layout {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+}
 </style>

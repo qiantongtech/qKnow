@@ -22,6 +22,20 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtCronEditor/second.vue
+  @description Provides the shared QtCronEditor component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
+  QtCronEditor shared component.
+  @description Edits a cron expression and displays its schedule.
+  @prop {Object} cron cron component property.
+  @prop {Function} check check component property.
+  @emits update The update event occurs.
+-->
 <template>
     <el-form>
         <el-form-item>

@@ -21,8 +21,19 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/bot/build/components/nodeIcon.vue
+  @description Implements the kb bot build components nodeIcon view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
-    <span class="workflow-node-type-icon" :style="wrapperStyle">
+    <span
+      :class="`workflow-node-type-icon--${['llm', 'reply', 'condition', 'loop', 'tool'].includes(normalizedType) ? normalizedType : 'default'}`"
+      class="workflow-node-type-icon"
+    >
         <llm-node-icon
           v-if="normalizedType === 'llm'"
           class="workflow-node-type-icon__svg workflow-node-type-icon__svg--llm"
@@ -75,7 +86,8 @@
 
 <script setup>
     import { computed } from 'vue';
-    import LlmNodeIcon from './llmIcon.vue';
+
+import LlmNodeIcon from './llmIcon.vue';
 
     const props = defineProps({
         type: {
@@ -91,47 +103,6 @@
     const normalizedType = computed(() => `${props.type || ''}`.trim());
     const normalizedFallback = computed(() => `${props.fallback || ''}`.trim());
 
-    const wrapperStyle = computed(() => {
-        if (normalizedType.value === 'llm') {
-            return {
-                backgroundColor: '#dbeafe'
-            };
-        }
-
-        if (normalizedType.value === 'reply') {
-            return {
-                backgroundColor: '#ffedd5',
-                color: '#f97316'
-            };
-        }
-
-        if (normalizedType.value === 'condition') {
-            return {
-                backgroundColor: '#fef3c7',
-                color: '#f59e0b'
-            };
-        }
-
-        if (normalizedType.value === 'loop') {
-            return {
-                background: 'linear-gradient(180deg, #14b8a6 0%, #06b6d4 100%)',
-                color: '#fff',
-                boxShadow: '0 6px 14px rgba(6, 182, 212, 0.18)'
-            };
-        }
-
-        if (normalizedType.value === 'tool') {
-            return {
-                backgroundColor: '#ede9fe',
-                color: '#7c3aed'
-            };
-        }
-
-        return {
-            backgroundColor: '#f9fafb',
-            color: '#111827'
-        };
-    });
 </script>
 
 <style scoped>
@@ -161,4 +132,36 @@
         font-size: 20px;
         line-height: 1;
     }
+</style>
+
+<style scoped>
+.workflow-node-type-icon--llm {
+  background-color: #dbeafe;
+}
+
+.workflow-node-type-icon--reply {
+  background-color: #ffedd5;
+  color: #f97316;
+}
+
+.workflow-node-type-icon--condition {
+  background-color: #fef3c7;
+  color: #f59e0b;
+}
+
+.workflow-node-type-icon--loop {
+  background: linear-gradient(180deg, #14b8a6 0%, #06b6d4 100%);
+  box-shadow: 0 6px 14px rgba(6, 182, 212, 0.18);
+  color: #fff;
+}
+
+.workflow-node-type-icon--tool {
+  background-color: #ede9fe;
+  color: #7c3aed;
+}
+
+.workflow-node-type-icon--default {
+  background-color: #f9fafb;
+  color: #111827;
+}
 </style>

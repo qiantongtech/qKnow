@@ -36,22 +36,22 @@
 
 @font-face {
   font-family: PingFang SC;
-  src: url(@/assets/common/fonts/PingFangSCRegular.ttf) format("truetype");
+  src: url(@/assets/common/fonts/ping-fang-sc-regular.ttf) format("truetype");
 }
 
 @font-face {
   font-family: Sharp;
-  src: url(@/assets/common/fonts/Sharp.ttf) format("truetype");
+  src: url(@/assets/common/fonts/sharp.ttf) format("truetype");
 }
 
 @font-face {
   font-family: HYk2gj;
-  src: url(@/assets/common/fonts/HYk2gj.ttf) format("truetype");
+  src: url(@/assets/common/fonts/hyk2gj.ttf) format("truetype");
 }
 
 @font-face {
   font-family: PangMenZhengDao;
-  src: url(@/assets/common/fonts/PangMenZhengDao.ttf) format("truetype");
+  src: url(@/assets/common/fonts/pang-men-zheng-dao.ttf) format("truetype");
 }
 
 .ellipsis {
@@ -95,7 +95,7 @@ html {
   box-sizing: border-box;
 }
 
-#app {
+.app-root {
   height: 100%;
 }
 
@@ -260,7 +260,7 @@ div:focus {
   }
 }
 
-.inlineBlock {
+.inline-block {
   display: block;
 }
 

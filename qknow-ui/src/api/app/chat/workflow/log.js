@@ -22,8 +22,16 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
-import request from '@/utils/request';
+/**
+ * @file src/api/app/chat/workflow/log.js
+ * @description Defines API requests for the app module.
+ * @author fangbiao
+ * @created 2026-01-29
+ */
+
 import { fetchEventSource } from '@microsoft/fetch-event-source';
+
+import request from '@/utils/request';
 import { getToken } from '@/utils/auth';
 
 // 查询工作流运行记录列表

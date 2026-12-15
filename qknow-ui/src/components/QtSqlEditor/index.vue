@@ -22,6 +22,21 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtSqlEditor/index.vue
+  @description Provides the shared QtSqlEditor component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
+  QtSqlEditor shared component.
+  @description Provides a SQL editor with completion support.
+  @prop {String} value Currently selected or displayed value.
+  @prop {String} sqlStyle sql style component property.
+  @prop {Boolean|String} readOnly read only component property.
+  @emits changeTextarea The changeTextarea event occurs.
+-->
 <template>
     <div>
         <textarea ref="mycode" className="codesql" :value="value" />
@@ -31,18 +46,17 @@
 <script setup>
     import { onMounted, ref, shallowRef } from 'vue';
 
-    import CodeMirror from 'codemirror/lib/codemirror';
-
-    // 导入所需的附加功能和模式
+import CodeMirror from 'codemirror/lib/codemirror';
+// 导入所需的附加功能和模式
     import 'codemirror/addon/edit/matchbrackets';
-    import 'codemirror/addon/selection/active-line';
-    import 'codemirror/mode/sql/sql';
-    import 'codemirror/addon/hint/show-hint';
-    import 'codemirror/addon/hint/sql-hint';
+import 'codemirror/addon/selection/active-line';
+import 'codemirror/mode/sql/sql';
+import 'codemirror/addon/hint/show-hint';
+import 'codemirror/addon/hint/sql-hint';
 
-    import 'codemirror/lib/codemirror.css';
-    import 'codemirror/theme/blackboard.css';
-    import 'codemirror/addon/hint/show-hint.css';
+import 'codemirror/lib/codemirror.css';
+import 'codemirror/theme/blackboard.css';
+import 'codemirror/addon/hint/show-hint.css';
 
     defineOptions({ name: 'QtSqlEditor' });
 

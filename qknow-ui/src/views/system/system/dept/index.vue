@@ -22,10 +22,18 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/dept/index.vue
+  @description Implements the system system dept index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
           v-model:show-search="showSearch"
+          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
             fullContent: false,
@@ -37,7 +45,6 @@
         >
             <template #search>
                 <qt-search-bar
-                  ref="searchRef"
                   :config="{ form: { class: 'btn-style', labelWidth: '68px' } }"
                   :params="queryParams"
                   @query="handleQuery"
@@ -83,9 +90,9 @@
             </template>
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['system:dept:add']"
                   type="primary"
                   plain
-                  v-hasPermi="['system:dept:add']"
                   @click="handleAdd"
                 >
                     <i class="iconfont-mini icon-xinzeng"></i>
@@ -95,13 +102,7 @@
             </template>
             <qt-table
               ref="tableRef"
-              v-if="refreshTable"
-              :data="deptList"
-              :loading="loading"
-              :refresh="getList"
-              row-key="deptId"
-              :default-expand-all="isExpandAll"
-              :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
+              v-bind="tableStore"
             >
                 <template #columns>
                 <el-table-column
@@ -134,26 +135,26 @@
                 >
                     <template #default="scope">
                         <el-button
+                          v-hasPermi="['system:dept:edit']"
                           link
                           type="primary"
-                          v-hasPermi="['system:dept:edit']"
                           @click="handleUpdate(scope.row)"
                         >
                             <i class="iconfont-mini icon-a-xiugaixianxing"></i>
                             修改</el-button>
                         <el-button
+                          v-hasPermi="['system:dept:add']"
                           link
                           type="primary"
-                          v-hasPermi="['system:dept:add']"
                           @click="handleAdd(scope.row)"
                         >
                             <i class="iconfont-mini icon-xinzeng"></i>
                             新增</el-button>
                         <el-button
                           v-if="scope.row.parentId != 0"
+                          v-hasPermi="['system:dept:remove']"
                           link
                           type="danger"
-                          v-hasPermi="['system:dept:remove']"
                           @click="handleDelete(scope.row)"
                         >
                             <i class="iconfont-mini icon-a-shanchuxianxing"></i>
@@ -207,7 +208,7 @@
                               v-model="form.orderNum"
                               controls-position="right"
                               :min="0"
-                              style="width: 100%"
+                              class="input-number-size"
                             />
                         </el-form-item>
                     </el-col>
@@ -274,16 +275,12 @@
     const { proxy } = getCurrentInstance();
     const { sys_normal_disable } = proxy.useDict('sys_normal_disable');
 
-    const deptList = ref([]);
     const open = ref(false);
-    const loading = ref(true);
     const showSearch = ref(true);
     const tableRef = ref(null);
-    const searchRef = ref(null);
     const title = ref('');
     const deptOptions = ref([]);
     const isExpandAll = ref(true);
-    const refreshTable = ref(true);
 
     const data = reactive({
         form: {},
@@ -310,14 +307,27 @@
 
     const { queryParams, form, rules } = toRefs(data);
 
-    /** 查询部门列表 */
-    function getList() {
-        loading.value = true;
-        listDept(queryParams.value).then((response) => {
-            deptList.value = proxy.handleTree(response.data, 'deptId');
-            loading.value = false;
-        });
-    }
+    const tableStore = reactive({
+        config: {
+            notPagination: true,
+            table: {
+                rowKey: 'deptId',
+                defaultExpandAll: isExpandAll.value,
+                treeProps: { children: 'children', hasChildren: 'hasChildren' }
+            }
+        },
+        columns: [
+            { prop: 'deptName', label: '部门名称', showOverflowTooltip: true },
+            { prop: 'orderNum', label: '排序' },
+            { prop: 'status', label: '状态' },
+            { prop: 'createTime', label: '创建时间', width: 160, minWidth: 160 },
+            { prop: 'actions', label: '操作', width: 240, minWidth: 240, fixed: 'right' }
+        ],
+        func: (params) => listDept(params).then((response) => ({
+            data: { rows: proxy.handleTree(response.data, 'deptId') }
+        })),
+        params: queryParams
+    });
 
     /** 取消按钮 */
     function cancel() {
@@ -342,13 +352,12 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        getList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
-        searchRef.value?.resetFields();
-        handleQuery();
+        tableRef.value?.resetQuery();
     }
 
     /** 新增按钮操作 */
@@ -366,11 +375,9 @@
 
     /** 展开/折叠操作 */
     function toggleExpandAll() {
-        refreshTable.value = false;
         isExpandAll.value = !isExpandAll.value;
-        nextTick(() => {
-            refreshTable.value = true;
-        });
+        tableStore.config.table.defaultExpandAll = isExpandAll.value;
+        tableRef.value?.reload();
     }
 
     /** 修改按钮操作 */
@@ -391,16 +398,16 @@
         proxy.$refs['deptRef'].validate((valid) => {
             if (valid) {
                 if (form.value.deptId != undefined) {
-                    updateDept(form.value).then((response) => {
+                    updateDept(form.value).then(() => {
                         proxy.$modal.msgSuccess('修改成功');
                         open.value = false;
-                        getList();
+                        tableRef.value?.getList();
                     });
                 } else {
-                    addDept(form.value).then((response) => {
+                    addDept(form.value).then(() => {
                         proxy.$modal.msgSuccess('新增成功');
                         open.value = false;
-                        getList();
+                        tableRef.value?.getList();
                     });
                 }
             }
@@ -415,11 +422,16 @@
                 return delDept(row.deptId);
             })
             .then(() => {
-                getList();
+                tableRef.value?.getList();
                 proxy.$modal.msgSuccess('删除成功');
             })
             .catch(() => {});
     }
 
-    getList();
 </script>
+
+<style scoped>
+.input-number-size {
+  width: 100%;
+}
+</style>

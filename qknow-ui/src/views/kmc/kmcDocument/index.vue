@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/kmcDocument/index.vue
+  @description Implements the kmc kmcDocument index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
   <div ref="app-container" class="app-container">
     <qt-guide-tip tip-id="kmc/kmcDocument.list" />
@@ -51,40 +58,40 @@
           </template>
           <template #actions-data>
             <el-button
+              v-hasPermi="['kmcDocument:kmcDocument:document:add']"
               type="primary"
               plain
-              v-hasPermi="['kmcDocument:kmcDocument:document:add']"
               @click="handleAdd"
               @mousedown="(e) => e.preventDefault()"
             >
               <i class="iconfont-mini icon-xinzeng mr5"></i>新增
             </el-button>
             <el-button
+              v-hasPermi="['kmcDocument:kmcDocument:document:remove']"
               type="danger"
               plain
               :disabled="multiple"
               icon="Delete"
-              v-hasPermi="['kmcDocument:kmcDocument:document:remove']"
               @click="handleDelete"
               @mousedown="(e) => e.preventDefault()"
             >
               删除
             </el-button>
             <el-button
+              v-hasPermi="['kmcDocument:kmcDocument:document:export']"
               type="warning"
               plain
               :disabled="multiple"
-              v-hasPermi="['kmcDocument:kmcDocument:document:export']"
               @click="handleSegmentExport"
             >
               <i class="iconfont-mini icon-daochu"></i>
               导出
             </el-button>
             <el-button
+              v-hasPermi="['kmcDocument:kmcDocument:document:export']"
               type="primary"
               plain
               icon="Refresh"
-              v-hasPermi="['kmcDocument:kmcDocument:document:export']"
               @click="showStorageSync"
               @mousedown="(e) => e.preventDefault()"
             >
@@ -93,19 +100,7 @@
           </template>
           <qt-table
             ref="tableRef"
-            :columns="columns"
-            :data="documentList"
-            :loading="loading"
-            :total="total"
-            :refresh="refreshDocuments"
-            :params="queryParams"
-            v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize"
-            stripe
-            :default-sort="defaultSort"
-            @selection-change="handleSelectionChange"
-            @sort-change="handleSortChange"
-            @pagination="getList"
+            v-bind="tableStore"
           >
             <template #columns>
             <el-table-column type="selection" width="55" align="center" />
@@ -281,18 +276,18 @@
                       @click="handleDownload(scope.row)"
                     >下载</el-button>
                     <el-button
+                      v-hasPermi="['kmcDocument:kmcDocument:document:edit']"
                       link
                       type="primary"
                       icon="Edit"
-                      v-hasPermi="['kmcDocument:kmcDocument:document:edit']"
                       @click="handleUpdate(scope.row)"
                     >修改</el-button>
 
                     <el-button
+                      v-hasPermi="['kmcDocument:kmcDocument:document:remove']"
                       link
                       type="danger"
                       icon="Delete"
-                      v-hasPermi="['kmcDocument:kmcDocument:document:remove']"
                       @click="handleDelete(scope.row)"
                     >删除</el-button>
                   </div>
@@ -303,7 +298,7 @@
             </template>
             <template #empty>
               <div class="empty-bg">
-                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                 <p>暂无记录</p>
               </div>
             </template>
@@ -320,6 +315,11 @@
 </template>
 
 <script setup name="kmcDocument">
+import { ref } from "vue";
+
+import moment from "moment/moment.js";
+import { ElMessage } from "element-plus";
+
 import QtTree from "@/components/QtTree";
 import {
   listDocument,
@@ -329,11 +329,8 @@ import {
   getFileTypes,
 } from "@/api/kmc/kmcDocument/kmcDocument.js";
 import { getToken } from "@/utils/auth.js";
-import { ref } from "vue";
-import moment from "moment/moment.js";
-import { getKmcKnowledgeBaseList } from "@/api/kmc/knowledgeBase/knowledgeBase.js";
+import { getKnowledgeBase } from "@/api/kmc/knowledgeBase/knowledgeBase.js";
 import { filePreview } from "@/utils/kkFileView.js";
-import { ElMessage } from "element-plus";
 import { getFileFormat } from "@/utils/app/chat/chat.js";
 import word from "@/assets/modules/ai/images/office/word-document.png";
 import excel from "@/assets/modules/ai/images/office/excel-document.png";
@@ -353,7 +350,6 @@ const { document_sync_status, kmc_file_type } = proxy.useDict(
 );
 
 const deptTreeRef = ref(null);
-const documentList = ref([]);
 const segmentExportDialogRef = ref(null);
 const tableRef = ref(null);
 const searchStore = reactive({
@@ -396,8 +392,6 @@ const getFileType = (name) => {
   return fileImg[getFileFormat(name)] || defaultOffice;
 };
 
-const defaultSort = ref({ prop: "createTime", order: "descending" });
-
 // 列显隐信息
 const columns = ref([
   { key: 1, prop: "id", label: "编号", hide: false },
@@ -419,11 +413,9 @@ const getColumnVisibility = (key) => {
 };
 
 const open = ref(false);
-const loading = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
-const total = ref(0);
 const route = useRoute();
 const router = useRouter();
 
@@ -443,17 +435,6 @@ watch(
   },
   { immediate: true } // 确保初始值也会触发
 );
-watch(
-  () => route.fullPath,
-  () => {
-    if (route.params.kbId) {
-      getKnowledge();
-      // treeQuery();
-    }
-  },
-  { immediate: true } // 确保初始值也会触发
-);
-
 /*** 用户导入参数 */
 const upload = reactive({
   // 是否显示弹出层（用户导入）
@@ -524,14 +505,34 @@ function getKmcCategoryTree() {
     ];
   });
 }
-/** 查询知识文件列表 */
-function refreshDocuments() {
-  loading.value = true;
-  return listDocument(queryParams.value).then((response) => {
-    documentList.value = response.data.rows;
-    total.value = response.data.total;
-    loading.value = false;
-  });
+const tableStore = reactive({
+  config: {
+    initResquest: false,
+    sort: { prop: "orderByColumn", order: "isAsc" },
+    table: {
+      stripe: true,
+      defaultSort: { prop: "createTime", order: "descending" },
+      onSelectionChange: handleSelectionChange,
+    },
+  },
+  columns,
+  func: (params) =>
+    listDocument(params).then((response) => ({
+      data: { rows: response.data.rows, total: response.data.total },
+    })),
+  params: queryParams,
+  events: {
+    onPageCurrentChange: syncTableParams,
+    onPageSizeChange: syncTableParams,
+    onSortChange: syncTableParams,
+  },
+});
+
+function syncTableParams(params) {
+  queryParams.value.pageNum = params.pageNum;
+  queryParams.value.pageSize = params.pageSize;
+  queryParams.value.orderByColumn = params.orderByColumn;
+  queryParams.value.isAsc = params.isAsc;
 }
 
 function getList() {
@@ -567,29 +568,25 @@ function collectIds(node, ids) {
   }
 }
 
-function getKnowledge() {
-  // TODO：后续改为校验id是否合法即可，无需查询所有
-  getKmcKnowledgeBaseList().then((res) => {
-    if (res.data.length > 0) {
-      const kbId = route.params.kbId || "";
-      if (kbId) {
-        const matchedItem = res.data.find((item) => item.id == kbId);
-        if (matchedItem) {
-          queryParams.value.knowledgeBaseId = matchedItem.id;
-          form.value.knowledgeBaseId = matchedItem.id;
-          getList();
-          treeQuery();
-        } else {
-          ElMessage.error("未匹配到知识库列表中的任何项");
-        }
-      } else {
-        ElMessage.error("非法路径！");
-      }
-    } else {
-      ElMessage.error("请先创建知识库！");
-      loading.value = false;
-    }
-  });
+async function getKnowledge() {
+  const kbId = route.params.kbId;
+  if (!kbId) {
+    ElMessage.error("非法路径！");
+    return;
+  }
+
+  const response = await getKnowledgeBase(kbId);
+  const knowledgeBase = response.data;
+  if (!knowledgeBase?.id) {
+    ElMessage.error("未匹配到知识库列表中的任何项");
+    return;
+  }
+
+  queryParams.value.knowledgeBaseId = knowledgeBase.id;
+  form.value.knowledgeBaseId = knowledgeBase.id;
+  await treeQuery();
+  await nextTick();
+  tableRef.value?.resetQuery();
 }
 
 // 表单重置
@@ -619,7 +616,6 @@ function reset() {
 
 /** 搜索按钮操作 */
 function handleQuery() {
-  queryParams.value.pageNum = 1;
   tableRef.value?.resetQuery();
   //请求树形数据
   // getKmcCategoryTree();
@@ -646,13 +642,6 @@ function handleSelectionChange(selection) {
   ids.value = selection.map((item) => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
-}
-
-/** 排序触发事件 */
-function handleSortChange(column, prop, order) {
-  queryParams.value.orderByColumn = column.prop;
-  queryParams.value.isAsc = column.order;
-  getList();
 }
 
 /** 新增按钮操作 */

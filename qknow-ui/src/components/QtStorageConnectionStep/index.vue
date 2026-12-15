@@ -22,6 +22,19 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtStorageConnectionStep/index.vue
+  @description Provides the shared QtStorageConnectionStep component.
+  @author chuhongen
+  @created 2026-08-25
+-->
+
+<!--
+  QtStorageConnectionStep shared component.
+  @description Renders QtStorageConnectionStep content and handles its bound interactions.
+  @prop None This component accepts no props.
+  @emits change The selected value changes.
+-->
 <template>
   <el-form
     ref="formRef"
@@ -101,6 +114,7 @@
 
 <script setup name="QtStorageConnectionStep">
 import { computed, reactive, ref, watch } from "vue";
+
 import hdfsIcon from "@/assets/modules/kmc/icons/storage/hdfs.svg";
 import ossIcon from "@/assets/modules/kmc/icons/storage/oss.svg";
 import ftpIcon from "@/assets/modules/kmc/icons/storage/ftp.svg";

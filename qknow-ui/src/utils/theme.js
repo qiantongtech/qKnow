@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/utils/theme.js
+ * @description Provides shared theme utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 // 处理主题样式
 export function handleThemeStyle(theme) {
     document.documentElement.style.setProperty('--el-color-primary', theme);
@@ -41,8 +48,7 @@ export function handleThemeStyle(theme) {
 
 // hex颜色转rgb颜色
 export function hexToRgb(str) {
-    str = str.replace('#', '');
-    let hexs = str.match(/../g);
+    const hexs = str.replace('#', '').match(/../g);
     for (let i = 0; i < 3; i++) {
         hexs[i] = parseInt(hexs[i], 16);
     }

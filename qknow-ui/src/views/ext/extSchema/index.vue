@@ -22,11 +22,18 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/ext/extSchema/index.vue
+  @description Implements the ext extSchema index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-guide-tip tip-id="kg/schema.list" />
         <qt-wrap
-          :columns="columns"
+          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{ fullContent: false, search: true, contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15' }"
         >
@@ -43,9 +50,9 @@
         </template>
         <template #actions-data>
             <el-button
+              v-hasPermi="['ext:extSchema:schema:add']"
               type="primary"
               plain
-              v-hasPermi="['ext:extSchema:schema:add']"
               @click="handleAdd"
               @mousedown="(e) => e.preventDefault()"
             >
@@ -64,16 +71,7 @@
         <template #default>
             <qt-table
               ref="tableRef"
-              stripe
-              :data="schemaList"
-              :loading="loading"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              :refresh="getList"
-              @selection-change="handleSelectionChange"
-              @sort-change="handleSortChange"
-              @pagination="getList"
+              v-bind="tableStore"
             >
                 <template #columns>
                 <el-table-column type="selection" :selectable="selectable" width="55" />
@@ -119,7 +117,14 @@
                   prop="color"
                 >
                     <template #default="scope">
-                        <div class="color-box" :style="{ backgroundColor: scope.row.color }"></div>
+                        <svg aria-hidden="true" viewBox="0 0 25 25" class="color-box">
+                            <circle
+                              cx="12.5"
+                              cy="12.5"
+                              r="12"
+                              :fill="scope.row.color || '#000000'"
+                            />
+                        </svg>
                     </template>
                 </el-table-column>
                 <el-table-column
@@ -192,18 +197,18 @@
                           @click="routeTo('/kg/ext/extSchemaDetail/schemaDetail', scope.row)"
                         >详情</el-button>
                         <el-button
+                          v-hasPermi="['ext:extSchema:schema:edit']"
                           link
                           type="primary"
                           icon="Edit"
-                          v-hasPermi="['ext:extSchema:schema:edit']"
                           @click="handleUpdate(scope.row)"
                         >修改</el-button>
 
                         <el-button
+                          v-hasPermi="['ext:extSchema:schema:remove']"
                           link
                           type="danger"
                           icon="Delete"
-                          v-hasPermi="['ext:extSchema:schema:remove']"
                           @click="handleDelete(scope.row)"
                         >删除</el-button>
                     </template>
@@ -212,7 +217,7 @@
                 </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
@@ -370,7 +375,7 @@
                           type="primary"
                           :underline="false"
                           @click="importTemplate"
-                          style="font-size: 12px; vertical-align: baseline"
+                          class="link-text"
                         >下载模板</el-link>
                     </div>
                 </template>
@@ -386,43 +391,43 @@
 </template>
 
 <script setup name="Schema">
-    import {
+    import { onMounted } from 'vue';
+
+import { useRoute, useRouter } from 'vue-router';
+import moment from 'moment';
+
+import {
         listSchema,
         getSchema,
         delSchema,
         addSchema,
         updateSchema
     } from '@/api/ext/extSchema/schema';
-    import { getToken } from '@/utils/auth.js';
-    import { useRoute, useRouter } from 'vue-router';
-    import moment from 'moment';
-    import { onMounted } from 'vue';
-    import {
+import { getToken } from '@/utils/auth.js';
+import {
         listAttribute,
         getAllExtSchemaAttributeList,
         delAttribute
     } from '@/api/ext/extSchemaAttribute/attribute.js';
-    import { listRelation } from '@/api/ext/extSchemaRelation/relation.js';
+import { listRelation } from '@/api/ext/extSchemaRelation/relation.js';
 
     const { proxy } = getCurrentInstance();
 
-    const schemaList = ref([]);
     const tableRef = ref(null);
 
     // 列显隐信息
     const columns = ref([
-        { prop: 4, label: '编号', hide: false },
-        { prop: 2, label: '概念名称', hide: false },
-        { prop: 1, label: '概念颜色', hide: false },
-        { prop: 3, label: '概念描述', hide: false },
-        { prop: 6, label: '创建人', hide: false },
-        { prop: 8, label: '创建时间', hide: false },
-        { prop: 9, label: '操作', hide: false }
-        // { prop: 12, label: "备注", hide: false }
+        { key: 4, prop: 'id', label: '编号', hide: false, sortable: true, width: 80, minWidth: 80 },
+        { key: 2, prop: 'name', label: '概念名称', hide: false, width: 150, minWidth: 150 },
+        { key: 1, prop: 'color', label: '概念颜色', hide: false, width: 80, minWidth: 80 },
+        { key: 3, prop: 'description', label: '概念描述', hide: false, width: 250, minWidth: 250 },
+        { key: 6, prop: 'createBy', label: '创建人', hide: false, width: 120, minWidth: 120 },
+        { key: 8, prop: 'createTime', label: '创建时间', hide: false, sortable: true, width: 180, minWidth: 180 },
+        { key: 9, prop: 'actions', label: '操作', hide: false, width: 240, minWidth: 240, fixed: 'right' }
     ]);
 
     const getColumnVisibility = (key) => {
-        const column = columns.value.find((col) => col.prop === key);
+        const column = columns.value.find((item) => item.key === key);
         // 如果没有找到对应列配置，默认显示
         if (!column) return true;
         return !column.hide;
@@ -430,12 +435,10 @@
 
     const open = ref(false);
     const openDetail = ref(false);
-    const loading = ref(true);
     const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
-    const total = ref(0);
     const title = ref('');
     const router = useRouter();
     const route = useRoute();
@@ -504,13 +507,31 @@
         }));
     }
 
-    function getList() {
-        loading.value = true;
-        listSchema(queryParams.value).then((response) => {
-            schemaList.value = addFakeCountFields(response.data.rows);
-            total.value = response.data.total;
-            loading.value = false;
-        });
+    const tableStore = reactive({
+        config: {
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
+            pagination: { params: { pageNum: pageNum ? Number(pageNum) : 1, pageSize: 10 } },
+            table: {
+                stripe: true,
+                defaultSort: { prop: 'createTime', order: 'descending' },
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns,
+        func: (params) => listSchema(params).then((response) => ({
+            data: { rows: response.data.rows, total: response.data.total }
+        })),
+        params: queryParams,
+        events: {
+            formatData: (rows) => addFakeCountFields(rows),
+            onPageCurrentChange: syncPaginationParams,
+            onPageSizeChange: syncPaginationParams
+        }
+    });
+
+    function syncPaginationParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
     }
     function handleDel() {
         // 多选删除
@@ -545,7 +566,6 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
         tableRef.value?.resetQuery();
     }
 
@@ -553,7 +573,6 @@
     function resetQuery() {
         queryParams.value.name = null;
         queryParams.value.createBy = null;
-        queryParams.value.pageNum = 1;
         tableRef.value?.resetQuery();
     }
 
@@ -562,14 +581,6 @@
         ids.value = selection.map((item) => item.id);
         single.value = selection.length != 1;
         multiple.value = !selection.length;
-    }
-
-    /** 排序触发事件 */
-    function handleSortChange({ prop, order }) {
-        queryParams.value.orderByColumn = prop;
-        queryParams.value.isAsc = order;
-        queryParams.value.pageNum = 1;
-        getList();
     }
 
     /** 新增按钮操作 */
@@ -624,7 +635,7 @@
                         .then((response) => {
                             proxy.$modal.msgSuccess('修改成功');
                             open.value = false;
-                            getList();
+                            tableRef.value?.getList();
                         })
                         .catch((error) => {});
                 } else {
@@ -632,7 +643,7 @@
                         .then((response) => {
                             proxy.$modal.msgSuccess('新增成功');
                             open.value = false;
-                            getList();
+                            tableRef.value?.getList();
                         })
                         .catch((error) => {});
                 }
@@ -654,7 +665,7 @@
                                 return delSchema(_ids);
                             })
                             .then(() => {
-                                getList();
+                                tableRef.value?.getList();
                                 proxy.$modal.msgSuccess('删除成功');
                             })
                             .catch(() => {});
@@ -673,7 +684,7 @@
                                 });
                             })
                             .then(() => {
-                                getList();
+                                tableRef.value?.getList();
                                 proxy.$modal.msgSuccess('删除成功');
                             })
                             .catch(() => {});
@@ -734,7 +745,7 @@
             '导入结果',
             { dangerouslyUseHTMLString: true }
         );
-        getList();
+        tableRef.value?.getList();
     };
     /** ---------------------------------**/
 
@@ -764,7 +775,6 @@
         queryParams.value.pageNum = Number(pageNum);
     }
 
-    getList();
 </script>
 
 <style scoped>
@@ -787,4 +797,11 @@
         border-radius: 50%; /* 设置为圆形 */
         overflow: hidden; /* 确保内容不会超出圆形 */
     }
+</style>
+
+<style scoped>
+.link-text {
+  font-size: 12px;
+  vertical-align: baseline;
+}
 </style>

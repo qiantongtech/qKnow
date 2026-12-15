@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/error/401.vue
+  @description Implements the system error 401 view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div class="err-page-container">
         <el-button icon="arrow-left" @click="back" class="pan-back-btn"> 返回 </el-button>

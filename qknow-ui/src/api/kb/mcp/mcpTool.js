@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/api/kb/mcp/mcpTool.js
+ * @description Defines API requests for the kb module.
+ * @author fangbiao
+ * @created 2026-07-30
+ */
+
 import request from '@/utils/request'
 
 // 查询mcp 工具列表

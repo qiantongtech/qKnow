@@ -22,9 +22,17 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/plugins/download.js
+ * @description Registers the download application integration.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import axios from 'axios';
 import { ElLoading, ElMessage } from 'element-plus';
 import { saveAs } from 'file-saver';
+
 import { getToken } from '@/utils/auth';
 import errorCode from '@/utils/errorCode';
 import { blobValidate } from '@/utils/anivia.js';
@@ -34,7 +42,7 @@ let downloadLoadingInstance;
 
 export default {
     name(name, isDelete = true) {
-        var url =
+        const url =
             baseURL +
             '/common/download?fileName=' +
             encodeURIComponent(name) +
@@ -56,7 +64,7 @@ export default {
         });
     },
     resource(resource) {
-        var url = baseURL + '/common/download/resource?resource=' + encodeURIComponent(resource);
+        const url = baseURL + '/common/download/resource?resource=' + encodeURIComponent(resource);
         axios({
             method: 'get',
             url: url,
@@ -73,14 +81,14 @@ export default {
         });
     },
     zip(url, name) {
-        var url = baseURL + url;
+        const downloadUrl = baseURL + url;
         downloadLoadingInstance = ElLoading.service({
             text: '正在下载数据，请稍候',
             background: 'rgba(0, 0, 0, 0.7)'
         });
         axios({
             method: 'get',
-            url: url,
+            url: downloadUrl,
             responseType: 'blob',
             headers: { Authorization: 'Bearer ' + getToken() }
         })

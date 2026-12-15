@@ -22,18 +22,25 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kb/mcp/detail/index.vue
+  @description Implements the kb mcp detail index view and its page interactions.
+  @author fangbiao
+  @created 2026-07-30
+-->
+
 <template>
   <div ref="app-container" class="app-container">
-    <div v-show="showSearch" class="pagecont-top" style="padding-bottom:15px">
+    <div v-show="showSearch" class="pagecont-top div-spacing">
       <div class="infotop">
         <div class="infotop-title mb15">
           <el-tag size="medium" class="id-tag">
             {{ mcpConfigDetail.id }}
           </el-tag>
-          <span style="margin-left: 8px">
+          <span class="span-spacing">
             {{ mcpConfigDetail.name || "-" }}
           </span>
-          <el-row :gutter="15" class="btn-style" style="margin-left: auto">
+          <el-row :gutter="15" class="btn-style row-spacing">
             <el-col :span="1.5">
               <el-button
                 type="primary"
@@ -43,13 +50,13 @@
                 @mousedown="(e) => e.preventDefault()"
                 class="fhbtn"
               >
-                <qt-svg-icon :iconClass="'fhs'" style="width: 1em;height: 1em; margin-right: 3px;"/>
+                <qt-svg-icon :iconClass="'fhs'" class="qt-svg-icon-appearance" />
                 返回
               </el-button>
             </el-col>
           </el-row>
         </div>
-        <el-row :gutter="3" style="margin-bottom: 3px;">
+        <el-row :gutter="3" class="row-spacing-2">
           <el-col :span="8">
             <div class="infotop-row border-top">
               <div class="infotop-row-lable">名称</div>
@@ -64,7 +71,7 @@
               <div class="infotop-row-lable">类型</div>
               <div class="infotop-row-value">
                 <!--                {{ mcpConfigDetail.type || '-' }}-->
-                <qt-dict-tag :options="bot_mcp_type" :value="mcpConfigDetail.type"/>
+                <qt-dict-tag :options="bot_mcp_type" :value="mcpConfigDetail.type" />
               </div>
             </div>
           </el-col>
@@ -73,12 +80,12 @@
             <div class="infotop-row border-top">
               <div class="infotop-row-lable">状态</div>
               <div class="infotop-row-value">
-                <qt-dict-tag :options="bot_mcp_status" :value="mcpConfigDetail.status"/>
+                <qt-dict-tag :options="bot_mcp_status" :value="mcpConfigDetail.status" />
               </div>
             </div>
           </el-col>
         </el-row>
-        <el-row :gutter="3" style="margin-bottom: 3px;">
+        <el-row :gutter="3" class="row-spacing-2">
           <el-col :span="8">
             <div class="infotop-row border-top">
               <div class="infotop-row-lable">url</div>
@@ -129,8 +136,9 @@
 </template>
 
 <script setup name="McpConfig">
-import {getMcpConfig} from "@/api/kb/mcp/mcpConfig";
 import {useRoute,useRouter} from 'vue-router';
+
+import {getMcpConfig} from "@/api/kb/mcp/mcpConfig";
 import McpToolList from "@/views/kb/mcp/detail/mcpToolList.vue";
 
 const {proxy} = getCurrentInstance();
@@ -191,5 +199,29 @@ getMcpConfigDetailById();
       filter: brightness(0) invert(1) !important;
     }
   }
+}
+</style>
+
+<style scoped>
+.div-spacing {
+  padding-bottom: 15px;
+}
+
+.span-spacing {
+  margin-left: 8px;
+}
+
+.row-spacing {
+  margin-left: auto;
+}
+
+.qt-svg-icon-appearance {
+  width: 1em;
+  height: 1em;
+  margin-right: 3px;
+}
+
+.row-spacing-2 {
+  margin-bottom: 3px;
 }
 </style>

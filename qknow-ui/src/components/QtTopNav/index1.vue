@@ -22,19 +22,33 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtTopNav/index1.vue
+  @description Provides the shared QtTopNav component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
+  QtTopNav shared component.
+  @description Renders the horizontal application navigation menu.
+  @prop None This component accepts no props.
+  @emits None This component emits no events.
+-->
 <template>
     <el-menu
       :default-active="activeMenu"
       mode="horizontal"
       :ellipsis="false"
       @select="handleSelect"
+      class="custom-topmenu topmenu-container"
     >
-        <el-menu-item index="/index" :style="{ '--theme': theme }">首页</el-menu-item>
+        <el-menu-item index="/index" class="topmenu-theme" >首页</el-menu-item>
         <template v-for="(item, index) in topMenus" :key="item.path">
             <el-menu-item
               v-if="index < visibleNumber"
               :index="item.path"
-              :style="{ '--theme': theme }"
+              class="topmenu-theme" 
             >
                 <qt-svg-icon
                   v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
@@ -48,7 +62,8 @@
         <el-sub-menu
           v-if="topMenus.length > visibleNumber"
           index="more"
-          :style="{ '--theme': theme }"
+          popper-class="topmenu-popup"
+          class="topmenu-theme" 
         >
             <template #title>更多菜单</template>
 
@@ -67,10 +82,10 @@
 
 <script setup name="QtTopNav1">
     import { constantRoutes } from '@/router';
-    import { isHttp } from '@/utils/validate';
-    import useAppStore from '@/store/system/app';
-    import useSettingsStore from '@/store/system/settings';
-    import usePermissionStore from '@/store/system/permission';
+import { isHttp } from '@/utils/validate';
+import useAppStore from '@/store/system/app';
+import useSettingsStore from '@/store/system/settings';
+import usePermissionStore from '@/store/system/permission';
 
     // 顶部栏初始数
     const visibleNumber = ref(null);
@@ -205,12 +220,12 @@
 
 <!-- 菜单的下拉项可传送到 body，沿用现有 Element Plus 全局选择器。 -->
 <style lang="scss">
-    .el-menu--horizontal > .el-menu-item,
-    .el-menu--horizontal > .el-sub-menu.is-active .el-sub-menu__title {
+    .custom-topmenu > .el-menu-item,
+    .custom-topmenu .is-active > .el-sub-menu__title {
         border-bottom: none !important;
         border-top: 2px solid transparent;
     }
-    .topmenu-container.el-menu--horizontal > .el-menu-item {
+    .custom-topmenu > .el-menu-item {
         float: left;
         // height: 50px !important;
         // line-height: 50px !important;
@@ -219,7 +234,7 @@
         margin: 0 10px !important;
     }
     /* sub-menu item */
-    .topmenu-container.el-menu--horizontal > .el-sub-menu .el-sub-menu__title {
+    .custom-topmenu > .el-sub-menu .el-sub-menu__title {
         float: left;
         // height: 50px !important;
         // line-height: 50px !important;
@@ -228,32 +243,38 @@
         margin: 0 10px !important;
     }
 
-    .topmenu-container.el-menu--horizontal > .el-menu-item.is-active,
-    .el-menu--horizontal > .el-sub-menu.is-active .el-submenu__title,
-    .el-menu--horizontal > .el-sub-menu.is-active .el-sub-menu__title {
+    .custom-topmenu > .el-menu-item.is-active,
+    .custom-topmenu .is-active > .el-submenu__title,
+    .custom-topmenu .is-active > .el-sub-menu__title {
         border-top: 2px solid #{'var(--theme)'} !important;
         color: #303133;
         background-color: var(--el-menu-hover-bg-color);
     }
 
     /* 背景色隐藏 */
-    .topmenu-container.el-menu--horizontal > .el-menu-item:not(.is-disabled):focus,
-    .topmenu-container.el-menu--horizontal > .el-menu-item:not(.is-disabled):hover,
-    .topmenu-container.el-menu--horizontal > .el-submenu .el-submenu__title:hover {
+    .custom-topmenu > .el-menu-item:not(.is-disabled):focus,
+    .custom-topmenu > .el-menu-item:not(.is-disabled):hover,
+    .custom-topmenu .el-submenu .el-submenu__title:hover {
         border-top: 2px solid #{'var(--theme)'} !important;
         color: #303133;
         background-color: var(--el-menu-hover-bg-color);
     }
     /* 图标右间距 */
-    .topmenu-container .svg-icon {
+    .custom-topmenu .svg-icon {
         margin-right: var(--qt-space-1);
     }
 
     /* topmenu more arrow */
-    .topmenu-container .el-sub-menu .el-sub-menu__icon-arrow {
+    .custom-topmenu .el-sub-menu__icon-arrow {
         position: static;
         vertical-align: middle;
         margin-left: var(--qt-space-2);
         margin-top: 0px;
     }
+</style>
+
+<style scoped>
+.topmenu-theme {
+  --theme: v-bind("theme");
+}
 </style>

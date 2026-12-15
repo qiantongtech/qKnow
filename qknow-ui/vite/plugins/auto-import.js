@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file vite/plugins/auto-import.js
+ * @description Configures the auto-import build plugin.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import autoImport from 'unplugin-auto-import/vite';
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers';
 

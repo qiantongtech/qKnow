@@ -1,3 +1,12 @@
+
+
+<!--
+  @file src/views/kb/agent/components/callableBotSelect.vue
+  @description Implements the kb agent components callableBotSelect view and its page interactions.
+  @author chuhongen
+  @created 2026-11-03
+-->
+
 <template>
   <el-dialog
     v-model="visible"
@@ -8,6 +17,8 @@
     @close="cancel"
   >
     <qt-wrap
+      :columns="tableStore.columns"
+      :table-ref="tableRef"
       :config="{ fullContent: false, search: true, actions: { show: false } }"
     >
     <template #search>
@@ -25,7 +36,7 @@
           clearable
           placeholder="请输入名称"
           @keyup.enter="handleQuery"
-          style="width: 240px"
+          class="input-size"
         />
         </template>
       </qt-search-bar>
@@ -34,23 +45,15 @@
     <template #default>
     <qt-table
       ref="tableRef"
-      :data="callableBotList"
-      :loading="loading"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      :refresh="loadCallableBots"
-      :default-sort="defaultSort"
-      reserve-selection
-      row-key="id"
-      stripe
-      @selection-change="handleSelectionChange"
-      @row-click="handleRowClick"
-      @sort-change="handleSortChange"
-      @pagination="loadCallableBots"
+      v-bind="tableStore"
     >
       <template #columns>
-      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column
+        type="selection"
+        width="55"
+        align="center"
+        reserve-selection
+      />
       <el-table-column
         label="编码"
         prop="id"
@@ -134,20 +137,15 @@ const props = defineProps({
 
 const { proxy } = getCurrentInstance();
 const emit = defineEmits(["open", "confirm", "cancel"]);
-const { kg_bot_type, sys_is_or_not } = proxy.useDict(
-  "kg_bot_type",
-  "sys_is_or_not"
-);
+const { kg_bot_type } = proxy.useDict("kg_bot_type");
 const visible = ref(false);
-const loading = ref(false);
 const callableBotList = ref([]);
 const selectedCallableBots = ref([]);
-const total = ref(0);
 const tableRef = ref(null);
 const searchItems = [{ label: '名称', prop: 'name', component: { is: 'input' } }];
 const syncingSelection = ref(false);
 const ownerBotId = ref(null);
-const defaultSort = ref({ prop: "createTime", order: "descending" });
+const defaultSort = { prop: "createTime", order: "descending" };
 const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
@@ -159,6 +157,45 @@ const queryParams = reactive({
   isAsc: "desc",
 });
 
+const tableStore = reactive({
+  config: {
+    sort: { prop: "orderByColumn", order: "isAsc" },
+    table: {
+      stripe: true,
+      rowKey: "id",
+      defaultSort,
+      onSelectionChange: handleSelectionChange,
+      onRowClick: handleRowClick
+    }
+  },
+  columns: [
+    { type: "selection", width: 55, minWidth: 55, reserveSelection: true },
+    { label: "编码", prop: "id", width: 80, minWidth: 80, sortable: true },
+    { label: "名称", prop: "name", minWidth: 180 },
+    { label: "描述", prop: "description", minWidth: 280, showOverflowTooltip: { effect: "light" } },
+    { label: "类型", prop: "type", width: 100, minWidth: 100, dict: "kg_bot_type" },
+    { label: "创建人", prop: "createBy", width: 120, minWidth: 120 },
+    { label: "创建时间", prop: "createTime", width: 180, minWidth: 180, date: "{y}-{m}-{d} {h}:{i}", sortable: true }
+  ],
+  func: (params) => listBot(params).then((response) => ({ data: response.data })),
+  params: queryParams,
+  events: {
+    formatParams: (params) => {
+      const isAsc = params.isAsc === "ascending" ? "asc" : "desc";
+      queryParams.orderByColumn = params.orderByColumn;
+      queryParams.isAsc = isAsc;
+      return { ...params, isAsc };
+    },
+    onDataLoaded: (rows) => {
+      callableBotList.value = rows;
+      syncingSelection.value = true;
+      syncTableSelection().finally(() => {
+        syncingSelection.value = false;
+      });
+    }
+  }
+});
+
 function open(current = [], currentOwnerBotId = null) {
   selectedCallableBots.value = Array.isArray(current)
     ? [...current]
@@ -166,21 +203,6 @@ function open(current = [], currentOwnerBotId = null) {
   ownerBotId.value = currentOwnerBotId;
   queryParams.excludeId = currentOwnerBotId;
   visible.value = true;
-  loadCallableBots();
-}
-
-async function loadCallableBots() {
-  loading.value = true;
-  syncingSelection.value = true;
-  try {
-    const response = await listBot(queryParams);
-    callableBotList.value = response?.data?.rows || [];
-    total.value = response?.data?.total || 0;
-    await syncTableSelection();
-  } finally {
-    syncingSelection.value = false;
-    loading.value = false;
-  }
 }
 
 async function syncTableSelection() {
@@ -238,24 +260,15 @@ function handleRowClick(row, column) {
 }
 
 function handleQuery() {
-  queryParams.pageNum = 1;
   tableRef.value?.resetQuery();
 }
 
 function resetQuery() {
   queryParams.name = null;
-  queryParams.pageNum = 1;
   queryParams.types = [0, 2];
   queryParams.validFlag = true;
   queryParams.excludeId = ownerBotId.value;
   tableRef.value?.resetQuery();
-}
-
-function handleSortChange({ prop, order }) {
-  queryParams.orderByColumn = prop;
-  queryParams.isAsc = order === "ascending" ? "asc" : "desc";
-  queryParams.pageNum = 1;
-  loadCallableBots();
 }
 
 function cancel() {
@@ -277,3 +290,9 @@ function confirm() {
 
 defineExpose({ open });
 </script>
+
+<style scoped>
+.input-size {
+  width: 240px;
+}
+</style>

@@ -22,10 +22,28 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtTree/tree.vue
+  @description Provides the shared QtTree component.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
+<!--
+  QtTree shared component.
+  @description Renders hierarchical records with selection, search, and resize controls.
+  @prop {Array} deptOptions dept options component property.
+  @prop {Number} leftWidth left width component property.
+  @prop {String} placeholder Text displayed while the value is empty.
+  @prop {Boolean} defaultExpand default expand component property.
+  @emits node-click The node click event occurs.
+  @emits update:deptName The update deptName event occurs.
+  @emits update:leftWidth The update leftWidth event occurs.
+-->
 <template>
     <el-aside
-      :style="{ width: `${leftWidth}px`, marginLeft: leftWidth == 0 ? '-15px' : '0px' }"
-      class="left-pane"
+      
+      class="left-pane tree-pane-size"
     >
         <div class="left-tree">
             <div class="head-container">
@@ -69,7 +87,8 @@
 
 <script setup name="QtTreePanel">
     import { ref, defineProps, defineEmits, watch, getCurrentInstance } from 'vue';
-    import { ArrowLeft, ArrowRight, Tickets } from '@element-plus/icons-vue';
+
+import { ArrowLeft, ArrowRight, Tickets } from '@element-plus/icons-vue';
 
     const { proxy } = getCurrentInstance();
 
@@ -301,4 +320,11 @@
             }
         }
     }
+</style>
+
+<style scoped>
+.tree-pane-size {
+  width: v-bind("leftWidth + 'px'");
+  margin-left: v-bind("leftWidth == 0 ? '-15px' : '0px'");
+}
 </style>

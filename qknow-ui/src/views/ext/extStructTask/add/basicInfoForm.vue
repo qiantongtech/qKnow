@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/ext/extStructTask/add/basicInfoForm.vue
+  @description Implements the ext extStructTask add basicInfoForm view and its page interactions.
+  @author jinwang
+  @created 2025-12-30
+-->
+
 <!-- BasicInfoForm.vue -->
 <template>
     <el-form
@@ -30,7 +37,7 @@
       :rules="rules"
       label-width="170px"
       :disabled="disabled"
-      style="padding-right: 90px"
+      class="form-spacing"
     >
         <div class="h2-titles">基础信息</div>
         <el-row :gutter="20">
@@ -59,10 +66,10 @@
                 <div>
                     <el-button type="primary" plain @click="onTestConnection"> 测试连接 </el-button>
                     <div v-if="connectionSuccess" class="success-icon">
-                        <el-icon style="color: white"><check /></el-icon>
+                        <el-icon class="icon-text"><check /></el-icon>
                     </div>
                     <div v-if="connectionError" class="error-icon">
-                        <el-icon style="color: white"><close /></el-icon>
+                        <el-icon class="icon-text"><close /></el-icon>
                     </div>
                 </div>
             </el-col>
@@ -88,7 +95,7 @@
                             <el-button
                               type="primary"
                               @click="onShowCron"
-                              style="background-color: #2666fb; color: #fff"
+                              class="button-text"
                             >
                                 生成
                                 <i class="el-icon-time el-icon--right"></i>
@@ -116,7 +123,8 @@
 
 <script setup>
     import { ref, watch } from 'vue';
-    import { Check, Close } from '@element-plus/icons-vue';
+
+import { Check, Close } from '@element-plus/icons-vue';
 
     const props = defineProps({
         formData: {
@@ -216,4 +224,19 @@
     .error-icon {
         background-color: rgba(246, 2, 2, 0.97);
     }
+</style>
+
+<style scoped>
+.form-spacing {
+  padding-right: 90px;
+}
+
+.icon-text {
+  color: white;
+}
+
+.button-text {
+  background-color: #2666fb;
+  color: #fff;
+}
 </style>

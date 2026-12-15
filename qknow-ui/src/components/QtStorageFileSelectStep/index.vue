@@ -22,8 +22,27 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtStorageFileSelectStep/index.vue
+  @description Provides the shared QtStorageFileSelectStep component.
+  @author chuhongen
+  @created 2026-08-25
+-->
+
+<!--
+  QtStorageFileSelectStep shared component.
+  @description Renders QtStorageFileSelectStep content and handles its bound interactions.
+  @prop {Object} connection connection component property.
+  @prop {Function} resolveCandidatesApi resolve candidates api component property.
+  @prop {Function} loadTreeApi load tree api component property.
+  @prop {Function} listFilesApi list files api component property.
+  @prop {Function} previewFileApi preview file api component property.
+  @prop {Function} downloadFileApi download file api component property.
+  @prop {Array} supportedExtensions supported extensions component property.
+  @emits None This component emits no events.
+-->
 <template>
-  <div  ref="app-container" class="app-container">
+  <div ref="app-container" class="app-container">
     <div class="selected-file-panel">
       <div class="section-heading">文件选择</div>
 
@@ -34,10 +53,10 @@
       </div>
 
       <el-table
+        v-loading="expanding"
         :data="pagedSelectedFiles"
         row-key="path"
         max-height="410"
-        v-loading="expanding"
         element-loading-text="正在展开文件夹，请稍候..."
         element-loading-background="rgba(255, 255, 255, 0.6)"
       >
@@ -137,9 +156,11 @@
 
 <script setup name="QtStorageFileSelectStep">
 import { computed, nextTick, ref } from 'vue';
+
 import { ElMessage } from 'element-plus';
 import { InfoFilled } from '@element-plus/icons-vue';
-import QtStorageFileStep from './fileStep.vue';
+
+import QtStorageFileStep from '@/components/QtStorageFileStep/index.vue';
 import { resolveStorageCandidates } from '@/api/kmc/storageSync/storageSync';
 import { parseTime } from '@/utils/anivia.js';
 

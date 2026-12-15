@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kac/mySolution/components/solutionCard.vue
+  @description Implements the kac mySolution components solutionCard view and its page interactions.
+  @author chuhongen
+  @created 2026-05-15
+-->
+
 <template>
     <div
       class="card-container"
@@ -51,25 +58,24 @@
                             </template>
                             <div class="card-button-group">
                                 <el-button
+                                  v-hasPermi="['kac:solution:solution:edit']"
                                   text
                                   type="primary"
-                                  v-hasPermi="['kac:solution:solution:edit']"
                                   @click.stop="handleUpdate(item)"
-                                  style="margin-left: 12px"
+                                  class="button-spacing"
                                 >
                                     <i
-                                      class="iconfont-mini icon-a-xiugaixianxing mr5"
-                                      style="margin-right: 8px"
+                                      class="iconfont-mini icon-a-xiugaixianxing mr5 i-spacing"
                                     ></i>
                                     修改
                                 </el-button>
                                 <el-button
+                                  v-hasPermi="['kac:solution:solution:remove']"
                                   text
                                   type="danger"
                                   icon="Delete"
-                                  v-hasPermi="['kac:solution:solution:remove']"
                                   @click.stop="handleDelete(item)"
-                                  style="margin-left: 12px"
+                                  class="button-spacing"
                                 >
                                     删除
                                 </el-button>
@@ -174,10 +180,12 @@
         toRefs,
         watch
     } from 'vue';
-    import { Clock, More } from '@element-plus/icons-vue';
-    import GraphCover from '@/assets/modules/app/images/moren.jpg';
-    import heatFlameIcon from '@/assets/modules/app/images/overview/heat-flame.svg';
-    import { useRouter } from 'vue-router';
+
+import { Clock, More } from '@element-plus/icons-vue';
+import { useRouter } from 'vue-router';
+
+import GraphCover from '@/assets/modules/app/images/moren.jpg';
+import heatFlameIcon from '@/assets/modules/app/images/overview/heat-flame.svg';
     // import { delSolution, updateSolution } from "@/api/kac/solution/solution";
 
     const { proxy } = getCurrentInstance();
@@ -660,4 +668,14 @@
             gap: var(--qt-space-2);
         }
     }
+</style>
+
+<style scoped>
+.button-spacing {
+  margin-left: 12px;
+}
+
+.i-spacing {
+  margin-right: 8px;
+}
 </style>

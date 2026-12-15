@@ -22,6 +22,24 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtDictTag/index.vue
+  @description Provides the shared QtDictTag component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
+  QtDictTag shared component.
+  @description Maps a dictionary value to its display label and tag style.
+  @prop {Array} options Available options or dictionary entries.
+  @prop {Number|String|Array} value Currently selected or displayed value.
+  @prop {Boolean} showValue show value component property.
+  @prop {String} separator separator component property.
+  @prop {String} size Component size variant.
+  @prop {String} type Display type or behavior variant.
+  @emits None This component emits no events.
+-->
 <template>
     <div>
         <template v-for="(item, index) in options" :key="item.value">

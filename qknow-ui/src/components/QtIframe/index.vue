@@ -22,13 +22,26 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtIframe/index.vue
+  @description Provides the shared QtIframe component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
+  QtIframe shared component.
+  @description Displays an external page within an iframe.
+  @prop {String} src Image source path or URL.
+  @emits None This component emits no events.
+-->
 <template>
-    <div v-loading="loading" :style="'height:' + height">
+    <div v-loading="loading" class="iframe-frame" >
         <iframe
           :src="url"
           frameborder="no"
           scrolling="auto"
-          style="width: 100%; height: 100%"
+          class="iframe-size"
         />
     </div>
 </template>
@@ -54,3 +67,16 @@
         };
     });
 </script>
+
+<style scoped>
+.iframe-size {
+  width: 100%;
+  height: 100%;
+}
+</style>
+
+<style scoped>
+.iframe-frame {
+  height: v-bind("height");
+}
+</style>

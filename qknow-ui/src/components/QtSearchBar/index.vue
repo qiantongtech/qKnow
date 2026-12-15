@@ -22,6 +22,24 @@
   Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtSearchBar/index.vue
+  @description Provides the shared QtSearchBar component.
+  @author gpz
+  @created 2026-12-09
+-->
+
+<!--
+  QtSearchBar shared component.
+  @description Renders list filters and emits query and reset events.
+  @prop {Object} config Component behavior and presentation configuration.
+  @prop {Array} items Items rendered by the component.
+  @prop {Number} visibleCount visible count component property.
+  @prop {Object} tableRef table ref component property.
+  @emits update:params The update params event occurs.
+  @emits query The user submits the search conditions.
+  @emits reset The user resets the search conditions.
+-->
 <template>
   <div class="qt-search-bar" :class="{ 'qt-search-bar--auto': autoLayout }">
     <el-form
@@ -30,7 +48,7 @@
       :inline="true"
       @submit.prevent
       v-bind="props.config?.form"
-      :style="autoLayout ? { flexWrap: store.expand && !measuring ? 'wrap' : 'nowrap' } : undefined"
+      :class="{ 'qt-search-bar-form--wrap': autoLayout && store.expand && !measuring, 'qt-search-bar-form--nowrap': autoLayout && (!store.expand || measuring) }"
     >
       <slot name="fields" />
       <el-form-item
@@ -106,9 +124,9 @@
             <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
           </el-button>
           <el-button
+            v-show="measuring || hasOverflow"
             plain
             type="primary"
-            v-show="measuring || hasOverflow"
             @click="store.expand = !store.expand"
             class="extend-btn"
           >
@@ -124,6 +142,7 @@
 
 <script setup name="QtSearchBar">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useSlots, watch } from "vue";
+
 import { useEventListener, useResizeObserver } from "@vueuse/core";
 
 const props = defineProps({
@@ -526,5 +545,14 @@ function handleResetClick() {
     font-size: 12px;
     margin-right: 6px;
   }
+}
+</style>
+
+<style scoped>
+.qt-search-bar-form--nowrap {
+  flex-wrap: nowrap;
+}
+.qt-search-bar-form--wrap {
+  flex-wrap: wrap;
 }
 </style>

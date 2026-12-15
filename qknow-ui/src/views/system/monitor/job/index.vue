@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/monitor/job/index.vue
+  @description Implements the system monitor job index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
@@ -89,44 +96,44 @@
             </template>
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['monitor:job:add']"
                   type="primary"
                   plain
-                  v-hasPermi="['monitor:job:add']"
                   @click="handleAdd"
                 >
                     <i class="iconfont-mini icon-xinzeng mr5"></i>
                     新增</el-button>
                 <el-button
+                  v-hasPermi="['monitor:job:edit']"
                   type="primary"
                   plain
                   :disabled="single"
-                  v-hasPermi="['monitor:job:edit']"
                   @click="handleUpdate"
                 >
                     <i class="iconfont-mini icon-a-xiugaixianxing mr5"></i>
                     修改</el-button>
                 <el-button
+                  v-hasPermi="['monitor:job:remove']"
                   type="danger"
                   plain
                   :disabled="multiple"
-                  v-hasPermi="['monitor:job:remove']"
                   @click="handleDelete"
                 >
                     <i class="iconfont-mini icon-a-shanchuxianxing mr5"></i>
                     删除</el-button>
                 <el-button
+                  v-hasPermi="['monitor:job:export']"
                   type="warning"
                   plain
-                  v-hasPermi="['monitor:job:export']"
                   @click="handleExport"
                 >
                     <i class="iconfont-mini icon-daochu mr5"></i>
                     导出</el-button>
                 <el-button
+                  v-hasPermi="['monitor:job:query']"
                   type="info"
                   plain
                   icon="Operation"
-                  v-hasPermi="['monitor:job:query']"
                   @click="handleJobLog"
                 >日志</el-button>
             </template>
@@ -198,17 +205,17 @@
                      <el-button link type="primary" icon="Operation" @click="handleJobLog(scope.row)" v-hasPermi="['monitor:job:query']"></el-button>
                   </el-tooltip> -->
                         <el-button
+                          v-hasPermi="['monitor:job:edit']"
                           link
                           type="primary"
-                          v-hasPermi="['monitor:job:edit']"
                           @click="handleUpdate(scope.row)"
                         >
                             <i class="iconfont-mini icon-a-xiugaixianxing mr5"></i>
                             修改</el-button>
                         <el-button
+                          v-hasPermi="['monitor:job:remove']"
                           link
                           type="danger"
-                          v-hasPermi="['monitor:job:remove']"
                           @click="handleDelete(scope.row)"
                         >
                             <i class="iconfont-mini icon-a-shanchuxianxing mr5"></i>
@@ -217,28 +224,28 @@
                             <template #reference>
                                 <el-button link type="primary" icon="More">更多</el-button>
                             </template>
-                            <div style="width: 90px" class="butgdlist">
+                            <div class="butgdlist div-size">
                                 <el-button
+                                  v-hasPermi="['monitor:job:changeStatus']"
                                   link
                                   type="primary"
                                   icon="CaretRight"
-                                  v-hasPermi="['monitor:job:changeStatus']"
                                   @click="handleRun(scope.row)"
-                                  style="padding-left: 14px"
+                                  class="button-spacing"
                                 >执行一次</el-button>
                                 <el-button
+                                  v-hasPermi="['monitor:job:query']"
                                   link
                                   type="primary"
-                                  v-hasPermi="['monitor:job:query']"
                                   @click="handleView(scope.row)"
                                 >
                                     <i class="iconfont-mini icon-a-yincangkuaizhuang mr5"></i>
                                     任务详细</el-button>
                                 <el-button
+                                  v-hasPermi="['monitor:job:query']"
                                   link
                                   type="primary"
                                   icon="Operation"
-                                  v-hasPermi="['monitor:job:query']"
                                   @click="handleJobLog(scope.row)"
                                 >调度日志</el-button>
                             </div>
@@ -295,7 +302,7 @@
                                                 <br />参数说明：支持字符串，布尔类型，长整型，浮点型，整型
                                             </div>
                                         </template>
-                                        <el-icon style="color: #909399"><info-filled /></el-icon>
+                                        <el-icon class="icon-text"><info-filled /></el-icon>
                                     </el-tooltip>
                                 </span>
                             </template>
@@ -467,7 +474,7 @@
         runJob,
         changeJobStatus
     } from '@/api/system/monitor/job.js';
-    import QtCronEditor from '@/components/QtCronEditor/index.vue';
+import QtCronEditor from '@/components/QtCronEditor/index.vue';
     const router = useRouter();
     const { proxy } = getCurrentInstance();
     const { sys_job_group, sys_job_status } = proxy.useDict('sys_job_group', 'sys_job_status');
@@ -717,3 +724,17 @@
     }
 
 </script>
+
+<style scoped>
+.div-size {
+  width: 90px;
+}
+
+.button-spacing {
+  padding-left: 14px;
+}
+
+.icon-text {
+  color: #909399;
+}
+</style>

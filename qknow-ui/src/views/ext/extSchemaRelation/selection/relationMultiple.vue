@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/ext/extSchemaRelation/selection/relationMultiple.vue
+  @description Implements the ext extSchemaRelation selection relationMultiple view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <el-dialog
       title="关系配置-多选"
@@ -71,7 +78,7 @@
 
 <script setup name="RelationMultiple">
     import { listRelation } from '@/api/ext/extSchemaRelation/relation';
-    import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
+import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
     const { proxy } = getCurrentInstance();
 
     const data = reactive({

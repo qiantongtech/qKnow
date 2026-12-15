@@ -23,6 +23,13 @@
 -->
 
 <!--
+  @file src/components/QtSvgIcon/index.vue
+  @description Provides the shared QtSvgIcon component.
+  @author gpz
+  @created 2026-12-09
+-->
+
+<!--
   This file is part of qData.
 
   Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
@@ -46,43 +53,47 @@
   Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
 -->
 
+<!--
+  Renders a registered SVG symbol by icon class.
+  @prop {string} iconClass Registered symbol name without the icon- prefix.
+  @prop {string} className Optional additional CSS class.
+  @prop {string} color Optional symbol fill color.
+-->
+
+<!--
+  QtSvgIcon shared component.
+  @description Renders QtSvgIcon content and handles its bound interactions.
+  @prop {String} iconClass Registered SVG symbol name.
+  @prop {String} className Additional CSS class applied to the icon.
+  @prop {String} color Color applied to the icon or tag.
+  @emits None This component emits no events.
+-->
 <template>
-  <svg :class="svgClass" aria-hidden="true">
+  <svg aria-hidden="true" :class="svgClass">
     <use :xlink:href="iconName" :fill="color" />
   </svg>
 </template>
 
-<script>
-import { computed, defineComponent } from 'vue';
+<script setup name="QtSvgIcon">
+import { computed } from 'vue';
 
-export default defineComponent({
-  name: "QtSvgIcon",
-  props: {
-    iconClass: {
-      type: String,
-      required: true
-    },
-    className: {
-      type: String,
-      default: ''
-    },
-    color: {
-      type: String,
-      default: ''
-    },
+const props = defineProps({
+  iconClass: {
+    type: String,
+    required: true
   },
-  setup(props) {
-    return {
-      iconName: computed(() => `#icon-${props.iconClass}`),
-      svgClass: computed(() => {
-        if (props.className) {
-          return `svg-icon ${props.className}`
-        }
-        return 'svg-icon'
-      })
-    }
+  className: {
+    type: String,
+    default: ''
+  },
+  color: {
+    type: String,
+    default: ''
   }
-})
+});
+
+const iconName = computed(() => `#icon-${props.iconClass}`);
+const svgClass = computed(() => props.className ? `svg-icon ${props.className}` : 'svg-icon');
 </script>
 
 <style scoped lang="scss">

@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/router/kg/public/index.js
+ * @description Defines application route registration and navigation behavior.
+ * @author fangbiao
+ * @created 2026-01-29
+ */
+
 import Layout from '@/layout/index.vue';
 /* 知识抽取模块公共路由 */
 import extPublicRouter from '../../ext/public/index.js';

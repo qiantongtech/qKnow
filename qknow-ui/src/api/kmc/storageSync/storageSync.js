@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/api/kmc/storageSync/storageSync.js
+ * @description Defines API requests for the kmc module.
+ * @author chuhongen
+ * @created 2026-08-25
+ */
+
 import request from '@/utils/request';
 
 /**

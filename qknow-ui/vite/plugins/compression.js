@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file vite/plugins/compression.js
+ * @description Configures the compression build plugin.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import compression from 'vite-plugin-compression';
 
 export default function createCompression(env) {

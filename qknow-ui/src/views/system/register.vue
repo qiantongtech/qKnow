@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/register.vue
+  @description Implements the system register view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div class="register">
         <el-form
@@ -41,7 +48,7 @@
                 >
                     <template
                       #prefix
-                    ><qt-svg-icon icon-class="user" class="el-input__icon input-icon"/></template>
+                    ><qt-svg-icon icon-class="user" class="el-input__icon input-icon" /></template>
                 </el-input>
             </el-form-item>
             <el-form-item prop="password">
@@ -55,7 +62,7 @@
                 >
                     <template
                       #prefix
-                    ><qt-svg-icon icon-class="password" class="el-input__icon input-icon"/></template>
+                    ><qt-svg-icon icon-class="password" class="el-input__icon input-icon" /></template>
                 </el-input>
             </el-form-item>
             <el-form-item prop="confirmPassword">
@@ -69,7 +76,7 @@
                 >
                     <template
                       #prefix
-                    ><qt-svg-icon icon-class="password" class="el-input__icon input-icon"/></template>
+                    ><qt-svg-icon icon-class="password" class="el-input__icon input-icon" /></template>
                 </el-input>
             </el-form-item>
             <el-form-item v-if="captchaEnabled" prop="code">
@@ -79,28 +86,28 @@
                   auto-complete="off"
                   placeholder="验证码"
                   @keyup.enter="handleRegister"
-                  style="width: 63%"
+                  class="input-size"
                 >
                     <template
                       #prefix
-                    ><qt-svg-icon icon-class="validCode" class="el-input__icon input-icon"/></template>
+                    ><qt-svg-icon icon-class="validCode" class="el-input__icon input-icon" /></template>
                 </el-input>
                 <div class="register-code">
                     <img :src="codeUrl" @click="getCode" class="register-code-img" />
                 </div>
             </el-form-item>
-            <el-form-item style="width: 100%">
+            <el-form-item class="form-item-size">
                 <el-button
                   :loading="loading"
                   size="large"
                   type="primary"
                   @click.prevent="handleRegister"
-                  style="width: 100%"
+                  class="form-item-size"
                 >
                     <span v-if="!loading">注 册</span>
                     <span v-else>注 册 中...</span>
                 </el-button>
-                <div style="float: right">
+                <div class="div-appearance">
                     <router-link :to="'/login'" class="link-type">使用已有账户登录</router-link>
                 </div>
             </el-form-item>
@@ -114,7 +121,8 @@
 
 <script setup>
     import { ElMessageBox } from 'element-plus';
-    import { getCodeImg, register } from '@/api/system/login.js';
+
+import { getCodeImg, register } from '@/api/system/login.js';
 
     const router = useRouter();
     const { proxy } = getCurrentInstance();
@@ -265,4 +273,18 @@
         height: 40px;
         padding-left: var(--qt-space-3);
     }
+</style>
+
+<style scoped>
+.input-size {
+  width: 63%;
+}
+
+.form-item-size {
+  width: 100%;
+}
+
+.div-appearance {
+  float: right;
+}
 </style>

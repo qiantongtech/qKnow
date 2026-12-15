@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kac/vertical/index.vue
+  @description Implements the kac vertical index view and its page interactions.
+  @author ld
+  @created 2026-06-01
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <div v-show="showSearch" class="pagecont-top">
@@ -76,9 +83,10 @@
 </template>
 
 <script setup name="Horizontal">
-    import Card from '@/views/kac/horizontal/components/card.vue';
     import { getCurrentInstance, ref, reactive, toRefs } from 'vue';
-    import { listApply } from '@/api/kac/apply/apply.js';
+
+import Card from '@/views/kac/horizontal/components/card.vue';
+import { listApply } from '@/api/kac/apply/apply.js';
 
     const { proxy } = getCurrentInstance();
 

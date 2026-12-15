@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/utils/bus.js
+ * @description Provides shared bus utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 // bus.js
 import { reactive } from 'vue';
 

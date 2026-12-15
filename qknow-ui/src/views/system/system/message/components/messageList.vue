@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/message/components/messageList.vue
+  @description Implements the system system message components messageList view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div class="message-list">
         <div v-for="(msg, index) in messages" :key="index" class="msg-item">
@@ -40,7 +47,9 @@
 <script setup name="messageList">
     // import Item from "@/views/system/system/message/components/item.vue";
     import { ref, nextTick, onMounted, onBeforeUnmount, watch } from 'vue';
-    import WebSocketService from '@/api/system/system/message/websocketService'; // 导入服务
+
+import WebSocketService from '@/api/system/system/message/websocketService';
+// 导入服务
     import { getToken } from '../../../../../utils/auth'; // 引入token获取工具
 
     const messages = ref([

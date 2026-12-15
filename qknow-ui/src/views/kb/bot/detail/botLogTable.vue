@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kb/bot/detail/botLogTable.vue
+  @description Implements the kb bot detail botLogTable view and its page interactions.
+  @author fangbiao
+  @created 2026-05-15
+-->
+
 <template>
     <qt-table
       stripe
@@ -109,7 +116,7 @@
         </template>
         <template #empty>
             <div class="empty-bg">
-                <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                 <p>暂无记录</p>
             </div>
         </template>
@@ -151,8 +158,7 @@
                           v-model="logDetail.status"
                           placeholder="请选择执行状态"
                           disabled
-                          class="el-form-input-width"
-                          style="width: 100%"
+                          class="el-form-input-width select-size"
                         >
                             <el-option
                               v-for="dict in bot_run_status"
@@ -278,3 +284,9 @@
         logDetail.value.runtimeStr = row.runtime + ' ms';
     }
 </script>
+
+<style scoped>
+.select-size {
+  width: 100%;
+}
+</style>

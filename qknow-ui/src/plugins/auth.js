@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/plugins/auth.js
+ * @description Registers the auth application integration.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import useUserStore from '@/store/system/user';
 
 function authPermission(permission) {

@@ -22,8 +22,15 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/app/graphExploration/index.vue
+  @description Implements the app graphExploration index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
-    <div ref="app-container" v-loading="appLoading" class="app-container">
+    <div v-loading="appLoading" ref="app-container" class="app-container">
         <div class="head-title">
             <div class="name">{{ taskInfo.name }}</div>
             <div class="btns">
@@ -105,7 +112,7 @@
                           placeholder="请输入实体名称"
                           clearable
                           @select="searchSelect"
-                          style="width: 240px"
+                          class="autocomplete-size"
                         >
                             <template #suffix>
                                 <el-icon class="el-input__icon"><search /></el-icon>
@@ -113,17 +120,22 @@
                         </el-autocomplete>
                     </div>
                 </div>
-                <!--  ----TODO 图例 --------------  -->
+                <!-- 图例用于说明图谱节点颜色对应的概念类型。 -->
                 <div @click="toolShow = !toolShow" class="tool">
                     <div v-if="toolShow" class="tool-mask">
                         <div v-for="item in toolData" :key="item.label" class="mask-item">
-                            <div
-                              class="mask-icon"
-                              :style="{
-                                    background: item.icon,
-                                    border: '2px solid ' + 'rgba(0,0,0, 0.3)'
-                                }"
-                            ></div>
+                            <div class="mask-icon">
+                                <svg aria-hidden="true" viewBox="0 0 18 18">
+                                    <circle
+                                      cx="9"
+                                      cy="9"
+                                      r="8"
+                                      :fill="item.icon"
+                                      stroke="rgba(0, 0, 0, 0.3)"
+                                      stroke-width="2"
+                                    />
+                                </svg>
+                            </div>
                             <div :title="item.label" class="mask-label ellipsis">
                                 {{ item.label }}
                             </div>
@@ -164,9 +176,9 @@
                                     </template>
                                     <div class="collapse-con">
                                         <el-table
+                                          v-loading="attrLoading"
                                           stripe
                                           height="150px"
-                                          v-loading="attrLoading"
                                           :data="attrData"
                                         >
                                             <el-table-column
@@ -237,9 +249,9 @@
                                     </template>
                                     <div class="collapse-con">
                                         <el-table
+                                          v-loading="tripletLoading"
                                           stripe
                                           height="200px"
-                                          v-loading="tripletLoading"
                                           :data="tripletData"
                                         >
                                             <el-table-column
@@ -285,38 +297,30 @@
                                         </template>
                                         <div class="collapse-con1">
                                             <div
-                                              style="
-                                                    display: grid;
-                                                    grid-template-columns: 1fr 1fr;
-                                                    margin-bottom: 8px;
-                                                "
+                                              class="div-layout"
                                             >
-                                                <div style="text-align: left">
+                                                <div class="div-alignment">
                                                     数据库名称:
                                                     {{ dataSource.database.type }}
                                                 </div>
-                                                <div style="text-align: left">
+                                                <div class="div-alignment">
                                                     数据库地址: {{ dataSource.database.host }}
                                                 </div>
                                             </div>
                                             <div
-                                              style="
-                                                    display: grid;
-                                                    grid-template-columns: 1fr 1fr;
-                                                    margin-bottom: 8px;
-                                                "
+                                              class="div-layout"
                                             >
-                                                <div style="text-align: left">
+                                                <div class="div-alignment">
                                                     数据库名称:
                                                     {{ dataSource.database.databaseName }}
                                                 </div>
-                                                <div style="text-align: left">
+                                                <div class="div-alignment">
                                                     表名称: {{ dataSource.database.tableName }}
                                                 </div>
                                             </div>
                                             <el-table
-                                              height="200px"
                                               v-loading="dataSourceLoading"
+                                              height="200px"
                                               :data="dataSource.tableData"
                                             >
                                                 <el-table-column
@@ -384,7 +388,7 @@
                                                     >
                                                         {{ doc.name }}
                                                     </span>
-                                                    <span style="text-align: right">
+                                                    <span class="span-alignment">
                                                         {{
                                                             parseTime(doc.createTime, '{y}-{m}-{d}')
                                                         }}
@@ -448,21 +452,21 @@
         </el-container>
         <!-- 预览文件弹窗 -->
         <el-dialog v-model="dialogVisible" :title="'预览'" class="file-dialog">
-            <div class="filecont" style="height: 100%">
+            <div class="filecont div-size">
                 <vue-office-pdf
                   v-if="fileType === 'pdf'"
                   :src="fileUrl"
-                  :style="{ height: '100%' }"
+                  class="graph-upload-height" 
                 />
                 <vue-office-excel
                   v-if="fileType === 'xls'"
                   :src="fileUrl"
-                  :style="{ height: '100%' }"
+                  class="graph-upload-height" 
                 />
                 <vue-office-docx
                   v-if="fileType === 'docx'"
                   :src="fileUrl"
-                  :style="{ height: '100%' }"
+                  class="graph-upload-height" 
                 />
             </div>
         </el-dialog>
@@ -472,34 +476,30 @@
 <script setup name="KEresult">
     //引入VueOfficeDocx组件
     import VueOfficeDocx from '@vue-office/docx';
-    //引入相关样式
-    import '@vue-office/docx/lib/index.css';
-    //引入VueOfficeExcel组件
+//引入VueOfficeExcel组件
     import VueOfficeExcel from '@vue-office/excel';
-    //引入相关样式
-    import '@vue-office/excel/lib/index.css';
-    //引入VueOfficePdf组件
+//引入VueOfficePdf组件
     import VueOfficePdf from '@vue-office/pdf';
-    import AddEntity from './addEntity.vue';
-    import AddRelationship from './addRelationship.vue';
-    // 初始化画布
+// 初始化画布
     import Vis from 'vis-network/dist/vis-network.min.js';
-    import 'vis-network/dist/dist/vis-network.min.css';
-    // 智能体构建平台
+// 智能体构建平台
     import { useFullscreen } from '@vueuse/core';
-    // 非结构化接口
+
+import AddEntity from './addEntity.vue';
+import AddRelationship from './addRelationship.vue';
+// 非结构化接口
     import {
         getTaskTextList,
         updateUnStructTaskPublishStatus
     } from '@/api/ext/extUnstructTask/unstructTask';
-    // 结构化接口
+// 结构化接口
     import {
         getAttributeInformation,
         updateNodeAttribute,
         updateStructTaskPublishStatus
     } from '@/api/ext/extStructTask/extStruct';
-    import { getTableDataByDataId } from '@/api/ext/extDatasource/datasource';
-    // 综合接口
+import { getTableDataByDataId } from '@/api/ext/extDatasource/datasource';
+// 综合接口
     import {
         getGraph,
         updateReleaseStatus,
@@ -507,8 +507,14 @@
         deleteRelationshipById,
         deleteNode
     } from '@/api/app/graph';
-    // 概念列表
+// 概念列表
     import { listSchema } from '@/api/ext/extSchema/schema';
+
+//引入相关样式
+    import '@vue-office/docx/lib/index.css';
+//引入相关样式
+    import '@vue-office/excel/lib/index.css';
+import 'vis-network/dist/dist/vis-network.min.css';
 
     const getAssetsFile = (url) => {
         return new URL(`/src/assets/modules/app/images/graph/${url}`, import.meta.url).href;
@@ -1669,6 +1675,11 @@
                             height: 18px;
                             border-radius: 50%;
                             margin-right: var(--qt-space-2);
+
+                            svg {
+                                width: 100%;
+                                height: 100%;
+                            }
                         }
 
                         .mask-label {
@@ -1826,4 +1837,34 @@
             }
         }
     }
+</style>
+
+<style scoped>
+.autocomplete-size {
+  width: 240px;
+}
+
+.div-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 8px;
+}
+
+.div-alignment {
+  text-align: left;
+}
+
+.span-alignment {
+  text-align: right;
+}
+
+.div-size {
+  height: 100%;
+}
+</style>
+
+<style scoped>
+.graph-upload-height {
+  height: 100%;
+}
 </style>

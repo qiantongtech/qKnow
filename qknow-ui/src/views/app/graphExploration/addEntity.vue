@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/app/graphExploration/addEntity.vue
+  @description Implements the app graphExploration addEntity view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <el-dialog
       v-model="open"
@@ -51,9 +58,9 @@
                           type="primary"
                           plain
                           @click="addItem"
-                          style="margin-bottom: 15px"
+                          class="button-spacing"
                         >新增实体</el-button>
-                        <el-table :data="form.tableData" style="width: 100%">
+                        <el-table :data="form.tableData" class="table-size">
                             <el-table-column label="实体名称" min-width="180">
                                 <template #default="scope">
                                     <el-input
@@ -223,3 +230,13 @@
     };
     defineExpose({ openDialog });
 </script>
+
+<style scoped>
+.button-spacing {
+  margin-bottom: 15px;
+}
+
+.table-size {
+  width: 100%;
+}
+</style>

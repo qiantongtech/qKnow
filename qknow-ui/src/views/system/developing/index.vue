@@ -21,12 +21,20 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/system/developing/index.vue
+  @description Implements the system developing index view and its page interactions.
+  @author chuhongen
+  @created 2026-04-27
+-->
+
 <template>
     <div class="app-container">
         <div class="empty-bg">
             <div class="empty-content">
                 <img
-                  src="@/assets/common/images/empty-state/noData.png"
+                  src="@/assets/common/images/empty-state/no-data.png"
                   alt="功能开发中"
                   class="empty-image"
                 />

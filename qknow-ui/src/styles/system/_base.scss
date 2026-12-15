@@ -8,12 +8,12 @@
 
 @font-face {
   font-family: PingFang SC;
-  src: url(@/assets/common/fonts/PingFangSCRegular.ttf) format("truetype")
+  src: url(@/assets/common/fonts/ping-fang-sc-regular.ttf) format("truetype")
 }
 
 @font-face {
   font-family: Sharp;
-  src: url(@/assets/common/fonts/Sharp.ttf) format("truetype")
+  src: url(@/assets/common/fonts/sharp.ttf) format("truetype")
 }
 
 .ellipsis {
@@ -57,7 +57,7 @@ html {
   box-sizing: border-box;
 }
 
-#app {
+.app-root {
   height: 100%;
 }
 

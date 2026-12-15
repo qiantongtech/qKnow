@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/app/graphExploration/selection/entitySingle.vue
+  @description Implements the app graphExploration selection entitySingle view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <el-dialog
       title="实体-单选"

@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kd/knowledgeAsset/index.vue
+  @description Implements the kd knowledgeAsset index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-13
+-->
+
 <template>
     <div class="app-container integrated-dashboard knowledge-asset-page">
         <div v-loading="pageLoading" class="knowledge-asset-shell">
@@ -59,10 +66,6 @@
                               :src="card.icon"
                               :alt="card.title"
                               class="summary-card__icon-image"
-                              :style="{
-                                    width: `${card.iconSize}px`,
-                                    height: `${card.iconSize}px`
-                                }"
                             />
                         </div>
                     </div>
@@ -280,12 +283,14 @@
 
 <script setup name="KnowledgeAsset">
     import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-    import * as echarts from 'echarts';
-    import { Clock, InfoFilled } from '@element-plus/icons-vue';
-    import bubbleChartFillIcon from '@/assets/common/icons/svg/bubble-chart-fill.svg';
-    import bookOpenFillIcon from '@/assets/common/icons/svg/book-open-fill.svg';
-    import folderChartFillIcon from '@/assets/common/icons/svg/folder-chart-fill.svg';
-    import progressFillIcon from '@/assets/common/icons/svg/progress-6-fill.svg';
+
+import * as echarts from 'echarts';
+import { Clock, InfoFilled } from '@element-plus/icons-vue';
+
+import bubbleChartFillIcon from '@/assets/common/icons/svg/bubble-chart-fill.svg';
+import bookOpenFillIcon from '@/assets/common/icons/svg/book-open-fill.svg';
+import folderChartFillIcon from '@/assets/common/icons/svg/folder-chart-fill.svg';
+import progressFillIcon from '@/assets/common/icons/svg/progress-6-fill.svg';
 
     const isDemo = import.meta.env.VITE_APP_MODE === 'demo';
 
@@ -549,7 +554,7 @@
     }
 
     async function fetchKnowledgeAssetDashboard() {
-        // TODO: 后端接口就绪后，在这里接入真实数据并做格式归一化。
+        // TODO(ld): 接入正式资产看板接口并统一返回结构，2026-06-29。
         // const { data } = await getKnowledgeAssetDashboard();
         // return normalizeKnowledgeAssetDashboard(data);
         return createEmptyDashboardData();
@@ -912,6 +917,8 @@
         position: relative;
         z-index: 1;
         display: block;
+        width: 33px;
+        height: 33px;
         object-fit: contain;
         filter: brightness(0) invert(1);
     }

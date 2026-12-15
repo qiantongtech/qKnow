@@ -23,6 +23,13 @@
 -->
 
 <!--
+  @file src/components/QtSizeSelect/index.vue
+  @description Provides the shared QtSizeSelect component.
+  @author gpz
+  @created 2026-12-09
+-->
+
+<!--
   This file is part of qData.
 
   Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
@@ -46,6 +53,12 @@
   Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
 -->
 
+<!--
+  QtSizeSelect shared component.
+  @description Renders QtSizeSelect content and handles its bound interactions.
+  @prop None This component accepts no props.
+  @emits None This component emits no events.
+-->
 <template>
   <div>
     <el-dropdown trigger="click" @command="handleSetSize">

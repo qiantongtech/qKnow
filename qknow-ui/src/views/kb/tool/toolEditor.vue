@@ -21,12 +21,21 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/tool/toolEditor.vue
+  @description Implements the kb tool toolEditor view and its page interactions.
+  @author fangbiao
+  @created 2026-07-07
+-->
+
 <template>
   <div ref="editorContainer" class="editor"></div>
 </template>
 
 <script setup>
 import {ref, onMounted, onUnmounted} from 'vue'
+
 import * as monaco from 'monaco-editor'
 
 const editorContainer = ref(null)

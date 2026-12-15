@@ -23,6 +23,13 @@
  */
 
 /**
+ * @file src/utils/app/chat/chat.js
+ * @description Provides shared chat utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
+/**
  * 渲染内容
  * @param content
  * @returns {*|string}

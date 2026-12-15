@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/utils/graph.js
+ * @description Provides shared graph utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import { Shape } from '@antv/x6';
 
 /**

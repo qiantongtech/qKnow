@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/system/role/authUser.vue
+  @description Implements the system system role authUser view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
@@ -66,18 +73,18 @@
             </template>
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['system:role:add']"
                   type="primary"
                   plain
                   icon="Plus"
-                  v-hasPermi="['system:role:add']"
                   @click="openSelectUser"
                 >添加用户</el-button>
                 <el-button
+                  v-hasPermi="['system:role:remove']"
                   type="danger"
                   plain
                   icon="CircleClose"
                   :disabled="multiple"
-                  v-hasPermi="['system:role:remove']"
                   @click="cancelAuthUserAll"
                 >批量取消授权</el-button>
                 <el-button
@@ -112,10 +119,10 @@
                 <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
                     <template #default="scope">
                         <el-button
+                          v-hasPermi="['system:role:remove']"
                           link
                           type="primary"
                           icon="CircleClose"
-                          v-hasPermi="['system:role:remove']"
                           @click="cancelAuthUser(scope.row)"
                         >取消授权</el-button>
                     </template>
@@ -129,7 +136,7 @@
 
 <script setup name="AuthUser">
     import selectUser from './selectUser.vue';
-    import {
+import {
         allocatedUserList,
         authUserCancel,
         authUserCancelAll

@@ -22,13 +22,20 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/layout/components/InnerLink/index.vue
+  @description Renders the InnerLink application layout.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
-    <div :style="'height:' + height">
+    <div class="inner-link-frame" >
         <iframe
           :id="iframeId"
           :src="src"
           frameborder="no"
-          style="width: 100%; height: 100%"
+          class="iframe-size"
         ></iframe>
     </div>
 </template>
@@ -46,3 +53,16 @@
 
     const height = ref(document.documentElement.clientHeight - 94.5 + 'px');
 </script>
+
+<style scoped>
+.iframe-size {
+  width: 100%;
+  height: 100%;
+}
+</style>
+
+<style scoped>
+.inner-link-frame {
+  height: v-bind("height");
+}
+</style>

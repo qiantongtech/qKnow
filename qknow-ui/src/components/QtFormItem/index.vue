@@ -21,6 +21,20 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/components/QtFormItem/index.vue
+  @description Provides the shared QtFormItem component.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
+<!--
+  QtFormItem shared component.
+  @description Renders QtFormItem content and handles its bound interactions.
+  @prop {String|Object} tip tip component property.
+  @emits None This component emits no events.
+-->
 <template>
     <el-form-item v-bind="$attrs">
         <template #default="scope">

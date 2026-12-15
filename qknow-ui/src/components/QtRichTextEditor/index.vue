@@ -22,6 +22,26 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtRichTextEditor/index.vue
+  @description Provides the shared QtRichTextEditor component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
+  QtRichTextEditor shared component.
+  @description Edits rich text and handles image uploads.
+  @prop {String} modelValue Value bound through v-model.
+  @prop {Number} height Rendered component height.
+  @prop {Number} minHeight min height component property.
+  @prop {Number} maxWidth max width component property.
+  @prop {Boolean} readOnly read only component property.
+  @prop {Number} fileSize file size component property.
+  @prop {String} type Display type or behavior variant.
+  @prop {String} placeholder Text displayed while the value is empty.
+  @emits None This component emits no events.
+-->
 <template>
     <div>
         <el-upload
@@ -45,15 +65,17 @@
           contentType="html"
           :options="options"
           @textChange="(e) => $emit('update:modelValue', content)"
-          :style="styles"
+          class="rich-editor-size" 
         />
     </div>
 </template>
 
 <script setup name="QtRichTextEditor">
     import { QuillEditor } from '@vueup/vue-quill';
-    import '@vueup/vue-quill/dist/vue-quill.snow.css';
-    import { getToken } from '@/utils/auth';
+
+import { getToken } from '@/utils/auth';
+
+import '@vueup/vue-quill/dist/vue-quill.snow.css';
 
     const { proxy } = getCurrentInstance();
 
@@ -294,4 +316,12 @@
     .editor :deep(.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='monospace']::before) {
         content: '等宽字体';
     }
+</style>
+
+<style scoped>
+.rich-editor-size {
+  min-height: v-bind("styles.minHeight || '0px'");
+  max-width: v-bind("styles.maxWidth || 'none'");
+  height: v-bind("styles.height || 'auto'");
+}
 </style>

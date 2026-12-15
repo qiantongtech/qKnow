@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/ext/extStructTask/importTable.vue
+  @description Implements the ext extStructTask importTable view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <!-- 导入表 -->
     <el-dialog
@@ -50,18 +57,7 @@
             </template>
             <qt-table
               ref="tableRef"
-              :data="dbTableList"
-              :loading="loading"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              :refresh="getList"
-              height="480px"
-              row-key="tableName"
-              :columns="tableStore.columns"
-              @row-click="clickRow"
-              @selection-change="handleSelectionChange"
-              @pagination="changePage"
+              v-bind="tableStore"
             />
         </qt-wrap>
         <template #footer>
@@ -74,36 +70,63 @@
 </template>
 
 <script setup>
-    import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
-    const total = ref(0);
+import { nextTick } from 'vue';
+
+import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
     const visible = ref(false);
     const tables = ref([]);
-    const dbTableList = ref([]);
     const { proxy } = getCurrentInstance();
-    const loading = ref(true);
     const tableRef = ref(null);
     const searchStore = reactive({
         items: [
             {
                 label: '表名称',
                 prop: 'tableName',
-                component: { is: 'input', placeholder: '请输入表名称', style: { width: '240px' } }
+                component: { is: 'input', placeholder: '请输入表名称', class: 'import-table-search' }
             }
         ]
     });
-    const tableStore = reactive({
-        columns: [
-            { type: 'selection', width: 55, minWidth: 55 },
-            { prop: 'tableName', label: '表名称', showOverflowTooltip: true },
-            { prop: 'tableComment', label: '表描述', showOverflowTooltip: true }
-        ]
-    });
-
     const queryParams = reactive({
         pageNum: 1,
         pageSize: 10,
         tableName: undefined,
         tableComment: undefined
+    });
+    const dataSourceId = ref(null);
+    const allDataList = ref([]);
+    let loadedDataSourceId;
+    const tableStore = reactive({
+        config: {
+            initResquest: false,
+            autoPagination: true,
+            table: {
+                height: '480px',
+                rowKey: 'tableName',
+                onRowClick: clickRow,
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns: [
+            { type: 'selection', width: 55, minWidth: 55, reserveSelection: true },
+            { prop: 'tableName', label: '表名称', showOverflowTooltip: true },
+            { prop: 'tableComment', label: '表描述', showOverflowTooltip: true }
+        ],
+        func: () => {
+            if (loadedDataSourceId === dataSourceId.value) {
+                return Promise.resolve({ data: allDataList.value });
+            }
+            return getDaDatasourceTableList(dataSourceId.value).then((response) => {
+                allDataList.value = response.data || [];
+                loadedDataSourceId = dataSourceId.value;
+                return { data: allDataList.value };
+            });
+        },
+        params: queryParams,
+        events: {
+            formatData: (rows, params) => rows.filter((item) =>
+                !params.tableName || item.tableName.includes(params.tableName)
+            )
+        }
     });
 
     const emit = defineEmits(['ok', 'importDataTable', 'close-dialog']);
@@ -112,14 +135,15 @@
         emit('close-dialog');
     };
 
-    const dataSourceId = ref(null);
-    const allDataList = ref([]);
     /** 查询参数列表 */
-    function show(val) {
-        console.log('---导入表----val----', val);
+    async function show(val) {
         dataSourceId.value = val.dataSourceId;
-        getList();
+        loadedDataSourceId = undefined;
+        queryParams.tableName = undefined;
+        tables.value = [];
         visible.value = true;
+        await nextTick();
+        tableRef.value?.resetQuery();
     }
 
     /** 单击选择行 */
@@ -132,43 +156,15 @@
         tables.value = selection.map((item) => item.tableName);
     }
 
-    const dataList = ref([]);
-    /** 查询表数据 */
-    function getList() {
-        loading.value = true;
-        getDaDatasourceTableList(dataSourceId.value).then((res) => {
-            allDataList.value = res.data;
-            updateFilteredList();
-            loading.value = false;
-        });
-    }
-
-    function updateFilteredList() {
-        dataList.value = allDataList.value.filter((item) =>
-            !queryParams.tableName || item.tableName.includes(queryParams.tableName)
-        );
-        total.value = dataList.value.length;
-        changePage();
-    }
-
-    // 切换分页
-    const changePage = () => {
-        const startIdx = (queryParams.pageNum - 1) * queryParams.pageSize;
-        const endIdx = startIdx + queryParams.pageSize;
-        dbTableList.value = dataList.value.slice(startIdx, endIdx);
-    };
-
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.pageNum = 1;
-        updateFilteredList();
+        tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
         queryParams.tableName = undefined;
-        queryParams.pageNum = 1;
-        updateFilteredList();
+        tableRef.value?.resetQuery();
     }
 
     /** 导入按钮操作 */
@@ -179,8 +175,7 @@
             proxy.$modal.msgError('请选择要导入的表');
             return;
         }
-        const dataTableList = dbTableList.value.filter((e) => tables.value.includes(e.tableName));
-        console.log('-------dataTableList----', dataTableList);
+        const dataTableList = allDataList.value.filter((item) => tables.value.includes(item.tableName));
         emit('importDataTable', dataTableList);
         visible.value = false;
         emit('ok');
@@ -190,3 +185,9 @@
         show
     });
 </script>
+
+<style scoped>
+.import-table-search {
+  width: 240px;
+}
+</style>

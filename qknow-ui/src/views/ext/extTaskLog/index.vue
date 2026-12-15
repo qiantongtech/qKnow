@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/ext/extTaskLog/index.vue
+  @description Implements the ext extTaskLog index view and its page interactions.
+  @author fangbiao
+  @created 2026-01-29
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
@@ -52,7 +59,7 @@
                       v-model="params.status"
                       placeholder="请选择执行状态"
                       clearable
-                      style="width: 200px"
+                      class="select-size"
                     >
                         <el-option
                           v-for="dict in ext_log_status"
@@ -79,18 +86,8 @@
         <template #default>
             <qt-table
               ref="tableRef"
-              stripe
-              :data="taskLogList"
-              :loading="loading"
-              :total="total"
-              v-model:page="queryParams.pageNum"
-              v-model:limit="queryParams.pageSize"
-              :refresh="getList"
-              :default-sort="defaultSort"
+              v-bind="tableStore"
               :tooltip-options="tooltipOptions"
-              @selection-change="handleSelectionChange"
-              @sort-change="handleSortChange"
-              @pagination="getList"
             >
                 <template #columns>
                 <el-table-column type="selection" width="55" align="center" />
@@ -218,7 +215,7 @@
                 </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
@@ -243,16 +240,7 @@
             >
             <qt-table
               ref="detailTableRef"
-              stripe
-              height="48vh"
-              :data="taskLogDetailList"
-              :loading="detailPageLoading"
-              :total="detailPageTotal"
-              v-model:page="logDetailParams.pageNum"
-              v-model:limit="logDetailParams.pageSize"
-              :refresh="getDetailList"
-              @sort-change="handleLogDetailSortChange"
-              @pagination="getDetailList"
+              v-bind="detailTableStore"
             >
                 <template #columns>
                 <el-table-column
@@ -286,7 +274,7 @@
                 </template>
                 <template #empty>
                     <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/noData.png" alt="" />
+                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                         <p>暂无记录</p>
                     </div>
                 </template>
@@ -321,8 +309,6 @@
 
     const { proxy } = getCurrentInstance();
 
-    const taskLogList = ref([]);
-    const taskLogDetailList = ref([]);
     const tableRef = ref(null);
     const detailTableRef = ref(null);
     const searchStore = reactive({
@@ -359,13 +345,9 @@
     const open = ref(false);
     const centerDialogVisible = ref(false);
     const errorMsg = ref('');
-    const loading = ref(true);
-    const detailPageLoading = ref(true);
     const showSearch = ref(true);
-    const total = ref(0);
-    const detailPageTotal = ref(0);
     const logId = ref(0);
-    const defaultSort = ref({ prop: 'createTime', order: 'desc' });
+    const hasLoadedDetailTable = ref(false);
     const logDetailParams = ref({
         pageNum: 1,
         pageSize: 10,
@@ -397,37 +379,81 @@
 
     const { queryParams, form } = toRefs(data);
 
-    /** 查询抽取任务执行日志详情列表 */
-    function getList() {
-        loading.value = true;
-        listTaskLog(queryParams.value).then((response) => {
-            taskLogList.value = response.data.rows;
-            total.value = response.data.total;
-            loading.value = false;
-        });
+    const tableStore = reactive({
+        config: {
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
+            table: {
+                stripe: true,
+                defaultSort: { prop: 'startTime', order: 'descending' },
+                onSelectionChange: handleSelectionChange
+            }
+        },
+        columns,
+        func: (params) => listTaskLog(params).then((response) => ({
+            data: { rows: response.data.rows, total: response.data.total }
+        })),
+        params: queryParams,
+        events: {
+            onPageCurrentChange: syncTableParams,
+            onPageSizeChange: syncTableParams,
+            onSortChange: syncTableParams
+        }
+    });
+
+    const detailTableStore = reactive({
+        config: {
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
+            table: {
+                stripe: true,
+                height: '48vh',
+                defaultSort: { prop: 'createTime', order: 'descending' }
+            }
+        },
+        columns: [],
+        func: getDetailList,
+        params: logDetailParams,
+        events: {
+            onPageCurrentChange: syncDetailTableParams,
+            onPageSizeChange: syncDetailTableParams,
+            onSortChange: syncDetailTableParams,
+            onDataLoaded: () => {
+                hasLoadedDetailTable.value = true;
+            }
+        }
+    });
+
+    function syncTableParams(params) {
+        queryParams.value.pageNum = params.pageNum;
+        queryParams.value.pageSize = params.pageSize;
+        queryParams.value.orderByColumn = params.orderByColumn;
+        queryParams.value.isAsc = params.isAsc;
     }
 
+    function syncDetailTableParams(params) {
+        logDetailParams.value.pageNum = params.pageNum;
+        logDetailParams.value.pageSize = params.pageSize;
+        logDetailParams.value.orderByColumn = params.orderByColumn;
+        logDetailParams.value.isAsc = params.isAsc;
+    }
+
+    /** 查询抽取任务执行日志详情列表 */
     /**
      * 打开日志详情页面弹窗
      * @param row
      */
     function showLogDetail(row) {
-        if (row) {
-            logId.value = row.id;
-            logDetailParams.value.pageNum = 1;
+        logId.value = row.id;
+        logDetailParams.value.pageNum = 1;
+        open.value = true;
+        if (hasLoadedDetailTable.value) {
+            nextTick(() => detailTableRef.value?.resetQuery());
         }
-        return getDetailList();
     }
 
-    function getDetailList() {
-        detailPageLoading.value = true;
-        logDetailParams.value.logId = logId.value;
-        return getDetailPage(logDetailParams.value).then((response) => {
-            taskLogDetailList.value = response.data.rows;
-            detailPageTotal.value = response.data.total;
-            detailPageLoading.value = false;
-            open.value = true;
-        });
+    function getDetailList(params) {
+        return getDetailPage({ ...params, logId: logId.value }).then((response) => ({
+            data: { rows: response.data.rows, total: response.data.total }
+        }));
     }
 
     // 取消按钮
@@ -458,7 +484,6 @@
 
     /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
         tableRef.value?.resetQuery();
     }
 
@@ -466,24 +491,7 @@
     function resetQuery() {
         queryParams.value.taskName = '';
         queryParams.value.status = null;
-        queryParams.value.pageNum = 1;
         handleQuery();
-    }
-
-    /** 排序触发事件 */
-    function handleSortChange({ prop, order }) {
-        queryParams.value.orderByColumn = prop;
-        queryParams.value.isAsc = order;
-        queryParams.value.pageNum = 1;
-        getList();
-    }
-
-    /** 日志详情排序触发事件 */
-    function handleLogDetailSortChange({ prop, order }) {
-        logDetailParams.value.orderByColumn = prop;
-        logDetailParams.value.isAsc = order;
-        logDetailParams.value.pageNum = 1;
-        getDetailList();
     }
 
     /** 详情按钮操作 */
@@ -510,17 +518,22 @@
                 return delTaskLog(_ids);
             })
             .then(() => {
-                getList();
+                tableRef.value?.getList();
                 proxy.$modal.msgSuccess('删除成功');
             })
             .catch(() => {});
     }
 
-    getList();
 </script>
 
 <style scoped>
     .wrap-line {
         white-space: pre-wrap;
     }
+</style>
+
+<style scoped>
+.select-size {
+  width: 200px;
+}
 </style>

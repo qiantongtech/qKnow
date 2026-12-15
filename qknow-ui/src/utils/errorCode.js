@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/utils/errorCode.js
+ * @description Provides shared errorCode utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 export default {
     401: '认证失败，无法访问系统资源',
     403: '当前操作没有权限',

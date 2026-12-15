@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/system/monitor/logininfor/index.vue
+  @description Implements the system monitor logininfor index view and its page interactions.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
@@ -44,34 +51,34 @@
             </template>
             <template #actions-data>
                 <el-button
+                  v-hasPermi="['monitor:logininfor:remove']"
                   type="danger"
                   plain
                   :disabled="multiple"
-                  v-hasPermi="['monitor:logininfor:remove']"
                   @click="handleDelete"
                 >
                     <i class="iconfont-mini icon-a-shanchuxianxing"></i>
                     删除</el-button>
                 <el-button
+                  v-hasPermi="['monitor:logininfor:remove']"
                   type="danger"
                   plain
-                  v-hasPermi="['monitor:logininfor:remove']"
                   @click="handleClean"
                 >
                     <i class="iconfont-mini icon-a-shanchuxianxing"></i>
                     清空</el-button>
                 <el-button
+                  v-hasPermi="['monitor:logininfor:unlock']"
                   type="primary"
                   plain
                   icon="Unlock"
                   :disabled="single"
-                  v-hasPermi="['monitor:logininfor:unlock']"
                   @click="handleUnlock"
                 >解锁</el-button>
                 <el-button
+                  v-hasPermi="['monitor:logininfor:export']"
                   type="warning"
                   plain
-                  v-hasPermi="['monitor:logininfor:export']"
                   @click="handleExport"
                 >
                     <i class="iconfont-mini icon-daochu"></i>

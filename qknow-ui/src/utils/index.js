@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/utils/index.js
+ * @description Provides shared index utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import { parseTime } from './anivia.js';
 
 /**
@@ -29,13 +36,13 @@ import { parseTime } from './anivia.js';
  */
 export function formatDate(cellValue) {
     if (cellValue == null || cellValue == '') return '';
-    var date = new Date(cellValue);
-    var year = date.getFullYear();
-    var month = date.getMonth() + 1 < 10 ? '0' + (date.getMonth() + 1) : date.getMonth() + 1;
-    var day = date.getDate() < 10 ? '0' + date.getDate() : date.getDate();
-    var hours = date.getHours() < 10 ? '0' + date.getHours() : date.getHours();
-    var minutes = date.getMinutes() < 10 ? '0' + date.getMinutes() : date.getMinutes();
-    var seconds = date.getSeconds() < 10 ? '0' + date.getSeconds() : date.getSeconds();
+    const date = new Date(cellValue);
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1 < 10 ? '0' + (date.getMonth() + 1) : date.getMonth() + 1;
+    const day = date.getDate() < 10 ? '0' + date.getDate() : date.getDate();
+    const hours = date.getHours() < 10 ? '0' + date.getHours() : date.getHours();
+    const minutes = date.getMinutes() < 10 ? '0' + date.getMinutes() : date.getMinutes();
+    const seconds = date.getSeconds() < 10 ? '0' + date.getSeconds() : date.getSeconds();
     return year + '-' + month + '-' + day + ' ' + hours + ':' + minutes + ':' + seconds;
 }
 
@@ -45,12 +52,8 @@ export function formatDate(cellValue) {
  * @returns {string}
  */
 export function formatTime(time, option) {
-    if (('' + time).length === 10) {
-        time = parseInt(time) * 1000;
-    } else {
-        time = +time;
-    }
-    const d = new Date(time);
+    const timestamp = ('' + time).length === 10 ? parseInt(time) * 1000 : +time;
+    const d = new Date(timestamp);
     const now = Date.now();
 
     const diff = (now - d) / 1000;
@@ -66,7 +69,7 @@ export function formatTime(time, option) {
         return '1天前';
     }
     if (option) {
-        return parseTime(time, option);
+        return parseTime(timestamp, option);
     } else {
         return (
             d.getMonth() +
@@ -87,8 +90,8 @@ export function formatTime(time, option) {
  * @returns {Object}
  */
 export function getQueryObject(url) {
-    url = url == null ? window.location.href : url;
-    const search = url.substring(url.lastIndexOf('?') + 1);
+    const targetUrl = url == null ? window.location.href : url;
+    const search = targetUrl.substring(targetUrl.lastIndexOf('?') + 1);
     const obj = {};
     const reg = /([^?&=]+)=([^?&=]*)/g;
     search.replace(reg, (rs, $1, $2) => {
@@ -108,7 +111,7 @@ export function getQueryObject(url) {
 export function byteLength(str) {
     // returns the byte length of an utf8 string
     let s = str.length;
-    for (var i = str.length - 1; i >= 0; i--) {
+    for (let i = str.length - 1; i >= 0; i--) {
         const code = str.charCodeAt(i);
         if (code > 0x7f && code <= 0x7ff) s++;
         else if (code > 0x7ff && code <= 0xffff) s += 2;
@@ -184,21 +187,19 @@ export function html2Text(val) {
  * @returns {Object}
  */
 export function objectMerge(target, source) {
-    if (typeof target !== 'object') {
-        target = {};
-    }
+    const mergedTarget = typeof target === 'object' ? target : {};
     if (Array.isArray(source)) {
         return source.slice();
     }
     Object.keys(source).forEach((property) => {
         const sourceProperty = source[property];
         if (typeof sourceProperty === 'object') {
-            target[property] = objectMerge(target[property], sourceProperty);
+            mergedTarget[property] = objectMerge(mergedTarget[property], sourceProperty);
         } else {
-            target[property] = sourceProperty;
+            mergedTarget[property] = sourceProperty;
         }
     });
-    return target;
+    return mergedTarget;
 }
 
 /**
@@ -258,14 +259,15 @@ export function debounce(func, wait, immediate) {
         }
     };
 
-    return function (...args) {
+    return function (...callArgs) {
+        args = callArgs;
         context = this;
         timestamp = +new Date();
         const callNow = immediate && !timeout;
         // 如果延时不存在，重新设定延时
         if (!timeout) timeout = setTimeout(later, wait);
         if (callNow) {
-            result = func.apply(context, args);
+            result = func.apply(context, callArgs);
             context = args = null;
         }
 

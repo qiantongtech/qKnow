@@ -22,6 +22,19 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/components/QtQianTong/QtDoc/index.vue
+  @description Provides the shared QtDoc component.
+  @author guchunxiao
+  @created 2025-05-26
+-->
+
+<!--
+  QtDoc shared component.
+  @description Renders QtDoc content and handles its bound interactions.
+  @prop None This component accepts no props.
+  @emits None This component emits no events.
+-->
 <template>
     <div>
         <qt-svg-icon icon-class="question" @click="goto" />

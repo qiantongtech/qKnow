@@ -21,14 +21,22 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/bot/build/workflowCanvas.vue
+  @description Implements the kb bot build workflowCanvas view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <div
       ref="canvasRef"
       @pointerdown.stop
       @click.stop
-      class="loop-workflow-canvas"
+      class="loop-workflow-canvas loop-canvas-size"
       :class="{ compact, 'is-empty': isEmptyBody }"
-      :style="canvasStyle"
+      
     >
         <vue-flow
           :nodes="localNodes"
@@ -54,8 +62,8 @@
           @connect="onInnerConnect"
           @node-click="onInnerNodeClick"
           @pane-click="onPaneClick"
-          class="loop-workflow-stage"
-          :style="stageStyle"
+          class="loop-workflow-stage loop-stage-size"
+          
         >
             <template #node-loop-start="nodeProps">
                 <div class="loop-mini-start">
@@ -230,11 +238,11 @@
             </template>
 
             <template #node-loop="nodeProps">
-                <div
+                <loop-node-size
+                  :node-size="getRegularLoopNodeStyle(nodeProps.data)"
                   @pointerdown.stop.prevent="onInnerNodePointerDown($event, nodeProps.id)"
                   class="custom-node loop-node loop-inner-drag-handle"
                   :class="{ selected: selectedNodeId === nodeProps.id }"
-                  :style="getRegularLoopNodeStyle(nodeProps.data)"
                 >
                     <button
                       type="button"
@@ -254,11 +262,11 @@
                             </div>
                         </div>
 
-                        <div
+                        <loop-node-size
+                          :node-size="getRegularLoopEditorSurfaceStyle(nodeProps.data)"
                           @pointerdown.stop
                           @click.stop
                           class="loop-editor-surface loop-mini-no-drag loop-mini-no-pan"
-                          :style="getRegularLoopEditorSurfaceStyle(nodeProps.data)"
                         >
                             <loop-workflow-canvas
                               :workflow-data="nodeProps.data"
@@ -271,7 +279,7 @@
                               @clearSelection="emit('clearSelection', $event)"
                               @deleteNode="emit('deleteNode', $event)"
                             />
-                        </div>
+                        </loop-node-size>
                     </div>
                     <handle
                       type="target"
@@ -298,7 +306,7 @@
                     >
                         <el-icon><plus /></el-icon>
                     </div>
-                </div>
+                </loop-node-size>
             </template>
 
             <template #node-condition="nodeProps">
@@ -421,11 +429,8 @@
 
         <div
           v-if="addNodeMenuVisible"
-          class="loop-inner-add-menu"
-          :style="{
-                left: `${addNodeMenuPosition.x}px`,
-                top: `${addNodeMenuPosition.y}px`
-            }"
+          class="loop-inner-add-menu loop-add-menu-position"
+          
         >
             <div class="loop-inner-add-header">
                 <span>娣诲姞鑺傜偣</span>
@@ -464,8 +469,9 @@
 
 <script setup>
     import { computed, onBeforeUnmount, ref, watch } from 'vue';
-    import { ElMessage } from 'element-plus';
-    import {
+
+import { ElMessage } from 'element-plus';
+import {
         VueFlow,
         Handle,
         Position,
@@ -473,11 +479,13 @@
         BezierEdge,
         useVueFlow
     } from '@vue-flow/core';
-    import { Background } from '@vue-flow/background';
-    import { Close, Delete, Lock, Plus } from '@element-plus/icons-vue';
-    import LlmNodeIcon from './components/llmIcon.vue';
-    import NodeTypeIcon from './components/nodeIcon.vue';
-    import {
+import { Background } from '@vue-flow/background';
+import { Close, Delete, Lock, Plus } from '@element-plus/icons-vue';
+
+import LlmNodeIcon from './components/llmIcon.vue';
+import LoopNodeSize from './components/loopNodeSize.vue';
+import NodeTypeIcon from './components/nodeIcon.vue';
+import {
         cloneNodeData as cloneData,
         createStructuredNodeData,
         getNodeConfig,
@@ -2948,4 +2956,27 @@
     :deep(.loop-workflow-stage .vue-flow__attribution) {
         display: none;
     }
+</style>
+
+<style scoped>
+.loop-canvas-size {
+  width: v-bind("canvasStyle.width");
+  height: v-bind("canvasStyle.height");
+  min-width: v-bind("canvasStyle.minWidth");
+  min-height: v-bind("canvasStyle.minHeight");
+}
+</style>
+
+<style scoped>
+.loop-stage-size {
+  width: v-bind("stageStyle.width");
+  height: v-bind("stageStyle.height");
+}
+</style>
+
+<style scoped>
+.loop-add-menu-position {
+  left: v-bind("addNodeMenuPosition.x + 'px'");
+  top: v-bind("addNodeMenuPosition.y + 'px'");
+}
 </style>

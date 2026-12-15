@@ -21,6 +21,14 @@
  *
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
+
+/**
+ * @file src/api/ai/myModel/myModel.js
+ * @description Defines API requests for the ai module.
+ * @author chuhongen
+ * @created 2026-04-29
+ */
+
 import request from '@/utils/request';
 
 // 更改模型是否启用

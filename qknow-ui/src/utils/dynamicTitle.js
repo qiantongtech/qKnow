@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/utils/dynamicTitle.js
+ * @description Provides shared dynamicTitle utility functions.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 import store from '@/store';
 import defaultSettings from '@/settings';
 import useSettingsStore from '@/store/system/settings';

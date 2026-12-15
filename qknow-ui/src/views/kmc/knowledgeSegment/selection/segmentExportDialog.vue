@@ -22,6 +22,13 @@
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
+<!--
+  @file src/views/kmc/knowledgeSegment/selection/segmentExportDialog.vue
+  @description Implements the kmc knowledgeSegment selection segmentExportDialog view and its page interactions.
+  @author chenjinyao
+  @created 2026-09-11
+-->
+
 <template>
   <el-dialog
     :title="title"

@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/utils/kkFileView.js
+ * @description Provides shared kkFileView utility functions.
+ * @author fangbiao
+ * @created 2026-01-29
+ */
+
 // 默认通过当前站点的同源反向代理访问 kkFileView，避免 HTTPS 页面直接
 // 请求独立的 HTTP 端口而被浏览器拦截。独立部署时仍可通过环境变量覆盖。
 function getFileViewBaseUrl() {

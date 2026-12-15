@@ -21,6 +21,14 @@
 
   Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
+
+<!--
+  @file src/views/kb/codeNative/index.vue
+  @description Implements the kb codeNative index view and its page interactions.
+  @author chuhongen
+  @created 2026-05-07
+-->
+
 <template>
     <!-- 你的页面根容器 -->
     <div ref="monacoIdeRef" class="monaco-ide">
@@ -48,9 +56,9 @@
         </div>
 
         <!-- 编辑器 + 抽屉容器 -->
-        <div class="ide-wrapper" style="height: 100%">
+        <div class="ide-wrapper div-size">
             <!-- 编辑器 -->
-            <div class="editor-body" style="height: 100%">
+            <div class="editor-body div-size">
                 <java-monaco-editor v-if="code" :code="code" ref="editor" />
                 <div v-else class="loading">加载代码中...</div>
             </div>
@@ -150,10 +158,12 @@
 </template>
 
 <script setup>
-    import JavaMonacoEditor from './javaEditor.vue';
     import { onMounted, ref } from 'vue';
-    import { useRouter, useRoute } from 'vue-router';
-    import { getByBotId, submitCodeNative } from '@/api/kb/codeNative/codeNative.js';
+
+import { useRouter, useRoute } from 'vue-router';
+
+import JavaMonacoEditor from './javaEditor.vue';
+import { getByBotId, submitCodeNative } from '@/api/kb/codeNative/codeNative.js';
 
     const route = useRoute();
     const router = useRouter();
@@ -581,4 +591,10 @@
         background: #ffebee;
         color: #c62828;
     }
+</style>
+
+<style scoped>
+.div-size {
+  height: 100%;
+}
 </style>

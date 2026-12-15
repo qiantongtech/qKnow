@@ -22,6 +22,13 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
+/**
+ * @file src/components/QtSvgIcon/svgicon.js
+ * @description Provides the shared QtSvgIcon component.
+ * @author guchunxiao
+ * @created 2025-05-26
+ */
+
 /*
  * This file is part of qData.
  *

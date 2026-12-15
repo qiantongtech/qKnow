@@ -23,6 +23,13 @@
 -->
 
 <!--
+  @file src/components/QtImagePreview/index.vue
+  @description Provides the shared QtImagePreview component.
+  @author gpz
+  @created 2026-12-09
+-->
+
+<!--
   This file is part of qData.
 
   Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
@@ -46,13 +53,21 @@
   Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
 -->
 
+<!--
+  QtImagePreview shared component.
+  @description Displays an image with preview controls.
+  @prop {String} src Image source path or URL.
+  @prop {Number|String} width Rendered component width.
+  @prop {Number|String} height Rendered component height.
+  @emits None This component emits no events.
+-->
 <template>
   <el-image
     :src="`${realSrc}`"
     fit="cover"
-    :style="`width:${realWidth};height:${realHeight};`"
     :preview-src-list="realSrcList"
     preview-teleported
+    class="image-preview-size" 
   >
     <template #error>
       <div class="image-slot">
@@ -136,5 +151,12 @@ const realHeight = computed(() =>
     color: var(--qt-text-secondary, #909399);
     font-size: 30px;
   }
+}
+</style>
+
+<style scoped>
+.image-preview-size {
+  width: v-bind("realWidth || 'auto'");
+  height: v-bind("realHeight || 'auto'");
 }
 </style>
