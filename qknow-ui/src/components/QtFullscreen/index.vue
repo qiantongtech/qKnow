@@ -61,7 +61,7 @@
 -->
 <template>
   <div>
-    <!--    <qt-svg-icon :icon-class="isFullscreen ? 'exit-fullscreen-new' : 'fullscreen_new_icon'" @click="toggle" :style="{width:'20px',height:'20px',paddingTop:'2px'}"/>-->
+    <!--    <qt-svg-icon :icon-class="isFullscreen ? 'exit-fullscreen-new' : 'fullscreen-new-icon'" @click="toggle" :style="{width:'20px',height:'20px',paddingTop:'2px'}"/>-->
 
     <i
       @click="toggle"

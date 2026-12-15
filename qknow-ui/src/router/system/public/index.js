@@ -85,7 +85,7 @@ export default [
     //       path: '/index',
     //       component: () => import('@/views/system/index.vue'),
     //       name: 'Index',
-    //       meta: { title: '首页', icon: '首页', affix: true }
+    //       meta: { title: '首页', icon: 'home', affix: true }
     //     }
     //   ]
     // },

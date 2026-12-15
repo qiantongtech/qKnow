@@ -90,7 +90,7 @@
                 >
                     <template
                       #prefix
-                    ><qt-svg-icon icon-class="validCode" class="el-input__icon input-icon" /></template>
+                    ><qt-svg-icon icon-class="valid-code" class="el-input__icon input-icon" /></template>
                 </el-input>
                 <div class="register-code">
                     <img :src="codeUrl" @click="getCode" class="register-code-img" />

@@ -61,7 +61,7 @@
 -->
 <template>
   <div :class="{ 'show': show }" class="header-search">
-    <!--    <qt-svg-icon class-name="search-icon" icon-class="search_new_icon" @click.stop="click" />-->
+    <!--    <qt-svg-icon class-name="search-icon" icon-class="search-new-icon" @click.stop="click" />-->
     <i @click.stop="click" class="iconfont icon-a-chaxunxianxing i-text"></i>
     <el-select
       ref="headerSearchSelectRef"
