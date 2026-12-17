@@ -52,9 +52,8 @@
                 <span>{{ scope.row.id }}</span>
             </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column min-width="150" align="center"
           label="开始时间"
-          align="center"
           sortable="custom"
           :sort-orders="sortOrders"
           prop="createTime"
@@ -89,11 +88,9 @@
                 {{ scope.row.runtime == null ? '-' : scope.row.runtime + ' ms' }}
             </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column width="80" min-width="80" align="center"
           label="创建人"
-          align="left"
           prop="createBy"
-          width="130"
           sortable="custom"
           :sort-orders="sortOrders"
         >
@@ -140,7 +137,6 @@ const tableRef = ref(null);
 import KbRecordDetail from '@/views/kb/components/KbRecordDetail.vue';
 const detailRef = ref(null);
 
-import '@/views/kb/components/standard.scss';
 
     import { botLogPage } from '@/api/kb/bot/botLog.js';
 

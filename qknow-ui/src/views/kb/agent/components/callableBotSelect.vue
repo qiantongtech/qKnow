@@ -7,7 +7,7 @@
 -->
 
 <template>
-  <el-dialog class="kb-standard-dialog"
+  <el-dialog
     v-model="visible"
     :title="single ? '选择 Agent / 工作流' : 'Agent / 工作流-多选'"
     width="1200px"
@@ -16,7 +16,7 @@
     @close="cancel"
   >
     <qt-wrap
-      :config="{ fullContent: false, search: true, actions: { show: false } }"
+      :config="{ search: true, actions: { show: false } }"
     >
     <template #search>
       <qt-search-bar
@@ -85,21 +85,17 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column
+      <el-table-column width="80" min-width="80" align="center"
         label="创建人"
         prop="createBy"
-        width="130"
-        align="left"
       >
         <template #default="{ row }">
           {{ row.createBy || "-" }}
         </template>
       </el-table-column>
-      <el-table-column
+      <el-table-column min-width="150" align="center"
         label="创建时间"
         prop="createTime"
-        width="180"
-        align="center"
         sortable="custom"
         :sort-orders="['descending', 'ascending']"
       >
@@ -124,7 +120,6 @@
 <script setup name="CallableBotMultipleSelection">
 import { useQtTableParams } from '@/composables/useQtTableParams';
 
-import '@/views/kb/components/standard.scss';
 
 import { listBot } from "@/api/kb/bot/bot";
 
@@ -174,8 +169,8 @@ const tableStore = reactive({
     { label: "名称", prop: "name", minWidth: 250 },
     { label: "描述", prop: "description", minWidth: 250, showOverflowTooltip: { effect: "light" } },
     { label: "类型", prop: "type", width: 100, minWidth: 100, dict: "kg_bot_type" },
-    { label: "创建人", prop: "createBy", width: 120, minWidth: 120 },
-    { label: "创建时间", prop: "createTime", width: 180, minWidth: 180, date: "{y}-{m}-{d} {h}:{i}", sortable: true }
+    { label: "创建人", prop: "createBy", width: 80, minWidth: 80, align: 'center' },
+    { label: "创建时间", prop: "createTime", date: "{y}-{m}-{d} {h}:{i}", sortable: true, minWidth: 150, align: 'center' }
   ],
   func: (params) => listBot(params).then((response) => ({ data: response.data })),
   params: useQtTableParams(() => queryParams, true),

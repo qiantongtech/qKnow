@@ -34,7 +34,6 @@
     <qt-wrap
       :columns="columns"
       :table-ref="tableRef"
-      :config="listLayoutConfig"
     >
       <template #search>
         <qt-search-bar
@@ -146,57 +145,47 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column width="80" min-width="80" align="center"
           v-if="getColumnVisibility('nodeNum') && (botType === 1 || botType === 0)"
           label="节点数"
-          align="center"
           prop="createBy"
-          width="80"
         >
           <template #default="scope">
             {{ scope.row.nodeNum ?? "-" }}
           </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column width="80" min-width="80" align="center"
           v-if="getColumnVisibility('nodeNum') && botType === 2"
           label="工具数"
-          align="center"
           prop="createBy"
-          width="80"
         >
           <template #default="scope">
             {{ scope.row.nodeNum ?? "-" }}
           </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column width="80" min-width="80" align="center"
           v-if="getColumnVisibility('apiKeyNum')"
           label="密钥数"
-          align="center"
           prop="createBy"
-          width="80"
         >
           <template #default="scope">
             {{ scope.row.apiKeyNum ?? "-" }}
           </template>
         </el-table-column>
 
-        <el-table-column
+        <el-table-column width="80" min-width="80" align="center"
           v-if="getColumnVisibility('createBy')"
           label="创建人"
-          align="left"
           prop="createBy"
-          width="130"
         >
           <template #default="scope">
             {{ scope.row.createBy || "-" }}
           </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column min-width="150" align="center"
           v-if="getColumnVisibility('createTime')"
           label="创建时间"
-          align="center"
           prop="createTime"
-          width="170"
           sortable="custom"
           :sort-orders="['descending', 'ascending']"
         >
@@ -206,12 +195,10 @@
             }}</span>
           </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column min-width="150" align="center"
           v-if="getColumnVisibility('updateTime')"
           label="最后更新时间"
-          align="center"
           prop="updateTime"
-          width="150"
           sortable="custom"
           :sort-orders="['descending', 'ascending']"
         >
@@ -245,7 +232,7 @@
     </qt-wrap>
 
     <!-- 添加或修改bot 管理对话框 -->
-    <el-dialog class="kb-standard-dialog"
+    <el-dialog
       :title="title"
       v-model="open"
       width="800px"
@@ -319,7 +306,6 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
 
 const saving = ref(false);
 
-import '@/views/kb/components/standard.scss';
 
 const selectedRows = ref([]);
 const deleting = ref(false);
@@ -360,9 +346,9 @@ const columns = ref([
   { prop: 'builtinFlag', label: "是否内置", hide: false },
   { prop: 'nodeNum', label: "节点数", hide: false },
   { prop: 'apiKeyNum', label: "密钥数", hide: false },
-  { prop: 'createBy', label: "创建人", hide: false },
-  { prop: 'createTime', label: "创建时间", hide: false },
-  { prop: 'updateTime', label: "最后更新时间", hide: false },
+  { prop: 'createBy', label: "创建人", hide: false, width: 80, minWidth: 80, align: 'center' },
+  { prop: 'createTime', label: "创建时间", hide: false, minWidth: 150, align: 'center' },
+  { prop: 'updateTime', label: "最后更新时间", hide: false, minWidth: 150, align: 'center' },
   { prop: 8, label: "操作", hide: false },
 ]);
 
@@ -371,9 +357,6 @@ const getColumnVisibility = (key) => {
   // 如果没有找到对应列配置，默认显示
   if (!column) return true;
   return !column.hide;
-};
-const listLayoutConfig = {
-  fullContent: false,
 };
 
 const open = ref(false);

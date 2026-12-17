@@ -30,7 +30,7 @@
 -->
 
 <template>
-  <el-dialog class="kb-standard-dialog"
+  <el-dialog
     title="工具方法-多选"
     v-model="visible"
     width="1200px"
@@ -42,7 +42,7 @@
     <qt-wrap
       :columns="tableStore.columns"
       :table-ref="tableRef"
-      :config="{ fullContent: false, searchShadow: false }"
+      :config="{ searchShadow: false }"
     >
       <template #search>
         <qt-search-bar
@@ -80,7 +80,6 @@
 <script setup name="MethodMultiple">
 import { useQtTableParams } from '@/composables/useQtTableParams';
 
-import '@/views/kb/components/standard.scss';
 
 import {listTool} from '@/api/kb/tool/tool';
 
@@ -138,8 +137,8 @@ const tableStore = reactive({
     { label: "名称", prop: "name", align: "left", minWidth: 250 },
     { label: "描述", prop: "description", align: "left", minWidth: 250, showOverflowTooltip: { effect: "light" } },
     { label: "标签", prop: "tags", align: "left", width: 250, minWidth: 250, slot: "tags" },
-    { label: "创建人", prop: "createBy" },
-    { label: "创建时间", prop: "createTime", width: 180, minWidth: 180, sortable: "custom", date: "{y}-{m}-{d} {h}:{i}" }
+    { label: "创建人", prop: "createBy", width: 80, minWidth: 80, align: 'center' },
+    { label: "创建时间", prop: "createTime", sortable: "custom", date: "{y}-{m}-{d} {h}:{i}", minWidth: 150, align: 'center' }
   ],
   func: requestToolList,
   params: useQtTableParams(() => queryParams.value, true),

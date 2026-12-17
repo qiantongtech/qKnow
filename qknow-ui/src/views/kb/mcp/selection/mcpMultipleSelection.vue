@@ -30,7 +30,7 @@
 -->
 
 <template>
-  <el-dialog class="kb-standard-dialog"
+  <el-dialog
     title="MCP-多选"
     v-model="visible"
     width="1200px"
@@ -42,7 +42,7 @@
     <qt-wrap
       :columns="tableStore.columns"
       :table-ref="tableRef"
-      :config="{ fullContent: false, searchShadow: false }"
+      :config="{ searchShadow: false }"
     >
       <template #search>
         <qt-search-bar
@@ -72,7 +72,6 @@
 <script setup name="McpMultiple">
 import { useQtTableParams } from '@/composables/useQtTableParams';
 
-import '@/views/kb/components/standard.scss';
 
 import {listMcpConfig} from "@/api/kb/mcp/mcpConfig";
 

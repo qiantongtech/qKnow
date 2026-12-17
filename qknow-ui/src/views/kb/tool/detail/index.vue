@@ -30,7 +30,7 @@
 -->
 
 <template>
-    <div ref="app-container" class="app-container">
+    <div ref="app-container" class="app-container complex-detail-page">
         <qt-detail-info
           :data="toolDetail"
           :header="{ idKey: 'id', nameKey: 'name', statusKey: 'status', statusOptions, routerBack: false }"

@@ -30,7 +30,7 @@
 -->
 
 <template>
-  <el-dialog class="kb-standard-dialog"
+  <el-dialog
     title="Skills-多选"
     v-model="visible"
     width="1200px"
@@ -42,7 +42,7 @@
     <qt-wrap
       :columns="tableStore.columns"
       :table-ref="tableRef"
-      :config="{ fullContent: false, searchShadow: false }"
+      :config="{ searchShadow: false }"
     >
       <template #search>
         <qt-search-bar
@@ -68,7 +68,6 @@
 <script setup name="SkillsSelection">
 import { useQtTableParams } from '@/composables/useQtTableParams';
 
-import '@/views/kb/components/standard.scss';
 
 import { listSkills } from "@/api/kb/skills/skills";
 const { proxy } = getCurrentInstance();
@@ -125,8 +124,8 @@ const tableStore = reactive({
     { label: "编号", prop: "id", width: 60, minWidth: 60 },
     { label: "名称", prop: "name", align: "left", minWidth: 250 },
     { label: "描述", prop: "description", align: "left", minWidth: 250, showOverflowTooltip: { effect: "light" } },
-    { label: "创建人", prop: "createBy", width: 100, minWidth: 100 },
-    { label: "创建时间", prop: "createTime", width: 180, minWidth: 180, sortable: "custom", date: "{y}-{m}-{d} {h}:{i}" }
+    { label: "创建人", prop: "createBy", width: 80, minWidth: 80, align: 'center' },
+    { label: "创建时间", prop: "createTime", sortable: "custom", date: "{y}-{m}-{d} {h}:{i}", minWidth: 150, align: 'center' }
   ],
   func: requestSkills,
   params: useQtTableParams(() => queryParams.value, true),

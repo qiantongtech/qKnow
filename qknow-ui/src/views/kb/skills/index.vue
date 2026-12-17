@@ -34,7 +34,6 @@
     <qt-wrap
       :columns="columns"
       :table-ref="tableRef"
-      :config="listLayoutConfig"
     >
       <template #search>
         <qt-search-bar
@@ -137,23 +136,19 @@
             ></el-switch>
           </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column width="80" min-width="80" align="center"
           v-if="getColumnVisibility('createBy')"
           label="创建人"
-          align="left"
           prop="createBy"
-          width="130"
         >
           <template #default="scope">
             {{ scope.row.createBy || '-' }}
           </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column min-width="150" align="center"
           v-if="getColumnVisibility('createTime')"
           label="创建时间"
-          align="center"
           prop="createTime"
-          width="170"
           sortable="custom"
           :sort-orders="['descending', 'ascending']"
         >
@@ -193,7 +188,7 @@
       max-height="700px"
       :append-to="$refs['app-container']"
       draggable
-      class="kb-standard-dialog skills-dialog"
+      class="skills-dialog"
     >
       <template #header>
         <span role="heading" aria-level="2" class="el-dialog__title">
@@ -281,7 +276,7 @@
 />
 
     <!-- 导入 skills 对话框 -->
-    <el-dialog class="kb-standard-dialog"
+    <el-dialog
       :title="batchImportTitle"
       v-model="batchImportOpen"
       width="800px"
@@ -329,7 +324,7 @@
     </el-dialog>
 
     <!-- 预览 SKILL.md 对话框 -->
-    <el-dialog class="kb-standard-dialog"
+    <el-dialog
       :title="previewTitle"
       v-model="previewOpen"
       width="1200px"
@@ -357,7 +352,6 @@ let previewVersion = 0;
 
 const saving = ref(false);
 
-import '@/views/kb/components/standard.scss';
 
 const selectedRows = ref([]);
 const deleting = ref(false);
@@ -391,17 +385,14 @@ const tableRef = ref(null);
 const { sys_normal_disable } = proxy.useDict(
     'sys_normal_disable'
 );
-const listLayoutConfig = {
-  fullContent: false,
-};
 // 列显隐信息
 const columns = ref([
   {prop: 'id', label: "编号", hide: false},
   {prop: 'name', label: "名称", hide: false},
   {prop: 'description', label: "描述", hide: false},
   {prop: 'status', label: "状态", hide: false},
-  {prop: 'createBy', label: "创建人", hide: false},
-  {prop: 'createTime', label: "创建时间", hide: false},
+  {prop: 'createBy', label: "创建人", hide: false, width: 80, minWidth: 80, align: 'center' },
+  {prop: 'createTime', label: "创建时间", hide: false, minWidth: 150, align: 'center' },
   {prop: 6, label: "操作", hide: false},
 ]);
 

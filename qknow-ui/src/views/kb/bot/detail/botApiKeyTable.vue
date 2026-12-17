@@ -75,11 +75,9 @@
                 {{ scope.row.apiKey || '-' }}
             </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column width="80" min-width="80" align="center"
           v-if="visibleColumn('createBy')" label="创建人"
-          align="left"
           prop="createBy"
-          width="130"
           sortable="custom"
           :sort-orders="sortOrders"
         >
@@ -87,11 +85,9 @@
                 {{ scope.row.createBy || '-' }}
             </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column min-width="150" align="center"
           v-if="visibleColumn('createTime')" label="创建时间"
-          align="center"
           prop="createTime"
-          width="170"
           sortable="custom"
           :sort-orders="sortOrders"
         >
@@ -136,8 +132,8 @@
 <script setup name="botLogTable">
 const deleting = ref(false);
 const generating = ref(false);
-const searchItems = [{ label: '访问密钥', prop: 'apiKey', component: { is: 'input', placeholder: '请输入完整访问密钥' } }, { label: '创建时间', prop: 'createTime', component: { is: 'date-picker', type: 'datetime', format: 'YYYY-MM-DD HH:mm:ss', valueFormat: 'YYYY-MM-DD HH:mm:ss' } }];
-const columns = ref([{ prop: 'id', label: '编号' }, { prop: 'origin', label: '访问地址' }, { prop: 'apiKey', label: '访问密钥' }, { prop: 'createBy', label: '创建人' }, { prop: 'createTime', label: '创建时间' }, { prop: 'handle', label: '操作' }]);
+const searchItems = [{ label: '访问密钥', prop: 'apiKey', component: { is: 'input', placeholder: '请输入完整访问密钥' } }, { label: '创建时间', prop: 'createTime', component: { is: 'date-picker', type: 'datetime', format: 'YYYY-MM-DD HH:mm:ss', valueFormat: 'YYYY-MM-DD HH:mm:ss' }, minWidth: 150, align: 'center' }];
+const columns = ref([{ prop: 'id', label: '编号' }, { prop: 'origin', label: '访问地址' }, { prop: 'apiKey', label: '访问密钥' }, { prop: 'createBy', label: '创建人' }, { prop: 'createTime', label: '创建时间' }, { prop: 'handle', label: '操作', width: 80, minWidth: 80, align: 'center' }]);
 function visibleColumn(prop) { return !columns.value.find(column => column.prop === prop)?.hide; }
 
 const tableRef = ref(null);

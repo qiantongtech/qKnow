@@ -44,7 +44,7 @@
   //页面底部
   .pagecont-bottom {
     flex: 1;
-    // margin-top: 15px;
+    margin-top: 15px;
     padding: 13px 15px;
     background-color: var(--qt-surface-background);
     border-radius: var(--qt-radius-small);
@@ -1120,8 +1120,9 @@
     // }
 
     .el-dialog__header {
-      padding: 9px var(--qt-space-5) !important;
+      padding: 9px 20px !important;
       background: #f8f8f8;
+
       .el-dialog__title {
         font-weight: 600;
         font-size: 16px;
@@ -1130,6 +1131,7 @@
         font-family: Microsoft YaHei, Microsoft YaHei;
         display: flex;
         align-items: center;
+
         .el-icon {
           margin-left: 10px;
         }
@@ -1143,18 +1145,37 @@
 
     .el-dialog__body {
       overflow: auto;
-     min-height: auto !important;
-    max-height: 80vh;
-      padding: var(--qt-space-5) 40px !important;
-      // border: 1px solid red;
+      min-height: auto !important;
+      max-height: 80vh;
+      padding: 15px 40px !important;
     }
 
     .el-dialog__footer {
-      padding: 10px var(--qt-space-5) var(--qt-space-5);
+      padding: 15px 20px;
     }
+
     .el-form-item {
-      margin-bottom: var(--qt-space-4);
+      margin-bottom: 16px;
     }
+  }
+  .form-readonly {
+    width: 100%;
+    border: 1px solid #f1f1f1;
+    padding: 0px 10px;
+    min-height: 34px;
+    background-color: #fcfcfc;
+    border-radius: 2px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    word-break: break-all;
+  }
+
+  .form-readonly.textarea {
+    min-height: 80px;
+    align-items: flex-start;
   }
   .el-form-item__error {
     font-size: 10px;
@@ -1190,6 +1211,10 @@
   }
 
   //复杂详情样式-----------开始
+  &.complex-detail-page .el-tabs__content .qt-wrap--search {
+    padding: 0;
+  }
+
   .infotop {
     .infotop-title {
       color: #333333;

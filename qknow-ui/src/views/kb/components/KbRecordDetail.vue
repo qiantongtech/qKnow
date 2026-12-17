@@ -3,8 +3,7 @@
     v-model="visible"
     :title="title"
     width="800px"
-    class="kb-standard-dialog kb-record-detail"
-    append-to-body
+    :append-to="$refs['app-container']"
   >
     <el-form
       v-loading="loading"
@@ -45,8 +44,6 @@
 </template>
 
 <script setup>
-import "@/views/kb/components/standard.scss";
-
 import { ref, watch } from "vue";
 import { parseTime } from "@/utils/anivia";
 import { checkPermi } from "@/utils/permission";
@@ -77,20 +74,3 @@ async function show(row, fetchRecord) {
 }
 defineExpose({ show });
 </script>
-
-<style scoped>
-.form-readonly {
-  width: 100%;
-  min-height: 34px;
-  padding: 6px 10px;
-  box-sizing: border-box;
-  background: var(--el-fill-color-light);
-  border: 1px solid var(--el-border-color-light);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.textarea {
-  min-height: 80px;
-}
-</style>

@@ -70,8 +70,8 @@
   //bottom of page
   .pagecont-bottom {
     flex: 1;
-    min-height: calc(100vh - 205px);
-    //margin-top: 15px;
+    // min-height: calc(100vh - 205px);
+    margin-top: 15px;
     padding: 13px 15px;
     background-color: var(--qt-surface-background);
     border-radius: var(--qt-radius-small);
@@ -1306,7 +1306,7 @@
     }
 
     .el-dialog__footer {
-      padding: 10px var(--qt-space-5) var(--qt-space-5);
+      padding: 10px var(--qt-space-5);
     }
 
     .el-form-item {
@@ -1525,7 +1525,7 @@
   }
 
   .el-dialog__footer {
-    padding: 10px var(--qt-space-5) var(--qt-space-5);
+    padding: 10px var(--qt-space-5);
   }
 
   .el-form-item {

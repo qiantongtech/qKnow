@@ -52,10 +52,9 @@ $qt-list-cards: (
 
   > .app-main > .app-main-inner {
     display: flex;
-    flex: 1 0 auto;
     flex-direction: column;
     min-height: 0;
-    height: auto;
+    height: 100%;
   }
 
   .app-main-inner > .app-container {

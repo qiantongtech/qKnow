@@ -905,7 +905,7 @@
           :close-on-click-modal="false"
           destroy-on-close
           @closed="closeStartFieldDialog"
-          class="kb-standard-dialog start-field-dialog"
+          class="start-field-dialog"
         >
             <el-form
               ref="startFieldDialogFormRef"
@@ -965,7 +965,7 @@
             <span>{{ edges.length }} 条连接</span>
         </div>
 
-        <el-dialog class="kb-standard-dialog"
+        <el-dialog
           :title="title"
           v-model="open"
           width="800px"
@@ -1010,7 +1010,6 @@
 </template>
 
 <script setup name="ProcessFlow">
-import '@/views/kb/components/standard.scss';
 
     import { ref, computed, nextTick, onActivated, onBeforeUnmount, onMounted } from 'vue';
 

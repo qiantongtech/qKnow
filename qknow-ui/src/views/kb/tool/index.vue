@@ -43,7 +43,6 @@
         <qt-wrap
           :columns="columns"
           :table-ref="tableRef"
-          :config="listLayoutConfig"
         >
           <template #search>
             <qt-search-bar
@@ -169,23 +168,19 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column
+            <el-table-column width="80" min-width="80" align="center"
               v-if="getColumnVisibility('createBy')"
               label="创建人"
-              align="left"
               prop="createBy"
-              width="130"
             >
               <template #default="scope">
                 {{ scope.row.createBy || '-' }}
               </template>
             </el-table-column>
-            <el-table-column
+            <el-table-column min-width="150" align="center"
               v-if="getColumnVisibility('createTime')"
               label="创建时间"
-              align="center"
               prop="createTime"
-              width="170"
               sortable="custom"
               :sort-orders="['descending', 'ascending']"
             >
@@ -219,7 +214,7 @@
     </el-container>
 
     <!-- 添加或修改工具管理对话框 -->
-    <el-dialog class="kb-standard-dialog"
+    <el-dialog
       :title="title"
       v-model="open"
       width="1000px"
@@ -447,7 +442,6 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
 
 const saving = ref(false);
 
-import '@/views/kb/components/standard.scss';
 
 const selectedRows = ref([]);
 const deleting = ref(false);
@@ -487,8 +481,8 @@ const columns = ref([
   {prop: 'categoryName', label: '分类', hide: false},
   {prop: 'tags', label: '标签', hide: false},
   {prop: 'status', label: '状态', hide: false},
-  {prop: 'createBy', label: '创建人', hide: false},
-  {prop: 'createTime', label: '创建时间', hide: false},
+  {prop: 'createBy', label: '创建人', hide: false, width: 80, minWidth: 80, align: 'center' },
+  {prop: 'createTime', label: '创建时间', hide: false, minWidth: 150, align: 'center' },
   {prop: 8, label: '操作', hide: false}
 ]);
 
@@ -565,9 +559,6 @@ const data = reactive({
 });
 
 const {queryParams, form, rules} = toRefs(data);
-const listLayoutConfig = {
-  fullContent: false,
-};
 const searchStore = reactive({
   items: [
     { label: "名称", prop: "name", component: { is: "input", class: "el-form-input-width" } },

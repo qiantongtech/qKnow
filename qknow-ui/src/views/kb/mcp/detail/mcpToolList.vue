@@ -95,7 +95,7 @@ const {proxy} = getCurrentInstance();
 const mcpConfigList = ref([]);
 const loading = ref(true);
 const total = ref(0);
-const defaultSort = ref({prop: "createTime", order: "desc"});
+const defaultSort = ref({prop: "createTime", order: "desc" });
 
 const data = reactive({
   mcpConfigDetail: {},

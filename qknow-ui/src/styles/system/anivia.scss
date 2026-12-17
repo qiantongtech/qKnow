@@ -42,7 +42,7 @@
   .pagecont-bottom {
     flex: 1;
     min-height: calc(100vh - 201px);
-    // margin-top: 15px;
+    margin-top: 15px;
     padding: 13px 15px;
     background-color: var(--qt-surface-background, #FFFFFF);
     border-radius: var(--qt-radius-small, 2px);
@@ -1144,7 +1144,7 @@
     }
 
     .el-dialog__footer {
-      padding: 10px var(--qt-space-5, 20px) var(--qt-space-5, 20px);
+      padding: 10px var(--qt-space-5, 20px);
     }
     .el-form-item {
       margin-bottom: var(--qt-space-4, 16px);

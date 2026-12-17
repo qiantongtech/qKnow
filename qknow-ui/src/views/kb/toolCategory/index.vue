@@ -34,7 +34,6 @@
     <qt-wrap
       :columns="tableStore.columns"
       :table-ref="tableRef"
-      :config="{ fullContent: false }"
     >
       <template #search>
         <qt-search-bar
@@ -120,23 +119,19 @@
             {{ scope.row.remark || '-' }}
           </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column width="80" min-width="80" align="center"
           v-if="getColumnVisibility(4)"
           label="创建人"
-          align="left"
           prop="createBy"
-          width="130"
         >
           <template #default="scope">
             {{ scope.row.createBy || '-' }}
           </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column min-width="150" align="center"
           v-if="getColumnVisibility(5)"
           label="创建时间"
-          align="center"
           prop="createTime"
-          width="180"
         >
           <template #default="scope">
             <span>{{parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}')}}</span>
@@ -165,7 +160,7 @@
     </qt-wrap>
 
     <!-- 添加或修改工具分类对话框 -->
-    <el-dialog class="kb-standard-dialog"
+    <el-dialog
       :title="title"
       v-model="open"
       width="800px"
@@ -255,7 +250,6 @@ const deleting = ref(false);
 
 const saving = ref(false);
 
-import '@/views/kb/components/standard.scss';
 
 import KbRowActions from '@/views/kb/components/KbRowActions.vue';
 import KbRecordDetail from '@/views/kb/components/KbRecordDetail.vue';

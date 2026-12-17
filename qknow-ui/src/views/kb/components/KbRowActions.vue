@@ -65,24 +65,3 @@ function run(action) {
   if (allowed(action) && !action.disabled) action.run();
 }
 </script>
-
-<style scoped>
-.kb-row-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-}
-
-.task-action-list {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-}
-
-.task-action-list .el-button {
-  margin-left: 0;
-  justify-content: flex-start;
-}
-</style>

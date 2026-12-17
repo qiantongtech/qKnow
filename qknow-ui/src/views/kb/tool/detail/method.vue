@@ -107,22 +107,19 @@
                 {{ scope.row.remark || '-' }}
             </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column width="80" min-width="80" align="center"
           v-if="getColumnVisibility(8)"
           label="创建人"
-          align="left"
           prop="createBy"
         >
             <template #default="scope">
                 {{ scope.row.createBy || '-' }}
             </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column min-width="150" align="center"
           v-if="getColumnVisibility(10)"
           label="创建时间"
-          align="center"
           prop="createTime"
-          width="180"
           sortable="custom"
           :sort-orders="['descending', 'ascending']"
         >
@@ -169,7 +166,7 @@
 />
 
     <!-- 添加或修改工具方法对话框 -->
-    <el-dialog class="kb-standard-dialog"
+    <el-dialog
       :title="title"
       v-model="open"
       width="800px"
@@ -246,7 +243,6 @@ const deleting = ref(false);
 const saving = ref(false);
 const searchItems = [{ label: '名称', prop: 'name', component: { is: 'input' } }, { label: '唯一标识', prop: 'code', component: { is: 'input' } }];
 
-import '@/views/kb/components/standard.scss';
 
     import {
         listMethod,
@@ -274,8 +270,8 @@ import '@/views/kb/components/standard.scss';
         { key: 4, prop: 'name', label: '名称', hide: false },
         { key: 5, prop: 'description', label: '描述', hide: false },
         { key: 14, prop: 'remark', label: '备注', hide: false },
-        { key: 8, prop: 'createBy', label: '创建人', hide: false },
-        { key: 10, prop: 'createTime', label: '创建时间', hide: false },
+        { key: 8, prop: 'createBy', label: '创建人', hide: false, width: 80, minWidth: 80, align: 'center' },
+        { key: 10, prop: 'createTime', label: '创建时间', hide: false, minWidth: 150, align: 'center' },
         { key: 16, prop: 'handle', label: '操作', hide: false }
     ]);
 
