@@ -38,19 +38,18 @@
       :config="listLayoutConfig"
     >
       <template #search>
-        <div class="pagecont-top">
-          <qt-search-bar
+        <qt-search-bar
             v-bind="searchStore"
+          :visible-count="4"
             :params="queryParams"
             :config="{ form: { class: 'btn-style' } }"
             @query="handleQuery"
             @reset="resetQuery"
           />
-        </div>
       </template>
       <template #actions-data>
         <el-button
-          v-hasPermi="['kb:skills:skills:add']"
+ v-hasPermi="['kb:skills:skills:add']"
           type="primary"
           plain
           @click="handleAdd"
@@ -59,18 +58,18 @@
           <i class="iconfont-mini icon-xinzeng mr5"></i>新增
         </el-button>
         <el-button
-          v-hasPermi="['kb:skills:skills:remove']"
+ v-hasPermi="['kb:skills:skills:remove']"
           type="danger"
           icon="Delete"
           plain
-          :disabled="multiple"
-          @click="handleDelete"
+          :disabled="multiple || deleting"
+          @click="handleDelete()"
           @mousedown="(e) => e.preventDefault()"
         >
-          删除
+          批量删除
         </el-button>
         <el-button
-          v-hasPermi="['kb:skills:skills:add']"
+ v-hasPermi="['kb:skills:skills:add']"
           type="info"
           plain
           @click="handleBatchImport"
@@ -87,31 +86,32 @@
         <template #columns>
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column
-          v-if="getColumnVisibility(0)"
+          v-if="getColumnVisibility('id')"
           label="编号"
           align="center"
           prop="id"
-          width="80"
+          width="60"
           sortable="custom"
           :sort-orders="['descending', 'ascending']"
         >
           <template #default="scope">
-            {{ scope.row.id || '-' }}
+            {{ scope.row.id ?? '-' }}
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(1)"
+          v-if="getColumnVisibility('name')"
           label="名称"
           align="left"
           prop="name"
-          width="200"
+          min-width="250"
         >
           <template #default="scope">
-            {{ scope.row.name || '-' }}
+            <el-link v-if="checkPermi(['kb:skills:skills:query'])" type="primary" :underline="false" @click="detailRef?.show(scope.row, getSkills)">{{ scope.row.name || '-' }}</el-link>
+            <span v-else>{{ scope.row.name || '-' }}</span>
           </template>
         </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(2)"
+        <el-table-column min-width="250"
+          v-if="getColumnVisibility('description')"
           label="描述"
           align="left"
           prop="description"
@@ -122,7 +122,7 @@
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(3)"
+          v-if="getColumnVisibility('status')"
           label="状态"
           align="center"
           prop="status"
@@ -131,6 +131,7 @@
           <template #default="scope">
             <el-switch
               v-model="scope.row.status"
+                :disabled="!checkPermi(['kb:skills:skills:edit'])"
               :active-value="0"
               :inactive-value="1"
               @change="handleStatusChange(scope.row)"
@@ -138,22 +139,22 @@
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(4)"
+          v-if="getColumnVisibility('createBy')"
           label="创建人"
-          align="center"
+          align="left"
           prop="createBy"
-          width="150"
+          width="130"
         >
           <template #default="scope">
             {{ scope.row.createBy || '-' }}
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(5)"
+          v-if="getColumnVisibility('createTime')"
           label="创建时间"
           align="center"
           prop="createTime"
-          width="150"
+          width="170"
           sortable="custom"
           :sort-orders="['descending', 'ascending']"
         >
@@ -167,55 +168,10 @@
           align="center"
           class-name="small-padding fixed-width"
           fixed="right"
-          width="280"
+          width="240"
         >
           <template #default="scope">
-            <el-button
-              v-hasPermi="['kb:skills:skills:query']"
-              link
-              type="primary"
-              icon="View"
-              @click="handlePreview(scope.row)"
-            >预览
-            </el-button>
-            <el-button
-              v-hasPermi="['kb:skills:skills:query']"
-              link
-              type="primary"
-              icon="Download"
-              @click="handleDownload(scope.row)"
-            >下载
-            </el-button>
-            <el-popover placement="bottom" :width="100" trigger="click">
-              <template #reference>
-                <el-button
-                  type="primary"
-                  icon="ArrowDown"
-                  link
-                  @click.stop
-                >更多</el-button>
-              </template>
-              <div class="card-button-group">
-                <el-button
-                  v-hasPermi="['kb:skills:skills:edit']"
-                  link
-                  type="primary"
-                  icon="Edit"
-                  :disabled="scope.row.status === 0"
-                  @click="handleUpdate(scope.row)"
-                >修改
-                </el-button>
-                <el-button
-                  v-hasPermi="['kb:skills:skills:remove']"
-                  link
-                  type="danger"
-                  icon="Delete"
-                  :disabled="scope.row.status === 0"
-                  @click="handleDelete(scope.row)"
-                >删除
-                </el-button>
-              </div>
-            </el-popover>
+            <kb-row-actions :actions="rowActions(scope.row)" />
           </template>
         </el-table-column>
 
@@ -238,9 +194,9 @@
       max-height="700px"
       :append-to="$refs['app-container']"
       draggable
-      class="skills-dialog"
+      class="kb-standard-dialog skills-dialog"
     >
-      <template #header="{ close, titleId, titleClass }">
+      <template #header>
         <span role="heading" aria-level="2" class="el-dialog__title">
           {{ title }}
         </span>
@@ -282,6 +238,7 @@
                   v-model="form.description"
                   type="textarea"
                   placeholder="请输入描述"
+                  :rows="4"
                   maxlength="1024"
                   show-word-limit
                 />
@@ -314,63 +271,18 @@
       </el-scrollbar>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="mini" @click="cancel">取 消</el-button>
-          <el-button type="primary" size="mini" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+          <el-button type="primary" @click="submitForm" :loading="saving">确 定</el-button>
         </div>
       </template>
     </el-dialog>
 
-    <!-- skills详情对话框 -->
-    <el-dialog
-      :title="title"
-      v-model="openDetail"
-      width="800px"
-      :append-to="$refs['app-container']"
-      draggable
-    >
-      <template #header="{ close, titleId, titleClass }">
-        <span role="heading" aria-level="2" class="el-dialog__title">
-          {{ title }}
-        </span>
-      </template>
-      <el-form ref="skillsRef" :model="form" label-width="80px">
-        <el-row :gutter="20">
-          <el-col :span="24">
-            <el-form-item label="名称" prop="name">
-              <div>
-                {{ form.name }}
-              </div>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="24">
-            <el-form-item label="描述" prop="description">
-              <div>
-                {{ form.description }}
-              </div>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="24">
-            <el-form-item label="指令" prop="prompt">
-              <div class="div-appearance">
-                {{ form.prompt }}
-              </div>
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button size="mini" @click="cancel">关 闭</el-button>
-        </div>
-      </template>
-    </el-dialog>
+    <kb-record-detail ref="detailRef" title="技能详情" permission="kb:skills:skills:query"
+      :fields="[{ key: 'name', label: '技能名称' }, { key: 'description', label: '描述', multiline: true }, { key: 'prompt', label: '指令', multiline: true }, { key: 'status', label: '状态', options: sys_normal_disable }]"
+/>
 
     <!-- 导入 skills 对话框 -->
-    <el-dialog
+    <el-dialog class="kb-standard-dialog"
       :title="batchImportTitle"
       v-model="batchImportOpen"
       width="800px"
@@ -403,14 +315,12 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button
-            size="mini"
-            :loading="batchImportLoading"
+ :loading="batchImportLoading"
             @click="cancelBatchImport"
           >取 消
           </el-button>
           <el-button
-            type="primary"
-            size="mini"
+ type="primary"
             :loading="batchImportLoading"
             @click="submitBatchImport"
           >确 定
@@ -420,7 +330,7 @@
     </el-dialog>
 
     <!-- 预览 SKILL.md 对话框 -->
-    <el-dialog
+    <el-dialog class="kb-standard-dialog"
       :title="previewTitle"
       v-model="previewOpen"
       width="1200px"
@@ -433,7 +343,7 @@
       </div>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="mini" @click="previewOpen = false">关 闭</el-button>
+          <el-button @click="previewOpen = false">关 闭</el-button>
         </div>
       </template>
     </el-dialog>
@@ -442,6 +352,32 @@
 </template>
 
 <script setup name="Skills">
+let previewVersion = 0;
+
+const saving = ref(false);
+
+import '@/views/kb/components/standard.scss';
+
+const selectedRows = ref([]);
+const deleting = ref(false);
+const canEdit = row => row.status === 1;
+const canDelete = row => checkPermi(['kb:skills:skills:remove']) && canEdit(row);
+function rowActions(row) {
+  return [
+    { key: 'preview', label: '预览', icon: 'View', permission: 'kb:skills:skills:query', run: () => handlePreview(row) },
+    { key: 'download', label: '下载', icon: 'Download', permission: 'kb:skills:skills:query', run: () => handleDownload(row) },
+    { key: 'detail', label: '详情', icon: 'View', permission: 'kb:skills:skills:query', run: () => detailRef.value?.show(row, getSkills) },
+    { key: 'edit', label: '修改', icon: 'Edit', permission: 'kb:skills:skills:edit', run: () => handleUpdate(row), disabled: !canEdit(row) },
+    { key: 'remove', label: '删除', icon: 'Delete', permission: 'kb:skills:skills:remove', run: () => handleDelete(row), disabled: !canDelete(row) || deleting.value }
+  ];
+}
+const detailRef = ref(null);
+
+import KbRowActions from '@/views/kb/components/KbRowActions.vue';
+import { deleteRecords } from '@/views/kb/components/deleteRecords';
+import { checkPermi } from '@/utils/permission';
+import KbRecordDetail from '@/views/kb/components/KbRecordDetail.vue';
+
 import {ElMessageBox} from "element-plus";
 
 import {listSkills, getSkills, delSkills, addSkills, updateSkills, batchImportSkills, previewSkillMd, downloadSkill} from "@/api/kb/skills/skills";
@@ -462,12 +398,12 @@ const listLayoutConfig = {
 };
 // 列显隐信息
 const columns = ref([
-  {prop: 0, label: "编号", hide: false},
-  {prop: 1, label: "名称", hide: false},
-  {prop: 2, label: "描述", hide: false},
-  {prop: 3, label: "状态", hide: false},
-  {prop: 4, label: "创建人", hide: false},
-  {prop: 5, label: "创建时间", hide: false},
+  {prop: 'id', label: "编号", hide: false},
+  {prop: 'name', label: "名称", hide: false},
+  {prop: 'description', label: "描述", hide: false},
+  {prop: 'status', label: "状态", hide: false},
+  {prop: 'createBy', label: "创建人", hide: false},
+  {prop: 'createTime', label: "创建时间", hide: false},
   {prop: 6, label: "操作", hide: false},
 ]);
 
@@ -576,7 +512,7 @@ const tableStore = reactive({
     sort: { prop: "orderByColumn", order: "isAsc" },
     table: {
       stripe: true,
-      defaultSort: { prop: "createTime", order: "desc" },
+      defaultSort: { prop: "createTime", order: "descending" },
       onSelectionChange: handleSelectionChange,
     },
   },
@@ -641,6 +577,7 @@ function resetQuery() {
 
 // 多选框选中数据
 function handleSelectionChange(selection) {
+  selectedRows.value = selection;
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
@@ -655,6 +592,7 @@ function handleAdd() {
 
 /** 修改按钮操作 */
 function handleUpdate(row) {
+  if (!checkPermi(['kb:skills:skills:edit']) || !canEdit(row)) return;
   reset();
   const _id = row.id || ids.value
   getSkills(_id).then(response => {
@@ -665,6 +603,7 @@ function handleUpdate(row) {
 }
 
 function handleStatusChange(row) {
+  if (!checkPermi(['kb:skills:skills:edit'])) return;
   let text = row.status === 1 ? "停用" : "启用";
 
   proxy.$modal
@@ -682,16 +621,18 @@ function handleStatusChange(row) {
 }
 
 /** 预览按钮操作 */
-function handlePreview(row) {
+async function handlePreview(row) {
+  if (!checkPermi(['kb:skills:skills:query'])) return;
+  const version = ++previewVersion;
+  previewContent.value = '';
   previewLoading.value = true;
   previewOpen.value = true;
-  previewTitle.value = "预览：" + row.name;
-  previewSkillMd(row.id).then(response => {
-    previewContent.value = response.data || "";
-    previewLoading.value = false;
-  }).catch(() => {
-    previewLoading.value = false;
-  });
+  previewTitle.value = '预览：' + row.name;
+  try {
+    const response = await previewSkillMd(row.id);
+    if (version === previewVersion) previewContent.value = response.data || '';
+  } catch { /* Keep API error handling in the shared interceptor. */ }
+  finally { if (version === previewVersion) previewLoading.value = false; }
 }
 
 /** 下载按钮操作 */
@@ -714,38 +655,41 @@ function handleDownload(row) {
 }
 
 /** 提交按钮 */
-function submitForm() {
-  proxy.$refs["skillsRef"].validate(valid => {
-    if (valid) {
-      if (form.value.id != null) {
-        updateSkills(form.value).then(response => {
-          proxy.$modal.msgSuccess("修改成功");
-          open.value = false;
-          tableRef.value?.getList();
-        }).catch(error => {
-        });
-      } else {
-        addSkills(form.value).then(response => {
-          proxy.$modal.msgSuccess("新增成功");
-          open.value = false;
-          tableRef.value?.getList();
-        }).catch(error => {
-        });
-      }
-    }
-  });
+async function submitForm() {
+  if (saving.value) return;
+  saving.value = true;
+  try {
+    await proxy.$refs['skillsRef'].validate();
+
+    const updating = form.value.id != null;
+    await (updating ? updateSkills(form.value) : addSkills(form.value));
+    proxy.$modal.msgSuccess(updating ? '修改成功' : '新增成功');
+    open.value = false;
+    tableRef.value?.getList();
+  } catch { /* Keep the current form after validation or API errors. */ }
+  finally { saving.value = false; }
 }
 
 /** 删除按钮操作 */
-function handleDelete(row) {
-  const _ids = row.id || ids.value;
-  proxy.$modal.confirm('是否确认删除skills编号为"' + _ids + '"的数据项？').then(function () {
-    return delSkills(_ids);
-  }).then(() => {
-    tableRef.value?.getList();
-    proxy.$modal.msgSuccess("删除成功");
-  }).catch(() => {
-  });
+async function handleDelete(row) {
+  if (deleting.value) return;
+  deleting.value = true;
+  try {
+    await deleteRecords({
+      rows: row ? [row] : [...selectedRows.value], canDelete,
+      confirm: message => proxy.$modal.confirm(message),
+      remove: ids => delSkills(ids.join(',')),
+      notify: message => proxy.$modal.msgWarning(message),
+      noun: '技能',
+      refresh: () => {
+        proxy.$modal.msgSuccess('删除成功');
+        tableRef.value?.elTableRef?.clearSelection();
+        tableRef.value?.resetQuery();
+      }
+    });
+  } catch {
+    // The shared request interceptor displays API errors; retain the selection.
+  } finally { deleting.value = false; }
 }
 
 /** 下载模板操作 */

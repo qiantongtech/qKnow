@@ -30,8 +30,11 @@
 -->
 
 <template>
-    <qt-table
+    <qt-wrap :table-ref="tableRef" :config="{ fullContent: false, searchShadow: false, actions: { table: { columns: false } } }">
+      <template #search><qt-search-bar :items="searchItems" :params="queryParams" :visible-count="4" @query="handleQuery" @reset="handleQuery" /></template>
+    <qt-table ref="tableRef"
       stripe
+      :default-sort="{ prop: 'createTime', order: 'descending' }"
       height="58vh"
       :data="botLogList"
       :loading="loading"
@@ -43,7 +46,7 @@
       @pagination="queryBotLogPage"
     >
         <template #columns>
-        <el-table-column label="编号" align="center" width="55">
+        <el-table-column label="编号" align="center" width="60">
             <template #default="scope">
                 <span>{{ scope.row.id }}</span>
             </template>
@@ -61,9 +64,9 @@
         </el-table-column>
         <el-table-column
           label="执行状态"
-          align="left"
+          align="center"
           prop="status"
-          width="200"
+          width="100"
           sortable="custom"
           :sort-orders="sortOrders"
         >
@@ -77,19 +80,19 @@
           label="运行时间"
           align="center"
           prop="runtime"
-          width="250"
+          width="130"
           sortable="custom"
           :sort-orders="sortOrders"
         >
             <template #default="scope">
-                {{ scope.row.runtime + ' ms' || '-' }}
+                {{ scope.row.runtime == null ? '-' : scope.row.runtime + ' ms' }}
             </template>
         </el-table-column>
         <el-table-column
           label="创建人"
-          align="center"
+          align="left"
           prop="createBy"
-          width="250"
+          width="130"
           sortable="custom"
           :sort-orders="sortOrders"
         >
@@ -97,10 +100,10 @@
                 <span>{{ scope.row.createBy || '-' }}</span>
             </template>
         </el-table-column>
-        <el-table-column
+        <el-table-column fixed="right"
           label="操作"
           align="center"
-          width="300"
+          width="100"
           class-name="small-padding fixed-width"
         >
             <template #default="scope">
@@ -121,122 +124,44 @@
             </div>
         </template>
     </qt-table>
+    </qt-wrap>
 
-    <el-dialog
-      :title="botLogDialogTitle"
-      v-model="botLogDialogOpen"
-      width="1000px"
-      :append-to="$refs['app-container']"
-      draggable
-    >
-        <template #header="{ close, titleId, titleClass }">
-            <span role="heading" aria-level="2" class="el-dialog__title">
-                {{ botLogDialogTitle }}
-            </span>
-        </template>
-        <el-form
-          ref="botRef"
-          :model="logDetail"
-          label-width="80px"
-          @submit.prevent
-        >
-            <el-row :gutter="20">
-                <el-col :span="24">
-                    <el-form-item label="开始时间" prop="createTime">
-                        <el-input
-                          v-model="logDetail.createTime"
-                          placeholder="请输入 开始时间"
-                          readonly
-                        />
-                    </el-form-item>
-                </el-col>
-            </el-row>
-            <el-row :gutter="20">
-                <el-col :span="24">
-                    <el-form-item label="执行状态" prop="status">
-                        <el-select
-                          v-model="logDetail.status"
-                          placeholder="请选择执行状态"
-                          disabled
-                          class="select-size"
-                        >
-                            <el-option
-                              v-for="dict in bot_run_status"
-                              :key="dict.value"
-                              :label="dict.label"
-                              :value="dict.value"
-                            />
-                        </el-select>
-                    </el-form-item>
-                </el-col>
-            </el-row>
-            <el-row :gutter="20">
-                <el-col :span="24">
-                    <el-form-item label="运行时间" prop="runtime">
-                        <el-input
-                          v-model="logDetail.runtimeStr"
-                          placeholder="请输入 Bot 名称"
-                          readonly
-                        />
-                    </el-form-item>
-                </el-col>
-            </el-row>
-            <el-row :gutter="20">
-                <el-col :span="24">
-                    <el-form-item label="输入参数" prop="input">
-                        <el-input
-                          v-model="logDetail.input"
-                          type="textarea"
-                          readonly
-                          placeholder="请输入输入参数"
-                        />
-                    </el-form-item>
-                </el-col>
-            </el-row>
-            <el-row :gutter="20">
-                <el-col :span="24">
-                    <el-form-item label="输出结果" prop="output">
-                        <el-input
-                          v-model="logDetail.output"
-                          type="textarea"
-                          placeholder="请输入输出结果"
-                          readonly
-                        />
-                    </el-form-item>
-                </el-col>
-            </el-row>
-        </el-form>
-        <template #footer>
-            <div class="dialog-footer">
-                <div class="check-status-wrapper"></div>
-                <div class="button-wrapper">
-                    <el-button size="mini" @click="botLogDialogOpen = false">关 闭</el-button>
-                </div>
-            </div>
-        </template>
-    </el-dialog>
+    <kb-record-detail ref="detailRef" title="执行日志详情"
+      :fields="[{ key: 'status', label: '执行状态', options: bot_run_status }, { key: 'runtime', label: '运行时间', format: value => value == null ? '-' : `${value} ms` }, { key: 'input', label: '输入参数', multiline: true }, { key: 'output', label: '输出结果', multiline: true }]"
+/>
 </template>
 
 <script setup name="botLogTable">
+const searchItems = computed(() => [{ label: '输入参数', prop: 'input', component: { is: 'input', placeholder: '请输入完整输入参数' } }, { label: '执行状态', prop: 'status', component: { is: 'select', options: bot_run_status.value } }]);
+
+const tableRef = ref(null);
+
+import KbRecordDetail from '@/views/kb/components/KbRecordDetail.vue';
+const detailRef = ref(null);
+
+import '@/views/kb/components/standard.scss';
+
     import { botLogPage } from '@/api/kb/bot/botLog.js';
 
     const { proxy } = getCurrentInstance();
     const { bot_run_status } = proxy.useDict('bot_run_status');
 
     const botLogList = ref([]);
-    const botLogDialogTitle = ref('');
-    const botLogDialogOpen = ref(false);
+
     const sortOrders = ['descending', 'ascending'];
-    const logDetail = ref(null);
 
     const loading = ref(true);
     const total = ref(0);
-    const title = ref('');
+
     const queryParams = ref({
         pageNum: 1,
         pageSize: 10,
         workspaceId: null,
-        botId: null
+        input: null,
+        status: null,
+        botId: null,
+        orderByColumn: "createTime",
+        isAsc: "descending"
     });
 
     const props = defineProps({
@@ -265,7 +190,7 @@
             botLogList.value = response.data.rows;
             total.value = response.data.total;
             loading.value = false;
-        });
+        }).catch(() => { loading.value = false; botLogList.value = []; total.value = 0; });
     }
 
     /** 排序触发事件 */
@@ -276,13 +201,8 @@
         queryBotLogPage();
     }
 
-    function handleDetail(row) {
-        botLogDialogTitle.value = '执行日志详情';
-        botLogDialogOpen.value = true;
-        logDetail.value = row;
-        logDetail.value.status = row.status + '';
-        logDetail.value.runtimeStr = row.runtime + ' ms';
-    }
+    function handleDetail(row) { detailRef.value.show(row); }
+function handleQuery() { queryParams.value.pageNum = 1; queryBotLogPage(); }
 </script>
 
 <style scoped>

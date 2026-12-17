@@ -50,7 +50,7 @@
             </div>
             <div class="toolbar-actions">
                 <el-button
-                  type="primary"
+ type="primary"
                   plain
                   icon="CopyDocument"
                   @click="showCopyDialog()"
@@ -60,7 +60,7 @@
                     复制
                 </el-button>
                 <el-button
-                  type="primary"
+ type="primary"
                   plain
                   @click="routerView"
                   class="fhbtn"
@@ -617,7 +617,7 @@
                 <div
                   v-if="addNodeMenuVisible"
                   class="add-node-menu add-menu-position"
-                  
+
                 >
                     <div class="add-node-menu-header">
                         <span>添加节点</span>
@@ -659,7 +659,7 @@
                         <div v-if="!currentAddMenuItems.length" class="add-node-menu-empty">
                             <span>{{ addNodeMenuEmptyText }}</span>
                             <el-button
-                              v-if="addNodeMenuActiveTab === 'tools' && toolMenuLoadError"
+ v-if="addNodeMenuActiveTab === 'tools' && toolMenuLoadError"
                               link
                               type="primary"
                               @click.stop="ensureToolMenuItemsLoaded(true)"
@@ -857,7 +857,7 @@
                               placement="top"
                             >
                                 <el-button
-                                  text
+ text
                                   @click="toggleChatflowDebugSections"
                                   class="drawer-toggle-btn"
                                   :class="{
@@ -905,7 +905,7 @@
           :close-on-click-modal="false"
           destroy-on-close
           @closed="closeStartFieldDialog"
-          class="start-field-dialog"
+          class="kb-standard-dialog start-field-dialog"
         >
             <el-form
               ref="startFieldDialogFormRef"
@@ -965,7 +965,7 @@
             <span>{{ edges.length }} 条连接</span>
         </div>
 
-        <el-dialog
+        <el-dialog class="kb-standard-dialog"
           :title="title"
           v-model="open"
           width="800px"
@@ -1001,8 +1001,8 @@
             </el-form>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button size="mini" @click="cancel">取 消</el-button>
-                    <el-button type="primary" size="mini" @click="submitForm">确 定</el-button>
+                    <el-button @click="cancel">取 消</el-button>
+                    <el-button type="primary" @click="submitForm">确 定</el-button>
                 </div>
             </template>
         </el-dialog>
@@ -1010,6 +1010,8 @@
 </template>
 
 <script setup name="ProcessFlow">
+import '@/views/kb/components/standard.scss';
+
     import { ref, computed, nextTick, onActivated, onBeforeUnmount, onMounted } from 'vue';
 
 import {

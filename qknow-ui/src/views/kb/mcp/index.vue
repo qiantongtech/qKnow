@@ -38,19 +38,18 @@
       :config="listLayoutConfig"
     >
       <template #search>
-        <div class="pagecont-top">
-          <qt-search-bar
+        <qt-search-bar
             v-bind="searchStore"
+            :visible-count="4"
             :params="queryParams"
             :config="{ form: { class: 'btn-style' } }"
             @query="handleQuery"
             @reset="resetQuery"
           />
-        </div>
       </template>
       <template #actions-data>
         <el-button
-          v-hasPermi="['kb:mcp:mcpconfig:add']"
+ v-hasPermi="['kb:mcp:mcpconfig:add']"
           type="primary"
           plain
           @click="handleAdd"
@@ -59,14 +58,14 @@
           <i class="iconfont-mini icon-xinzeng mr5"></i>新增
         </el-button>
         <el-button
-          v-hasPermi="['kb:mcp:mcpconfig:remove']"
+ v-hasPermi="['kb:mcp:mcpconfig:remove']"
           type="danger"
           plain
-          :disabled="multiple"
+          :disabled="multiple || deleting"
           icon="Delete"
-          @click="handleDelete"
+          @click="handleDelete()"
           @mousedown="(e) => e.preventDefault()"
-        >删除
+        >批量删除
         </el-button>
       </template>
       <template #default>
@@ -77,27 +76,28 @@
         <template #columns>
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column
-          v-if="getColumnVisibility(0)"
+          v-if="getColumnVisibility('id')"
           label="编号"
           align="center"
           prop="id"
-          width="80"
+          width="60"
           sortable="custom"
           :sort-orders="['descending', 'ascending']"
         />
         <el-table-column
-          v-if="getColumnVisibility(1)"
+          v-if="getColumnVisibility('name')"
           label="名称"
-          width="200"
+          min-width="250"
           align="left"
           prop="name"
         >
           <template #default="scope">
-            {{ scope.row.name || '-' }}
+            <el-link v-if="checkPermi(['kb:mcp:mcpconfig:query'])" type="primary" :underline="false" @click="routeTo('/kb/mcp/mcpConfigDetail', scope.row)">{{ scope.row.name || '-' }}</el-link>
+            <span v-else>{{ scope.row.name || '-' }}</span>
           </template>
         </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(2)"
+        <el-table-column min-width="250"
+          v-if="getColumnVisibility('description')"
           label="描述"
           align="left"
           prop="description"
@@ -107,7 +107,7 @@
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(3)"
+          v-if="getColumnVisibility('type')"
           label="类型"
           width="80"
           align="center"
@@ -120,18 +120,18 @@
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(4)"
+          v-if="getColumnVisibility('toolNum')"
           label="工具数量"
           width="80"
           align="center"
           prop="toolNum"
         >
           <template #default="scope">
-            {{ scope.row.toolNum || '-' }}
+            {{ scope.row.toolNum ?? '-' }}
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(5)"
+          v-if="getColumnVisibility('status')"
           label="状态"
           width="100"
           align="center"
@@ -141,6 +141,7 @@
             <div>
               <el-switch
                 v-model="scope.row.status"
+                :disabled="!checkPermi(['kb:mcp:mcpconfig:edit'])"
                 :active-value="1"
                 :inactive-value="0"
                 @change="handleValidFlagChange(scope.row)"
@@ -149,10 +150,10 @@
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(6)"
+          v-if="getColumnVisibility('createBy')"
           label="创建人"
-          width="100"
-          align="center"
+          width="130"
+          align="left"
           prop="createBy"
         >
           <template #default="scope">
@@ -160,11 +161,11 @@
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(7)"
+          v-if="getColumnVisibility('createTime')"
           label="创建时间"
           align="center"
           prop="createTime"
-          width="180"
+          width="170"
           sortable="custom"
           :sort-orders="['descending', 'ascending']"
         >
@@ -181,52 +182,7 @@
           width="240"
         >
           <template #default="scope">
-            <el-button
-              v-hasPermi="['kb:mcp:mcpconfig:query']"
-              link
-              type="primary"
-              icon="view"
-              @click="routeTo('/kb/mcp/mcpConfigDetail',scope.row)"
-            >详情
-            </el-button>
-            <el-button
-              v-hasPermi="['kb:mcp:mcpconfig:edit']"
-              link
-              type="primary"
-              icon="Refresh"
-              @click="handleSync(scope.row)"
-            >同步
-            </el-button>
-            <el-popover placement="bottom" :width="100" trigger="click">
-              <template #reference>
-                <el-button
-                  type="primary"
-                  icon="ArrowDown"
-                  link
-                  @click.stop
-                >更多</el-button>
-              </template>
-              <div class="card-button-group">
-                <el-button
-                  v-hasPermi="['kb:mcp:mcpconfig:edit']"
-                  link
-                  type="primary"
-                  icon="Edit"
-                  :disabled="scope.row.status === 1"
-                  @click="handleUpdate(scope.row)"
-                >修改
-                </el-button>
-                <el-button
-                  v-hasPermi="['kb:mcp:mcpconfig:remove']"
-                  link
-                  type="danger"
-                  icon="Delete"
-                  :disabled="scope.row.status === 1"
-                  @click="handleDelete(scope.row)"
-                >删除
-                </el-button>
-              </div>
-            </el-popover>
+            <kb-row-actions :actions="rowActions(scope.row)" />
           </template>
         </el-table-column>
         </template>
@@ -241,14 +197,14 @@
     </qt-wrap>
 
     <!-- 添加或修改mcp 配置对话框 -->
-    <el-dialog
+    <el-dialog class="kb-standard-dialog"
       :title="title"
       v-model="open"
       width="800px"
       :append-to="$refs['app-container']"
       draggable
     >
-      <template #header="{ close, titleId, titleClass }">
+      <template #header>
         <span role="heading" aria-level="2" class="el-dialog__title">
           {{ title }}
         </span>
@@ -272,6 +228,7 @@
               <el-input
                 v-model="form.description"
                 type="textarea"
+                :rows="4"
                 placeholder="请输入描述"
                 maxlength="500"
                 show-word-limit
@@ -306,7 +263,7 @@
           <el-col :span="24">
             <el-form-item label="url 请求头" prop="url">
               <el-button
-                type="primary"
+ type="primary"
                 plain
                 @click="addItem"
                 class="button-spacing"
@@ -324,10 +281,10 @@
                   </template>
                 </el-table-column>
                 <!-- 操作列 -->
-                <el-table-column align="center" width="110px" label="操作">
+                <el-table-column fixed="right" align="center" width="110px" label="操作">
                   <template #default="scope">
                     <el-button
-                      link
+ link
                       icon="Delete"
                       size="mini"
                       type="danger"
@@ -352,8 +309,8 @@
       </el-scrollbar>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="mini" @click="cancel">取 消</el-button>
-          <el-button type="primary" size="mini" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+          <el-button type="primary" @click="submitForm" :loading="saving">确 定</el-button>
         </div>
       </template>
     </el-dialog>
@@ -362,6 +319,27 @@
 </template>
 
 <script setup name="McpConfig">
+const saving = ref(false);
+
+import '@/views/kb/components/standard.scss';
+
+const selectedRows = ref([]);
+const deleting = ref(false);
+const canEdit = row => row.status === 0;
+const canDelete = row => checkPermi(['kb:mcp:mcpconfig:remove']) && canEdit(row);
+function rowActions(row) {
+  return [
+    { key: 'sync', label: '同步', icon: 'Refresh', permission: 'kb:mcp:mcpconfig:edit', run: () => handleSync(row) },
+    { key: 'detail', label: '详情', icon: 'View', permission: 'kb:mcp:mcpconfig:query', run: () => routeTo('/kb/mcp/mcpConfigDetail', row) },
+    { key: 'edit', label: '修改', icon: 'Edit', permission: 'kb:mcp:mcpconfig:edit', run: () => handleUpdate(row), disabled: !canEdit(row) },
+    { key: 'remove', label: '删除', icon: 'Delete', permission: 'kb:mcp:mcpconfig:remove', run: () => handleDelete(row), disabled: !canDelete(row) || deleting.value }
+  ];
+}
+
+import KbRowActions from '@/views/kb/components/KbRowActions.vue';
+import { deleteRecords } from '@/views/kb/components/deleteRecords';
+import { checkPermi } from '@/utils/permission';
+
 import {
   listMcpConfig,
   getMcpConfig,
@@ -379,14 +357,14 @@ const {bot_mcp_type, bot_mcp_status} = proxy.useDict("bot_mcp_type", "bot_mcp_st
 
 // 列显隐信息
 const columns = ref([
-  {prop: 0, label: "编号", hide: false},
-  {prop: 1, label: "名称", hide: false},
-  {prop: 2, label: "描述", hide: false},
-  {prop: 3, label: "类型", hide: false},
-  {prop: 4, label: "工具数量", hide: false},
-  {prop: 5, label: "状态", hide: false},
-  {prop: 6, label: "创建人", hide: false},
-  {prop: 7, label: "创建时间", hide: false},
+  {prop: 'id', label: "编号", hide: false},
+  {prop: 'name', label: "名称", hide: false},
+  {prop: 'description', label: "描述", hide: false},
+  {prop: 'type', label: "类型", hide: false},
+  {prop: 'toolNum', label: "工具数量", hide: false},
+  {prop: 'status', label: "状态", hide: false},
+  {prop: 'createBy', label: "创建人", hide: false},
+  {prop: 'createTime', label: "创建时间", hide: false},
   {prop: 8, label: "操作", hide: false}
 ]);
 
@@ -417,10 +395,6 @@ const statusDict = [
   }
 ]
 const listLayoutConfig = {
-  fullContent: false,
-  searchClass: "pagecont-top",
-  contentClass: "pagecont-bottom",
-  actionsClass: "justify-between mb15",
 };
 
 const data = reactive({
@@ -530,6 +504,7 @@ function resetQuery() {
 
 // 多选框选中数据
 function handleSelectionChange(selection) {
+  selectedRows.value = selection;
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
@@ -544,6 +519,7 @@ function handleAdd() {
 
 /** 修改按钮操作 */
 function handleUpdate(row) {
+  if (!checkPermi(['kb:mcp:mcpconfig:edit']) || !canEdit(row)) return;
   reset();
   const _id = row.id || ids.value
   getMcpConfig(_id).then(response => {
@@ -556,39 +532,41 @@ function handleUpdate(row) {
 }
 
 /** 提交按钮 */
-function submitForm() {
-  list2mapStr(form.value);
-  proxy.$refs["mcpConfigRef"].validate(valid => {
-    if (valid) {
-      if (form.value.id != null) {
-        updateMcpConfig(form.value).then(response => {
-          proxy.$modal.msgSuccess("修改成功");
-          open.value = false;
-          tableRef.value?.getList();
-        }).catch(error => {
-        });
-      } else {
-        addMcpConfig(form.value).then(response => {
-          proxy.$modal.msgSuccess("新增成功");
-          open.value = false;
-          tableRef.value?.getList();
-        }).catch(error => {
-        });
-      }
-    }
-  });
+async function submitForm() {
+  if (saving.value) return;
+  saving.value = true;
+  try {
+    await proxy.$refs['mcpConfigRef'].validate();
+    list2mapStr(form.value);
+    const updating = form.value.id != null;
+    await (updating ? updateMcpConfig(form.value) : addMcpConfig(form.value));
+    proxy.$modal.msgSuccess(updating ? '修改成功' : '新增成功');
+    open.value = false;
+    tableRef.value?.getList();
+  } catch { /* Keep the current form after validation or API errors. */ }
+  finally { saving.value = false; }
 }
 
 /** 删除按钮操作 */
-function handleDelete(row) {
-  const _ids = row.id || ids.value;
-  proxy.$modal.confirm('是否确认删除 mcp 配置编号为"' + _ids + '"的数据项？').then(function () {
-    return delMcpConfig(_ids);
-  }).then(() => {
-    tableRef.value?.getList();
-    proxy.$modal.msgSuccess("删除成功");
-  }).catch(() => {
-  });
+async function handleDelete(row) {
+  if (deleting.value) return;
+  deleting.value = true;
+  try {
+    await deleteRecords({
+      rows: row ? [row] : [...selectedRows.value], canDelete,
+      confirm: message => proxy.$modal.confirm(message),
+      remove: ids => delMcpConfig(ids.join(',')),
+      notify: message => proxy.$modal.msgWarning(message),
+      noun: 'MCP',
+      refresh: () => {
+        proxy.$modal.msgSuccess('删除成功');
+        tableRef.value?.elTableRef?.clearSelection();
+        tableRef.value?.resetQuery();
+      }
+    });
+  } catch {
+    // The shared request interceptor displays API errors; retain the selection.
+  } finally { deleting.value = false; }
 }
 
 /** 同步按钮操作 */
@@ -606,6 +584,7 @@ function handleSync(row) {
 }
 
 function handleValidFlagChange(row) {
+  if (!checkPermi(['kb:mcp:mcpconfig:edit'])) return;
   let newStatus = row.status;
   let text = newStatus === 0 ? "停用" : "启用";
   const mcpId = row.id
@@ -651,7 +630,7 @@ function deleteItem(index, row) {
     // 根据索引删除数据
     form.value.urlHeaderList.splice(index, 1);
     // 最后一条清空不删掉
-    form.value.tableData.length === 0 && form.value.tableData.push(itemData());
+    form.value.urlHeaderList.length === 0 && form.value.urlHeaderList.push(itemData());
   }
 }
 

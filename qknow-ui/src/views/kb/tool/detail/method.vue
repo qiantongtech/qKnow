@@ -30,36 +30,13 @@
 -->
 
 <template>
-    <div class="justify-between mb15">
-        <el-row :gutter="15" class="btn-style">
-            <el-col :span="1.5">
-                <el-button
-                  type="primary"
-                  plain
-                  @click="handleAdd"
-                  @mousedown="(e) => e.preventDefault()"
-                >
-                    <i class="iconfont-mini icon-xinzeng mr5"></i>新增
-                </el-button>
-            </el-col>
-            <el-col :span="1.5">
-                <el-button
-                  type="danger"
-                  icon="Delete"
-                  plain
-                  :disabled="multiple"
-                  @click="handleDelete"
-                  @mousedown="(e) => e.preventDefault()"
-                >
-                    删除
-                </el-button>
-            </el-col>
-        </el-row>
-        <div class="justify-end top-right-btn">
-            <qt-right-toolbar :search="false" :columns="columns" @queryTable="getList"></qt-right-toolbar>
-        </div>
-    </div>
-    <qt-table
+    <qt-wrap :columns="columns" :table-ref="tableRef" :config="{ fullContent: false, searchShadow: false }">
+      <template #search><qt-search-bar :items="searchItems" :params="queryParams" :visible-count="4" @query="handleQuery" @reset="resetQuery" /></template>
+      <template #actions-data>
+        <el-button type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
+        <el-button type="danger" plain icon="Delete" :disabled="multiple || deleting" @click="handleDelete()">批量删除</el-button>
+      </template>
+    <qt-table ref="tableRef"
       stripe
       :data="methodList"
       :loading="loading"
@@ -79,7 +56,7 @@
           label="编号"
           align="center"
           prop="id"
-          width="85"
+          width="60"
           sortable="custom"
           :sort-orders="['descending', 'ascending']"
         />
@@ -99,10 +76,10 @@
           label="名称"
           align="left"
           prop="name"
-          min-width="150"
+          min-width="250"
         >
             <template #default="scope">
-                {{ scope.row.name || '-' }}
+                <el-link type="primary" :underline="false" @click="detailRef.show(scope.row, getMethod)">{{ scope.row.name || '-' }}</el-link>
             </template>
         </el-table-column>
         <el-table-column
@@ -110,7 +87,7 @@
           label="描述"
           align="left"
           prop="description"
-          width="250"
+          min-width="250"
           :show-overflow-tooltip="{ effect: 'light' }"
         >
             <template #default="scope">
@@ -132,7 +109,7 @@
         <el-table-column
           v-if="getColumnVisibility(8)"
           label="创建人"
-          align="center"
+          align="left"
           prop="createBy"
         >
             <template #default="scope">
@@ -161,14 +138,15 @@
           width="240"
         >
             <template #default="scope">
+                <el-button link type="primary" icon="View" @click="detailRef.show(scope.row, getMethod)">详情</el-button>
                 <el-button
-                  link
+ link
                   type="primary"
                   icon="Edit"
                   @click="handleUpdate(scope.row)"
                 >修改</el-button>
                 <el-button
-                  link
+ link
                   type="danger"
                   icon="Delete"
                   @click="handleDelete(scope.row)"
@@ -184,16 +162,20 @@
             </div>
         </template>
     </qt-table>
+    </qt-wrap>
+    <kb-record-detail ref="detailRef" title="工具方法详情"
+      :fields="[{ key: 'code', label: '唯一标识' }, { key: 'name', label: '名称' }, { key: 'description', label: '描述', multiline: true }, { key: 'remark', label: '备注', multiline: true }]"
+/>
 
     <!-- 添加或修改工具方法对话框 -->
-    <el-dialog
+    <el-dialog class="kb-standard-dialog"
       :title="title"
       v-model="open"
       width="800px"
       :append-to="$refs['app-container']"
       draggable
     >
-        <template #header="{ close, titleId, titleClass }">
+        <template #header>
             <span role="heading" aria-level="2" class="el-dialog__title">
                 {{ title }}
             </span>
@@ -246,14 +228,25 @@
         </el-form>
         <template #footer>
             <div class="dialog-footer">
-                <el-button size="mini" @click="cancel">取 消</el-button>
-                <el-button type="primary" size="mini" @click="submitForm">确 定</el-button>
+                <el-button @click="cancel">取 消</el-button>
+                <el-button type="primary" @click="submitForm" :loading="saving">确 定</el-button>
             </div>
         </template>
     </el-dialog>
 </template>
 
 <script setup name="Method">
+import KbRecordDetail from '@/views/kb/components/KbRecordDetail.vue';
+import { deleteRecords } from '@/views/kb/components/deleteRecords';
+const tableRef = ref(null);
+const detailRef = ref(null);
+const selectedRows = ref([]);
+const deleting = ref(false);
+const saving = ref(false);
+const searchItems = [{ label: '名称', prop: 'name', component: { is: 'input' } }, { label: '唯一标识', prop: 'code', component: { is: 'input' } }];
+
+import '@/views/kb/components/standard.scss';
+
     import {
         listMethod,
         getMethod,
@@ -275,34 +268,33 @@
 
     // 列显隐信息
     const columns = ref([
-        { key: 0, label: '编号', visible: true },
-        { key: 3, label: '唯一标识', visible: true },
-        { key: 4, label: '名称', visible: true },
-        { key: 5, label: '描述', visible: true },
-        { key: 14, label: '备注', visible: true },
-        { key: 8, label: '创建人', visible: true },
-        { key: 10, label: '创建时间', visible: true },
-        { key: 16, label: '操作', visible: true }
+        { key: 0, prop: 'id', label: '编号', hide: false },
+        { key: 3, prop: 'code', label: '唯一标识', hide: false },
+        { key: 4, prop: 'name', label: '名称', hide: false },
+        { key: 5, prop: 'description', label: '描述', hide: false },
+        { key: 14, prop: 'remark', label: '备注', hide: false },
+        { key: 8, prop: 'createBy', label: '创建人', hide: false },
+        { key: 10, prop: 'createTime', label: '创建时间', hide: false },
+        { key: 16, prop: 'handle', label: '操作', hide: false }
     ]);
 
     const getColumnVisibility = (key) => {
         const column = columns.value.find((col) => col.key === key);
         // 如果没有找到对应列配置，默认显示
         if (!column) return true;
-        // 如果找到对应列配置，根据visible属性来控制显示
-        return column.visible;
+        // 与 QtWrap 的列显隐配置保持一致。
+        return !column.hide;
     };
 
     const open = ref(false);
     const openDetail = ref(false);
     const loading = ref(true);
-    const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
     const total = ref(0);
     const title = ref('');
-    const defaultSort = ref({ prop: 'createTime', order: 'desc' });
+    const defaultSort = ref({ prop: 'createTime', order: 'descending' });
 
     const data = reactive({
         form: {},
@@ -316,7 +308,7 @@
             description: null,
             createTime: null,
             orderByColumn: 'createTime',
-            isAsc: 'desc'
+            isAsc: 'descending'
         },
         rules: {
             code: [{ required: true, message: '标识不能为空', trigger: 'blur' }],
@@ -329,12 +321,13 @@
 
     /** 查询工具方法列表 */
     function getList() {
+        if (!props.toolId) return;
         loading.value = true;
         listMethod(queryParams.value).then((response) => {
             methodList.value = response.data.rows;
             total.value = response.data.total;
             loading.value = false;
-        });
+        }).catch(() => { loading.value = false; methodList.value = []; total.value = 0; });
     }
 
     // 取消按钮
@@ -374,12 +367,14 @@
 
     /** 重置按钮操作 */
     function resetQuery() {
-        proxy.resetForm('queryRef');
+        queryParams.value.name = null;
+        queryParams.value.code = null;
         handleQuery();
     }
 
     // 多选框选中数据
     function handleSelectionChange(selection) {
+        selectedRows.value = selection;
         ids.value = selection.map((item) => item.id);
         single.value = selection.length != 1;
         multiple.value = !selection.length;
@@ -388,7 +383,8 @@
     /** 排序触发事件 */
     function handleSortChange({ prop, order }) {
         queryParams.value.orderByColumn = prop;
-        queryParams.value.isAsc = order;
+        queryParams.value.isAsc = order || "descending";
+        queryParams.value.pageNum = 1;
         getList();
     }
 
@@ -411,44 +407,33 @@
     }
 
     /** 提交按钮 */
-    function submitForm() {
-        proxy.$refs['methodRef'].validate((valid) => {
-            if (valid) {
-                if (form.value.id != null) {
-                    updateMethod(form.value)
-                        .then((response) => {
-                            proxy.$modal.msgSuccess('修改成功');
-                            open.value = false;
-                            getList();
-                        })
-                        .catch((error) => {});
-                } else {
-                    addMethod(form.value)
-                        .then((response) => {
-                            proxy.$modal.msgSuccess('新增成功');
-                            open.value = false;
-                            getList();
-                        })
-                        .catch((error) => {});
-                }
-            }
-        });
+    async function submitForm() {
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        await proxy.$refs.methodRef.validate();
+        const updating = form.value.id != null;
+        await (updating ? updateMethod(form.value) : addMethod(form.value));
+        proxy.$modal.msgSuccess(updating ? '修改成功' : '新增成功');
+        open.value = false;
+        getList();
+      } catch { /* Keep the draft for correction. */ }
+      finally { saving.value = false; }
     }
 
     /** 删除按钮操作 */
-    function handleDelete(row) {
-        const _ids = row.id || ids.value;
-        proxy.$modal
-            .confirm('是否确认删除工具方法编号为"' + _ids + '"的数据项？')
-            .then(function () {
-                return delMethod(_ids);
-            })
-            .then(() => {
-                getList();
-                proxy.$modal.msgSuccess('删除成功');
-            })
-            .catch(() => {});
+    async function handleDelete(row) {
+      if (deleting.value) return;
+      deleting.value = true;
+      try {
+        await deleteRecords({ rows: row ? [row] : [...selectedRows.value], canDelete: () => true,
+          confirm: message => proxy.$modal.confirm(message), remove: ids => delMethod(ids.join(',')),
+          notify: message => proxy.$modal.msgWarning(message), noun: '工具方法',
+          refresh: () => { proxy.$modal.msgSuccess('删除成功'); tableRef.value?.elTableRef?.clearSelection(); queryParams.value.pageNum = 1; getList(); }
+        });
+      } catch { /* API errors are handled by the request interceptor. */ }
+      finally { deleting.value = false; }
     }
 
-    getList();
+    watch(() => props.toolId, () => { queryParams.value.toolId = props.toolId; queryParams.value.pageNum = 1; getList(); }, { immediate: true });
 </script>

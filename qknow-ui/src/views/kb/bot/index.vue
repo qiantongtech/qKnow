@@ -38,19 +38,18 @@
       :config="listLayoutConfig"
     >
       <template #search>
-        <div class="pagecont-top">
-          <qt-search-bar
-            v-bind="searchStore"
-            :params="queryParams"
-            :config="{ form: { class: 'btn-style' } }"
-            @query="handleQuery"
-            @reset="resetQuery"
-          />
-        </div>
+        <qt-search-bar
+          v-bind="searchStore"
+          :visible-count="4"
+          :params="queryParams"
+          :config="{ form: { class: 'btn-style' } }"
+          @query="handleQuery"
+          @reset="resetQuery"
+        />
       </template>
       <template #actions-data>
         <el-button
-          v-hasPermi="['kb:bot:bot:add']"
+ v-hasPermi="['kb:bot:bot:add']"
           type="primary"
           plain
           @click="handleAdd"
@@ -59,14 +58,14 @@
           <i class="iconfont-mini icon-xinzeng mr5"></i>新增
         </el-button>
         <el-button
-          v-hasPermi="['kb:bot:bot:remove']"
+ v-hasPermi="['kb:bot:bot:remove']"
           type="danger"
           plain
-          :disabled="multiple"
-          @click="handleDelete"
+          :disabled="multiple || deleting"
+          @click="handleDelete()"
           @mousedown="(e) => e.preventDefault()"
         >
-          <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
+          <i class="iconfont-mini icon-shanchu-huise mr5"></i>批量删除
         </el-button>
         <div class="hint-style">
           <el-icon class="icon">
@@ -87,7 +86,7 @@
         <template #columns>
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column
-          v-if="getColumnVisibility(0)"
+          v-if="getColumnVisibility('id')"
           label="编号"
           align="center"
           prop="id"
@@ -96,19 +95,20 @@
           :sort-orders="['descending', 'ascending']"
         />
         <el-table-column
-          v-if="getColumnVisibility(1)"
+          v-if="getColumnVisibility('name')"
           label="名称"
           align="left"
           prop="name"
-          width="250"
+          min-width="250"
           :show-overflow-tooltip="{ effect: 'light' }"
         >
           <template #default="scope">
-            {{ scope.row.name || "-" }}
+            <el-link v-if="checkPermi(['kb:bot:bot:query'])" type="primary" :underline="false" @click="handleDetail(scope.row)">{{ scope.row.name || '-' }}</el-link>
+            <span v-else>{{ scope.row.name || '-' }}</span>
           </template>
         </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(2)"
+        <el-table-column min-width="250"
+          v-if="getColumnVisibility('description')"
           label="描述"
           align="left"
           prop="description"
@@ -119,7 +119,7 @@
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(3)"
+          v-if="getColumnVisibility('type')"
           label="类型"
           align="center"
           prop="type"
@@ -132,7 +132,7 @@
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(4)"
+          v-if="getColumnVisibility('builtinFlag')"
           label="是否内置"
           align="center"
           prop="type"
@@ -148,56 +148,56 @@
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(9) && (botType === 1 || botType === 0)"
+          v-if="getColumnVisibility('nodeNum') && (botType === 1 || botType === 0)"
           label="节点数"
           align="center"
           prop="createBy"
           width="80"
         >
           <template #default="scope">
-            {{ scope.row.nodeNum || "-" }}
+            {{ scope.row.nodeNum ?? "-" }}
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(9) && botType === 2"
+          v-if="getColumnVisibility('nodeNum') && botType === 2"
           label="工具数"
           align="center"
           prop="createBy"
           width="80"
         >
           <template #default="scope">
-            {{ scope.row.nodeNum || "-" }}
+            {{ scope.row.nodeNum ?? "-" }}
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(10)"
+          v-if="getColumnVisibility('apiKeyNum')"
           label="密钥数"
           align="center"
           prop="createBy"
           width="80"
         >
           <template #default="scope">
-            {{ scope.row.apiKeyNum || "-" }}
+            {{ scope.row.apiKeyNum ?? "-" }}
           </template>
         </el-table-column>
 
         <el-table-column
-          v-if="getColumnVisibility(5)"
+          v-if="getColumnVisibility('createBy')"
           label="创建人"
-          align="center"
+          align="left"
           prop="createBy"
-          width="80"
+          width="130"
         >
           <template #default="scope">
             {{ scope.row.createBy || "-" }}
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(6)"
+          v-if="getColumnVisibility('createTime')"
           label="创建时间"
           align="center"
           prop="createTime"
-          width="150"
+          width="170"
           sortable="custom"
           :sort-orders="['descending', 'ascending']"
         >
@@ -208,7 +208,7 @@
           </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(7)"
+          v-if="getColumnVisibility('updateTime')"
           label="最后更新时间"
           align="center"
           prop="updateTime"
@@ -228,60 +228,10 @@
           align="center"
           class-name="small-padding fixed-width"
           fixed="right"
-          width="180"
+          width="240"
         >
           <template #default="scope">
-            <el-button
-              v-hasPermi="['kb:bot:bot:query']"
-              link
-              type="primary"
-              icon="view"
-              @click="handleDetail(scope.row)"
-            >详情
-            </el-button>
-            <el-button
-              v-hasPermi="['kb:bot:bot:query']"
-              link
-              type="primary"
-              icon="Operation"
-              @click="handleBuild(scope.row)"
-            >构建
-            </el-button>
-
-            <el-popover placement="bottom" :width="100" trigger="click">
-              <template #reference>
-                <el-button
-                  type="primary"
-                  icon="ArrowDown"
-                  link
-                  @click.stop
-                >更多</el-button>
-              </template>
-              <div class="card-button-group">
-                <el-button
-                  v-hasPermi="['kb:bot:bot:edit']"
-                  link
-                  type="primary"
-                  icon="Edit"
-                  :disabled="
-                    scope.row.builtinFlag === 1 && !checkRole(['admin'])
-                  "
-                  @click="handleUpdate(scope.row)"
-                >修改
-                </el-button>
-                <el-button
-                  v-hasPermi="['kb:bot:bot:remove']"
-                  link
-                  type="danger"
-                  icon="Delete"
-                  :disabled="
-                    scope.row.builtinFlag === 1 && !checkRole(['admin'])
-                  "
-                  @click="handleDelete(scope.row)"
-                >删除
-                </el-button>
-              </div>
-            </el-popover>
+            <kb-row-actions :actions="rowActions(scope.row)" />
           </template>
         </el-table-column>
         </template>
@@ -296,14 +246,14 @@
     </qt-wrap>
 
     <!-- 添加或修改bot 管理对话框 -->
-    <el-dialog
+    <el-dialog class="kb-standard-dialog"
       :title="title"
       v-model="open"
       width="800px"
       :append-to="$refs['app-container']"
       draggable
     >
-      <template #header="{ close, titleId, titleClass }">
+      <template #header>
         <span role="heading" aria-level="2" class="el-dialog__title">
           {{ title }}
         </span>
@@ -328,6 +278,7 @@
               <el-input
                 v-model="form.description"
                 type="textarea"
+                :rows="4"
                 placeholder="请输入描述"
                 maxlength="256"
                 show-word-limit
@@ -341,6 +292,7 @@
               <el-input
                 v-model="form.remark"
                 type="textarea"
+                :rows="4"
                 placeholder="请输入备注"
                 maxlength="512"
                 show-word-limit
@@ -351,11 +303,10 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="mini" @click="cancel">取 消</el-button>
+          <el-button @click="cancel">取 消</el-button>
           <el-button
-            type="primary"
-            size="mini"
-            @click="submitForm"
+ type="primary"
+            @click="submitForm" :loading="saving"
           >确 定
           </el-button>
         </div>
@@ -365,11 +316,31 @@
 </template>
 
 <script setup name="Bot">
+const saving = ref(false);
+
+import '@/views/kb/components/standard.scss';
+
+const selectedRows = ref([]);
+const deleting = ref(false);
+const canEdit = row => (row.builtinFlag === 0 || (row.builtinFlag === 1 && checkRole(['admin'])));
+const canDelete = row => checkPermi(['kb:bot:bot:remove']) && canEdit(row);
+function rowActions(row) {
+  return [
+    { key: 'build', label: '构建', icon: 'Operation', permission: 'kb:bot:bot:query', run: () => handleBuild(row) },
+    { key: 'detail', label: '详情', icon: 'View', permission: 'kb:bot:bot:query', run: () => handleDetail(row) },
+    { key: 'edit', label: '修改', icon: 'Edit', permission: 'kb:bot:bot:edit', run: () => handleUpdate(row), disabled: !canEdit(row) },
+    { key: 'remove', label: '删除', icon: 'Delete', permission: 'kb:bot:bot:remove', run: () => handleDelete(row), disabled: !canDelete(row) || deleting.value }
+  ];
+}
+
+import KbRowActions from '@/views/kb/components/KbRowActions.vue';
+import { deleteRecords } from '@/views/kb/components/deleteRecords';
+
 import { useRoute, useRouter } from "vue-router";
 
 import { listBot, getBot, delBot, addBot, updateBot } from "@/api/kb/bot/bot";
 import { getToken } from "@/utils/auth.js";
-import { checkRole } from "@/utils/permission";
+import { checkRole, checkPermi } from "@/utils/permission";
 
 const { proxy } = getCurrentInstance();
 const { kg_bot_type, sys_is_or_not } = proxy.useDict(
@@ -381,16 +352,16 @@ const tableRef = ref(null);
 
 // 列显隐信息
 const columns = ref([
-  { prop: 0, label: "编号", hide: false },
-  { prop: 1, label: "名称", hide: false },
-  { prop: 2, label: "描述", hide: false },
-  { prop: 3, label: "类型", hide: false },
-  { prop: 4, label: "是否内置", hide: false },
-  { prop: 9, label: "节点数", hide: false },
-  { prop: 10, label: "密钥数", hide: false },
-  { prop: 5, label: "创建人", hide: false },
-  { prop: 6, label: "创建时间", hide: false },
-  { prop: 7, label: "最后更新时间", hide: false },
+  { prop: 'id', label: "编号", hide: false },
+  { prop: 'name', label: "名称", hide: false },
+  { prop: 'description', label: "描述", hide: false },
+  { prop: 'type', label: "类型", hide: false },
+  { prop: 'builtinFlag', label: "是否内置", hide: false },
+  { prop: 'nodeNum', label: "节点数", hide: false },
+  { prop: 'apiKeyNum', label: "密钥数", hide: false },
+  { prop: 'createBy', label: "创建人", hide: false },
+  { prop: 'createTime', label: "创建时间", hide: false },
+  { prop: 'updateTime', label: "最后更新时间", hide: false },
   { prop: 8, label: "操作", hide: false },
 ]);
 
@@ -494,7 +465,7 @@ const tableStore = reactive({
     sort: { prop: "orderByColumn", order: "isAsc" },
     table: {
       stripe: true,
-      defaultSort: { prop: "createTime", order: "desc" },
+      defaultSort: { prop: "createTime", order: "descending" },
       onSelectionChange: handleSelectionChange,
     },
   },
@@ -571,6 +542,7 @@ function resetQuery() {
 
 // 多选框选中数据
 function handleSelectionChange(selection) {
+  selectedRows.value = selection;
   ids.value = selection.map((item) => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
@@ -585,6 +557,7 @@ function handleAdd() {
 
 /** 修改按钮操作 */
 function handleUpdate(row) {
+  if (!checkPermi(['kb:bot:bot:edit']) || !canEdit(row)) return;
   reset();
   const _id = row.id || ids.value;
   getBot(_id).then((response) => {
@@ -629,44 +602,41 @@ function handleBuild(row) {
 }
 
 /** 提交按钮 */
-function submitForm() {
-  form.value.type = botType.value;
-  proxy.$refs["botRef"].validate((valid) => {
-    if (valid) {
-      if (form.value.id != null) {
-        updateBot(form.value)
-          .then((response) => {
-            proxy.$modal.msgSuccess("修改成功");
-            open.value = false;
-            tableRef.value?.getList();
-          })
-          .catch((error) => {});
-      } else {
-        addBot(form.value)
-          .then((response) => {
-            proxy.$modal.msgSuccess("新增成功");
-            open.value = false;
-            tableRef.value?.getList();
-          })
-          .catch((error) => {});
-      }
-    }
-  });
+async function submitForm() {
+  if (saving.value) return;
+  saving.value = true;
+  try {
+    await proxy.$refs['botRef'].validate();
+    form.value.type = botType.value;
+    const updating = form.value.id != null;
+    await (updating ? updateBot(form.value) : addBot(form.value));
+    proxy.$modal.msgSuccess(updating ? '修改成功' : '新增成功');
+    open.value = false;
+    tableRef.value?.getList();
+  } catch { /* Keep the current form after validation or API errors. */ }
+  finally { saving.value = false; }
 }
 
 /** 删除按钮操作 */
-function handleDelete(row) {
-  const _ids = row.id || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除编号为"' + _ids + '"的数据项？')
-    .then(function () {
-      return delBot(_ids);
-    })
-    .then(() => {
-      tableRef.value?.getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {});
+async function handleDelete(row) {
+  if (deleting.value) return;
+  deleting.value = true;
+  try {
+    await deleteRecords({
+      rows: row ? [row] : [...selectedRows.value], canDelete,
+      confirm: message => proxy.$modal.confirm(message),
+      remove: ids => delBot(ids.join(',')),
+      notify: message => proxy.$modal.msgWarning(message),
+      noun: '工作流',
+      refresh: () => {
+        proxy.$modal.msgSuccess('删除成功');
+        tableRef.value?.elTableRef?.clearSelection();
+        tableRef.value?.resetQuery();
+      }
+    });
+  } catch {
+    // The shared request interceptor displays API errors; retain the selection.
+  } finally { deleting.value = false; }
 }
 
 </script>

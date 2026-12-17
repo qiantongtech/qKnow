@@ -135,7 +135,7 @@
           <!--                      <el-input v-model="row.description" placeholder="请输入描述" size="small" />-->
           <!--                    </template>-->
           <!--                  </el-table-column>-->
-          <!--                  <el-table-column label="操作" width="80" align="center">-->
+          <!--                  <el-table-column fixed="right" label="操作" width="80" align="center">-->
           <!--                    <template #default="{ $index }">-->
           <!--                      <el-button type="danger" size="small" @click="handleDeleteVariable($index)">删除</el-button>-->
           <!--                    </template>-->
@@ -163,7 +163,7 @@
                       {{ row.name }}
                     </template>
                   </el-table-column>
-                  <el-table-column label="操作" width="80" align="center">
+                  <el-table-column fixed="right" label="操作" width="80" align="center">
                     <template #default="{ $index }">
                       <el-button
                         type="danger"
@@ -203,7 +203,7 @@
                       </div>
                     </template>
                   </el-table-column>
-                  <el-table-column label="操作" width="80" align="center">
+                  <el-table-column fixed="right" label="操作" width="80" align="center">
                     <template #default="{ $index }">
                       <el-button
                         type="danger"
@@ -237,7 +237,7 @@
                       {{ row.name }}
                     </template>
                   </el-table-column>
-                  <el-table-column label="操作" width="80" align="center">
+                  <el-table-column fixed="right" label="操作" width="80" align="center">
                     <template #default="{ $index }">
                       <el-button
                         type="danger"
@@ -269,7 +269,7 @@
                       {{ row.name }}
                     </template>
                   </el-table-column>
-                  <el-table-column label="操作" width="80" align="center">
+                  <el-table-column fixed="right" label="操作" width="80" align="center">
                     <template #default="{ $index }">
                       <el-button
                         type="danger"
@@ -301,7 +301,7 @@
                       {{ row.name }}
                     </template>
                   </el-table-column>
-                  <el-table-column label="操作" width="80" align="center">
+                  <el-table-column fixed="right" label="操作" width="80" align="center">
                     <template #default="{ $index }">
                       <el-button
                         type="danger"

@@ -44,7 +44,7 @@
   //页面底部
   .pagecont-bottom {
     flex: 1;
-    margin-top: 15px;
+    // margin-top: 15px;
     padding: 13px 15px;
     background-color: var(--qt-surface-background);
     border-radius: var(--qt-radius-small);
@@ -127,6 +127,12 @@
   /* 合计行整体样式修改开始 */
   .el-table .el-table__footer-wrapper tbody td {
     height: 50px;
+  }
+  .el-table th .cell {
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: initial !important;
+    padding: 0 10px !important;
   }
   //一级标题
   .firsttitle {
@@ -1186,9 +1192,10 @@
   //复杂详情样式-----------开始
   .infotop {
     .infotop-title {
-      color: var(--qt-text-primary);
+      color: #333333;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       font-size: 18px;
       font-weight: 600;
     }
@@ -1206,15 +1213,18 @@
     .infotop-row-lable {
       width: 150px;
       border-right: 1px solid #f0f3f9;
-      height: 50px;
+      height: 40px;
       display: flex;
       align-items: center;
       padding: 10px;
       background: #fafafa;
       color: #a8aaae;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .infotop-row-value {
-      height: 50px;
+      height: 40px;
       flex: 1;
       display: flex;
       align-items: center;
@@ -1224,13 +1234,13 @@
   }
 
   .el-tabs__item.is-active {
-    color: #248eff;
+    color: #2666fb;
   }
   .el-tabs__item:hover {
-    color: #248eff;
+    color: #2666fb;
   }
   .el-tabs__active-bar {
-    background-color: #2094ff;
+    background-color: #2666fb;
   }
   //复杂详情样式-----------结束
 }

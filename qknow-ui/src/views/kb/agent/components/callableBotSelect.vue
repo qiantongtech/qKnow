@@ -8,7 +8,7 @@
 -->
 
 <template>
-  <el-dialog
+  <el-dialog class="kb-standard-dialog"
     v-model="visible"
     :title="single ? '选择 Agent / 工作流' : 'Agent / 工作流-多选'"
     width="1200px"
@@ -22,9 +22,8 @@
       :config="{ fullContent: false, search: true, actions: { show: false } }"
     >
     <template #search>
-      <div class="pagecont-top">
       <qt-search-bar
-        :items="searchItems"
+        :items="searchItems" :visible-count="4"
         :params="queryParams"
         :config="{ form: { class: 'btn-style' } }"
         @query="handleQuery"
@@ -40,7 +39,6 @@
         />
         </template>
       </qt-search-bar>
-      </div>
     </template>
     <template #default>
     <qt-table
@@ -55,14 +53,14 @@
         reserve-selection
       />
       <el-table-column
-        label="编码"
+        label="编号"
         prop="id"
-        width="80"
+        width="60"
         align="center"
         sortable="custom"
         :sort-orders="['descending', 'ascending']"
       />
-      <el-table-column label="名称" prop="name" min-width="180">
+      <el-table-column label="名称" prop="name" min-width="250">
         <template #default="{ row }">
           {{ row.name || "-" }}
         </template>
@@ -70,7 +68,7 @@
       <el-table-column
         label="描述"
         prop="description"
-        min-width="280"
+        min-width="250"
         :show-overflow-tooltip="{ effect: 'light' }"
       >
         <template #default="{ row }">
@@ -92,8 +90,8 @@
       <el-table-column
         label="创建人"
         prop="createBy"
-        width="120"
-        align="center"
+        width="130"
+        align="left"
       >
         <template #default="{ row }">
           {{ row.createBy || "-" }}
@@ -118,14 +116,16 @@
 
     <template #footer>
       <div class="dialog-footer">
-        <el-button size="mini" @click="cancel">取 消</el-button>
-        <el-button type="primary" size="mini" @click="confirm">确 定</el-button>
+        <el-button @click="cancel">取 消</el-button>
+        <el-button type="primary" @click="confirm">确 定</el-button>
       </div>
     </template>
   </el-dialog>
 </template>
 
 <script setup name="CallableBotMultipleSelection">
+import '@/views/kb/components/standard.scss';
+
 import { listBot } from "@/api/kb/bot/bot";
 
 const props = defineProps({
@@ -142,7 +142,7 @@ const visible = ref(false);
 const callableBotList = ref([]);
 const selectedCallableBots = ref([]);
 const tableRef = ref(null);
-const searchItems = [{ label: '名称', prop: 'name', component: { is: 'input' } }];
+const searchItems = [{ label: '名称', prop: 'name', component: { is: 'input' } }, { label: '描述', prop: 'description', component: { is: 'input' } }];
 const syncingSelection = ref(false);
 const ownerBotId = ref(null);
 const defaultSort = { prop: "createTime", order: "descending" };
@@ -170,9 +170,9 @@ const tableStore = reactive({
   },
   columns: [
     { type: "selection", width: 55, minWidth: 55, reserveSelection: true },
-    { label: "编码", prop: "id", width: 80, minWidth: 80, sortable: true },
-    { label: "名称", prop: "name", minWidth: 180 },
-    { label: "描述", prop: "description", minWidth: 280, showOverflowTooltip: { effect: "light" } },
+    { label: "编号", prop: "id", width: 60, minWidth: 60, sortable: true },
+    { label: "名称", prop: "name", minWidth: 250 },
+    { label: "描述", prop: "description", minWidth: 250, showOverflowTooltip: { effect: "light" } },
     { label: "类型", prop: "type", width: 100, minWidth: 100, dict: "kg_bot_type" },
     { label: "创建人", prop: "createBy", width: 120, minWidth: 120 },
     { label: "创建时间", prop: "createTime", width: 180, minWidth: 180, date: "{y}-{m}-{d} {h}:{i}", sortable: true }
@@ -265,6 +265,7 @@ function handleQuery() {
 
 function resetQuery() {
   queryParams.name = null;
+  queryParams.description = null;
   queryParams.types = [0, 2];
   queryParams.validFlag = true;
   queryParams.excludeId = ownerBotId.value;

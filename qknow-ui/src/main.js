@@ -39,6 +39,14 @@ import locale from "element-plus/es/locale/lang/zh-cn";
 import "virtual:svg-icons-register";
 
 // iconfont css
+import "anivia-components/style.css";
+import "element-plus/dist/index.css";
+import "element-plus/theme-chalk/base.css";
+import "@/styles/index.scss";
+// global css
+import "@/assets/common/icons/iconfont/iconfont.css";
+// iconfont css
+import "@/assets/common/icons/iconfont/fontNew/iconfont.css";
 
 import App from "./App";
 import store from "./store";
@@ -52,7 +60,6 @@ import plugins from "./plugins";
 import { download } from "@/utils/request";
 // Introducing a custom event bus
 import bus from "@/utils/bus";
-import QtSvgIcon from "@/components/QtSvgIcon";
 import elementIcons from "@/components/QtSvgIcon/svgicon";
 import "./permission";
 // permission control
@@ -67,12 +74,15 @@ import {
   selectDictLabels,
 } from "@/utils/anivia.js";
 // Public components
+import QtSvgIcon from "@/components/QtSvgIcon";
 import QtPagination from "@/components/QtPagination";
 import QtRightToolbar from "@/components/QtRightToolbar";
 import QtRightToolbar2 from "@/components/QtRightToolbar/index2.vue";
 import QtRichTextEditor from "@/components/QtRichTextEditor";
 import QtFileDragUpload from "@/components/QtFileDragUpload";
 import QtGuideTip from "@/components/QtGuideTip";
+import QtGuideTipPanel from "@/components/QtGuideTipPanel";
+import QtDetailInfo from "@/components/QtDetailInfo";
 import QtImageUpload from "@/components/QtImageUpload";
 import QtImagePreview from "@/components/QtImagePreview";
 import QtTreeSelect from "@/components/QtTreeSelect";
@@ -84,15 +94,6 @@ import QtTagGroup from "@/components/QtTagGroup";
 import QtDictTag from "@/components/QtDictTag";
 import QtFormItem from "@/components/QtFormItem";
 import QtTag from "@/components/QtTag";
-
-import "anivia-components/style.css";
-import "element-plus/dist/index.css";
-import "element-plus/theme-chalk/base.css";
-import "@/styles/index.scss";
-// global css
-import "@/assets/common/icons/iconfont/iconfont.css";
-// iconfont css
-import "@/assets/common/icons/iconfont/fontNew/iconfont.css";
 
 const app = createApp(App);
 // Initialize multilingual (must be done before using store / element-plus)
@@ -132,6 +133,8 @@ const setupAll = async () => {
   app.component("QtRightToolbar2", QtRightToolbar2);
   app.component("QtRichTextEditor", QtRichTextEditor);
   app.component("QtGuideTip", QtGuideTip);
+  app.component("QtGuideTipPanel", QtGuideTipPanel);
+  app.component("QtDetailInfo", QtDetailInfo);
   app.component("QtFormItem", QtFormItem);
   app.component("QtSvgIcon", QtSvgIcon);
 

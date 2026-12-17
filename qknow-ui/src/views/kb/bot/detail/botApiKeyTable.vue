@@ -30,27 +30,12 @@
 -->
 
 <template>
-    <div class="justify-between mb15">
-        <el-row :gutter="15" class="btn-style">
-            <el-col :span="1.5">
-                <el-button
-                  type="primary"
-                  plain
-                  icon="Plus"
-                  @click="genApiKey"
-                  @mousedown="(e) => e.preventDefault()"
-                  class="custom-btn-padding"
-                >
-                    创建密钥
-                </el-button>
-            </el-col>
-        </el-row>
-        <div class="justify-end top-right-btn">
-            <qt-right-toolbar :search="false" :columns="columns" @queryTable="getList"></qt-right-toolbar>
-        </div>
-    </div>
-    <qt-table
+    <qt-wrap :columns="columns" :table-ref="tableRef" :config="{ fullContent: false, searchShadow: false }">
+      <template #search><qt-search-bar :items="searchItems" :params="queryParams" :visible-count="4" @query="handleQuery" @reset="handleQuery" /></template>
+      <template #actions-data><el-button type="primary" plain icon="Plus" :loading="generating" @click="genApiKey">新增密钥</el-button></template>
+    <qt-table ref="tableRef"
       stripe
+      :default-sort="{ prop: 'createTime', order: 'descending' }"
       height="58vh"
       :data="botApiKeyList"
       :loading="loading"
@@ -63,10 +48,10 @@
     >
         <template #columns>
         <el-table-column
-          label="编号"
+          v-if="visibleColumn('id')" label="编号"
           prop="id"
           align="center"
-          width="85"
+          width="60"
           sortable="custom"
           :sort-orders="sortOrders"
         >
@@ -74,26 +59,26 @@
                 <span>{{ scope.row.id }}</span>
             </template>
         </el-table-column>
-        <el-table-column label="访问地址" align="center" prop="origin">
-            <template #default="scope">
+        <el-table-column v-if="visibleColumn('origin')" label="访问地址" align="left" prop="origin">
+            <template #default>
                 {{ origin + '/v1' }}
             </template>
         </el-table-column>
         <el-table-column
-          label="访问密钥"
+          v-if="visibleColumn('apiKey')" label="访问密钥"
           align="center"
-          prop="status"
-          width="350"
+          prop="apiKey"
+          min-width="170" :show-overflow-tooltip="true"
         >
             <template #default="scope">
                 {{ scope.row.apiKey || '-' }}
             </template>
         </el-table-column>
         <el-table-column
-          label="创建人"
-          align="center"
+          v-if="visibleColumn('createBy')" label="创建人"
+          align="left"
           prop="createBy"
-          width="200"
+          width="130"
           sortable="custom"
           :sort-orders="sortOrders"
         >
@@ -102,10 +87,10 @@
             </template>
         </el-table-column>
         <el-table-column
-          label="创建时间"
+          v-if="visibleColumn('createTime')" label="创建时间"
           align="center"
           prop="createTime"
-          width="250"
+          width="170"
           sortable="custom"
           :sort-orders="sortOrders"
         >
@@ -113,10 +98,10 @@
                 {{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}
             </template>
         </el-table-column>
-        <el-table-column
-          label="操作"
+        <el-table-column fixed="right"
+          v-if="visibleColumn('handle')" label="操作"
           align="center"
-          width="300"
+          width="220"
           class-name="small-padding fixed-width"
         >
             <template #default="scope">
@@ -130,7 +115,7 @@
                   link
                   type="danger"
                   icon="Delete"
-                  @click="handleDelete(scope.row)"
+                  @click="handleDelete(scope.row)" :disabled="deleting"
                 >
                     删除</el-button>
             </template>
@@ -144,9 +129,18 @@
             </div>
         </template>
     </qt-table>
+    </qt-wrap>
 </template>
 
 <script setup name="botLogTable">
+const deleting = ref(false);
+const generating = ref(false);
+const searchItems = [{ label: '访问密钥', prop: 'apiKey', component: { is: 'input', placeholder: '请输入完整访问密钥' } }, { label: '创建时间', prop: 'createTime', component: { is: 'date-picker', type: 'datetime', format: 'YYYY-MM-DD HH:mm:ss', valueFormat: 'YYYY-MM-DD HH:mm:ss' } }];
+const columns = ref([{ prop: 'id', label: '编号' }, { prop: 'origin', label: '访问地址' }, { prop: 'apiKey', label: '访问密钥' }, { prop: 'createBy', label: '创建人' }, { prop: 'createTime', label: '创建时间' }, { prop: 'handle', label: '操作' }]);
+function visibleColumn(prop) { return !columns.value.find(column => column.prop === prop)?.hide; }
+
+const tableRef = ref(null);
+
     import { apiKeyPage, delBotApiKey } from '@/api/kb/bot/botApikey.js';
 import { genBotApiKey } from '@/api/kb/bot/botApikey.js';
 
@@ -166,7 +160,11 @@ import { genBotApiKey } from '@/api/kb/bot/botApikey.js';
         pageNum: 1,
         pageSize: 10,
         workspaceId: null,
-        botId: null
+        apiKey: null,
+        createTime: null,
+        botId: null,
+        orderByColumn: "createTime",
+        isAsc: "descending"
     });
 
     const props = defineProps({
@@ -195,7 +193,7 @@ import { genBotApiKey } from '@/api/kb/bot/botApikey.js';
             botApiKeyList.value = response.data.rows;
             total.value = response.data.total;
             loading.value = false;
-        });
+        }).catch(() => { loading.value = false; botApiKeyList.value = []; total.value = 0; });
     }
 
     /** 排序触发事件 */
@@ -207,17 +205,17 @@ import { genBotApiKey } from '@/api/kb/bot/botApikey.js';
     }
 
     /** 删除按钮操作 */
-    function handleDelete(row) {
-        const _ids = row.id;
-        proxy.$modal
-            .confirm('是否确认删除编号为"' + _ids + '"的密钥？')
-            .then(function () {
-                return delBotApiKey(_ids);
-            })
-            .then(() => {
-                queryApiKeyPage();
-                proxy.$modal.msgSuccess('删除成功');
-            });
+    async function handleDelete(row) {
+      if (deleting.value || row?.id == null) return;
+      deleting.value = true;
+      try {
+        await proxy.$modal.confirm(`是否确认删除密钥编号为「${row.id}」的数据？`);
+        await delBotApiKey(row.id);
+        proxy.$modal.msgSuccess('删除成功');
+        queryParams.value.pageNum = 1;
+        queryApiKeyPage();
+      } catch { /* Cancellation and API errors do not report success. */ }
+      finally { deleting.value = false; }
     }
 
     /** 复制按钮操作 */
@@ -240,19 +238,20 @@ import { genBotApiKey } from '@/api/kb/bot/botApikey.js';
     /**
      * 生成访问密钥
      */
-    function genApiKey() {
-        proxy.$modal.confirm('确认生成新的访问密钥？').then(() => {
-            genBotApiKey(props.botId)
-                .then((response) => {
-                    proxy.$modal.msgSuccess('生成成功');
-                })
-                .then(() => {
-                    queryApiKeyPage();
-                });
-        });
+    async function genApiKey() {
+      if (generating.value || !props.botId) return;
+      generating.value = true;
+      try {
+        await proxy.$modal.confirm('确认生成新的访问密钥？');
+        await genBotApiKey(props.botId);
+        proxy.$modal.msgSuccess('生成成功');
+        queryApiKeyPage();
+      } catch { /* Cancellation and API errors do not report success. */ }
+      finally { generating.value = false; }
     }
 
     defineExpose({
         queryApiKeyPage
     });
+function handleQuery() { queryParams.value.pageNum = 1; queryApiKeyPage(); }
 </script>

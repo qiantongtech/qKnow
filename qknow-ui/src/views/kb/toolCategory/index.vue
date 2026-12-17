@@ -40,6 +40,7 @@
       <template #search>
         <qt-search-bar
           v-bind="searchStore"
+          :visible-count="4"
           :params="queryParams"
           :config="{ form: { class: 'btn-style' } }"
           @query="handleQuery"
@@ -54,20 +55,23 @@
             class="el-form-input-width"
           />
         </template>
+        <template #orderNum="{ params }">
+          <el-input-number v-model="params.orderNum" :min="0" :precision="0" controls-position="right" placeholder="请输入显示顺序" class="search-content" />
+        </template>
         </qt-search-bar>
       </template>
       <template #actions-data>
         <el-button
-          v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
+ v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
           type="primary"
           plain
-          @click="handleAdd"
+          @click="handleAdd()"
           @mousedown="(e) => e.preventDefault()"
         >
           <i class="iconfont-mini icon-xinzeng mr5"></i>新增
         </el-button>
         <el-button
-          type="primary"
+ type="primary"
           plain
           @click="toggleExpandAll"
           class="toggle-expand-all"
@@ -88,11 +92,12 @@
           label="分类名称"
           prop="name"
           align="left"
-          width="250px"
+          min-width="250"
           :show-overflow-tooltip="true"
         >
           <template #default="scope">
-            {{ scope.row.name || '-' }}
+            <el-link v-if="checkPermi(['kmc:kmcCategory:kmcCategory:query'])" type="primary" :underline="false" @click="handleDetail(scope.row)">{{ scope.row.name || '-' }}</el-link>
+            <span v-else>{{ scope.row.name || '-' }}</span>
           </template>
         </el-table-column>
         <el-table-column
@@ -120,9 +125,9 @@
         <el-table-column
           v-if="getColumnVisibility(4)"
           label="创建人"
-          align="center"
+          align="left"
           prop="createBy"
-          width="100px"
+          width="130"
         >
           <template #default="scope">
             {{ scope.row.createBy || '-' }}
@@ -147,32 +152,7 @@
           fixed="right"
           width="240"
         >
-          <template #default="scope">
-            <el-button
-              v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
-              link
-              type="primary"
-              icon="Plus"
-              @click="handleAdd(scope.row)"
-            >新增
-            </el-button>
-            <el-button
-              v-hasPermi="['kmc:kmcCategory:kmcCategory:edit']"
-              link
-              type="primary"
-              icon="Edit"
-              @click="handleUpdate(scope.row)"
-            >修改
-            </el-button>
-            <el-button
-              v-hasPermi="['kmc:kmcCategory:kmcCategory:remove']"
-              link
-              type="danger"
-              icon="Delete"
-              @click="handleDelete(scope.row)"
-            >删除
-            </el-button>
-          </template>
+          <template #default="scope"><kb-row-actions :actions="rowActions(scope.row)" /></template>
         </el-table-column>
 
         </template>
@@ -187,14 +167,14 @@
     </qt-wrap>
 
     <!-- 添加或修改工具分类对话框 -->
-    <el-dialog
+    <el-dialog class="kb-standard-dialog"
       :title="title"
       v-model="open"
       width="800px"
       :append-to="$refs['app-container']"
       draggable
     >
-      <template #header="{ close, titleId, titleClass }">
+      <template #header>
                 <span role="heading" aria-level="2" class="el-dialog__title">
                     {{ title }}
                 </span>
@@ -257,85 +237,37 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="mini" @click="cancel">取 消</el-button>
-          <el-button type="primary" size="mini" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+          <el-button type="primary" @click="submitForm" :loading="saving">确 定</el-button>
         </div>
       </template>
     </el-dialog>
 
-    <!-- 工具分类详情对话框 -->
-    <el-dialog
-      :title="title"
-      v-model="openDetail"
-      width="800px"
-      :append-to="$refs['app-container']"
-      draggable
-    >
-      <template #header="{ close, titleId, titleClass }">
-                <span role="heading" aria-level="2" class="el-dialog__title">
-                    {{ title }}
-                </span>
-      </template>
-      <el-form ref="kmcCategoryRef" :model="form" label-width="80px">
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="工作区id" prop="workspaceId">
-              <div>
-                {{ form.workspaceId }}
-              </div>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="父级id" prop="parentId">
-              <div>
-                {{ form.parentId }}
-              </div>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="分类名称" prop="name">
-              <div>
-                {{ form.name }}
-              </div>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="显示顺序" prop="orderNum">
-              <div>
-                {{ form.orderNum }}
-              </div>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="更新人id" prop="updaterId">
-              <div>
-                {{ form.updaterId }}
-              </div>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="备注" prop="remark">
-              <div>
-                {{ form.remark }}
-              </div>
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button size="mini" @click="cancel">关 闭</el-button>
-        </div>
-      </template>
-    </el-dialog>
+    <kb-record-detail ref="detailRef" title="工具分类详情" permission="kmc:kmcCategory:kmcCategory:query"
+      :fields="[{ key: 'name', label: '分类名称' }, { key: 'parentId', label: '上级分类编号' }, { key: 'orderNum', label: '显示顺序' }, { key: 'remark', label: '备注', multiline: true }]"
+/>
+
   </div>
 </template>
 
 <script setup name="kbToolCategory">
+const deleting = ref(false);
+
+const saving = ref(false);
+
+import '@/views/kb/components/standard.scss';
+
+import KbRowActions from '@/views/kb/components/KbRowActions.vue';
+import KbRecordDetail from '@/views/kb/components/KbRecordDetail.vue';
+import { checkPermi } from '@/utils/permission';
+const detailRef = ref(null);
+function rowActions(row) { return [
+ { key: 'detail', label: '详情', icon: 'View', permission: 'kmc:kmcCategory:kmcCategory:query', run: () => handleDetail(row) },
+ { key: 'edit', label: '修改', icon: 'Edit', permission: 'kmc:kmcCategory:kmcCategory:edit', run: () => handleUpdate(row) },
+ { key: 'addChild', label: '新增下级', icon: 'Plus', permission: 'kmc:kmcCategory:kmcCategory:add', run: () => handleAdd(row) },
+ { key: 'remove', label: '删除', icon: 'Delete', permission: 'kmc:kmcCategory:kmcCategory:remove', run: () => handleDelete(row), disabled: deleting.value || !!row.children?.length }
+]; }
+
 import {ref} from 'vue';
 
 import moment from 'moment/moment.js';
@@ -353,7 +285,7 @@ const {proxy} = getCurrentInstance();
 
 const tableRef = ref(null);
 const searchStore = reactive({
-  items: [{ label: '分类名称', prop: 'name', component: { is: 'input' } }]
+  items: [{ label: '分类名称', prop: 'name', component: { is: 'input' } }, { label: '显示顺序', prop: 'orderNum', component: { is: 'input-number' } }]
 });
 
 // 列显隐信息
@@ -414,6 +346,7 @@ const {queryParams, form, rules} = toRefs(data);
 const tableStore = reactive({
   config: {
     notPagination: true,
+    sort: false,
     table: {
       rowKey: 'id',
       treeProps: { children: 'children', hasChildren: 'hasChildren' },
@@ -478,6 +411,7 @@ function handleQueryAdd() {
 /** 重置按钮操作 */
 function resetQuery() {
   queryParams.value.name = null;
+  queryParams.value.orderNum = undefined;
   queryParams.value.pageNum = 1;
   tableRef.value?.resetQuery();
 }
@@ -485,6 +419,7 @@ function resetQuery() {
 /** 新增按钮操作 */
 function handleAdd(row) {
   reset();
+  result.value = true;
   getAllList(queryParams.value).then((response) => {
     categoryOptions.value = proxy.handleTree(response.data, 'id');
   });
@@ -505,98 +440,56 @@ function handleUpdate(row) {
   const _id = row.id || ids.value;
   getToolCategory(_id).then((response) => {
     form.value = response.data;
-    result.value = form.value.ancestors.includes(',') ? true : false;
+    result.value = String(form.value.ancestors || '').includes(',') ? true : false;
     open.value = true;
     title.value = '修改工具分类';
   });
 }
 
 /** 详情按钮操作 */
-function handleDetail(row) {
-  reset();
-  const _id = row.id || ids.value;
-  getToolCategory(_id).then((response) => {
-    form.value = response.data;
-    openDetail.value = true;
-    title.value = '工具分类详情';
-  });
-}
+function handleDetail(row) { detailRef.value?.show(row, getToolCategory); }
 
 /** 提交按钮 */
-function submitForm() {
-  proxy.$refs['kmcCategoryRef'].validate((valid) => {
-    if (valid) {
-      if (form.value.createTime != null) {
-        form.value.createTime = moment(form.value.createTime).format(
-            'YYYY-MM-DD HH:mm:ss'
-        );
-      }
-      if (form.value.updateTime != null) {
-        form.value.updateTime = moment(form.value.updateTime).format(
-            'YYYY-MM-DD HH:mm:ss'
-        );
-      }
-      if (form.value.parentId == null) {
-        form.value.parentId = 0;
-      }
-      if (form.value.id != null) {
-        updateToolCategory(form.value)
-            .then((response) => {
-              proxy.$modal.msgSuccess('修改成功');
-              open.value = false;
-              tableRef.value?.getList();
-            })
-            .catch((error) => {
-            });
-      } else {
-        addToolCategory(form.value)
-            .then((response) => {
-              proxy.$modal.msgSuccess('新增成功');
-              open.value = false;
-              tableRef.value?.getList();
-            })
-            .catch((error) => {
-            });
-      }
-    }
-  });
+async function submitForm() {
+  if (saving.value) return;
+  saving.value = true;
+  try {
+    await proxy.$refs['kmcCategoryRef'].validate();
+    if (form.value.createTime) form.value.createTime = moment(form.value.createTime).format('YYYY-MM-DD HH:mm:ss');
+    if (form.value.updateTime) form.value.updateTime = moment(form.value.updateTime).format('YYYY-MM-DD HH:mm:ss');
+    if (form.value.parentId == null) form.value.parentId = 0;
+    const updating = form.value.id != null;
+    await (updating ? updateToolCategory(form.value) : addToolCategory(form.value));
+    proxy.$modal.msgSuccess(updating ? '修改成功' : '新增成功');
+    open.value = false;
+    tableRef.value?.getList();
+  } catch { /* Keep the current form after validation or API errors. */ }
+  finally { saving.value = false; }
 }
 
 /** 删除按钮操作 */
-function handleDelete(row) {
-  const _ids = row.id || ids.value;
-  const name = row.name;
-
-  // 获取该分类下的文档列表
-  listDocument({categoryId: row.id}).then((res) => {
-
-    // 判断该分类下是否存在文件
-    if (res.data.total !== 0) {
+async function handleDelete(row) {
+  if (deleting.value || row?.id == null || !checkPermi(['kmc:kmcCategory:kmcCategory:remove'])) return;
+  deleting.value = true;
+  const id = row.id;
+  try {
+    const documents = await listDocument({ categoryId: id });
+    if (documents.data.total !== 0) {
       proxy.$modal.msgWarning('该分类下存有文件，不可删除');
       return;
-    } else {
-      // 获取该分类下的子分类
-      getAllList({parentId: row.id}).then((res) => {
-        if (res.data.length !== 0) {
-          proxy.$modal.msgWarning('该分类下存有子分类，不可删除');
-          return;
-        } else {
-          // 提示确认删除
-          proxy.$modal
-              .confirm('是否确认删除工具分类名称为"' + name + '"的数据项？')
-              .then(function () {
-                return delToolCategory(_ids);
-              })
-              .then(() => {
-                tableRef.value?.getList();
-                proxy.$modal.msgSuccess('删除成功');
-              })
-              .catch(() => {
-              });
-        }
-      });
     }
-  });
+    const children = await getAllList({ parentId: id });
+    if (children.data.length !== 0) {
+      proxy.$modal.msgWarning('该分类下存有子分类，不可删除');
+      return;
+    }
+    await proxy.$modal.confirm(`是否确认删除工具分类编号为「${id}」的数据？`);
+    if (!checkPermi(['kmc:kmcCategory:kmcCategory:remove'])) return;
+    await delToolCategory(id);
+    proxy.$modal.msgSuccess('删除成功');
+    tableRef.value?.getList();
+  } catch { /* Cancellation keeps the tree unchanged; API failures use the interceptor. */ }
+  finally { deleting.value = false; }
 }
 
 function routeTo(link, row) {

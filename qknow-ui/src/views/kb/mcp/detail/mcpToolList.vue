@@ -30,7 +30,9 @@
 -->
 
 <template>
-  <qt-table
+  <qt-wrap :table-ref="tableRef" :config="{ fullContent: false, searchShadow: false, actions: { table: { columns: false } } }">
+    <template #search><qt-search-bar :items="searchItems" :params="queryParams" :visible-count="4" @query="handleQuery" @reset="handleQuery" /></template>
+  <qt-table ref="tableRef"
     stripe
     :data="mcpConfigList"
     :loading="loading"
@@ -53,16 +55,19 @@
       label="名称"
       align="left"
       prop="name"
-      width="300"
+      min-width="250"
     >
       <template #default="scope">
-        {{ scope.row.name || '-' }}
+        <el-link type="primary" :underline="false" @click="detailRef.show(scope.row)">{{ scope.row.name || '-' }}</el-link>
       </template>
     </el-table-column>
-    <el-table-column label="描述" align="left" prop="description">
+    <el-table-column min-width="300" label="描述" align="left" prop="description">
       <template #default="scope">
         {{ scope.row.description || '-' }}
       </template>
+    </el-table-column>
+    <el-table-column label="操作" fixed="right" width="100" align="center">
+      <template #default="{ row }"><el-button link type="primary" icon="View" @click="detailRef.show(row)">详情</el-button></template>
     </el-table-column>
     </template>
     <template #empty>
@@ -72,9 +77,16 @@
       </div>
     </template>
   </qt-table>
+  </qt-wrap>
+  <kb-record-detail ref="detailRef" title="MCP 工具详情" :fields="[{ key: 'name', label: '名称' }, { key: 'description', label: '描述', multiline: true }]" />
 </template>
 
 <script setup name="McpToolList">
+import KbRecordDetail from '@/views/kb/components/KbRecordDetail.vue';
+const tableRef = ref(null);
+const detailRef = ref(null);
+const searchItems = [{ label: '名称', prop: 'name', component: { is: 'input' } }, { label: '描述', prop: 'description', component: { is: 'input' } }];
+
 import {mcpToolPage} from "@/api/kb/mcp/mcpTool";
 
 const {proxy} = getCurrentInstance();
@@ -89,7 +101,9 @@ const data = reactive({
   form: {},
   queryParams: {
     pageNum: 1,
-    pageSize: 10
+    pageSize: 10,
+    name: null,
+    description: null
   },
 });
 
@@ -106,6 +120,7 @@ const props = defineProps({
 watch(
     () => props.mcpId,
     (newVal) => {
+      queryParams.value.pageNum = 1;
       if (newVal) {
         queryMcpToolPage();
       }
@@ -115,13 +130,14 @@ watch(
 
 /** 查询mcp 配置列表 */
 function queryMcpToolPage() {
+  if (!props.mcpId) return;
   loading.value = true;
   queryParams.value.mcpId = props.mcpId;
   mcpToolPage(queryParams.value).then(response => {
     mcpConfigList.value = response.data.rows;
     total.value = response.data.total;
     loading.value = false;
-  });
+  }).catch(() => { loading.value = false; mcpConfigList.value = []; total.value = 0; });
 }
 
 /** 排序触发事件 */
@@ -132,4 +148,5 @@ function handleSortChange(column, prop, order) {
   queryMcpToolPage();
 }
 
+function handleQuery() { queryParams.value.pageNum = 1; queryMcpToolPage(); }
 </script>

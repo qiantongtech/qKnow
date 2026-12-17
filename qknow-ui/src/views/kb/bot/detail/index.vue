@@ -31,230 +31,68 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <div v-show="showSearch" class="pagecont-top div-spacing">
-            <div class="infotop">
-                <div class="infotop-title mb15">
-                    <el-tag class="id-tag">
-                        {{ bot.id }}
-                    </el-tag>
-                    <span class="span-spacing">
-                        {{ bot.name || '-' }}
-                    </span>
-                    <el-row :gutter="15" class="btn-style row-spacing">
-                        <el-col :span="1.5">
-                            <el-button
-                              type="primary"
-                              size="small"
-                              plain
-                              @click="handleReturn"
-                              @mousedown="(e) => e.preventDefault()"
-                              class="fhbtn"
-                            >
-                                <qt-svg-icon
-                                  :iconClass="'fhs'"
-                                  class="qt-svg-icon-appearance"
-                                />
-                                返回
-                            </el-button>
-                        </el-col>
-                    </el-row>
-                </div>
-                <el-row :gutter="3" class="row-spacing-2">
-                    <el-col :span="8">
-                        <div class="infotop-row border-top">
-                            <div class="infotop-row-lable">Bot 名称</div>
-                            <div class="infotop-row-value">
-                                {{ bot.name || '-' }}
-                            </div>
-                        </div>
-                    </el-col>
-                    <el-col :span="8">
-                        <div class="infotop-row border-top">
-                            <div class="infotop-row-lable">类型</div>
-                            <div class="infotop-row-value">
-                                <qt-dict-tag :options="kg_bot_type" :value="bot.type" />
-                            </div>
-                        </div>
-                    </el-col>
-                    <el-col :span="8">
-                        <div class="infotop-row border-top">
-                            <div class="infotop-row-lable">是否内置</div>
-                            <div class="infotop-row-value">
-                                <qt-dict-tag :options="sys_is_or_not" :value="bot.builtinFlag" />
-                            </div>
-                        </div>
-                    </el-col>
-                </el-row>
-                <el-row :gutter="3" class="row-spacing-2">
-                    <el-col :span="8">
-                        <div class="infotop-row border-top">
-                            <div class="infotop-row-lable">创建人</div>
-                            <div class="infotop-row-value">
-                                {{ bot.createBy || '-' }}
-                            </div>
-                        </div>
-                    </el-col>
-                    <el-col :span="8">
-                        <div class="infotop-row border-top">
-                            <div class="infotop-row-lable">创建时间</div>
-                            <div class="infotop-row-value">
-                                <span>{{ parseTime(bot.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
-                            </div>
-                        </div>
-                    </el-col>
-                </el-row>
-
-                <el-row :gutter="3">
-                    <el-col :span="24">
-                        <div class="infotop-row border-top">
-                            <div class="infotop-row-lable">描述</div>
-                            <div class="infotop-row-value">
-                                {{ bot.description || '-' }}
-                            </div>
-                        </div>
-                    </el-col>
-                </el-row>
-            </div>
-        </div>
+        <qt-detail-info
+          :data="bot"
+          :header="{ idKey: 'id', nameKey: 'name', routerBack: false }"
+          :items="detailItems"
+          :default-span="8"
+          mode="free"
+          @back="handleReturn"
+        />
 
         <div class="pagecont-bottom">
             <el-tabs v-model="activeName" class="demo-tabs">
                 <el-tab-pane label="访问密钥" name="apiKey">
                     <bot-api-key-table
-                      v-if="activeName === 'apiKey'"
+                      v-if="bot.id && activeName === 'apiKey'" :key="bot.id"
                       :botId="bot.id"
                       ref="botApuKeyTable"
                     ></bot-api-key-table>
                 </el-tab-pane>
                 <el-tab-pane label="执行日志" name="log">
-                    <bot-log-table v-if="activeName === 'log'" :botId="bot.id"></bot-log-table>
+                    <bot-log-table v-if="bot.id && activeName === 'log'" :key="bot.id" :botId="bot.id"></bot-log-table>
                 </el-tab-pane>
             </el-tabs>
         </div>
     </div>
 </template>
 
-<script setup name="botDetail">
-    import { useRoute, useRouter } from 'vue-router';
-
+<script setup>
+import { computed, ref, watch, getCurrentInstance } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { getBot } from '@/api/kb/bot/bot';
-import BotLogTable from '@/views/kb/bot/detail/botLogTable.vue';
-import BotApiKeyTable from '@/views/kb/bot/detail/botApiKeyTable.vue';
+import BotLogTable from './botLogTable.vue';
+import BotApiKeyTable from './botApiKeyTable.vue';
 
-    const { proxy } = getCurrentInstance();
-    const { kg_bot_type, sys_is_or_not } = proxy.useDict('kg_bot_type', 'sys_is_or_not');
-    const router = useRouter();
-
-    const { ai_apikey_status, ai_model_platform, ai_deploy_type } = proxy.useDict(
-        'ai_apikey_status',
-        'ai_model_platform',
-        'ai_deploy_type'
-    );
-
-    const activeName = ref('apiKey');
-
-    const showSearch = ref(true);
-    const botApuKeyTable = ref(null);
-    const route = useRoute();
-    let botId = route.query.botId;
-    let bot = ref({});
-    // 监听 id 变化
-    watch(
-        () => route.query.botId,
-        (newBotId) => {
-            botId = newBotId;
-            queryBot();
-        },
-        { immediate: true }
-    );
-    const data = reactive({
-        modelDetail: {},
-        form: {}
-    });
-
-    const { modelDetail, rules } = toRefs(data);
-
-    /**
-     * 查询 bot 信息
-     */
-    function queryBot() {
-        if (!botId) {
-            return;
-        }
-        getBot(botId).then((response) => {
-            bot.value = response.data;
-        });
-    }
-    const handleReturn = () => {
-        let path = '';
-        let botType = 0;
-        if (route.path.includes('workflow')) {
-            path = '/kb/bot/workflow';
-            botType = 0;
-        } else if (route.path.includes('chatflow')) {
-            path = '/kb/bot/chatflow';
-            botType = 1;
-        } else if (route.path.includes('agent')) {
-            path = '/kb/bot/agent';
-            botType = 2;
-        }
-        router.push({
-            path: path,
-            query: {
-                botType: botType
-            }
-        });
-    };
+const { proxy } = getCurrentInstance();
+const route = useRoute();
+const router = useRouter();
+const bot = ref({});
+const { kg_bot_type, sys_is_or_not } = proxy.useDict('kg_bot_type', 'sys_is_or_not');
+const detailItems = computed(() => [
+  { key: 'name', label: '名称' },
+  { key: 'type', label: '类型', dictOptions: kg_bot_type.value },
+  { key: 'builtinFlag', label: '是否内置', dictOptions: sys_is_or_not.value },
+  { key: 'description', label: '描述', span: 24, className: 'mt2 mb2' },
+  { key: 'createBy', label: '创建人' },
+  { key: 'createTime', label: '创建时间', type: 'time' },
+  { key: 'updateBy', label: '更新人' },
+  { key: 'updateTime', label: '更新时间', type: 'time', span: 24 }
+]);
+const activeName = ref('apiKey');
+let requestVersion = 0;
+watch(() => route.query.botId, async id => {
+  const version = ++requestVersion;
+  bot.value = {};
+  if (!id) return;
+  try {
+    const response = await getBot(id);
+    if (version === requestVersion) bot.value = response.data;
+  } catch { /* Errors are displayed by the shared request handler. */ }
+}, { immediate: true });
+function handleReturn() {
+  const type = route.path.includes('chatflow') ? 1 : route.path.includes('agent') ? 3 : 0;
+  const page = type === 1 ? 'chatflow' : type === 3 ? 'agent' : 'workflow';
+  router.push({ path: '/kb/bot/' + page, query: { botType: type } });
+}
 </script>
-
-<style scoped lang="scss">
-    .id-tag {
-        display: inline-flex;
-        justify-content: center;
-        align-items: center;
-        padding: 2px;
-        background-color: var(--qt-primary);
-        color: var(--qt-text-inverse);
-        aspect-ratio: 1 / 1;
-        width: 20px;
-        height: 20px;
-    }
-    .fhbtn {
-        .svg-icon {
-            font-size: 12px;
-            margin-right: 3px;
-            vertical-align: middle;
-            margin-top: -3px;
-        }
-        &:hover {
-            .svg-icon {
-                filter: brightness(0) invert(1) !important;
-            }
-        }
-    }
-</style>
-
-<style scoped>
-.pagecont-top.div-spacing {
-  padding-bottom: 15px;
-}
-
-.span-spacing {
-  margin-left: 8px;
-}
-
-.row-spacing {
-  /* el-row 的 gutter 会写入负的行内边距，返回按钮仍需靠右。 */
-  margin-left: auto !important;
-}
-
-.fhbtn .qt-svg-icon-appearance {
-  width: 1em;
-  height: 1em;
-  margin-right: 3px;
-}
-
-.row-spacing-2 {
-  margin-bottom: 3px;
-}
-</style>

@@ -30,7 +30,7 @@
 -->
 
 <template>
-  <el-dialog
+  <el-dialog class="kb-standard-dialog"
     title="工具方法-多选"
     v-model="visible"
     width="1200px"
@@ -46,7 +46,7 @@
     >
       <template #search>
         <qt-search-bar
-          v-bind="searchStore"
+          v-bind="searchStore" :visible-count="4"
           :params="queryParams"
           @query="handleQuery"
           @reset="resetQuery"
@@ -70,14 +70,16 @@
     </qt-wrap>
     <template #footer>
       <div class="dialog-footer">
-        <el-button size="mini" @click="cancel">取 消</el-button>
-        <el-button type="primary" size="mini" @click="confirm"> 确 定</el-button>
+        <el-button @click="cancel">取 消</el-button>
+        <el-button type="primary" @click="confirm"> 确 定</el-button>
       </div>
     </template>
   </el-dialog>
 </template>
 
 <script setup name="MethodMultiple">
+import '@/views/kb/components/standard.scss';
+
 import {listTool} from '@/api/kb/tool/tool';
 
 const {proxy} = getCurrentInstance();
@@ -101,7 +103,8 @@ const searchStore = reactive({
       label: "名称",
       prop: "name",
       component: { is: "input", placeholder: "请输入名称", style: { width: "240px" } }
-    }
+    },
+    { label: "描述", prop: "description", component: { is: "input", style: { width: "240px" } } }
   ]
 });
 
@@ -117,20 +120,20 @@ const isAuto = ref(false);
 const tableStore = reactive({
   config: {
     initResquest: false,
-    sort: false,
+    sort: { prop: "orderByColumn", order: "isAsc" },
     table: {
       stripe: true,
+      defaultSort: { prop: "createTime", order: "descending" },
       reserveSelection: true,
       rowKey: "id",
-      defaultSort: { prop: "createTime", order: "descending" },
       onSelectionChange: handleSelectionChange,
       onRowClick: handleRowClick
     }
   },
   columns: [
     { type: "selection", width: 55, minWidth: 55 },
-    { label: "编号", prop: "id", width: 80, minWidth: 80, sortable: "custom" },
-    { label: "名称", prop: "name", align: "left", minWidth: 150 },
+    { label: "编号", prop: "id", width: 60, minWidth: 60, sortable: "custom" },
+    { label: "名称", prop: "name", align: "left", minWidth: 250 },
     { label: "描述", prop: "description", align: "left", minWidth: 250, showOverflowTooltip: { effect: "light" } },
     { label: "标签", prop: "tags", align: "left", width: 250, minWidth: 250, slot: "tags" },
     { label: "创建人", prop: "createBy" },
@@ -141,7 +144,8 @@ const tableStore = reactive({
   events: {
     onDataLoaded: restorePageSelection,
     onPageCurrentChange: syncPaginationParams,
-    onPageSizeChange: syncPaginationParams
+    onPageSizeChange: syncPaginationParams,
+    onSortChange: syncPaginationParams
   }
 });
 
@@ -157,6 +161,8 @@ function requestToolList(params) {
 function syncPaginationParams(params) {
   queryParams.value.pageNum = params.pageNum;
   queryParams.value.pageSize = params.pageSize;
+  queryParams.value.orderByColumn = params.orderByColumn;
+  queryParams.value.isAsc = params.isAsc;
 }
 
 const emit = defineEmits(['open', 'confirm', 'cancel']);
@@ -245,6 +251,7 @@ async function restorePageSelection(rows) {
 function rest() {
   queryParams.value.pageNum = 1;
   queryParams.value.name = null;
+  queryParams.value.description = null;
   oldSelection.value = [];
 }
 
@@ -256,6 +263,7 @@ function open(val) {
   visible.value = true;
   multiple.value = Array.isArray(val) ? [...val] : val ? [val] : [];
   queryParams.value.name = null;
+  queryParams.value.description = null;
   queryParams.value.status = 1;
   queryParams.value.pageNum = 1;
   nextTick(() => tableRef.value?.resetQuery());
@@ -293,6 +301,7 @@ function handleQuery() {
 /** 重置按钮操作 */
 function resetQuery() {
   queryParams.value.name = null;
+  queryParams.value.description = null;
   queryParams.value.pageNum = 1;
   tableRef.value?.resetQuery();
 }
