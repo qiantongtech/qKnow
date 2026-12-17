@@ -32,31 +32,34 @@
 <template>
     <!-- 导入表 -->
     <el-dialog
-      title="导入表"
-      v-model="visible"
-      width="1000px"
-      top="5vh"
-      :append-to="$refs['app-container']"
-      draggable
-      destroy-on-close
-      @close="handleClose"
+        title="导入表"
+        v-model="visible"
+        width="1000px"
+        top="5vh"
+        :append-to="$refs['app-container']"
+        draggable
+        destroy-on-close
+        @close="handleClose"
     >
         <qt-wrap
-          :config="{ fullContent: false, search: true, actions: { show: false } }"
+            :config="{
+                fullContent: false,
+                search: true,
+                searchShadow: false,
+                actions: { show: false }
+            }"
         >
             <template #search>
                 <qt-search-bar
-                  v-bind="searchStore"
-                  v-model:params="queryParams"
-                  :config="{ form: { class: 'btn-style' } }"
-                  @query="handleQuery"
-                  @reset="resetQuery"
+                    v-bind="searchStore"
+                    v-model:params="queryParams"
+                    :config="{ form: { class: 'btn-style' } }"
+                    @query="handleQuery"
+                    @reset="resetQuery"
+                    :visible-count="4"
                 />
             </template>
-            <qt-table
-              ref="tableRef"
-              v-bind="tableStore"
-            />
+            <qt-table ref="tableRef" v-bind="tableStore" />
         </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
@@ -68,22 +71,19 @@
 </template>
 
 <script setup>
-import { useQtTableParams } from '@/composables/useQtTableParams';
+    import { useQtTableParams } from '@/composables/useQtTableParams';
 
-import { nextTick } from 'vue';
+    import { nextTick } from 'vue';
 
-import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
+    import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
     const visible = ref(false);
     const tables = ref([]);
     const { proxy } = getCurrentInstance();
     const tableRef = ref(null);
     const searchStore = reactive({
         items: [
-            {
-                label: '表名称',
-                prop: 'tableName',
-                component: { is: 'input', placeholder: '请输入表名称', class: 'import-table-search' }
-            }
+            { label: '表名称', prop: 'tableName', component: { is: 'input' } },
+            { label: '表描述', prop: 'tableComment', component: { is: 'input' } }
         ]
     });
     const queryParams = reactive({
@@ -107,26 +107,43 @@ import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
             }
         },
         columns: [
-            { type: 'selection', width: 55, minWidth: 55, reserveSelection: true },
-            { prop: 'tableName', label: '表名称', showOverflowTooltip: true },
-            { prop: 'tableComment', label: '表描述', showOverflowTooltip: true }
-        ],
-        func: () => {
-            if (loadedDataSourceId === dataSourceId.value) {
-                return Promise.resolve({ data: allDataList.value });
+            { type: 'selection', width: 55, minWidth: 55, reserveSelection: true, align: 'center' },
+            {
+                prop: 'tableName',
+                label: '表名称',
+                minWidth: 250,
+                align: 'left',
+                showOverflowTooltip: true
+            },
+            {
+                prop: 'tableComment',
+                label: '表描述',
+                minWidth: 250,
+                align: 'left',
+                showOverflowTooltip: true
             }
-            return getDaDatasourceTableList(dataSourceId.value).then((response) => {
-                allDataList.value = response.data || [];
-                loadedDataSourceId = dataSourceId.value;
-                return { data: allDataList.value };
-            });
+        ],
+        func: async (params) => {
+            const sourceId = dataSourceId.value;
+            let rows = allDataList.value;
+            if (loadedDataSourceId !== sourceId) {
+                const response = await getDaDatasourceTableList(sourceId);
+                rows = response.data || [];
+                if (sourceId === dataSourceId.value) {
+                    allDataList.value = rows;
+                    loadedDataSourceId = sourceId;
+                }
+            }
+            return {
+                data: rows.filter(
+                    (item) =>
+                        (!params.tableName || item.tableName.includes(params.tableName)) &&
+                        (!params.tableComment ||
+                            (item.tableComment || '').includes(params.tableComment))
+                )
+            };
         },
-        params: useQtTableParams(() => queryParams),
-        events: {
-            formatData: (rows, params) => rows.filter((item) =>
-                !params.tableName || item.tableName.includes(params.tableName)
-            )
-        }
+        params: useQtTableParams(() => queryParams)
     });
 
     const emit = defineEmits(['ok', 'importDataTable', 'close-dialog']);
@@ -140,6 +157,7 @@ import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
         dataSourceId.value = val.dataSourceId;
         loadedDataSourceId = undefined;
         queryParams.tableName = undefined;
+        queryParams.tableComment = undefined;
         tables.value = [];
         visible.value = true;
         await nextTick();
@@ -164,6 +182,7 @@ import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
     /** 重置按钮操作 */
     function resetQuery() {
         queryParams.tableName = undefined;
+        queryParams.tableComment = undefined;
         tableRef.value?.resetQuery();
     }
 
@@ -175,7 +194,9 @@ import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
             proxy.$modal.msgError('请选择要导入的表');
             return;
         }
-        const dataTableList = allDataList.value.filter((item) => tables.value.includes(item.tableName));
+        const dataTableList = allDataList.value.filter((item) =>
+            tables.value.includes(item.tableName)
+        );
         emit('importDataTable', dataTableList);
         visible.value = false;
         emit('ok');
@@ -187,7 +208,7 @@ import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
 </script>
 
 <style scoped>
-.import-table-search {
-  width: 240px;
-}
+    .import-table-search {
+        width: 240px;
+    }
 </style>

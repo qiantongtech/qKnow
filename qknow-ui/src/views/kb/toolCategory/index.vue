@@ -31,131 +31,133 @@
 
 <template>
   <div ref="app-container" class="app-container">
-    <qt-wrap
-      :columns="tableStore.columns"
-      :table-ref="tableRef"
-    >
+    <qt-wrap :columns="tableStore.columns" :table-ref="tableRef">
       <template #search>
         <qt-search-bar
+          :visible-count="4"
           v-bind="searchStore"
           :params="queryParams"
           :config="{ form: { class: 'btn-style' } }"
           @query="handleQuery"
           @reset="resetQuery"
         >
-        <template #name="{ params }">
-          <el-input
-            v-model="params.name"
-            placeholder="请输入分类名称"
-            clearable
-            @keyup.enter="handleQuery"
-            class="el-form-input-width"
-          />
-        </template>
-        <template #orderNum="{ params }">
-          <el-input-number v-model="params.orderNum" :min="0" :precision="0" controls-position="right" placeholder="请输入显示顺序" class="search-content" />
-        </template>
+          <template #name="{ params }">
+            <el-input
+              v-model="params.name"
+              placeholder="请输入分类名称"
+              clearable
+              @keyup.enter="handleQuery"
+              class="el-form-input-width"
+            />
+          </template>
         </qt-search-bar>
       </template>
       <template #actions-data>
         <el-button
- v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
+          v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
           type="primary"
           plain
           @click="handleAdd()"
           @mousedown="(e) => e.preventDefault()"
         >
-          <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+          <i class="iconfont-mini icon-xinzeng mr5"></i>
+          新增
         </el-button>
-        <el-button
- type="primary"
-          plain
-          @click="toggleExpandAll"
-          class="toggle-expand-all"
-        >
+        <el-button type="primary" plain @click="toggleExpandAll" class="toggle-expand-all">
           <qt-svg-icon v-if="isExpandAll" icon-class="toggle" />
           <qt-svg-icon v-else icon-class="expand" />
           <span>{{ isExpandAll ? '折叠' : '展开' }}</span>
         </el-button>
       </template>
       <template #default>
-      <qt-table
-        ref="tableRef"
-        v-bind="tableStore"
-      >
-        <template #columns>
-        <el-table-column
-          v-if="getColumnVisibility(1)"
-          label="分类名称"
-          prop="name"
-          align="left"
-          min-width="250"
-          :show-overflow-tooltip="true"
-        >
-          <template #default="scope">
-            <el-link v-if="checkPermi(['kmc:kmcCategory:kmcCategory:query'])" type="primary" :underline="false" @click="handleDetail(scope.row)">{{ scope.row.name || '-' }}</el-link>
-            <span v-else>{{ scope.row.name || '-' }}</span>
+        <qt-table ref="tableRef" v-bind="tableStore">
+          <template #columns>
+            <el-table-column
+              v-if="getColumnVisibility(1)"
+              label="分类名称"
+              prop="name"
+              align="left"
+              min-width="300"
+              :show-overflow-tooltip="true"
+            >
+              <template #default="scope">
+                <el-link
+                  v-if="checkPermi(['kmc:kmcCategory:kmcCategory:query'])"
+                  type="primary"
+                  :underline="false"
+                  @click="handleDetail(scope.row)"
+                >
+                  {{ scope.row.name || '-' }}
+                </el-link>
+                <span v-else>{{ scope.row.name || '-' }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column
+              v-if="getColumnVisibility(2)"
+              label="显示顺序"
+              align="center"
+              prop="orderNum"
+              width="100px"
+            >
+              <template #default="scope">
+                {{ scope.row.orderNum !== null ? scope.row.orderNum : '-' }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              min-width="300"
+              v-if="getColumnVisibility(3)"
+              label="备注"
+              align="left"
+              prop="remark"
+              :show-overflow-tooltip="{ effect: 'light' }"
+            >
+              <template #default="scope">
+                {{ scope.row.remark || '-' }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              width="80"
+              min-width="80"
+              align="center"
+              v-if="getColumnVisibility(4)"
+              label="创建人"
+              prop="createBy"
+            >
+              <template #default="scope">
+                {{ scope.row.createBy || '-' }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              min-width="150"
+              align="center"
+              v-if="getColumnVisibility(5)"
+              label="创建时间"
+              prop="createTime"
+            >
+              <template #default="scope">
+                <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column
+              v-if="getColumnVisibility(6)"
+              label="操作"
+              align="center"
+              class-name="small-padding fixed-width"
+              fixed="right"
+              width="240"
+            >
+              <template #default="scope">
+                <qt-row-actions :actions="rowActions(scope.row)" />
+              </template>
+            </el-table-column>
           </template>
-        </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(2)"
-          label="显示顺序"
-          align="center"
-          prop="orderNum"
-          width="100px"
-        >
-          <template #default="scope">
-            {{ scope.row.orderNum !== null ? scope.row.orderNum : '-' }}
+          <template #empty>
+            <div class="empty-bg">
+              <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
+              <p>暂无记录</p>
+            </div>
           </template>
-        </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(3)"
-          label="备注"
-          align="left"
-          prop="remark"
-          :show-overflow-tooltip="{ effect: 'light' }"
-        >
-          <template #default="scope">
-            {{ scope.row.remark || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column width="80" min-width="80" align="center"
-          v-if="getColumnVisibility(4)"
-          label="创建人"
-          prop="createBy"
-        >
-          <template #default="scope">
-            {{ scope.row.createBy || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column min-width="150" align="center"
-          v-if="getColumnVisibility(5)"
-          label="创建时间"
-          prop="createTime"
-        >
-          <template #default="scope">
-            <span>{{parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}')}}</span>
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(6)"
-          label="操作"
-          align="center"
-          class-name="small-padding fixed-width"
-          fixed="right"
-          width="240"
-        >
-          <template #default="scope"><kb-row-actions :actions="rowActions(scope.row)" /></template>
-        </el-table-column>
-
-        </template>
-        <template #empty>
-          <div class="empty-bg">
-            <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
-            <p>暂无记录</p>
-          </div>
-        </template>
-      </qt-table>
+        </qt-table>
       </template>
     </qt-wrap>
 
@@ -166,14 +168,19 @@
       width="800px"
       :append-to="$refs['app-container']"
       draggable
+      :close-on-click-modal="!saving"
+      :close-on-press-escape="!saving"
+      :show-close="!saving"
     >
       <template #header>
-                <span role="heading" aria-level="2" class="el-dialog__title">
-                    {{ title }}
-                </span>
+        <span role="heading" aria-level="2" class="el-dialog__title">
+          {{ title }}
+        </span>
       </template>
       <el-form
         ref="kmcCategoryRef"
+        v-loading="formLoading"
+        :disabled="saving || formLoading"
         :model="form"
         :rules="rules"
         label-width="80px"
@@ -230,42 +237,36 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="cancel">取 消</el-button>
-          <el-button type="primary" @click="submitForm" :loading="saving">确 定</el-button>
+          <el-button @click="cancel" :disabled="saving">取 消</el-button>
+          <el-button type="primary" @click="submitForm" :loading="saving" :disabled="formLoading">
+            确 定
+          </el-button>
         </div>
       </template>
     </el-dialog>
 
-    <kb-record-detail ref="detailRef" title="工具分类详情" permission="kmc:kmcCategory:kmcCategory:query"
-      :fields="[{ key: 'name', label: '分类名称' }, { key: 'parentId', label: '上级分类编号' }, { key: 'orderNum', label: '显示顺序' }, { key: 'remark', label: '备注', multiline: true }]"
-/>
-
+    <qt-record-detail
+      ref="detailRef"
+      title="工具分类详情"
+      permission="kmc:kmcCategory:kmcCategory:query"
+      :fields="[
+        { key: 'name', label: '分类名称' },
+        { key: 'parentId', label: '上级分类编号' },
+        { key: 'orderNum', label: '显示顺序' },
+        { key: 'remark', label: '备注', multiline: true }
+      ]"
+    />
   </div>
 </template>
 
 <script setup name="kbToolCategory">
 import { useQtTableParams } from '@/composables/useQtTableParams';
-
-const deleting = ref(false);
-
-const saving = ref(false);
-
-
-import KbRowActions from '@/views/kb/components/KbRowActions.vue';
-import KbRecordDetail from '@/views/kb/components/KbRecordDetail.vue';
+import { useRecordDelete } from '@/composables/useRecordDelete';
+import QtRowActions from '@/components/QtRowActions/index.vue';
+import QtRecordDetail from '@/components/QtRecordDetail/index.vue';
 import { checkPermi } from '@/utils/permission';
-const detailRef = ref(null);
-function rowActions(row) { return [
- { key: 'detail', label: '详情', icon: 'View', permission: 'kmc:kmcCategory:kmcCategory:query', run: () => handleDetail(row) },
- { key: 'edit', label: '修改', icon: 'Edit', permission: 'kmc:kmcCategory:kmcCategory:edit', run: () => handleUpdate(row) },
- { key: 'addChild', label: '新增下级', icon: 'Plus', permission: 'kmc:kmcCategory:kmcCategory:add', run: () => handleAdd(row) },
- { key: 'remove', label: '删除', icon: 'Delete', permission: 'kmc:kmcCategory:kmcCategory:remove', run: () => handleDelete(row), disabled: deleting.value || !!row.children?.length }
-]; }
-
-import {ref} from 'vue';
-
+import { ref } from 'vue';
 import moment from 'moment/moment.js';
-
 import {
   getToolCategory,
   delToolCategory,
@@ -273,23 +274,73 @@ import {
   updateToolCategory,
   getAllList
 } from '@/api/kb/tool/toolCategory';
-import {listDocument} from '@/api/kmc/kmcDocument/kmcDocument.js';
+import { listDocument } from '@/api/kmc/kmcDocument/kmcDocument.js';
 
-const {proxy} = getCurrentInstance();
+const saving = ref(false);
+
+const detailRef = ref(null);
+function rowActions(row) {
+  return [
+    {
+      key: 'detail',
+      label: '详情',
+      icon: 'View',
+      permission: 'kmc:kmcCategory:kmcCategory:query',
+      run: () => handleDetail(row)
+    },
+    {
+      key: 'edit',
+      label: '修改',
+      icon: 'Edit',
+      permission: 'kmc:kmcCategory:kmcCategory:edit',
+      run: () => handleUpdate(row)
+    },
+    {
+      key: 'addChild',
+      label: '新增下级',
+      icon: 'Plus',
+      permission: 'kmc:kmcCategory:kmcCategory:add',
+      run: () => handleAdd(row)
+    },
+    {
+      key: 'remove',
+      label: '删除',
+      icon: 'Delete',
+      permission: 'kmc:kmcCategory:kmcCategory:remove',
+      run: () => handleDelete(row),
+      reason: row.children?.length ? '该分类下有子分类，不可删除' : '',
+      disabled: deleting.value || !!row.children?.length
+    }
+  ];
+}
+
+const { proxy } = getCurrentInstance();
 
 const tableRef = ref(null);
-const searchStore = reactive({
-  items: [{ label: '分类名称', prop: 'name', component: { is: 'input' } }, { label: '显示顺序', prop: 'orderNum', component: { is: 'input-number' } }]
-});
+const searchStore = computed(() => ({
+  items: [
+    { label: '分类名称', prop: 'name', component: { is: 'input' } },
+    {
+      label: '上级分类',
+      prop: 'parentId',
+      component: {
+        is: 'tree-select',
+        data: categoryOptions.value,
+        props: { value: 'id', label: 'name', children: 'children' },
+        checkStrictly: true
+      }
+    }
+  ]
+}));
 
 // 列显隐信息
 const columns = ref([
-  {prop: 1, label: '分类名称', hide: false},
-  {prop: 2, label: '显示顺序', hide: false},
-  {prop: 3, label: '备注', hide: false},
-  {prop: 4, label: '创建人', hide: false},
-  {prop: 5, label: '创建时间', hide: false},
-  {prop: 6, label: '操作', hide: false}
+  { prop: 1, label: '分类名称', hide: false },
+  { prop: 2, label: '显示顺序', hide: false },
+  { prop: 3, label: '备注', hide: false },
+  { prop: 4, label: '创建人', hide: false },
+  { prop: 5, label: '创建时间', hide: false },
+  { prop: 6, label: '操作', hide: false }
 ]);
 
 const getColumnVisibility = (key) => {
@@ -301,7 +352,6 @@ const getColumnVisibility = (key) => {
 
 const open = ref(false);
 const openDetail = ref(false);
-const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
 const title = ref('');
@@ -326,15 +376,15 @@ const data = reactive({
     validFlag: undefined
   },
   rules: {
-    name: [{required: true, message: '分类名称不能为空', trigger: 'blur'}],
-    validFlag: [{required: true, message: '是否有效不能为空', trigger: 'blur'}],
-    delFlag: [{required: true, message: '删除标志不能为空', trigger: 'blur'}],
-    createTime: [{required: true, message: '创建时间不能为空', trigger: 'blur'}],
-    updateTime: [{required: true, message: '更新时间不能为空', trigger: 'blur'}]
+    name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
+    validFlag: [{ required: true, message: '是否有效不能为空', trigger: 'blur' }],
+    delFlag: [{ required: true, message: '删除标志不能为空', trigger: 'blur' }],
+    createTime: [{ required: true, message: '创建时间不能为空', trigger: 'blur' }],
+    updateTime: [{ required: true, message: '更新时间不能为空', trigger: 'blur' }]
   }
 });
 
-const {queryParams, form, rules} = toRefs(data);
+const { queryParams, form, rules } = toRefs(data);
 
 const tableStore = reactive({
   config: {
@@ -347,9 +397,10 @@ const tableStore = reactive({
     }
   },
   columns: columns.value,
-  func: (params) => getAllList(params).then((response) => ({
-    data: proxy.handleTree(response.data, 'id')
-  })),
+  func: (params) =>
+    getAllList(params).then((response) => ({
+      data: proxy.handleTree(response.data, 'id')
+    })),
   params: useQtTableParams(() => queryParams)
 });
 
@@ -404,85 +455,88 @@ function handleQueryAdd() {
 /** 重置按钮操作 */
 function resetQuery() {
   queryParams.value.name = null;
+  queryParams.value.parentId = null;
   queryParams.value.orderNum = undefined;
   queryParams.value.pageNum = 1;
   tableRef.value?.resetQuery();
 }
 
 /** 新增按钮操作 */
-function handleAdd(row) {
+async function handleAdd(row) {
+  if (saving.value || !checkPermi(['kmc:kmcCategory:kmcCategory:add'])) return;
+  const version = ++formVersion;
+  formLoading.value = true;
   reset();
   result.value = true;
-  getAllList(queryParams.value).then((response) => {
-    categoryOptions.value = proxy.handleTree(response.data, 'id');
-  });
-  if (row) {
-    form.value.parentId = row.id;
-  }
-
+  if (row?.id != null) form.value.parentId = row.id;
   open.value = true;
   title.value = '新增工具分类';
+  try {
+    const response = await getAllList({});
+    if (version === formVersion) categoryOptions.value = proxy.handleTree(response.data, 'id');
+  } catch {
+    if (version === formVersion) open.value = false;
+  } finally {
+    if (version === formVersion) formLoading.value = false;
+  }
 }
 
 /** 修改按钮操作 */
-function handleUpdate(row) {
+async function handleUpdate(row) {
+  if (saving.value || !checkPermi(['kmc:kmcCategory:kmcCategory:edit'])) return;
   reset();
-  getAllList(queryParams.value).then((response) => {
-    categoryOptions.value = proxy.handleTree(response.data, 'id');
-  });
-  const _id = row.id || ids.value;
-  getToolCategory(_id).then((response) => {
-    form.value = response.data;
-    result.value = String(form.value.ancestors || '').includes(',') ? true : false;
-    open.value = true;
-    title.value = '修改工具分类';
-  });
+  const version = ++formVersion;
+  open.value = true;
+  title.value = '修改工具分类';
+  formLoading.value = true;
+  try {
+    const [record, options] = await Promise.all([getToolCategory(row.id), getAllList({})]);
+    if (version !== formVersion) return;
+    form.value = { ...record.data };
+    categoryOptions.value = proxy.handleTree(options.data, 'id');
+    result.value = String(form.value.ancestors || '').includes(',');
+  } catch {
+    if (version === formVersion) open.value = false;
+  } finally {
+    if (version === formVersion) formLoading.value = false;
+  }
 }
 
 /** 详情按钮操作 */
-function handleDetail(row) { detailRef.value?.show(row, getToolCategory); }
+function handleDetail(row) {
+  detailRef.value?.show(row, getToolCategory);
+}
 
 /** 提交按钮 */
 async function submitForm() {
-  if (saving.value) return;
+  if (saving.value || formLoading.value || !open.value) return;
+  const draft = form.value;
+  const version = formVersion;
+  const updating = draft.id != null;
+  if (!checkPermi(['kmc:kmcCategory:kmcCategory:' + (updating ? 'edit' : 'add')])) return;
   saving.value = true;
   try {
-    await proxy.$refs['kmcCategoryRef'].validate();
-    if (form.value.createTime) form.value.createTime = moment(form.value.createTime).format('YYYY-MM-DD HH:mm:ss');
-    if (form.value.updateTime) form.value.updateTime = moment(form.value.updateTime).format('YYYY-MM-DD HH:mm:ss');
-    if (form.value.parentId == null) form.value.parentId = 0;
-    const updating = form.value.id != null;
-    await (updating ? updateToolCategory(form.value) : addToolCategory(form.value));
+    if (!(await proxy.$refs.kmcCategoryRef.validate().catch(() => false))) return;
+    if (version !== formVersion || !open.value) return;
+    const payload = { ...draft, parentId: draft.parentId ?? 0 };
+    if (payload.createTime)
+      payload.createTime = moment(payload.createTime).format('YYYY-MM-DD HH:mm:ss');
+    if (payload.updateTime)
+      payload.updateTime = moment(payload.updateTime).format('YYYY-MM-DD HH:mm:ss');
+    await (updating ? updateToolCategory(payload) : addToolCategory(payload));
     proxy.$modal.msgSuccess(updating ? '修改成功' : '新增成功');
     open.value = false;
     tableRef.value?.getList();
-  } catch { /* Keep the current form after validation or API errors. */ }
-  finally { saving.value = false; }
+  } catch {
+    // 保留当前草稿，接口异常由统一拦截器提示。
+  } finally {
+    saving.value = false;
+  }
 }
 
 /** 删除按钮操作 */
-async function handleDelete(row) {
-  if (deleting.value || row?.id == null || !checkPermi(['kmc:kmcCategory:kmcCategory:remove'])) return;
-  deleting.value = true;
-  const id = row.id;
-  try {
-    const documents = await listDocument({ categoryId: id });
-    if (documents.data.total !== 0) {
-      proxy.$modal.msgWarning('该分类下存有文件，不可删除');
-      return;
-    }
-    const children = await getAllList({ parentId: id });
-    if (children.data.length !== 0) {
-      proxy.$modal.msgWarning('该分类下存有子分类，不可删除');
-      return;
-    }
-    await proxy.$modal.confirm(`是否确认删除工具分类编号为「${id}」的数据？`);
-    if (!checkPermi(['kmc:kmcCategory:kmcCategory:remove'])) return;
-    await delToolCategory(id);
-    proxy.$modal.msgSuccess('删除成功');
-    tableRef.value?.getList();
-  } catch { /* Cancellation keeps the tree unchanged; API failures use the interceptor. */ }
-  finally { deleting.value = false; }
+function handleDelete(row) {
+  return removeRows([row]);
 }
 
 function routeTo(link, row) {
@@ -511,6 +565,46 @@ function toggleExpandAll() {
   tableRef.value?.reload();
 }
 
+const formLoading = ref(false);
+let formVersion = 0;
+watch(
+  open,
+  (value) => {
+    if (!value) formVersion++;
+  },
+  { flush: 'sync' }
+);
+onMounted(() => {
+  getAllList({})
+    .then((response) => {
+      categoryOptions.value = proxy.handleTree(response.data, 'id');
+    })
+    .catch(() => {});
+});
+
+const { deleting, removeRows } = useRecordDelete({
+  getDeletedCount: (response) => response.data,
+  proxy,
+  permission: 'kmc:kmcCategory:kmcCategory:remove',
+  noun: '工具分类',
+  loadRecord: async (row) => {
+    const [record, documents, children] = await Promise.all([
+      getToolCategory(row.id),
+      listDocument({ categoryId: row.id, pageNum: 1, pageSize: 1 }),
+      getAllList({ parentId: row.id })
+    ]);
+    return record.data
+      ? {
+          ...record.data,
+          documentCount: Number(documents.data.total),
+          childCount: children.data.length
+        }
+      : null;
+  },
+  canDelete: (row) => row.documentCount === 0 && row.childCount === 0,
+  remove: (ids) => delToolCategory(ids.join(',')),
+  refresh: () => handleQuery()
+});
 </script>
 
 <style scoped>

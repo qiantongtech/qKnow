@@ -32,219 +32,179 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-guide-tip tip-id="kg/schema.list" />
-        <qt-wrap
-          :columns="tableStore.columns"
-          :table-ref="tableRef"
-          :config="{ fullContent: false, search: true, }"
-        >
-        <template #search>
-        <div v-show="showSearch" class="pagecont-top">
-            <qt-search-bar
-              v-bind="searchStore"
-              v-model:params="queryParams"
-              :config="{ form: { class: 'btn-style' } }"
-              @query="handleQuery"
-              @reset="resetQuery"
-            />
-        </div>
-        </template>
-        <template #actions-data>
-            <el-button
-              v-hasPermi="['ext:extSchema:schema:add']"
-              type="primary"
-              plain
-              @click="handleAdd"
-              @mousedown="(e) => e.preventDefault()"
-            >
-                <i class="iconfont-mini icon-xinzeng mr5"></i>新增
-            </el-button>
-            <el-button
-              type="danger"
-              plain
-              :disabled="ids.length == 0"
-              @click="handleDel"
-              @mousedown="(e) => e.preventDefault()"
-            >
-                <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
-            </el-button>
-        </template>
-        <template #default>
-            <qt-table
-              ref="tableRef"
-              v-bind="tableStore"
-             :columns="tableSortColumns"
->
-                <template #columns>
-                <el-table-column type="selection" :selectable="selectable" width="55" />
-                <el-table-column
-                  v-if="getColumnVisibility(4)"
-                  width="80"
-                  label="编号"
-                  align="center"
-                  sortable="custom"
-                  :sort-orders="['descending', 'ascending']"
-                  prop="id"
+        <qt-wrap :columns="tableStore.columns" :table-ref="tableRef">
+            <template #search>
+                <qt-search-bar
+                    v-bind="searchStore"
+                    v-model:params="queryParams"
+                    :config="{ form: { class: 'btn-style' } }"
+                    @query="handleQuery"
+                    @reset="resetQuery"
+                    :visible-count="4"
+                />
+            </template>
+            <template #actions-data>
+                <el-button
+                    v-hasPermi="['ext:extSchema:schema:add']"
+                    type="primary"
+                    plain
+                    @click="handleAdd"
+                    @mousedown="(e) => e.preventDefault()"
                 >
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(2)"
-                  label="概念名称"
-                  width="150"
-                  align="left"
-                  prop="name"
-                  :show-overflow-tooltip="{ effect: 'light' }"
+                    <i class="iconfont-mini icon-xinzeng mr5"></i>
+                    新增
+                </el-button>
+                <el-button
+                    type="danger"
+                    plain
+                    @mousedown="(e) => e.preventDefault()"
+                    @click="handleBatchDelete"
+                    :disabled="!selectedRows.length || deleting"
+                    :loading="deleting"
+                    v-hasPermi="['ext:extSchema:schema:remove']"
                 >
-                    <template #default="scope">
-                        {{ scope.row.name || '-' }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(3)"
-                  width="250"
-                  label="概念描述"
-                  align="left"
-                  prop="description"
-                  :show-overflow-tooltip="{ effect: 'light' }"
-                >
-                    <template #default="scope">
-                        {{ scope.row.description || '-' }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(1)"
-                  width="80"
-                  label="概念颜色"
-                  align="center"
-                  prop="color"
-                >
-                    <template #default="scope">
-                        <svg aria-hidden="true" viewBox="0 0 25 25" class="color-box">
-                            <circle
-                              cx="12.5"
-                              cy="12.5"
-                              r="12"
-                              :fill="scope.row.color || '#000000'"
-                            />
-                        </svg>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(1)"
-                  label="结构化任务数量"
-                  align="center"
-                  prop="structTaskCount"
-                >
-                    <template #default="scope">
-                        {{ scope.row.structTaskCount }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(1)"
-                  label="非结构化任务数量"
-                  align="center"
-                  prop="unstructTaskCount"
-                >
-                    <template #default="scope">
-                        {{ scope.row.unstructTaskCount }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(1)"
-                  label="属性数量"
-                  align="center"
-                  prop="attributeCount"
-                >
-                    <template #default="scope">
-                        {{ scope.row.attributeCount }}
-                    </template>
-                </el-table-column>
+                    <i class="iconfont-mini icon-shanchu-huise mr5"></i>
+                    批量删除
+                </el-button>
+            </template>
+            <template #default>
+                <qt-table ref="tableRef" v-bind="tableStore" :columns="tableSortColumns">
+                    <template #columns>
+                        <el-table-column type="selection" width="55" align="center" />
+                        <el-table-column
+                            v-if="getColumnVisibility(4)"
+                            label="编号"
+                            sortable="custom"
+                            :sort-orders="['descending', 'ascending']"
+                            prop="id"
+                            width="60"
+                            align="center"
+                        ></el-table-column>
+                        <el-table-column
+                            v-if="getColumnVisibility(2)"
+                            label="概念名称"
+                            prop="name"
+                            :show-overflow-tooltip="{ effect: 'light' }"
+                            min-width="250"
+                            align="left"
+                        >
+                            <template #default="scope">
+                                <el-link
+                                    v-if="checkPermi(['ext:extSchema:schema:query'])"
+                                    type="primary"
+                                    :underline="false"
+                                    @click="handleDetail(scope.row)"
+                                >
+                                    {{ scope.row.name ?? '-' }}
+                                </el-link>
+                                <span v-else>{{ scope.row.name ?? '-' }}</span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column
+                            v-if="getColumnVisibility(3)"
+                            label="概念描述"
+                            prop="description"
+                            :show-overflow-tooltip="{ effect: 'light' }"
+                            min-width="250"
+                            align="left"
+                        >
+                            <template #default="scope">
+                                {{ scope.row.description || '-' }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column
+                            v-if="getColumnVisibility(1)"
+                            width="80"
+                            label="概念颜色"
+                            align="center"
+                            prop="color"
+                        >
+                            <template #default="scope">
+                                <svg aria-hidden="true" viewBox="0 0 25 25" class="color-box">
+                                    <circle
+                                        cx="12.5"
+                                        cy="12.5"
+                                        r="12"
+                                        :fill="scope.row.color || '#000000'"
+                                    />
+                                </svg>
+                            </template>
+                        </el-table-column>
 
-                <el-table-column
-                  v-if="getColumnVisibility(6)"
-                  label="创建人"
-                  align="center"
-                  prop="createBy"
-                >
-                    <template #default="scope">
-                        {{ scope.row.createBy || '-' }}
-                    </template>
-                </el-table-column>
+                        <el-table-column
+                            v-if="getColumnVisibility(6)"
+                            label="创建人"
+                            prop="createBy"
+                            width="80"
+                            align="center"
+                        >
+                            <template #default="scope">
+                                {{ scope.row.createBy || '-' }}
+                            </template>
+                        </el-table-column>
 
-                <el-table-column
-                  v-if="getColumnVisibility(8)"
-                  label="创建时间"
-                  align="center"
-                  prop="createTime"
-                  sortable="custom"
-                  :sort-orders="['descending', 'ascending']"
-                >
-                    <template #default="scope">
-                        <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
+                        <el-table-column
+                            v-if="getColumnVisibility(8)"
+                            label="创建时间"
+                            prop="createTime"
+                            sortable="custom"
+                            :sort-orders="['descending', 'ascending']"
+                            min-width="150"
+                            align="center"
+                        >
+                            <template #default="scope">
+                                <span>
+                                    {{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}
+                                </span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column
+                            v-if="getColumnVisibility(9)"
+                            label="操作"
+                            align="center"
+                            class-name="small-padding fixed-width"
+                            fixed="right"
+                            width="240"
+                        >
+                            <template #default="scope">
+                                <QtRowActions :actions="rowActions(scope.row)" />
+                            </template>
+                        </el-table-column>
                     </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(9)"
-                  label="操作"
-                  align="center"
-                  class-name="small-padding fixed-width"
-                  fixed="right"
-                  width="240"
-                >
-                    <template #default="scope">
-                        <el-button
-                          link
-                          type="primary"
-                          icon="view"
-                          @click="routeTo('/kg/ext/extSchemaDetail/schemaDetail', scope.row)"
-                        >详情</el-button>
-                        <el-button
-                          v-hasPermi="['ext:extSchema:schema:edit']"
-                          link
-                          type="primary"
-                          icon="Edit"
-                          @click="handleUpdate(scope.row)"
-                        >修改</el-button>
-
-                        <el-button
-                          v-hasPermi="['ext:extSchema:schema:remove']"
-                          link
-                          type="danger"
-                          icon="Delete"
-                          @click="handleDelete(scope.row)"
-                        >删除</el-button>
+                    <template #empty>
+                        <div class="empty-bg">
+                            <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
+                            <p>暂无记录</p>
+                        </div>
                     </template>
-                </el-table-column>
-
-                </template>
-                <template #empty>
-                    <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
-                        <p>暂无记录</p>
-                    </div>
-                </template>
-            </qt-table>
-        </template>
+                </qt-table>
+            </template>
         </qt-wrap>
 
         <!-- 添加或修改概念配置对话框 -->
         <el-dialog
-          :title="title"
-          v-model="open"
-          width="800px"
-          :append-to="$refs['app-container']"
-          draggable
+            :title="title"
+            v-model="open"
+            width="800px"
+            :append-to="$refs['app-container']"
+            draggable
+            :close-on-click-modal="!saving"
+            :close-on-press-escape="!saving"
+            :show-close="!saving"
         >
-            <template #header="{ close, titleId, titleClass }">
+            <template #header>
                 <span role="heading" aria-level="2" class="el-dialog__title">
                     {{ title }}
                 </span>
             </template>
             <el-form
-              ref="schemaRef"
-              :model="form"
-              :rules="rules"
-              label-width="80px"
-              @submit.prevent
+                ref="schemaRef"
+                :model="form"
+                :rules="rules"
+                label-width="80px"
+                @submit.prevent
+                v-loading="formLoading"
+                :disabled="saving || formLoading"
             >
                 <el-row :gutter="20">
                     <el-col :span="24">
@@ -258,8 +218,8 @@
                         <el-form-item label="概念颜色" prop="color">
                             <!--              <el-color-picker v-model="form.color"></el-color-picker>-->
                             <el-color-picker
-                              v-model="form.color"
-                              class="color-picker-circle"
+                                v-model="form.color"
+                                class="color-picker-circle"
                             ></el-color-picker>
                         </el-form-item>
                     </el-col>
@@ -268,12 +228,12 @@
                     <el-col :span="24">
                         <el-form-item label="概念描述" prop="description">
                             <el-input
-                              v-model="form.description"
-                              type="textarea"
-                              placeholder="请输入概念描述"
-                              :rows="4"
-                              maxlength="256"
-                              show-word-limit
+                                v-model="form.description"
+                                type="textarea"
+                                placeholder="请输入概念描述"
+                                :rows="4"
+                                maxlength="256"
+                                show-word-limit
                             />
                         </el-form-item>
                     </el-col>
@@ -281,103 +241,62 @@
             </el-form>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button size="mini" @click="cancel">取 消</el-button>
-                    <el-button type="primary" size="mini" @click="submitForm">确 定</el-button>
+                    <el-button @click="cancel" :disabled="saving">取 消</el-button>
+                    <el-button
+                        type="primary"
+                        @click="submitForm"
+                        :loading="saving"
+                        :disabled="formLoading"
+                    >
+                        确 定
+                    </el-button>
                 </div>
             </template>
         </el-dialog>
 
         <!-- 概念配置详情对话框 -->
-        <el-dialog
-          :title="title"
-          v-model="openDetail"
-          width="800px"
-          :append-to="$refs['app-container']"
-          draggable
-        >
-            <template #header="{ close, titleId, titleClass }">
-                <span role="heading" aria-level="2" class="el-dialog__title">
-                    {{ title }}
-                </span>
-            </template>
-            <el-form ref="schemaRef" :model="form" label-width="80px">
-                <el-row :gutter="20">
-                    <el-col :span="12">
-                        <el-form-item label="工作区id" prop="workspaceId">
-                            <div>
-                                {{ form.workspaceId }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="12">
-                        <el-form-item label="概念名称" prop="name">
-                            <div>
-                                {{ form.name }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-                <el-row :gutter="20">
-                    <el-col :span="24">
-                        <el-form-item label="概念描述" prop="description">
-                            <div>
-                                {{ form.description }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="24">
-                        <el-form-item label="备注" prop="remark">
-                            <div>
-                                {{ form.remark }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-            </el-form>
-            <template #footer>
-                <div class="dialog-footer">
-                    <el-button size="mini" @click="cancel">关 闭</el-button>
-                </div>
-            </template>
-        </el-dialog>
 
         <!-- 用户导入对话框 -->
         <el-dialog
-          :title="upload.title"
-          v-model="upload.open"
-          width="800px"
-          :append-to="$refs['app-container']"
-          draggable
-          destroy-on-close
+            :title="upload.title"
+            v-model="upload.open"
+            width="800px"
+            :append-to="$refs['app-container']"
+            draggable
+            destroy-on-close
         >
             <el-upload
-              ref="uploadRef"
-              :limit="1"
-              accept=".xlsx, .xls"
-              :headers="upload.headers"
-              :action="upload.url + '?updateSupport=' + upload.updateSupport"
-              :disabled="upload.isUploading"
-              :on-progress="handleFileUploadProgress"
-              :on-success="handleFileSuccess"
-              :auto-upload="false"
-              drag
+                ref="uploadRef"
+                :limit="1"
+                accept=".xlsx, .xls"
+                :headers="upload.headers"
+                :action="upload.url + '?updateSupport=' + upload.updateSupport"
+                :disabled="upload.isUploading"
+                :on-progress="handleFileUploadProgress"
+                :on-success="handleFileSuccess"
+                :auto-upload="false"
+                drag
             >
                 <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-                <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+                <div class="el-upload__text">
+                    将文件拖到此处，或
+                    <em>点击上传</em>
+                </div>
                 <template #tip>
                     <div class="el-upload__tip text-center">
                         <div class="el-upload__tip">
-                            <el-checkbox
-                              v-model="upload.updateSupport"
-                            />是否更新已经存在的概念配置数据
+                            <el-checkbox v-model="upload.updateSupport" />
+                            是否更新已经存在的概念配置数据
                         </div>
                         <span>仅允许导入xls、xlsx格式文件。</span>
                         <el-link
-                          type="primary"
-                          :underline="false"
-                          @click="importTemplate"
-                          class="link-text"
-                        >下载模板</el-link>
+                            type="primary"
+                            :underline="false"
+                            @click="importTemplate"
+                            class="link-text"
+                        >
+                            下载模板
+                        </el-link>
                     </div>
                 </template>
             </el-upload>
@@ -392,27 +311,29 @@
 </template>
 
 <script setup name="Schema">
-import { useQtTableParams } from '@/composables/useQtTableParams';
+    import { useRecordDelete } from '@/composables/useRecordDelete';
+    import QtRowActions from '@/components/QtRowActions/index.vue';
+    import { checkPermi } from '@/utils/permission';
+    import { useQtTableParams } from '@/composables/useQtTableParams';
 
     import { onMounted } from 'vue';
 
-import { useRoute, useRouter } from 'vue-router';
-import moment from 'moment';
+    import { useRoute, useRouter } from 'vue-router';
 
-import {
+    import {
         listSchema,
         getSchema,
         delSchema,
         addSchema,
         updateSchema
     } from '@/api/ext/extSchema/schema';
-import { getToken } from '@/utils/auth.js';
-import {
+    import { getToken } from '@/utils/auth.js';
+    import {
         listAttribute,
         getAllExtSchemaAttributeList,
         delAttribute
     } from '@/api/ext/extSchemaAttribute/attribute.js';
-import { listRelation } from '@/api/ext/extSchemaRelation/relation.js';
+    import { listRelation } from '@/api/ext/extSchemaRelation/relation.js';
 
     const { proxy } = getCurrentInstance();
 
@@ -420,13 +341,61 @@ import { listRelation } from '@/api/ext/extSchemaRelation/relation.js';
 
     // 列显隐信息
     const columns = ref([
-        { key: 4, prop: 'id', label: '编号', hide: false, sortable: true, width: 80, minWidth: 80 },
-        { key: 2, prop: 'name', label: '概念名称', hide: false, width: 150, minWidth: 150 },
-        { key: 1, prop: 'color', label: '概念颜色', hide: false, width: 80, minWidth: 80 },
-        { key: 3, prop: 'description', label: '概念描述', hide: false, width: 250, minWidth: 250 },
-        { key: 6, prop: 'createBy', label: '创建人', hide: false, width: 120, minWidth: 120 },
-        { key: 8, prop: 'createTime', label: '创建时间', hide: false, sortable: true, width: 180, minWidth: 180 },
-        { key: 9, prop: 'actions', label: '操作', hide: false, width: 240, minWidth: 240, fixed: 'right' }
+        {
+            key: 4,
+            prop: 'id',
+            label: '编号',
+            hide: false,
+            sortable: true,
+            width: 60,
+            minWidth: 60,
+            align: 'center'
+        },
+        { key: 2, prop: 'name', label: '概念名称', hide: false, minWidth: 250, align: 'left' },
+        {
+            key: 3,
+            prop: 'description',
+            label: '概念描述',
+            hide: false,
+            minWidth: 250,
+            align: 'left'
+        },
+        {
+            key: 1,
+            prop: 'color',
+            label: '概念颜色',
+            hide: false,
+            width: 80,
+            minWidth: 80,
+            align: 'center'
+        },
+        {
+            key: 6,
+            prop: 'createBy',
+            label: '创建人',
+            hide: false,
+            width: 80,
+            minWidth: 80,
+            align: 'center'
+        },
+        {
+            key: 8,
+            prop: 'createTime',
+            label: '创建时间',
+            hide: false,
+            sortable: true,
+            minWidth: 150,
+            align: 'center'
+        },
+        {
+            key: 9,
+            prop: 'actions',
+            label: '操作',
+            hide: false,
+            width: 240,
+            minWidth: 240,
+            fixed: 'right'
+        }
     ]);
 
     const getColumnVisibility = (key) => {
@@ -438,7 +407,7 @@ import { listRelation } from '@/api/ext/extSchemaRelation/relation.js';
 
     const open = ref(false);
     const openDetail = ref(false);
-    const showSearch = ref(true);
+
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
@@ -492,23 +461,15 @@ import { listRelation } from '@/api/ext/extSchemaRelation/relation.js';
     const searchStore = reactive({
         items: [
             { label: '概念名称', prop: 'name', component: { is: 'input' } },
-            { label: '创建人', prop: 'createBy', component: { is: 'input', placeholder: '请输入创建人名称' } }
+            {
+                label: '创建人',
+                prop: 'createBy',
+                component: { is: 'input', placeholder: '请输入创建人名称' }
+            }
         ]
     });
 
     /** 查询概念配置列表 */
-    function getRandomCount(max = 20) {
-        return Math.floor(Math.random() * (max + 1));
-    }
-
-    function addFakeCountFields(rows = []) {
-        return rows.map((item, index) => ({
-            ...item,
-            structTaskCount: getRandomCount(),
-            unstructTaskCount: getRandomCount(),
-            attributeCount: index === 0 ? 11 : getRandomCount()
-        }));
-    }
 
     const tableStore = reactive({
         config: {
@@ -521,23 +482,23 @@ import { listRelation } from '@/api/ext/extSchemaRelation/relation.js';
             }
         },
         columns,
-        func: (params) => listSchema(params).then((response) => ({
-            data: { rows: response.data.rows, total: response.data.total }
-        })),
+        func: (params) =>
+            listSchema(params).then((response) => ({
+                data: { rows: response.data.rows, total: response.data.total }
+            })),
         params: useQtTableParams(() => queryParams, true),
         events: {
-            formatData: (rows) => addFakeCountFields(rows),
             onPageCurrentChange: syncPaginationParams,
-            onPageSizeChange: syncPaginationParams
+            onPageSizeChange: syncPaginationParams,
+            onSortChange: syncPaginationParams
         }
     });
 
     function syncPaginationParams(params) {
         queryParams.value.pageNum = params.pageNum;
         queryParams.value.pageSize = params.pageSize;
-    }
-    function handleDel() {
-        // 多选删除
+        queryParams.value.orderByColumn = params.orderByColumn;
+        queryParams.value.isAsc = params.isAsc;
     }
 
     // 取消按钮
@@ -569,6 +530,11 @@ import { listRelation } from '@/api/ext/extSchemaRelation/relation.js';
 
     /** 搜索按钮操作 */
     function handleQuery() {
+        queryParams.value.pageNum = 1;
+        tableStore.config.pagination = {
+            ...tableStore.config.pagination,
+            params: { pageNum: 1, pageSize: queryParams.value.pageSize || 10 }
+        };
         tableRef.value?.resetQuery();
     }
 
@@ -576,11 +542,12 @@ import { listRelation } from '@/api/ext/extSchemaRelation/relation.js';
     function resetQuery() {
         queryParams.value.name = null;
         queryParams.value.createBy = null;
-        tableRef.value?.resetQuery();
+        handleQuery();
     }
 
     // 多选框选中数据
     function handleSelectionChange(selection) {
+        selectedRows.value = selection;
         ids.value = selection.map((item) => item.id);
         single.value = selection.length != 1;
         multiple.value = !selection.length;
@@ -588,115 +555,70 @@ import { listRelation } from '@/api/ext/extSchemaRelation/relation.js';
 
     /** 新增按钮操作 */
     function handleAdd() {
-        console.log('------------a-a-a-a-', form.value);
-
-        form.value.color = '#409EFF';
-        console.log('------------a-a-a-a-', form.value.color);
+        if (!checkPermi(['ext:extSchema:schema:add'])) return;
+        formVersion++;
+        formLoading.value = false;
         reset();
+        form.value.color = '#409EFF';
         open.value = true;
         title.value = '新增概念配置';
     }
 
     /** 修改按钮操作 */
-    function handleUpdate(row) {
+    async function handleUpdate(row) {
+        if (!checkPermi(['ext:extSchema:schema:edit'])) return;
         reset();
-        const _id = row.id || ids.value;
-        getSchema(_id).then((response) => {
-            form.value = response.data;
-            open.value = true;
-            title.value = '修改概念配置';
-        });
+        const version = ++formVersion;
+        open.value = true;
+        title.value = '修改概念配置';
+        formLoading.value = true;
+        try {
+            const response = await getSchema(row.id);
+            if (version !== formVersion) return;
+            form.value = { ...response.data };
+        } catch {
+            if (version === formVersion) open.value = false;
+        } finally {
+            if (version === formVersion) formLoading.value = false;
+        }
     }
 
     /** 详情按钮操作 */
     function handleDetail(row) {
-        reset();
-        const _id = row.id || ids.value;
-        getSchema(_id).then((response) => {
-            form.value = response.data;
-            openDetail.value = true;
-            title.value = '概念配置详情';
-        });
+        if (checkPermi(['ext:extSchema:schema:query']))
+            routeTo('/kg/ext/extSchemaDetail/schemaDetail', row);
     }
 
     /** 提交按钮 */
-    function submitForm() {
-        proxy.$refs['schemaRef'].validate((valid) => {
-            if (valid) {
-                if (form.value.createTime != null) {
-                    form.value.createTime = moment(form.value.createTime).format(
-                        'YYYY-MM-DD HH:mm:ss'
-                    );
-                }
-                if (form.value.updateTime != null) {
-                    form.value.updateTime = moment(form.value.updateTime).format(
-                        'YYYY-MM-DD HH:mm:ss'
-                    );
-                }
-                if (form.value.id != null) {
-                    updateSchema(form.value)
-                        .then((response) => {
-                            proxy.$modal.msgSuccess('修改成功');
-                            open.value = false;
-                            tableRef.value?.getList();
-                        })
-                        .catch((error) => {});
-                } else {
-                    addSchema(form.value)
-                        .then((response) => {
-                            proxy.$modal.msgSuccess('新增成功');
-                            open.value = false;
-                            tableRef.value?.getList();
-                        })
-                        .catch((error) => {});
-                }
-            }
-        });
+    async function submitForm() {
+        if (saving.value || formLoading.value || !open.value) return;
+        if (!checkPermi(['ext:extSchema:schema:' + (form.value.id != null ? 'edit' : 'add')]))
+            return;
+        saving.value = true;
+        try {
+            if (!(await proxy.$refs['schemaRef'].validate().catch(() => false))) return;
+
+            const payload = { ...form.value };
+            const editing = payload.id != null;
+            await (editing ? updateSchema(payload) : addSchema(payload));
+            proxy.$modal.msgSuccess(editing ? '修改成功' : '新增成功');
+            open.value = false;
+            tableRef.value?.getList();
+        } catch {
+            /* 接口异常由统一拦截器提示，保留表单输入。 */
+        } finally {
+            saving.value = false;
+        }
     }
 
     /** 删除按钮操作 */
     function handleDelete(row) {
-        //先查询该概念下关系配置中
-        listRelation({ startEndId: row.id }).then((response) => {
-            if (response.data.total === 0) {
-                getAllExtSchemaAttributeList({ schemaId: row.id }).then((res) => {
-                    if (Array.isArray(res.data) && res.data.length === 0) {
-                        const _ids = row.id || ids.value;
-                        proxy.$modal
-                            .confirm('是否确认删除概念配置名称为"' + row.name + '"的数据项？')
-                            .then(function () {
-                                return delSchema(_ids);
-                            })
-                            .then(() => {
-                                tableRef.value?.getList();
-                                proxy.$modal.msgSuccess('删除成功');
-                            })
-                            .catch(() => {});
-                    } else {
-                        const ids = res.data.map((item) => item.id);
-                        const _ids = row.id || ids.value;
-                        proxy.$modal
-                            .confirm(
-                                '是否确认删除名称为"' +
-                                    row.name +
-                                    '"的概念配置及其对应的"属性配置"数据项？'
-                            )
-                            .then(function () {
-                                return delSchema(_ids).then(() => {
-                                    return delAttribute(ids);
-                                });
-                            })
-                            .then(() => {
-                                tableRef.value?.getList();
-                                proxy.$modal.msgSuccess('删除成功');
-                            })
-                            .catch(() => {});
-                    }
-                });
-            } else {
-                proxy.$modal.msgWarning('当前概念存有关系配置，无法删除');
-            }
-        });
+        return removeRows([row]);
+    }
+
+    /** 批量删除按钮操作 */
+    function handleBatchDelete() {
+        return removeRows(selectedRows.value);
     }
 
     /** 导出按钮操作 */
@@ -778,20 +700,100 @@ import { listRelation } from '@/api/ext/extSchemaRelation/relation.js';
         queryParams.value.pageNum = Number(pageNum);
     }
 
-// 排序列顺序与实际显示的自定义列一致。
-const tableSortColumns = computed(() => [
-  {},
-  ...(getColumnVisibility(4) ? [{ prop: "id" }] : []),
-  ...(getColumnVisibility(2) ? [{ prop: "name" }] : []),
-  ...(getColumnVisibility(3) ? [{ prop: "description" }] : []),
-  ...(getColumnVisibility(1) ? [{ prop: "color" }] : []),
-  ...(getColumnVisibility(1) ? [{ prop: "structTaskCount" }] : []),
-  ...(getColumnVisibility(1) ? [{ prop: "unstructTaskCount" }] : []),
-  ...(getColumnVisibility(1) ? [{ prop: "attributeCount" }] : []),
-  ...(getColumnVisibility(6) ? [{ prop: "createBy" }] : []),
-  ...(getColumnVisibility(8) ? [{ prop: "createTime" }] : []),
-  ...(getColumnVisibility(9) ? [{}] : [])
-]);
+    // 排序列顺序与实际显示的自定义列一致。
+    const tableSortColumns = computed(() => [
+        {},
+        ...(getColumnVisibility(4) ? [{ prop: 'id' }] : []),
+        ...(getColumnVisibility(2) ? [{ prop: 'name' }] : []),
+        ...(getColumnVisibility(3) ? [{ prop: 'description' }] : []),
+        ...(getColumnVisibility(1) ? [{ prop: 'color' }] : []),
+        ...(getColumnVisibility(6) ? [{ prop: 'createBy' }] : []),
+        ...(getColumnVisibility(8) ? [{ prop: 'createTime' }] : []),
+        ...(getColumnVisibility(9) ? [{}] : [])
+    ]);
+
+    const selectedRows = ref([]);
+
+    const saving = ref(false);
+    const formLoading = ref(false);
+    let formVersion = 0;
+    watch(
+        open,
+        (value) => {
+            if (!value) formVersion++;
+        },
+        { flush: 'sync' }
+    );
+
+    function rowActions(row) {
+        return [
+            {
+                key: 'detail',
+                label: '详情',
+                icon: 'View',
+                permission: 'ext:extSchema:schema:query',
+                run: () => handleDetail(row)
+            },
+            {
+                key: 'edit',
+                label: '修改',
+                icon: 'Edit',
+                permission: 'ext:extSchema:schema:edit',
+                run: () => handleUpdate(row)
+            },
+            {
+                key: 'remove',
+                label: '删除',
+                icon: 'Delete',
+                permission: 'ext:extSchema:schema:remove',
+                disabled: deleting.value,
+                run: () => handleDelete(row)
+            }
+        ];
+    }
+
+    const { deleting, removeRows } = useRecordDelete({
+        proxy,
+        permission: 'ext:extSchema:schema:remove',
+        noun: '概念配置',
+        remove: async (ids, rows) => {
+            await delSchema(ids);
+            const attributes = rows.flatMap((row) => row.attributeIds);
+            if (attributes.length) {
+                try {
+                    await delAttribute(attributes);
+                } catch (error) {
+                    tableRef.value?.getList();
+                    proxy.$modal.msgWarning('概念已删除，关联属性删除失败，请刷新后核对');
+                    throw error;
+                }
+            }
+        },
+        loadRecord: async (row) => {
+            const [relations, attributes] = await Promise.all([
+                listRelation({ startEndId: row.id, pageNum: 1, pageSize: 1 }),
+                getAllExtSchemaAttributeList({ schemaId: row.id })
+            ]);
+            return {
+                ...row,
+                relationCount: Number(relations.data.total),
+                attributeIds: attributes.data.map((item) => item.id)
+            };
+        },
+        canDelete: (row) => row.relationCount === 0,
+        isSameDeleteScope: (confirmed, latest) =>
+            JSON.stringify(confirmed.attributeIds.map(String).sort()) ===
+            JSON.stringify(latest.attributeIds.map(String).sort()),
+        extraWarning: (rows) =>
+            rows.some((row) => row.attributeIds.length)
+                ? ' 将同时删除这些概念对应的属性配置。'
+                : '',
+        refresh: () => {
+            selectedRows.value = [];
+            ids.value = [];
+            handleQuery();
+        }
+    });
 </script>
 
 <style scoped>
@@ -817,8 +819,8 @@ const tableSortColumns = computed(() => [
 </style>
 
 <style scoped>
-.link-text {
-  font-size: 12px;
-  vertical-align: baseline;
-}
+    .link-text {
+        font-size: 12px;
+        vertical-align: baseline;
+    }
 </style>

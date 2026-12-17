@@ -31,12 +31,15 @@
 
 <template>
     <el-dialog
-      :title="title"
-      v-model="open"
-      width="1200px"
-      top="5vh"
-      :append-to="$refs['app-container']"
-      draggable
+        :title="title"
+        v-model="open"
+        width="1200px"
+        top="5vh"
+        :append-to="$refs['app-container']"
+        draggable
+        :close-on-click-modal="!saving"
+        :close-on-press-escape="!saving"
+        :show-close="!saving"
     >
         <template #header="{ close, titleId, titleClass }">
             <span role="heading" aria-level="2" class="el-dialog__title">
@@ -44,44 +47,43 @@
             </span>
         </template>
         <el-form
-          ref="extStructRef"
-          :model="form"
-          :rules="rules"
-          label-width="80px"
-          @submit.prevent
+            ref="extStructRef"
+            :model="form"
+            :rules="rules"
+            v-loading="formLoading"
+            :disabled="saving || !formReady"
+            label-width="80px"
+            @submit.prevent
         >
             <div class="pagecont-top">
                 <el-row :gutter="20">
-                    <el-col :span="11">
+                    <el-col :span="24">
                         <el-form-item label="任务名称" prop="name">
                             <el-input v-model="form.name" placeholder="请输入任务名称" />
                         </el-form-item>
                     </el-col>
-                    <el-col :span="9">
+                    <el-col :span="20">
                         <el-form-item label="数据源" prop="dataSourceId">
                             <el-select
-                              :disabled="structTaskStatus && structTaskStatus != 0"
-                              v-model="form.dataSourceId"
-                              placeholder="请选择"
-                              @change="changeDataSource"
+                                :disabled="structTaskStatus && structTaskStatus != 0"
+                                v-model="form.dataSourceId"
+                                placeholder="请选择"
+                                @change="changeDataSource"
                             >
                                 <el-option
-                                  v-for="item in dataSourceList"
-                                  :key="item.id"
-                                  :label="item.datasourceName"
-                                  :value="item.id"
-                                >
-                                </el-option>
+                                    v-for="item in dataSourceList"
+                                    :key="item.id"
+                                    :label="item.datasourceName"
+                                    :value="item.id"
+                                ></el-option>
                             </el-select>
                         </el-form-item>
                     </el-col>
-                    <el-col :span="2">
+                    <el-col :span="4">
                         <div>
-                            <el-button
-                              type="primary"
-                              plain
-                              @click="testConnection"
-                            >测试连接</el-button>
+                            <el-button type="primary" plain @click="testConnection">
+                                测试连接
+                            </el-button>
                             <!-- 条件渲染绿色圆形对号图标 -->
                             <div v-if="connectionSuccess" class="success-icon">
                                 <el-icon class="icon-text">
@@ -100,7 +102,13 @@
                 <el-row :gutter="20">
                     <el-col :span="24">
                         <el-form-item label="备注" prop="remark">
-                            <el-input type="textarea" v-model="form.remark" :rows="2" />
+                            <el-input
+                                type="textarea"
+                                maxlength="256"
+                                v-model="form.remark"
+                                :rows="2"
+                                show-word-limit
+                            />
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -110,11 +118,13 @@
                             <span class="module-title">数据映射</span>
                             <div class="header-actions">
                                 <el-button
-                                  type="primary"
-                                  plain
-                                  :disabled="structTaskStatus && structTaskStatus != 0"
-                                  @click="openImportTable"
-                                >导入表</el-button>
+                                    type="primary"
+                                    plain
+                                    :disabled="structTaskStatus && structTaskStatus != 0"
+                                    @click="openImportTable"
+                                >
+                                    导入表
+                                </el-button>
                                 <el-icon size="20" class="tip-icon icon-size">
                                     <info-filled />
                                 </el-icon>
@@ -122,7 +132,7 @@
                             </div>
                         </div>
                         <el-table :data="tableData" max-height="410">
-                            <el-table-column prop="tableName" label="表名"> </el-table-column>
+                            <el-table-column prop="tableName" label="表名"></el-table-column>
                             <el-table-column prop="tableComment" label="表显示名称">
                                 <template #default="scope">
                                     {{ scope.row.tableComment ? scope.row.tableComment : '-' }}
@@ -133,43 +143,34 @@
                                     {{ scope.row.operate ? scope.row.operate : '-' }}
                                 </template>
                             </el-table-column>
-                            <el-table-column
-                              prop="status"
-                              label="状态"
-                              align="center"
-                              width="180"
-                            >
+                            <el-table-column prop="status" label="状态" align="center" width="180">
                                 <template #default="scope">
                                     <div>
                                         <qt-dict-tag
-                                          :options="ext_mapping_status"
-                                          :value="scope.row.status"
+                                            :options="ext_mapping_status"
+                                            :value="scope.row.status"
                                         />
                                     </div>
                                 </template>
                             </el-table-column>
-                            <el-table-column
-                              prop="operate"
-                              align="center"
-                              label="操作"
-                              width="180"
-                            >
+                            <el-table-column prop="operate" align="center" label="操作" width="180">
                                 <template #default="scope">
                                     <div>
                                         <el-button
-                                          link
-                                          type="primary"
-                                          icon="Edit"
-                                          :disabled="structTaskStatus && structTaskStatus != 0"
-                                          @click="mappingClick(scope.row)"
-                                        >映射
+                                            link
+                                            type="primary"
+                                            icon="Edit"
+                                            :disabled="structTaskStatus && structTaskStatus != 0"
+                                            @click="mappingClick(scope.row)"
+                                        >
+                                            映射
                                         </el-button>
                                         <el-button
-                                          link
-                                          type="danger"
-                                          icon="Delete"
-                                          :disabled="structTaskStatus && structTaskStatus != 0"
-                                          @click="tableDataDeleteClick(scope.row)"
+                                            link
+                                            type="danger"
+                                            icon="Delete"
+                                            :disabled="structTaskStatus && structTaskStatus != 0"
+                                            @click="tableDataDeleteClick(scope.row)"
                                         >
                                             删除
                                         </el-button>
@@ -181,22 +182,24 @@
                 </el-row>
             </div>
             <import-table
-              v-show="importShow"
-              ref="importRef"
-              @importDataTable="importDataTable"
-              class="custom-import"
+                v-show="importShow"
+                ref="importRef"
+                @importDataTable="importDataTable"
+                class="custom-import"
             />
-            <mapping
-              v-show="mappingShow"
-              ref="MappingRef"
-              @ok="mappingOk"
-              class="custom-mapping"
-            />
+            <mapping v-show="mappingShow" ref="MappingRef" @ok="mappingOk" class="custom-mapping" />
         </el-form>
         <template #footer>
             <div class="dialog-footer">
-                <el-button size="mini" @click="open = false">取 消</el-button>
-                <el-button type="primary" size="mini" @click="submitFileForm">确 定</el-button>
+                <el-button @click="open = false" :disabled="saving">取 消</el-button>
+                <el-button
+                    type="primary"
+                    @click="submitFileForm"
+                    :loading="saving"
+                    :disabled="!formReady"
+                >
+                    确 定
+                </el-button>
             </div>
         </template>
     </el-dialog>
@@ -205,16 +208,16 @@
 <script setup name="structTask">
     import { ref } from 'vue';
 
-import { listDaDatasource, clientsTest } from '@/api/da/datasource/daDatasource';
-import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
-import {
+    import { listDaDatasource, clientsTest } from '@/api/da/datasource/daDatasource';
+    import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
+    import {
         addExtStructDataMapping,
         updateExtStructDataMapping,
         getExtStruct
     } from '@/api/ext/extStructTask/extStruct';
-//导入表页面
+    //导入表页面
     import importTable from './importTable.vue';
-//数据映射页面
+    //数据映射页面
     import Mapping from './mapping.vue';
 
     const router = useRouter();
@@ -280,98 +283,110 @@ import {
     }
 
     const getExtStructInfo = async (taskId) => {
+        const version = ++formLoadVersion;
         form.value = {
             dataSourceId: null
         };
 
-        await getExtStruct(taskId).then(async (res) => {
-            let structTask = res.data.structTask;
-            structTaskStatus.value = structTask.status;
+        formLoading.value = true;
+        formReady.value = false;
+        try {
+            await getExtStruct(taskId).then(async (res) => {
+                if (version !== formLoadVersion) return;
+                let structTask = res.data.structTask;
+                structTaskStatus.value = structTask.status;
 
-            await getTableName(structTask.datasourceId);
+                await getTableName(structTask.datasourceId, version);
+                if (version !== formLoadVersion) return;
 
-            let formData = {
-                id: taskId,
-                name: structTask.name,
-                dataSourceId: structTask.datasourceId,
-                remark: structTask.remark
-            };
-            form.value = formData;
+                let formData = {
+                    id: taskId,
+                    name: structTask.name,
+                    dataSourceId: structTask.datasourceId,
+                    remark: structTask.remark
+                };
+                form.value = formData;
 
-            //导入过的表
-            let tableMappingList = res.data.tableMappingList;
+                //导入过的表
+                let tableMappingList = res.data.tableMappingList;
 
-            let schemaMappingList = res.data.schemaMappingList;
-            let attributeMappingList = res.data.attributeMappingList;
-            let relationMappingList = res.data.relationMappingList;
-            let customMappingList = res.data.customMappingList;
+                let schemaMappingList = res.data.schemaMappingList;
+                let attributeMappingList = res.data.attributeMappingList;
+                let relationMappingList = res.data.relationMappingList;
+                let customMappingList = res.data.customMappingList;
 
-            // attributeMappingList = attributeMappingList.filter(item => item.attributeId != null)
+                // attributeMappingList = attributeMappingList.filter(item => item.attributeId != null)
 
-            tableMappingList.forEach((e) => {
-                e.operate = e.schemaName;
-                if (!e.tableComment) {
-                    dbTableList.value.forEach((db) => {
-                        if (e.tableName == db.tableName) {
-                            e.tableComment = db.tableComment;
+                tableMappingList.forEach((e) => {
+                    e.operate = e.schemaName;
+                    if (!e.tableComment) {
+                        dbTableList.value.forEach((db) => {
+                            if (e.tableName == db.tableName) {
+                                e.tableComment = db.tableComment;
+                            }
+                        });
+                    }
+                    e.status = e.status == true ? 1 : 0;
+
+                    let mappingData = {};
+                    // 对应概念
+                    schemaMappingList.forEach((sch) => {
+                        if (e.tableName == sch.tableName) {
+                            mappingData.concept = sch.schemaId;
+                            mappingData.conceptName = sch.schemaName;
+                            mappingData.entityNameField = sch.entityNameField;
+                            return;
                         }
                     });
-                }
-                e.status = e.status == true ? 1 : 0;
 
-                let mappingData = {};
-                // 对应概念
-                schemaMappingList.forEach((sch) => {
-                    if (e.tableName == sch.tableName) {
-                        mappingData.concept = sch.schemaId;
-                        mappingData.conceptName = sch.schemaName;
-                        mappingData.entityNameField = sch.entityNameField;
-                        return;
-                    }
-                });
-
-                // 属性映射
-                let attList = [];
-                let attributeMapping = attributeMappingList.filter(
-                    (item) => e.tableName == item.tableName && item.attributeId
-                );
-                attributeMapping.forEach((e) => {
-                    attList.push({
-                        field: e.fieldName,
-                        fieldDescription: e.fieldComment,
-                        conceptId: e.attributeId,
-                        conceptName: e.attributeName
+                    // 属性映射
+                    let attList = [];
+                    let attributeMapping = attributeMappingList.filter(
+                        (item) => e.tableName == item.tableName && item.attributeId
+                    );
+                    attributeMapping.forEach((e) => {
+                        attList.push({
+                            field: e.fieldName,
+                            fieldDescription: e.fieldComment,
+                            conceptId: e.attributeId,
+                            conceptName: e.attributeName
+                        });
                     });
-                });
-                mappingData.attributeList = attList;
+                    mappingData.attributeList = attList;
 
-                //关系映射
-                let relList = [];
-                let relationMapping = relationMappingList.filter(
-                    (item) => e.tableName == item.tableName
-                );
-                relationMapping.forEach((e) => {
-                    relList.push({
-                        relation: e.relation,
-                        field: e.fieldName,
-                        associationTable: e.relationTable,
-                        associationTableField: e.relationField,
-                        associationTableEntityField: e.relationNameField
+                    //关系映射
+                    let relList = [];
+                    let relationMapping = relationMappingList.filter(
+                        (item) => e.tableName == item.tableName
+                    );
+                    relationMapping.forEach((e) => {
+                        relList.push({
+                            relation: e.relation,
+                            field: e.fieldName,
+                            associationTable: e.relationTable,
+                            associationTableField: e.relationField,
+                            associationTableEntityField: e.relationNameField
+                        });
                     });
-                });
-                mappingData.relationshipList = relList;
+                    mappingData.relationshipList = relList;
 
-                console.log('---data-----mappingData----', mappingData);
-                e.mappingData = mappingData;
+                    console.log('---data-----mappingData----', mappingData);
+                    e.mappingData = mappingData;
+                });
+                console.log('--导入过的表---tableMappingList---', tableMappingList);
+                tableData.value = tableMappingList;
             });
-            console.log('--导入过的表---tableMappingList---', tableMappingList);
-            tableData.value = tableMappingList;
-        });
+            if (version === formLoadVersion) formReady.value = true;
+        } catch {
+            // 详情未加载成功时禁止提交空草稿，接口异常由统一拦截器提示。
+        } finally {
+            if (version === formLoadVersion) formLoading.value = false;
+        }
     };
 
-    const getTableName = async (datasourceId) => {
+    const getTableName = async (datasourceId, version = formLoadVersion) => {
         await getDaDatasourceTableList(datasourceId).then((res) => {
-            dbTableList.value = res.data;
+            if (version === formLoadVersion) dbTableList.value = res.data;
         });
     };
 
@@ -388,6 +403,9 @@ import {
     }
 
     function show(val) {
+        formLoadVersion++;
+        formLoading.value = false;
+        formReady.value = true;
         proxy.resetForm('extStructRef');
         structTaskStatus.value = null;
         form.value = {};
@@ -509,55 +527,48 @@ import {
      * 提交结构化抽取任务
      * @param val
      */
-    const submitFileForm = () => {
-        proxy.$refs['extStructRef'].validate((valid) => {
-            if (valid) {
-                //提交之前测试数据库连通性
-                clientsTest(form.value.dataSourceId).then((res) => {
-                    if (res && res.code == 200) {
-                        console.log('---提交结构化抽取任务--tableData----', tableData.value);
-                        if (form.value.name.length >= 256) {
-                            proxy.$modal.msgError('任务名称不能超过256个字!');
-                            return;
-                        } else if (form.value.remark && form.value.remark.length >= 512) {
-                            proxy.$modal.msgError('备注不能超过512个字!');
-                            return;
-                        }
-                        if (form.value.id) {
-                            let data = tableData.value.filter((e) => e.status == 1);
-                            updateExtStructDataMapping({
-                                taskId: form.value.id,
-                                taskName: form.value.name,
-                                remark: form.value.remark,
-                                dataSourceId: form.value.dataSourceId,
-                                tableData: data
-                            }).then((res) => {
-                                if (res && res.code == 200) {
-                                    emit('ok', '编辑成功');
-                                    open.value = false;
-                                }
-                            });
-                        } else {
-                            addExtStructDataMapping({
-                                taskName: form.value.name,
-                                dataSourceId: form.value.dataSourceId,
-                                remark: form.value.remark,
-                                tableData: tableData.value
-                            }).then((res) => {
-                                if (res && res.code == 200) {
-                                    emit('ok', '新增成功');
-                                    open.value = false;
-                                }
-                            });
-                        }
-                    }
-                });
-            }
-        });
+    const submitFileForm = async () => {
+        if (saving.value || !formReady.value || !open.value) return;
+        saving.value = true;
+        try {
+            if (!(await proxy.$refs.extStructRef.validate().catch(() => false))) return;
+            const tested = await clientsTest(form.value.dataSourceId);
+            if (tested.code !== 200) return;
+            const payload = {
+                taskId: form.value.id,
+                taskName: form.value.name,
+                remark: form.value.remark,
+                dataSourceId: form.value.dataSourceId,
+                tableData: JSON.parse(
+                    JSON.stringify(
+                        form.value.id
+                            ? tableData.value.filter((row) => row.status == 1)
+                            : tableData.value
+                    )
+                )
+            };
+            await (form.value.id
+                ? updateExtStructDataMapping(payload)
+                : addExtStructDataMapping(payload));
+            emit('ok', form.value.id ? '修改成功' : '新增成功');
+            open.value = false;
+        } catch {
+            /* 保留输入，接口错误由统一拦截器提示。 */
+        } finally {
+            saving.value = false;
+        }
     };
 
     defineExpose({
         show
+    });
+
+    const saving = ref(false);
+    const formLoading = ref(false);
+    const formReady = ref(true);
+    let formLoadVersion = 0;
+    watch(open, (value) => {
+        if (!value) formLoadVersion++;
     });
 </script>
 
@@ -679,11 +690,10 @@ import {
 </style>
 
 <style scoped>
-.icon-text {
-  color: white;
-}
+    .icon-text {
+        color: white;
+    }
 
-.icon-size {
-
-}
+    .icon-size {
+    }
 </style>

@@ -30,116 +30,174 @@
 -->
 
 <template>
-    <qt-wrap :columns="columns" :table-ref="tableRef" :config="{ fullContent: false, searchShadow: false }">
-      <template #search><qt-search-bar :items="searchItems" :params="queryParams" @query="handleQuery" @reset="handleQuery" /></template>
-      <template #actions-data><el-button type="primary" plain icon="Plus" :loading="generating" @click="genApiKey">新增密钥</el-button></template>
-    <qt-table
-      ref="tableRef"
-      stripe
-      :default-sort="{ prop: 'createTime', order: 'descending' }"
-      height="58vh"
-      :data="botApiKeyList"
-      :loading="loading"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      :refresh="queryApiKeyPage"
-      @sort-change="handleSortChange"
-      @pagination="queryApiKeyPage"
+    <qt-wrap
+        :columns="columns"
+        :table-ref="tableRef"
+        :config="{ fullContent: false, searchShadow: false }"
     >
-        <template #columns>
-        <el-table-column
-          v-if="visibleColumn('id')" label="编号"
-          prop="id"
-          align="center"
-          width="60"
-          sortable="custom"
-          :sort-orders="sortOrders"
+        <template #search>
+            <qt-search-bar
+                :visible-count="4"
+                :items="searchItems"
+                :params="queryParams"
+                @query="handleQuery"
+                @reset="resetQuery"
+            />
+        </template>
+        <template #actions-data>
+            <el-button type="primary" plain icon="Plus" :loading="generating" @click="genApiKey">
+                新增密钥
+            </el-button>
+        </template>
+        <qt-table
+            ref="tableRef"
+            stripe
+            :default-sort="{ prop: 'createTime', order: 'descending' }"
+            height="58vh"
+            :data="botApiKeyList"
+            :loading="loading"
+            :total="total"
+            v-model:page="queryParams.pageNum"
+            v-model:limit="queryParams.pageSize"
+            :refresh="queryApiKeyPage"
+            @sort-change="handleSortChange"
+            @pagination="queryApiKeyPage"
         >
-            <template #default="scope">
-                <span>{{ scope.row.id }}</span>
-            </template>
-        </el-table-column>
-        <el-table-column v-if="visibleColumn('origin')" label="访问地址" align="left" prop="origin">
-            <template #default>
-                {{ origin + '/v1' }}
-            </template>
-        </el-table-column>
-        <el-table-column
-          v-if="visibleColumn('apiKey')" label="访问密钥"
-          align="center"
-          prop="apiKey"
-          min-width="170" :show-overflow-tooltip="true"
-        >
-            <template #default="scope">
-                {{ scope.row.apiKey || '-' }}
-            </template>
-        </el-table-column>
-        <el-table-column width="80" min-width="80" align="center"
-          v-if="visibleColumn('createBy')" label="创建人"
-          prop="createBy"
-          sortable="custom"
-          :sort-orders="sortOrders"
-        >
-            <template #default="scope">
-                {{ scope.row.createBy || '-' }}
-            </template>
-        </el-table-column>
-        <el-table-column min-width="150" align="center"
-          v-if="visibleColumn('createTime')" label="创建时间"
-          prop="createTime"
-          sortable="custom"
-          :sort-orders="sortOrders"
-        >
-            <template #default="scope">
-                {{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}
-            </template>
-        </el-table-column>
-        <el-table-column fixed="right"
-          v-if="visibleColumn('handle')" label="操作"
-          align="center"
-          width="220"
-          class-name="small-padding fixed-width"
-        >
-            <template #default="scope">
-                <el-button
-                  link
-                  type="primary"
-                  icon="CopyDocument"
-                  @click="handleCopy(scope.row)"
-                >复制密钥</el-button>
-                <el-button
-                  link
-                  type="danger"
-                  icon="Delete"
-                  @click="handleDelete(scope.row)" :disabled="deleting"
+            <template #columns>
+                <el-table-column
+                    v-if="visibleColumn('id')"
+                    label="编号"
+                    prop="id"
+                    align="center"
+                    width="60"
+                    sortable="custom"
+                    :sort-orders="sortOrders"
                 >
-                    删除</el-button>
+                    <template #default="scope">
+                        <span>{{ scope.row.id }}</span>
+                    </template>
+                </el-table-column>
+                <el-table-column
+                    v-if="visibleColumn('origin')"
+                    label="访问地址"
+                    align="left"
+                    prop="origin"
+                >
+                    <template #default>
+                        {{ origin + '/v1' }}
+                    </template>
+                </el-table-column>
+                <el-table-column
+                    v-if="visibleColumn('apiKey')"
+                    label="访问密钥"
+                    align="center"
+                    prop="apiKey"
+                    min-width="170"
+                    :show-overflow-tooltip="true"
+                >
+                    <template #default="scope">
+                        {{ scope.row.apiKey || '-' }}
+                    </template>
+                </el-table-column>
+                <el-table-column
+                    width="80"
+                    min-width="80"
+                    align="center"
+                    v-if="visibleColumn('createBy')"
+                    label="创建人"
+                    prop="createBy"
+                    sortable="custom"
+                    :sort-orders="sortOrders"
+                >
+                    <template #default="scope">
+                        {{ scope.row.createBy || '-' }}
+                    </template>
+                </el-table-column>
+                <el-table-column
+                    min-width="150"
+                    align="center"
+                    v-if="visibleColumn('createTime')"
+                    label="创建时间"
+                    prop="createTime"
+                    sortable="custom"
+                    :sort-orders="sortOrders"
+                >
+                    <template #default="scope">
+                        {{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}
+                    </template>
+                </el-table-column>
+                <el-table-column
+                    fixed="right"
+                    v-if="visibleColumn('handle')"
+                    label="操作"
+                    align="center"
+                    width="240"
+                    class-name="small-padding fixed-width"
+                >
+                    <template #default="scope">
+                        <QtRowActions :actions="rowActions(scope.row)" />
+                    </template>
+                </el-table-column>
             </template>
-        </el-table-column>
-
-        </template>
-        <template #empty>
-            <div class="empty-bg">
-                <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
-                <p>暂无记录</p>
-            </div>
-        </template>
-    </qt-table>
+            <template #empty>
+                <div class="empty-bg">
+                    <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
+                    <p>暂无记录</p>
+                </div>
+            </template>
+        </qt-table>
     </qt-wrap>
+    <QtRecordDetail
+        ref="detailRef"
+        title="访问密钥详情"
+        :fields="[
+            { key: 'id', label: '编号' },
+            { key: 'apiKey', label: '访问密钥', multiline: true }
+        ]"
+    />
 </template>
 
 <script setup name="botLogTable">
-const deleting = ref(false);
-const generating = ref(false);
-const searchItems = [{ label: '访问密钥', prop: 'apiKey', component: { is: 'input', placeholder: '请输入完整访问密钥' } }, { label: '创建时间', prop: 'createTime', component: { is: 'date-picker', type: 'datetime', format: 'YYYY-MM-DD HH:mm:ss', valueFormat: 'YYYY-MM-DD HH:mm:ss' }, minWidth: 150, align: 'center' }];
-const columns = ref([{ prop: 'id', label: '编号' }, { prop: 'origin', label: '访问地址' }, { prop: 'apiKey', label: '访问密钥' }, { prop: 'createBy', label: '创建人' }, { prop: 'createTime', label: '创建时间' }, { prop: 'handle', label: '操作', width: 80, minWidth: 80, align: 'center' }]);
-function visibleColumn(prop) { return !columns.value.find(column => column.prop === prop)?.hide; }
-
-const tableRef = ref(null);
-
+    import { useRecordDelete } from '@/composables/useRecordDelete';
+    import QtRowActions from '@/components/QtRowActions/index.vue';
+    import QtRecordDetail from '@/components/QtRecordDetail/index.vue';
     import { apiKeyPage, delBotApiKey } from '@/api/kb/bot/botApikey.js';
-import { genBotApiKey } from '@/api/kb/bot/botApikey.js';
+    import { genBotApiKey } from '@/api/kb/bot/botApikey.js';
+
+    const detailRef = ref(null);
+    const generating = ref(false);
+    const searchItems = [
+        {
+            label: '访问密钥',
+            prop: 'apiKey',
+            component: { is: 'input', placeholder: '请输入完整访问密钥' }
+        },
+        {
+            label: '创建时间',
+            prop: 'createTime',
+            component: {
+                is: 'date-picker',
+                type: 'datetime',
+                format: 'YYYY-MM-DD HH:mm:ss',
+                valueFormat: 'YYYY-MM-DD HH:mm:ss'
+            },
+            minWidth: 150,
+            align: 'center'
+        }
+    ];
+    const columns = ref([
+        { prop: 'id', label: '编号' },
+        { prop: 'origin', label: '访问地址' },
+        { prop: 'apiKey', label: '访问密钥' },
+        { prop: 'createBy', label: '创建人' },
+        { prop: 'createTime', label: '创建时间' },
+        { prop: 'handle', label: '操作', width: 240, minWidth: 240, align: 'center' }
+    ]);
+    function visibleColumn(prop) {
+        return !columns.value.find((column) => column.prop === prop)?.hide;
+    }
+
+    const tableRef = ref(null);
 
     const { proxy } = getCurrentInstance();
     const { bot_run_status } = proxy.useDict('bot_run_status');
@@ -160,8 +218,8 @@ import { genBotApiKey } from '@/api/kb/bot/botApikey.js';
         apiKey: null,
         createTime: null,
         botId: null,
-        orderByColumn: "createTime",
-        isAsc: "descending"
+        orderByColumn: 'createTime',
+        isAsc: 'descending'
     });
 
     const props = defineProps({
@@ -171,48 +229,49 @@ import { genBotApiKey } from '@/api/kb/bot/botApikey.js';
         }
     });
 
+    let listVersion = 0;
     // 监听父组件传递的Bot列表变化
     watch(
         () => props.botId,
-        (newVal) => {
-            if (newVal) {
-                queryApiKeyPage();
-            }
+        () => {
+            queryParams.value.pageNum = 1;
+            queryApiKeyPage();
         },
         { immediate: true }
     );
 
-    function queryApiKeyPage() {
-        if (!props.botId) return;
+    async function queryApiKeyPage() {
+        const version = ++listVersion;
+        botApiKeyList.value = [];
+        total.value = 0;
+        if (!props.botId) {
+            loading.value = false;
+            return;
+        }
         loading.value = true;
         queryParams.value.botId = props.botId;
-        apiKeyPage(queryParams.value).then((response) => {
+        try {
+            const response = await apiKeyPage({ ...queryParams.value });
+            if (version !== listVersion) return;
             botApiKeyList.value = response.data.rows;
             total.value = response.data.total;
-            loading.value = false;
-        }).catch(() => { loading.value = false; botApiKeyList.value = []; total.value = 0; });
+        } catch {
+            /* 接口异常由统一拦截器提示，不保留其他父记录的数据。 */
+        } finally {
+            if (version === listVersion) loading.value = false;
+        }
     }
 
     /** 排序触发事件 */
-    function handleSortChange(column) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
-        queryParams.value.pageNum = 1;
-        queryApiKeyPage();
+    function handleSortChange({ prop, order }) {
+        queryParams.value.orderByColumn = prop || 'createTime';
+        queryParams.value.isAsc = order || 'descending';
+        return handleQuery();
     }
 
     /** 删除按钮操作 */
-    async function handleDelete(row) {
-      if (deleting.value || row?.id == null) return;
-      deleting.value = true;
-      try {
-        await proxy.$modal.confirm(`是否确认删除密钥编号为「${row.id}」的数据？`);
-        await delBotApiKey(row.id);
-        proxy.$modal.msgSuccess('删除成功');
-        queryParams.value.pageNum = 1;
-        queryApiKeyPage();
-      } catch { /* Cancellation and API errors do not report success. */ }
-      finally { deleting.value = false; }
+    function handleDelete(row) {
+        return removeRows([row]);
     }
 
     /** 复制按钮操作 */
@@ -236,19 +295,55 @@ import { genBotApiKey } from '@/api/kb/bot/botApikey.js';
      * 生成访问密钥
      */
     async function genApiKey() {
-      if (generating.value || !props.botId) return;
-      generating.value = true;
-      try {
-        await proxy.$modal.confirm('确认生成新的访问密钥？');
-        await genBotApiKey(props.botId);
-        proxy.$modal.msgSuccess('生成成功');
-        queryApiKeyPage();
-      } catch { /* Cancellation and API errors do not report success. */ }
-      finally { generating.value = false; }
+        if (generating.value || !props.botId) return;
+        const parentId = props.botId;
+        generating.value = true;
+        try {
+            await proxy.$modal.confirm('确认生成新的访问密钥？');
+            if (parentId !== props.botId) return;
+            await genBotApiKey(parentId);
+            proxy.$modal.msgSuccess('生成成功');
+            if (parentId === props.botId) await handleQuery();
+        } catch {
+            /* 取消不提交，接口异常由统一拦截器提示。 */
+        } finally {
+            generating.value = false;
+        }
     }
 
     defineExpose({
         queryApiKeyPage
     });
-function handleQuery() { queryParams.value.pageNum = 1; queryApiKeyPage(); }
+    function handleQuery() {
+        queryParams.value.pageNum = 1;
+        return queryApiKeyPage();
+    }
+    function resetQuery() {
+        queryParams.value.apiKey = null;
+        queryParams.value.createTime = null;
+        return handleQuery();
+    }
+    const { deleting, removeRows } = useRecordDelete({
+        getDeletedCount: (response) => response.data,
+        proxy,
+        noun: '访问密钥',
+        loadRecords: async () =>
+            (await apiKeyPage({ ...queryParams.value, botId: props.botId })).data.rows,
+        canDelete: (row) => String(row.botId) === String(props.botId),
+        remove: (ids) => delBotApiKey(ids.join(',')),
+        refresh: () => handleQuery()
+    });
+    function rowActions(row) {
+        return [
+            { key: 'copy', label: '复制', icon: 'CopyDocument', run: () => handleCopy(row) },
+            { key: 'detail', label: '详情', icon: 'View', run: () => detailRef.value?.show(row) },
+            {
+                key: 'remove',
+                label: '删除',
+                icon: 'Delete',
+                disabled: deleting.value,
+                run: () => handleDelete(row)
+            }
+        ];
+    }
 </script>

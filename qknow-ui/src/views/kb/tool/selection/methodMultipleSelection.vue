@@ -42,10 +42,11 @@
     <qt-wrap
       :columns="tableStore.columns"
       :table-ref="tableRef"
-      :config="{ searchShadow: false }"
+      :config="{ fullContent: false, searchShadow: false }"
     >
       <template #search>
         <qt-search-bar
+          :visible-count="4"
           v-bind="searchStore"
           :params="queryParams"
           @query="handleQuery"
@@ -71,7 +72,7 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="cancel">取 消</el-button>
-        <el-button type="primary" @click="confirm"> 确 定</el-button>
+        <el-button type="primary" @click="confirm">确 定</el-button>
       </div>
     </template>
   </el-dialog>
@@ -79,11 +80,9 @@
 
 <script setup name="MethodMultiple">
 import { useQtTableParams } from '@/composables/useQtTableParams';
+import { listTool } from '@/api/kb/tool/tool';
 
-
-import {listTool} from '@/api/kb/tool/tool';
-
-const {proxy} = getCurrentInstance();
+const { proxy } = getCurrentInstance();
 const data = reactive({
   queryParams: {
     pageNum: 1,
@@ -96,16 +95,20 @@ const data = reactive({
     dateRange: []
   }
 });
-const {queryParams} = toRefs(data);
+const { queryParams } = toRefs(data);
 const tableRef = ref(null);
 const searchStore = reactive({
   items: [
     {
-      label: "名称",
-      prop: "name",
-      component: { is: "input", placeholder: "请输入名称", style: { width: "240px" } }
+      label: '名称',
+      prop: 'name',
+      component: { is: 'input', placeholder: '请输入名称', style: { width: '240px' } }
     },
-    { label: "描述", prop: "description", component: { is: "input", style: { width: "240px" } } }
+    {
+      label: '描述',
+      prop: 'description',
+      component: { is: 'input', placeholder: '请输入完整描述', style: { width: '240px' } }
+    }
   ]
 });
 
@@ -113,32 +116,45 @@ const searchStore = reactive({
 const visible = ref(false);
 // 定义多选数据
 const multiple = ref([]);
-// 定义上次勾选数据==用于对比删除
-const oldSelection = ref([]);
+// 当前页记录用于合并跨页选择。
+const pageRows = ref([]);
 // 是否分页切换
 const isAuto = ref(false);
 // 当前界面table
 const tableStore = reactive({
   config: {
     initResquest: false,
-    sort: { prop: "orderByColumn", order: "isAsc" },
+    sort: { prop: 'orderByColumn', order: 'isAsc' },
     table: {
       stripe: true,
-      defaultSort: { prop: "createTime", order: "descending" },
-      reserveSelection: true,
-      rowKey: "id",
+      defaultSort: { prop: 'createTime', order: 'descending' },
+
+      rowKey: 'id',
       onSelectionChange: handleSelectionChange,
       onRowClick: handleRowClick
     }
   },
   columns: [
-    { type: "selection", width: 55, minWidth: 55 },
-    { label: "编号", prop: "id", width: 60, minWidth: 60, sortable: "custom" },
-    { label: "名称", prop: "name", align: "left", minWidth: 250 },
-    { label: "描述", prop: "description", align: "left", minWidth: 250, showOverflowTooltip: { effect: "light" } },
-    { label: "标签", prop: "tags", align: "left", width: 250, minWidth: 250, slot: "tags" },
-    { label: "创建人", prop: "createBy", width: 80, minWidth: 80, align: 'center' },
-    { label: "创建时间", prop: "createTime", sortable: "custom", date: "{y}-{m}-{d} {h}:{i}", minWidth: 150, align: 'center' }
+    { type: 'selection', width: 55, minWidth: 55 },
+    { label: '编号', prop: 'id', width: 60, minWidth: 60, sortable: 'custom' },
+    { label: '名称', prop: 'name', align: 'left', minWidth: 250 },
+    {
+      label: '描述',
+      prop: 'description',
+      align: 'left',
+      minWidth: 250,
+      showOverflowTooltip: { effect: 'light' }
+    },
+    { label: '标签', prop: 'tags', align: 'left', width: 250, minWidth: 250, slot: 'tags' },
+    { label: '创建人', prop: 'createBy', width: 80, minWidth: 80, align: 'center' },
+    {
+      label: '创建时间',
+      prop: 'createTime',
+      sortable: 'custom',
+      date: '{y}-{m}-{d} {h}:{i}',
+      minWidth: 150,
+      align: 'center'
+    }
   ],
   func: requestToolList,
   params: useQtTableParams(() => queryParams.value, true),
@@ -170,60 +186,14 @@ const emit = defineEmits(['open', 'confirm', 'cancel']);
 
 /** 多选框选中事件 */
 function handleSelectionChange(selection) {
-  if (isAuto.value) {
-    oldSelection.value = selection;
-    return;
-  }
-  if (selection.length > 0) {
-    // 如果选中值不是空值且少选了一个值
-    if (oldSelection.value.length > selection.length) {
-      oldSelection.value.forEach((item) => {
-        let index = selection.findIndex((ece) => ece.id == item.id);
-        if (index == -1) {
-          multiple.value = multiple.value.filter((ece) => item.id != ece.id);
-        }
-      });
-    }
-    if (multiple.value.length > 0) {
-      selection.forEach((item) => {
-        let index = multiple.value.findIndex((ece) => ece.id == item.id);
-        if (index == -1) {
-          multiple.value.push(item);
-        }
-      });
-    } else {
-      multiple.value.push(...selection);
-    }
-  } else {
-    // 如果不是分页导致的
-    if (!isAuto.value) {
-      // 如果选中值，取消到没有选择任何值
-      oldSelection.value.forEach((item) => {
-        let index = selection.findIndex((ece) => ece.id == item.id);
-        if (index == -1) {
-          multiple.value = multiple.value.filter((ece) => item.id != ece.id);
-        }
-      });
-    }
-  }
-  oldSelection.value = selection;
+  if (isAuto.value) return;
+  const pageIds = new Set(pageRows.value.map((row) => String(row.id)));
+  multiple.value = [...multiple.value.filter((row) => !pageIds.has(String(row.id))), ...selection];
 }
 
 /** 行单机事件 */
-function handleRowClick(row) {
-  // 检查当前行是否已经在 multiple 中
-  const index = multiple.value.findIndex((item) => item.id === row.id);
-
-  // 如果行已经被选中，移除它
-  if (index > -1) {
-    multiple.value = multiple.value.filter((item) => item.id !== row.id);
-  } else {
-    // 如果行未被选中，添加到 multiple 中
-    multiple.value.push(row);
-  }
-
-  // 同步更新表格的选中状态
-  tableRef.value?.elTableRef?.toggleRowSelection(row, index === -1);
+function handleRowClick(row, column) {
+  if (column?.type !== 'selection') tableRef.value?.elTableRef?.toggleRowSelection(row);
 }
 
 /**
@@ -235,7 +205,7 @@ function setSelectionRow(rows, ignoreSelectable) {
   // 选中数据
   if (rows.length > 0) {
     rows.forEach((row) => {
-      if (multiple.value.some((item) => item.id == row.id)) {
+      if (multiple.value.some((item) => String(item.id) === String(row.id))) {
         tableRef.value?.elTableRef?.toggleRowSelection(row, true, ignoreSelectable);
       }
     });
@@ -244,6 +214,7 @@ function setSelectionRow(rows, ignoreSelectable) {
 
 async function restorePageSelection(rows) {
   isAuto.value = true;
+  pageRows.value = rows;
   await nextTick();
   setSelectionRow(rows);
   isAuto.value = false;
@@ -253,7 +224,6 @@ function rest() {
   queryParams.value.pageNum = 1;
   queryParams.value.name = null;
   queryParams.value.description = null;
-  oldSelection.value = [];
 }
 
 /**
@@ -267,7 +237,7 @@ function open(val) {
   queryParams.value.description = null;
   queryParams.value.status = 1;
   queryParams.value.pageNum = 1;
-  nextTick(() => tableRef.value?.resetQuery());
+  nextTick(handleQuery);
 }
 
 /**
@@ -296,15 +266,17 @@ function confirm() {
 /** 查询字典类型列表 */
 /** 搜索按钮操作 */
 function handleQuery() {
+  queryParams.value.pageNum = 1;
+  tableStore.config.pagination = {
+    params: { pageNum: 1, pageSize: queryParams.value.pageSize || 10 }
+  };
   tableRef.value?.resetQuery();
 }
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryParams.value.name = null;
-  queryParams.value.description = null;
-  queryParams.value.pageNum = 1;
-  tableRef.value?.resetQuery();
+  rest();
+  handleQuery();
 }
 
 function getTags(row) {
@@ -314,5 +286,5 @@ function getTags(row) {
   return JSON.parse(row.tags);
 }
 
-defineExpose({open});
+defineExpose({ open });
 </script>

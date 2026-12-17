@@ -40,12 +40,10 @@
         @node-click="handleNodeClick"
       />
       <el-main>
-        <qt-wrap
-          :columns="columns"
-          :table-ref="tableRef"
-        >
+        <qt-wrap :columns="columns" :table-ref="tableRef">
           <template #search>
             <qt-search-bar
+              :visible-count="4"
               v-bind="searchStore"
               :params="queryParams"
               :config="{ form: { class: 'btn-style' } }"
@@ -55,159 +53,173 @@
           </template>
           <template #actions-data>
             <el-button
- v-hasPermi="['kb:tool:tool:add']"
+              v-hasPermi="['kb:tool:tool:add']"
               type="primary"
               plain
               @click="handleAdd"
               @mousedown="(e) => e.preventDefault()"
             >
-              <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+              <i class="iconfont-mini icon-xinzeng mr5"></i>
+              新增
             </el-button>
             <el-button
- v-hasPermi="['kb:tool:tool:remove']"
+              v-hasPermi="['kb:tool:tool:remove']"
               type="danger"
               icon="Delete"
               plain
               :disabled="multiple || deleting"
-              @click="handleDelete()"
+              :loading="deleting"
+              @click="handleBatchDelete"
               @mousedown="(e) => e.preventDefault()"
-            >批量删除
+            >
+              批量删除
             </el-button>
           </template>
           <template #default>
-          <qt-table
-            ref="tableRef"
-            v-bind="tableStore"
-           :columns="tableSortColumns"
->
-            <template #columns>
-            <el-table-column type="selection" width="55" align="center" />
-            <el-table-column
-              v-if="getColumnVisibility('id')"
-              label="编号"
-              prop="id"
-              align="center"
-              width="60"
-              sortable="custom"
-              :sort-orders="['descending', 'ascending']"
-            />
-            <el-table-column
-              v-if="getColumnVisibility('name')"
-              label="名称"
-              prop="name"
-              align="left"
-              min-width="250"
-              :show-overflow-tooltip="{ effect: 'light' }"
-            >
-              <template #default="scope">
-                <el-link v-if="checkPermi(['kb:tool:tool:query'])" type="primary" :underline="false" @click="routeTo('/kb/tool/toolDetail', scope.row)">{{ scope.row.name || '-' }}</el-link>
-            <span v-else>{{ scope.row.name || '-' }}</span>
+            <qt-table ref="tableRef" v-bind="tableStore" :columns="tableSortColumns">
+              <template #columns>
+                <el-table-column type="selection" width="55" align="center" />
+                <el-table-column
+                  v-if="getColumnVisibility('id')"
+                  label="编号"
+                  prop="id"
+                  align="center"
+                  width="60"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
+                />
+                <el-table-column
+                  v-if="getColumnVisibility('name')"
+                  label="名称"
+                  prop="name"
+                  align="left"
+                  min-width="250"
+                  :show-overflow-tooltip="{ effect: 'light' }"
+                >
+                  <template #default="scope">
+                    <el-link
+                      v-if="checkPermi(['kb:tool:tool:query'])"
+                      type="primary"
+                      :underline="false"
+                      @click="routeTo('/kb/tool/toolDetail', scope.row)"
+                    >
+                      {{ scope.row.name || '-' }}
+                    </el-link>
+                    <span v-else>{{ scope.row.name || '-' }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  v-if="getColumnVisibility('description')"
+                  label="描述"
+                  prop="description"
+                  min-width="250"
+                  align="left"
+                  :show-overflow-tooltip="{ effect: 'light' }"
+                >
+                  <template #default="scope">
+                    {{ scope.row.description || '-' }}
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  v-if="getColumnVisibility('categoryName')"
+                  label="分类"
+                  prop="categoryName"
+                  width="160"
+                  align="left"
+                  :show-overflow-tooltip="{ effect: 'light' }"
+                >
+                  <template #default="scope">
+                    {{ scope.row.categoryName || '-' }}
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  v-if="getColumnVisibility('tags')"
+                  label="标签"
+                  prop="tags"
+                  align="left"
+                  min-width="120"
+                >
+                  <template #default="scope">
+                    <div class="multiline-ellipsis">
+                      <el-tag
+                        v-for="(tag, tagIndex) in getTags(scope.row)"
+                        :key="tagIndex"
+                        size="medium"
+                        class="card-tag"
+                      >
+                        {{ tag.name }}
+                      </el-tag>
+                      <span v-if="getTags(scope.row).length <= 0">-</span>
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  v-if="getColumnVisibility('status')"
+                  label="状态"
+                  prop="status"
+                  align="center"
+                  width="60"
+                >
+                  <template #default="scope">
+                    <div>
+                      <el-switch
+                        v-model="scope.row.status"
+                        :disabled="
+                          !checkPermi(['kb:tool:tool:edit']) || changingIds.has(scope.row.id)
+                        "
+                        :loading="changingIds.has(scope.row.id)"
+                        :active-value="1"
+                        :inactive-value="0"
+                        @change="handleValidFlagChange(scope.row)"
+                      ></el-switch>
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  width="80"
+                  min-width="80"
+                  align="center"
+                  v-if="getColumnVisibility('createBy')"
+                  label="创建人"
+                  prop="createBy"
+                >
+                  <template #default="scope">
+                    {{ scope.row.createBy || '-' }}
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  min-width="150"
+                  align="center"
+                  v-if="getColumnVisibility('createTime')"
+                  label="创建时间"
+                  prop="createTime"
+                  sortable="custom"
+                  :sort-orders="['descending', 'ascending']"
+                >
+                  <template #default="scope">
+                    <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column
+                  v-if="getColumnVisibility(8)"
+                  label="操作"
+                  align="center"
+                  width="240"
+                  class-name="small-padding fixed-width"
+                  fixed="right"
+                >
+                  <template #default="scope">
+                    <qt-row-actions :actions="rowActions(scope.row)" />
+                  </template>
+                </el-table-column>
               </template>
-            </el-table-column>
-            <el-table-column
-              v-if="getColumnVisibility('description')"
-              label="描述"
-              prop="description"
-              min-width="250"
-              align="left"
-              :show-overflow-tooltip="{ effect: 'light' }"
-            >
-              <template #default="scope">
-                {{ scope.row.description || '-' }}
-              </template>
-            </el-table-column>
-            <el-table-column
-              v-if="getColumnVisibility('categoryName')"
-              label="分类"
-              prop="categoryName"
-              width="160"
-              align="left"
-              :show-overflow-tooltip="{ effect: 'light' }"
-            >
-              <template #default="scope">
-                {{ scope.row.categoryName || '-' }}
-              </template>
-            </el-table-column>
-            <el-table-column
-              v-if="getColumnVisibility('tags')"
-              label="标签"
-              prop="tags"
-              align="left"
-              min-width="120"
-            >
-              <template #default="scope">
-                <div class="multiline-ellipsis">
-                  <el-tag
-                    v-for="(tag, tagIndex) in getTags(scope.row)"
-                    :key="tagIndex"
-                    size="medium"
-                    class="card-tag"
-                  >
-                    {{ tag.name }}
-                  </el-tag>
-                  <span v-if="getTags(scope.row).length <= 0">-</span>
+              <template #empty>
+                <div class="empty-bg">
+                  <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
+                  <p>暂无记录</p>
                 </div>
               </template>
-            </el-table-column>
-            <el-table-column
-              v-if="getColumnVisibility('status')"
-              label="状态"
-              prop="status"
-              align="center"
-              width="60"
-            >
-              <template #default="scope">
-                <div>
-                  <el-switch
-                    v-model="scope.row.status"
-                :disabled="!checkPermi(['kb:tool:tool:edit'])"
-                    :active-value="1"
-                    :inactive-value="0"
-                    @change="handleValidFlagChange(scope.row)"
-                  ></el-switch>
-                </div>
-              </template>
-            </el-table-column>
-            <el-table-column width="80" min-width="80" align="center"
-              v-if="getColumnVisibility('createBy')"
-              label="创建人"
-              prop="createBy"
-            >
-              <template #default="scope">
-                {{ scope.row.createBy || '-' }}
-              </template>
-            </el-table-column>
-            <el-table-column min-width="150" align="center"
-              v-if="getColumnVisibility('createTime')"
-              label="创建时间"
-              prop="createTime"
-              sortable="custom"
-              :sort-orders="['descending', 'ascending']"
-            >
-              <template #default="scope">
-                <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column
-              v-if="getColumnVisibility(8)"
-              label="操作"
-              align="center"
-              width="240"
-              class-name="small-padding fixed-width"
-              fixed="right"
-            >
-              <template #default="scope">
-            <kb-row-actions :actions="rowActions(scope.row)" />
-          </template>
-        </el-table-column>
-            </template>
-            <template #empty>
-              <div class="empty-bg">
-                <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
-                <p>暂无记录</p>
-              </div>
-            </template>
-          </qt-table>
+            </qt-table>
           </template>
         </qt-wrap>
       </el-main>
@@ -221,15 +233,20 @@
       height="700px"
       :append-to="$refs['app-container']"
       draggable
+      :close-on-click-modal="!saving"
+      :close-on-press-escape="!saving"
+      :show-close="!saving"
     >
       <template #header>
-                <span role="heading" aria-level="2" class="el-dialog__title">
-                    {{ title }}
-                </span>
+        <span role="heading" aria-level="2" class="el-dialog__title">
+          {{ title }}
+        </span>
       </template>
       <el-scrollbar max-height="600px" :noresize="true" class="only-y-scroll">
         <el-form
           ref="toolRef"
+          v-loading="formLoading"
+          :disabled="saving || formLoading"
           :model="form"
           :rules="rules"
           label-width="80px"
@@ -238,7 +255,7 @@
           <el-row :gutter="20">
             <el-col :span="24">
               <el-form-item label="名称" prop="name">
-                <el-input v-model="form.name" placeholder="请输入名称" />
+                <el-input maxlength="32" v-model="form.name" placeholder="请输入名称" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -264,12 +281,7 @@
                     @blur="handleInputConfirm"
                     class="w-20"
                   />
-                  <el-button
- v-else
-                    size="small"
-                    @click="showInput"
-                    class="button-new-tag"
-                  >
+                  <el-button v-else size="small" @click="showInput" class="button-new-tag">
                     + 添加标签
                   </el-button>
                 </div>
@@ -299,8 +311,8 @@
                   v-model="form.description"
                   placeholder="请输入描述"
                   type="textarea"
-                :rows="4"
-                  maxlength="512"
+                  :rows="4"
+                  maxlength="128"
                   show-word-limit
                 />
               </el-form-item>
@@ -309,31 +321,17 @@
           <el-row :gutter="20">
             <el-col :span="24">
               <el-form-item label="输入参数" prop="url">
-                <el-button
- type="primary"
-                  plain
-                  @click="addItem"
-                  class="button-spacing"
-                >
-                  <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+                <el-button type="primary" plain @click="addItem" class="button-spacing">
+                  <i class="iconfont-mini icon-xinzeng mr5"></i>
+                  新增
                 </el-button>
                 <el-table :data="form.paramList" class="table-size">
-                  <el-table-column
-                    label="参数名"
-                    width="150"
-                    align="left"
-                    prop="name"
-                  >
+                  <el-table-column label="参数名" width="150" align="left" prop="name">
                     <template #default="scope">
                       <el-input v-model="scope.row.name" type="text" placeholder="请输入参数名" />
                     </template>
                   </el-table-column>
-                  <el-table-column
-                    label="数据类型"
-                    width="120"
-                    align="center"
-                    prop="type"
-                  >
+                  <el-table-column label="数据类型" width="120" align="center" prop="type">
                     <template #default="scope">
                       <el-select
                         v-model="scope.row.type"
@@ -352,15 +350,14 @@
                   </el-table-column>
                   <el-table-column min-width="300" label="描述" align="left" prop="description">
                     <template #default="scope">
-                      <el-input v-model="scope.row.description" type="text" placeholder="请输入描述" />
+                      <el-input
+                        v-model="scope.row.description"
+                        type="text"
+                        placeholder="请输入描述"
+                      />
                     </template>
                   </el-table-column>
-                  <el-table-column
-                    label="是否必填"
-                    width="100"
-                    align="center"
-                    prop="isRequired"
-                  >
+                  <el-table-column label="是否必填" width="100" align="center" prop="isRequired">
                     <template #default="scope">
                       <el-switch
                         v-model="scope.row.isRequired"
@@ -372,13 +369,14 @@
                   <el-table-column fixed="right" align="center" width="240" label="操作">
                     <template #default="scope">
                       <el-button
- link
+                        link
                         icon="Delete"
                         size="mini"
                         type="danger"
                         plain
                         @click="deleteItem(scope.$index, scope.row)"
-                      >删除
+                      >
+                        删除
                       </el-button>
                     </template>
                   </el-table-column>
@@ -390,37 +388,24 @@
             <el-col :span="24">
               <el-form-item label="工具内容" prop="description">
                 <div class="div-layout">
-
-                  <div
-                    class="div-layout-2"
-                  >
+                  <div class="div-layout-2">
                     <div class="tip-content">
                       <el-icon>
                         <info-filled />
                       </el-icon>
                       <span>添加 Groovy 执行脚本，Groovy 语法可以参考</span>
-                      <el-button
- link
-                        type="primary"
-                        plain
-                        @click="showGtoovyDoc"
-                      >
+                      <el-button link type="primary" plain @click="showGtoovyDoc">
                         <p class="p-text">官方文档</p>
                       </el-button>
                     </div>
 
-                    <el-button
- link
-                      icon="MagicStick"
-                      type="primary"
-                      plain
-                      @click="aiGenGroovy"
-                    >AI 生成</el-button>
+                    <el-button link icon="MagicStick" type="primary" plain @click="aiGenGroovy">
+                      AI 生成
+                    </el-button>
                   </div>
 
                   <monaco-editor :code="form.content" ref="monacoEditor" />
                 </div>
-
               </el-form-item>
             </el-col>
           </el-row>
@@ -429,8 +414,10 @@
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="cancel">取 消</el-button>
-          <el-button type="primary" @click="submitForm" :loading="saving">确 定</el-button>
+          <el-button @click="cancel" :disabled="saving">取 消</el-button>
+          <el-button type="primary" @click="submitForm" :loading="saving" :disabled="formLoading">
+            确 定
+          </el-button>
         </div>
       </template>
     </el-dialog>
@@ -439,51 +426,75 @@
 
 <script setup name="KbTool">
 import { useQtTableParams } from '@/composables/useQtTableParams';
+import QtRowActions from '@/components/QtRowActions/index.vue';
+import { useRecordDelete } from '@/composables/useRecordDelete';
+import { checkPermi } from '@/utils/permission';
+import { ref } from 'vue';
+import { ElMessage } from 'element-plus';
+import {
+  listTool,
+  getTool,
+  delTool,
+  addTool,
+  updateTool,
+  updateMcpStatus
+} from '@/api/kb/tool/tool';
+import { getAllList } from '@/api/kb/tool/toolCategory';
+import QtTree from '@/components/QtTree';
+import { categoryTree } from '@/api/kb/tool/toolCategory.js';
+import MonacoEditor from './toolEditor.vue';
 
 const saving = ref(false);
 
-
 const selectedRows = ref([]);
-const deleting = ref(false);
-const canEdit = row => row.status === 0;
-const canDelete = row => checkPermi(['kb:tool:tool:remove']) && canEdit(row);
+
+const canEdit = (row) => row.status === 0;
+const canDelete = (row) => checkPermi(['kb:tool:tool:remove']) && canEdit(row);
 function rowActions(row) {
   return [
     { key: 'debug', label: '调试', icon: 'VideoPlay', run: () => handleDebug() },
-    { key: 'detail', label: '详情', icon: 'View', permission: 'kb:tool:tool:query', run: () => routeTo('/kb/tool/toolDetail', row) },
-    { key: 'edit', label: '修改', icon: 'Edit', permission: 'kb:tool:tool:edit', run: () => handleUpdate(row), disabled: !canEdit(row) },
-    { key: 'remove', label: '删除', icon: 'Delete', permission: 'kb:tool:tool:remove', run: () => handleDelete(row), disabled: !canDelete(row) || deleting.value }
+    {
+      key: 'detail',
+      label: '详情',
+      icon: 'View',
+      permission: 'kb:tool:tool:query',
+      run: () => routeTo('/kb/tool/toolDetail', row)
+    },
+    {
+      key: 'edit',
+      label: '修改',
+      icon: 'Edit',
+      permission: 'kb:tool:tool:edit',
+      run: () => handleUpdate(row),
+      reason: !canEdit(row) ? '启用中的工具不可修改' : '',
+      disabled: !canEdit(row)
+    },
+    {
+      key: 'remove',
+      label: '删除',
+      icon: 'Delete',
+      permission: 'kb:tool:tool:remove',
+      run: () => handleDelete(row),
+      reason: !canEdit(row) ? '启用中的工具不可删除' : '',
+      disabled: !canDelete(row) || deleting.value
+    }
   ];
 }
 
-import KbRowActions from '@/views/kb/components/KbRowActions.vue';
-import { deleteRecords } from '@/views/kb/components/deleteRecords';
-import { checkPermi } from '@/utils/permission';
-
-import {ref} from "vue";
-
-import {ElMessage} from "element-plus";
-
-import {listTool, getTool, delTool, addTool, updateTool, updateMcpStatus} from '@/api/kb/tool/tool';
-import {getAllList} from '@/api/kb/tool/toolCategory';
-import QtTree from '@/components/QtTree';
-import {categoryTree} from "@/api/kb/tool/toolCategory.js";
-import MonacoEditor from './toolEditor.vue'
-
-const {proxy} = getCurrentInstance();
+const { proxy } = getCurrentInstance();
 const tableRef = ref(null);
 
 // 列显隐信息
 const columns = ref([
-  {prop: 'id', label: '编号', hide: false},
-  {prop: 'name', label: '名称', hide: false},
-  {prop: 'description', label: '描述', hide: false},
-  {prop: 'categoryName', label: '分类', hide: false},
-  {prop: 'tags', label: '标签', hide: false},
-  {prop: 'status', label: '状态', hide: false},
-  {prop: 'createBy', label: '创建人', hide: false, width: 80, minWidth: 80, align: 'center' },
-  {prop: 'createTime', label: '创建时间', hide: false, minWidth: 150, align: 'center' },
-  {prop: 8, label: '操作', hide: false}
+  { prop: 'id', label: '编号', hide: false },
+  { prop: 'name', label: '名称', hide: false },
+  { prop: 'description', label: '描述', hide: false },
+  { prop: 'categoryName', label: '分类', hide: false },
+  { prop: 'tags', label: '标签', hide: false },
+  { prop: 'status', label: '状态', hide: false },
+  { prop: 'createBy', label: '创建人', hide: false, width: 80, minWidth: 80, align: 'center' },
+  { prop: 'createTime', label: '创建时间', hide: false, minWidth: 150, align: 'center' },
+  { prop: 8, label: '操作', hide: false }
 ]);
 
 const getColumnVisibility = (key) => {
@@ -512,15 +523,15 @@ const inputVisible = ref(false);
 const InputRef = ref(null);
 const statusDict = [
   {
-    "label": "正常",
-    "value": "1",
+    label: '正常',
+    value: '1'
   },
   {
-    "remark": "停用状态",
-    "label": "停用",
-    "value": "0",
+    remark: '停用状态',
+    label: '停用',
+    value: '0'
   }
-]
+];
 
 const param_data_type = [
   {
@@ -553,17 +564,21 @@ const data = reactive({
     isAsc: 'descending'
   },
   rules: {
-    name: [{required: true, message: '名称不能为空', trigger: 'blur'}],
-    categoryId: [{required: true, message: '分类不能为空', trigger: 'blur'}]
+    name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
+    categoryId: [{ required: true, message: '分类不能为空', trigger: 'blur' }]
   }
 });
 
-const {queryParams, form, rules} = toRefs(data);
+const { queryParams, form, rules } = toRefs(data);
 const searchStore = reactive({
   items: [
-    { label: "名称", prop: "name", component: { is: "input", class: "el-form-input-width" } },
-    { label: "状态", prop: "status", component: { is: "select", options: statusDict, class: "el-form-input-width" } },
-  ],
+    { label: '名称', prop: 'name', component: { is: 'input', class: 'el-form-input-width' } },
+    {
+      label: '状态',
+      prop: 'status',
+      component: { is: 'select', options: statusDict, class: 'el-form-input-width' }
+    }
+  ]
 });
 
 function getTags(row) {
@@ -601,7 +616,7 @@ const showInput = () => {
 const handleInputConfirm = () => {
   const value = inputValue.value.trim();
   if (value) {
-    form.value.items.row.push({name: value});
+    form.value.items.row.push({ name: value });
   }
   inputVisible.value = false;
   inputValue.value = '';
@@ -613,20 +628,20 @@ const tableStore = reactive({
     table: {
       stripe: true,
       defaultSort: { prop: 'createTime', order: 'descending' },
-      onSelectionChange: handleSelectionChange,
-    },
+      onSelectionChange: handleSelectionChange
+    }
   },
   columns,
   func: (params) =>
     listTool(params).then((response) => ({
-      data: { rows: response.data.rows, total: response.data.total },
+      data: { rows: response.data.rows, total: response.data.total }
     })),
   params: useQtTableParams(() => queryParams, true),
   events: {
     onPageCurrentChange: syncTableParams,
     onPageSizeChange: syncTableParams,
-    onSortChange: syncTableParams,
-  },
+    onSortChange: syncTableParams
+  }
 });
 
 function syncTableParams(params) {
@@ -666,21 +681,25 @@ function reset() {
     updateTime: null,
     remark: null,
     paramList: [],
-    content:' '
+    content: ' '
   };
   proxy.resetForm('toolRef');
 }
 
 /** 搜索按钮操作 */
 function handleQuery() {
+  queryParams.value.pageNum = 1;
+  tableStore.config.pagination = {
+    params: { pageNum: 1, pageSize: queryParams.value.pageSize || 10 }
+  };
   tableRef.value?.resetQuery();
 }
 
 /** 重置按钮操作 */
 function resetQuery() {
-  if (deptTreeRef.value) {
-    deptTreeRef.value.resetTree();
-  }
+  queryParams.value.name = null;
+  queryParams.value.status = null;
+  deptTreeRef.value?.resetTree();
   queryParams.value.categoryIdList = [];
   handleQuery();
 }
@@ -730,76 +749,72 @@ function collectIds(node, ids) {
 
 /** 新增按钮操作 */
 function handleAdd() {
+  if (saving.value || !checkPermi(['kb:tool:tool:add'])) return;
+  formVersion++;
+  formLoading.value = false;
   reset();
   open.value = true;
   title.value = '新增工具';
 }
 
 /** 修改按钮操作 */
-function handleUpdate(row) {
-  if (!checkPermi(['kb:tool:tool:edit']) || !canEdit(row)) return;
+async function handleUpdate(row) {
+  if (saving.value || !checkPermi(['kb:tool:tool:edit']) || !canEdit(row)) return;
   reset();
-  const _id = row.id || ids.value;
-  getTool(_id).then((response) => {
-    form.value = response.data;
-    open.value = true;
-    title.value = '修改工具';
-
-    if (form.value.tags) {
-      form.value.items = {
-        row: JSON.parse(form.value.tags)
-      };
-    } else {
-      form.value.items = {
-        row: []
-      };
-    }
-    if (form.value.paramSchema) {
-      form.value.paramList = JSON.parse(form.value.paramSchema);
-    } else {
-      form.value.paramList = [];
-    }
-  });
+  const version = ++formVersion;
+  open.value = true;
+  title.value = '修改工具';
+  formLoading.value = true;
+  try {
+    const response = await getTool(row.id);
+    if (version !== formVersion) return;
+    form.value = JSON.parse(JSON.stringify(response.data));
+    form.value.items = { row: form.value.tags ? JSON.parse(form.value.tags) : [] };
+    form.value.paramList = form.value.paramSchema ? JSON.parse(form.value.paramSchema) : [];
+  } catch {
+    if (version === formVersion) open.value = false;
+  } finally {
+    if (version === formVersion) formLoading.value = false;
+  }
 }
 
 /** 提交按钮 */
 async function submitForm() {
-  if (saving.value) return;
+  if (saving.value || formLoading.value || !open.value) return;
+  const draft = form.value;
+  const version = formVersion;
+  const updating = draft.id != null;
+  if (!checkPermi(['kb:tool:tool:' + (updating ? 'edit' : 'add')]) || (updating && !canEdit(draft)))
+    return;
   saving.value = true;
   try {
-    await proxy.$refs['toolRef'].validate();
-    form.value.content = monacoEditor.value?.getCurrentCode() ?? form.value.content;
-    form.value.tags = JSON.stringify(form.value.items.row || []);
-    form.value.paramSchema = JSON.stringify(form.value.paramList || []);
-    const updating = form.value.id != null;
-    await (updating ? updateTool(form.value) : addTool(form.value));
+    if (!(await proxy.$refs['toolRef'].validate().catch(() => false))) return;
+    if (version !== formVersion || draft !== form.value || !open.value) return;
+    const payload = {
+      ...draft,
+      content: monacoEditor.value?.getCurrentCode() ?? draft.content,
+      tags: JSON.stringify(draft.items.row || []),
+      paramSchema: JSON.stringify(draft.paramList || [])
+    };
+    await (updating ? updateTool(payload) : addTool(payload));
     proxy.$modal.msgSuccess(updating ? '修改成功' : '新增成功');
     open.value = false;
     tableRef.value?.getList();
-  } catch { /* Keep the current form after validation or API errors. */ }
-  finally { saving.value = false; }
+  } catch {
+    // 校验失败和接口异常保留当前输入，接口异常由统一拦截器提示。
+  } finally {
+    saving.value = false;
+  }
 }
 
 /** 删除按钮操作 */
-async function handleDelete(row) {
-  if (deleting.value) return;
-  deleting.value = true;
-  try {
-    await deleteRecords({
-      rows: row ? [row] : [...selectedRows.value], canDelete,
-      confirm: message => proxy.$modal.confirm(message),
-      remove: ids => delTool(ids.join(',')),
-      notify: message => proxy.$modal.msgWarning(message),
-      noun: '工具',
-      refresh: () => {
-        proxy.$modal.msgSuccess('删除成功');
-        tableRef.value?.elTableRef?.clearSelection();
-        tableRef.value?.resetQuery();
-      }
-    });
-  } catch {
-    // The shared request interceptor displays API errors; retain the selection.
-  } finally { deleting.value = false; }
+function handleDelete(row) {
+  return removeRows([row]);
+}
+
+/** 批量删除按钮操作 */
+function handleBatchDelete() {
+  return removeRows(selectedRows.value);
 }
 
 function addItem() {
@@ -808,9 +823,9 @@ function addItem() {
 
 const itemData = () => {
   return {
-    name: "",
-    type: "",
-    description: "",
+    name: '',
+    type: '',
+    description: '',
     isRequired: false
   };
 };
@@ -819,16 +834,15 @@ const itemData = () => {
 function deleteItem(index, row) {
   if (row.id) {
     proxy.$modal
-        .confirm(`是否确认删除名称为【${row.name}】的密钥？`)
-        .then(() => {
-          // 根据索引删除数据
-          form.value.paramList.splice(index, 1);
-          ids.value.push(row.id);
-          // 最后一条清空不删掉
-          form.value.paramList.length === 0 && form.value.paramList.push(itemData());
-        })
-        .catch(() => {
-        });
+      .confirm(`是否确认删除名称为【${row.name}】的密钥？`)
+      .then(() => {
+        // 根据索引删除数据
+        form.value.paramList.splice(index, 1);
+        ids.value.push(row.id);
+        // 最后一条清空不删掉
+        form.value.paramList.length === 0 && form.value.paramList.push(itemData());
+      })
+      .catch(() => {});
   } else {
     // 根据索引删除数据
     form.value.paramList.splice(index, 1);
@@ -838,41 +852,49 @@ function deleteItem(index, row) {
 }
 
 /** 状态修改 */
-function handleValidFlagChange(row) {
-  if (!checkPermi(['kb:tool:tool:edit'])) return;
-  let newStatus = row.status;
-  let text = newStatus === 0 ? "停用" : "启用";
-  const mcpId = row.id
-  proxy.$modal.confirm('确认要' + text + '"' + row.name + '"工具吗?')
-      .then(function () {
-        return updateMcpStatus(mcpId, newStatus);
-      })
-      .then(() => {
-        proxy.$modal.msgSuccess(text + "成功");
-        handleQuery();
-      })
-      .catch(function () {
-        row.status = newStatus === 0 ? 1 : 0;
-      });
-}
-
-function showGtoovyDoc(){
-  const url = "https://www.groovy-lang.org/syntax.html"
-  if (!url) {
-    return { code: -1, msg: "缺少url跳转地址参数" }
+async function handleValidFlagChange(row) {
+  const target = row.status;
+  const previous = target === 0 ? 1 : 0;
+  if (changingIds.value.has(row.id)) return;
+  if (!checkPermi(['kb:tool:tool:edit'])) {
+    row.status = previous;
+    return;
   }
-  window.open(url, "_blank")
-  return { code: 0, msg: "新标签页打开地址成功", targetUrl: url }
+  changingIds.value.add(row.id);
+  const text = target === 1 ? '启用' : '停用';
+  try {
+    await proxy.$modal.confirm('确认要' + text + '「' + row.name + '」工具吗？');
+    if (!checkPermi(['kb:tool:tool:edit'])) {
+      row.status = previous;
+      return;
+    }
+    await updateMcpStatus(row.id, target);
+    proxy.$modal.msgSuccess(text + '成功');
+    handleQuery();
+  } catch {
+    row.status = previous;
+  } finally {
+    changingIds.value.delete(row.id);
+  }
 }
 
-function handleDebug(){
+function showGtoovyDoc() {
+  const url = 'https://www.groovy-lang.org/syntax.html';
+  if (!url) {
+    return { code: -1, msg: '缺少url跳转地址参数' };
+  }
+  window.open(url, '_blank');
+  return { code: 0, msg: '新标签页打开地址成功', targetUrl: url };
+}
+
+function handleDebug() {
   ElMessage({
     message: '功能正在开发中',
     type: 'warning'
   });
 }
 
-function aiGenGroovy(){
+function aiGenGroovy() {
   ElMessage({
     message: '功能正在开发中',
     type: 'warning'
@@ -882,6 +904,7 @@ function aiGenGroovy(){
 /** ---------------------------------**/
 
 function routeTo(link, row) {
+  if (!checkPermi(['kb:tool:tool:query'])) return;
   if (!checkPermi(['kb:tool:tool:query'])) return;
   if (link !== '' && link.indexOf('http') !== -1) {
     window.location.href = link;
@@ -907,16 +930,42 @@ getCategoryOptions();
 // 排序列顺序与实际显示的自定义列一致。
 const tableSortColumns = computed(() => [
   {},
-  ...(getColumnVisibility('id') ? [{ prop: "id" }] : []),
-  ...(getColumnVisibility('name') ? [{ prop: "name" }] : []),
-  ...(getColumnVisibility('description') ? [{ prop: "description" }] : []),
-  ...(getColumnVisibility('categoryName') ? [{ prop: "categoryName" }] : []),
-  ...(getColumnVisibility('tags') ? [{ prop: "tags" }] : []),
-  ...(getColumnVisibility('status') ? [{ prop: "status" }] : []),
-  ...(getColumnVisibility('createBy') ? [{ prop: "createBy" }] : []),
-  ...(getColumnVisibility('createTime') ? [{ prop: "createTime" }] : []),
+  ...(getColumnVisibility('id') ? [{ prop: 'id' }] : []),
+  ...(getColumnVisibility('name') ? [{ prop: 'name' }] : []),
+  ...(getColumnVisibility('description') ? [{ prop: 'description' }] : []),
+  ...(getColumnVisibility('categoryName') ? [{ prop: 'categoryName' }] : []),
+  ...(getColumnVisibility('tags') ? [{ prop: 'tags' }] : []),
+  ...(getColumnVisibility('status') ? [{ prop: 'status' }] : []),
+  ...(getColumnVisibility('createBy') ? [{ prop: 'createBy' }] : []),
+  ...(getColumnVisibility('createTime') ? [{ prop: 'createTime' }] : []),
   ...(getColumnVisibility(8) ? [{}] : [])
 ]);
+const formLoading = ref(false);
+let formVersion = 0;
+watch(
+  open,
+  (value) => {
+    if (!value) formVersion++;
+  },
+  { flush: 'sync' }
+);
+
+const { deleting, removeRows } = useRecordDelete({
+  getDeletedCount: (response) => response.data,
+  proxy,
+  permission: 'kb:tool:tool:remove',
+  noun: '工具',
+  canDelete,
+  loadRecords: async () => (await listTool({ ...queryParams.value })).data.rows,
+  remove: (ids) => delTool(ids.join(',')),
+  refresh: () => {
+    selectedRows.value = [];
+    ids.value = [];
+    tableRef.value?.elTableRef?.clearSelection();
+    handleQuery();
+  }
+});
+const changingIds = ref(new Set());
 </script>
 
 <style lang="scss" scoped>
@@ -963,7 +1012,7 @@ const tableSortColumns = computed(() => [
 .only-y-scroll :deep(.el-scrollbar__bar.is-vertical) {
   right: -6px !important;
   border-radius: 3px;
-  background: rgba(0,0,0,0.05);
+  background: rgba(0, 0, 0, 0.05);
 }
 </style>
 

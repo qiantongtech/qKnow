@@ -31,42 +31,43 @@
 
 <template>
     <el-dialog
-      title="知识文件"
-      v-model="visible"
-      width="1200px"
-      :append-to="$refs['app-container']"
-      draggable
-      destroy-on-close
-      @close="handleClose"
+        title="知识文件"
+        v-model="visible"
+        width="1200px"
+        :append-to="$refs['app-container']"
+        draggable
+        destroy-on-close
+        @close="handleClose"
     >
-        <qt-wrap
-          :config="{ fullContent: false, searchShadow: false, actions: { show: false } }"
-        >
+        <qt-wrap :config="{ fullContent: false, searchShadow: false, actions: { show: false } }">
             <template #search>
                 <qt-search-bar
-                  v-bind="searchStore"
-                  :params="queryParams"
-                  :config="{ form: { class: 'btn-style' } }"
-                  @query="handleQuery"
-                  @reset="resetQuery"
+                    v-bind="searchStore"
+                    :params="queryParams"
+                    :config="{ form: { class: 'btn-style' } }"
+                    @query="handleQuery"
+                    @reset="resetQuery"
+                    :visible-count="4"
                 />
             </template>
             <qt-table v-bind="tableStore" ref="tableRef" />
         </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
-                <el-button size="mini" @click="cancel">取 消</el-button>
-                <el-button type="primary" size="mini" @click="confirm"> 确 定 </el-button>
+                <el-button @click="cancel">取 消</el-button>
+                <el-button type="primary" @click="confirm">确 定</el-button>
             </div>
         </template>
     </el-dialog>
 </template>
 
 <script setup name="DocumentMultiple">
-import { useQtTableParams } from '@/composables/useQtTableParams';
+    // 选择弹框沿用知识文件真实类型筛选。
+    import { useQtTableParams } from '@/composables/useQtTableParams';
 
     import { listDocument } from '@/api/kg/knowledge/document';
     const { proxy } = getCurrentInstance();
+    const { kmc_file_type } = proxy.useDict('kmc_file_type');
 
     const data = reactive({
         queryParams: {
@@ -96,51 +97,84 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
     const visible = ref(props.visible);
     // 定义多选数据
     const multiple = ref([]);
-    // 定义上次勾选数据==用于对比删除
-    const oldSelection = ref([]);
+    const pageRows = ref([]);
     // 是否分页切换
     const isAuto = ref(false);
     // 当前界面table
     const tableRef = ref(null);
-    const searchStore = reactive({
+    const searchStore = computed(() => ({
         items: [
+            { label: '文件名称', prop: 'name', component: { is: 'input' } },
             {
-                label: '文件名称',
-                prop: 'name',
-                component: { is: 'input', placeholder: '请输入文件名称', style: { width: '240px' } }
+                label: '文件类型',
+                prop: 'fileType',
+                component: { is: 'select', options: kmc_file_type.value }
             }
         ]
-    });
+    }));
 
     const emit = defineEmits(['open', 'confirm', 'cancel', 'closeDialog']);
     const tableStore = reactive({
         config: {
             initResquest: false,
-            sort: false,
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
             table: {
                 stripe: true,
                 height: '420px',
-                reserveSelection: true,
                 rowKey: 'id',
+                defaultSort: { prop: 'createTime', order: 'descending' },
                 onSelectionChange: handleSelectionChange,
                 onRowClick: handleRowClick
             }
         },
         columns: [
-            { type: 'selection', width: 55, minWidth: 55 },
-            { label: '知识分类名称', prop: 'categoryName' },
-            { label: '文件名称', prop: 'name', width: 300, minWidth: 300 },
-            { label: '文件描述', prop: 'description' },
-            { label: '创建人', prop: 'createBy', width: 120, minWidth: 120 },
-            { label: '创建时间', prop: 'createTime', width: 120, minWidth: 120, date: '{y}-{m}-{d}' },
-            { label: '备注', prop: 'remark' }
+            { type: 'selection', width: 55, minWidth: 55, align: 'center' },
+            {
+                label: '知识分类名称',
+                prop: 'categoryName',
+                minWidth: 250,
+                align: 'left',
+                showOverflowTooltip: true
+            },
+            {
+                label: '文件名称',
+                prop: 'name',
+                minWidth: 250,
+                align: 'left',
+                showOverflowTooltip: true
+            },
+            {
+                label: '文件描述',
+                prop: 'description',
+                minWidth: 250,
+                align: 'left',
+                showOverflowTooltip: true
+            },
+            { label: '创建人', prop: 'createBy', width: 80, minWidth: 80, align: 'center' },
+            {
+                label: '创建时间',
+                prop: 'createTime',
+                minWidth: 150,
+                align: 'center',
+                date: '{y}-{m}-{d} {h}:{i}',
+                sortable: 'custom',
+                sortOrders: ['descending', 'ascending']
+            },
+            {
+                label: '备注',
+                prop: 'remark',
+                minWidth: 250,
+                align: 'left',
+                showOverflowTooltip: true
+            }
         ],
         func: requestDocumentList,
-        params: useQtTableParams(() => queryParams.value),
+        params: useQtTableParams(() => queryParams.value, true),
         events: {
             onDataLoaded: restorePageSelection,
             onPageCurrentChange: syncPaginationParams,
-            onPageSizeChange: syncPaginationParams
+            onPageSizeChange: syncPaginationParams,
+            onSortChange: syncPaginationParams
         }
     });
 
@@ -156,6 +190,8 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
     function syncPaginationParams(params) {
         queryParams.value.pageNum = params.pageNum;
         queryParams.value.pageSize = params.pageSize;
+        queryParams.value.orderByColumn = params.orderByColumn;
+        queryParams.value.isAsc = params.isAsc;
     }
 
     watch(
@@ -170,68 +206,24 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
     );
 
     function handleClose() {
-        // 清空选中的数据
+        isAuto.value = true;
         tableRef.value?.elTableRef?.clearSelection();
         emit('closeDialog');
     }
 
-    /** 多选框选中事件 */
+    /** 合并当前页选择，保留其他页及传入的已选记录。 */
     function handleSelectionChange(selection) {
-        if (isAuto.value) {
-            oldSelection.value = selection;
-            return;
-        }
-        // console.log(selection, "===handleSelectionChange");
-        if (selection.length > 0) {
-            // 如果选中值不是空值且少选了一个值
-            if (oldSelection.value.length > selection.length) {
-                oldSelection.value.forEach((item) => {
-                    let index = selection.findIndex((ece) => ece.id == item.id);
-                    if (index == -1) {
-                        multiple.value = multiple.value.filter((ece) => item.id != ece.id);
-                    }
-                });
-            }
-            if (multiple.value.length > 0) {
-                selection.forEach((item) => {
-                    let index = multiple.value.findIndex((ece) => ece.id == item.id);
-                    if (index == -1) {
-                        multiple.value.push(item);
-                    }
-                });
-            } else {
-                multiple.value.push(...selection);
-            }
-        } else {
-            // 如果不是分页导致的
-            if (!isAuto.value) {
-                // 如果选中值，取消到没有选择任何值
-                oldSelection.value.forEach((item) => {
-                    let index = selection.findIndex((ece) => ece.id == item.id);
-                    if (index == -1) {
-                        multiple.value = multiple.value.filter((ece) => item.id != ece.id);
-                    }
-                });
-            }
-        }
-        oldSelection.value = selection;
+        if (isAuto.value) return;
+        const pageIds = new Set(pageRows.value.map((row) => String(row.id)));
+        multiple.value = [
+            ...multiple.value.filter((row) => !pageIds.has(String(row.id))),
+            ...selection
+        ];
     }
 
     /** 行点击事件 */
     function handleRowClick(row) {
-        // 检查当前行是否已经在 multiple 中
-        const index = multiple.value.findIndex((item) => item.id === row.id);
-
-        // 如果行已经被选中，移除它
-        if (index > -1) {
-            multiple.value = multiple.value.filter((item) => item.id !== row.id);
-        } else {
-            // 如果行未被选中，添加到 multiple 中
-            multiple.value.push(row);
-        }
-
-        // 同步更新表格的选中状态
-        tableRef.value?.elTableRef?.toggleRowSelection(row, index === -1);
+        tableRef.value?.elTableRef?.toggleRowSelection(row);
     }
 
     /**
@@ -243,7 +235,7 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
         // 选中数据
         if (rows.length > 0) {
             rows.forEach((row) => {
-                if (multiple.value.some((item) => item.id == row.id)) {
+                if (multiple.value.some((item) => String(item.id) === String(row.id))) {
                     tableRef.value?.elTableRef?.toggleRowSelection(row, true, ignoreSelectable);
                 }
             });
@@ -252,15 +244,16 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
 
     async function restorePageSelection(rows) {
         isAuto.value = true;
+        pageRows.value = rows;
         await nextTick();
         setSelectionRow(rows);
         isAuto.value = false;
     }
 
     function rest() {
-        oldSelection.value = [];
         queryParams.value.pageNum = 1;
         queryParams.value.name = null;
+        queryParams.value.fileType = null;
     }
 
     /**
@@ -270,9 +263,8 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
     function open(val) {
         visible.value = true;
         multiple.value = Array.isArray(val) ? [...val] : val ? [val] : [];
-        queryParams.value.name = null;
-        queryParams.value.pageNum = 1;
-        nextTick(() => tableRef.value?.resetQuery());
+        rest();
+        nextTick(handleQuery);
     }
 
     /**
@@ -280,7 +272,7 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
      * @description 取消按钮时，重置所有状态
      */
     function cancel() {
-        // 清空选中的数据
+        isAuto.value = true;
         tableRef.value?.elTableRef?.clearSelection();
         rest();
         visible.value = false;
@@ -303,15 +295,17 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
     /** 查询列表 */
     /** 搜索按钮操作 */
     function handleQuery() {
+        queryParams.value.pageNum = 1;
+        tableStore.config.pagination = {
+            params: { pageNum: 1, pageSize: queryParams.value.pageSize || 10 }
+        };
         tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
-        oldSelection.value = [];
-        queryParams.value.name = null;
-        queryParams.value.pageNum = 1;
-        tableRef.value?.resetQuery();
+        rest();
+        handleQuery();
     }
 
     defineExpose({ open });

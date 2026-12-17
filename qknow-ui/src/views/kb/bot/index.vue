@@ -31,12 +31,10 @@
 
 <template>
   <div ref="app-container" class="app-container">
-    <qt-wrap
-      :columns="columns"
-      :table-ref="tableRef"
-    >
+    <qt-wrap :columns="columns" :table-ref="tableRef">
       <template #search>
         <qt-search-bar
+          :visible-count="4"
           v-bind="searchStore"
           :params="queryParams"
           :config="{ form: { class: 'btn-style' } }"
@@ -46,188 +44,209 @@
       </template>
       <template #actions-data>
         <el-button
- v-hasPermi="['kb:bot:bot:add']"
+          v-hasPermi="['kb:bot:bot:add']"
           type="primary"
           plain
           @click="handleAdd"
           @mousedown="(e) => e.preventDefault()"
         >
-          <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+          <i class="iconfont-mini icon-xinzeng mr5"></i>
+          新增
         </el-button>
         <el-button
- v-hasPermi="['kb:bot:bot:remove']"
+          v-hasPermi="['kb:bot:bot:remove']"
           type="danger"
           plain
           :disabled="multiple || deleting"
-          @click="handleDelete()"
+          :loading="deleting"
+          @click="handleBatchDelete"
           @mousedown="(e) => e.preventDefault()"
         >
-          <i class="iconfont-mini icon-shanchu-huise mr5"></i>批量删除
+          <i class="iconfont-mini icon-shanchu-huise mr5"></i>
+          批量删除
         </el-button>
         <div class="hint-style">
           <el-icon class="icon">
             <info-filled />
           </el-icon>
-          <span
-            class="text"
-          >当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
-            Key）来开启使用。</span>
+          <span class="text">
+            当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
+            Key）来开启使用。
+          </span>
         </div>
       </template>
       <template #default>
-      <qt-table
-        ref="tableRef"
-        v-bind="tableStore"
-        :hide-empty-pagination="false"
-       :columns="tableSortColumns"
->
-        <template #columns>
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column
-          v-if="getColumnVisibility('id')"
-          label="编号"
-          align="center"
-          prop="id"
-          width="85"
-          sortable="custom"
-          :sort-orders="['descending', 'ascending']"
-        />
-        <el-table-column
-          v-if="getColumnVisibility('name')"
-          label="名称"
-          align="left"
-          prop="name"
-          min-width="250"
-          :show-overflow-tooltip="{ effect: 'light' }"
+        <qt-table
+          ref="tableRef"
+          v-bind="tableStore"
+          :hide-empty-pagination="false"
+          :columns="tableSortColumns"
         >
-          <template #default="scope">
-            <el-link v-if="checkPermi(['kb:bot:bot:query'])" type="primary" :underline="false" @click="handleDetail(scope.row)">{{ scope.row.name || '-' }}</el-link>
-            <span v-else>{{ scope.row.name || '-' }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column min-width="250"
-          v-if="getColumnVisibility('description')"
-          label="描述"
-          align="left"
-          prop="description"
-          :show-overflow-tooltip="{ effect: 'light' }"
-        >
-          <template #default="scope">
-            {{ scope.row.description || "-" }}
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility('type')"
-          label="类型"
-          align="center"
-          prop="type"
-          width="100"
-        >
-          <template #default="scope">
-            <div>
-              <qt-dict-tag :options="kg_bot_type" :value="scope.row.type" />
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility('builtinFlag')"
-          label="是否内置"
-          align="center"
-          prop="type"
-          width="80"
-        >
-          <template #default="scope">
-            <div>
-              <qt-dict-tag
-                :options="sys_is_or_not"
-                :value="scope.row.builtinFlag"
-              />
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column width="80" min-width="80" align="center"
-          v-if="getColumnVisibility('nodeNum') && (botType === 1 || botType === 0)"
-          label="节点数"
-          prop="createBy"
-        >
-          <template #default="scope">
-            {{ scope.row.nodeNum ?? "-" }}
-          </template>
-        </el-table-column>
-        <el-table-column width="80" min-width="80" align="center"
-          v-if="getColumnVisibility('nodeNum') && botType === 2"
-          label="工具数"
-          prop="createBy"
-        >
-          <template #default="scope">
-            {{ scope.row.nodeNum ?? "-" }}
-          </template>
-        </el-table-column>
-        <el-table-column width="80" min-width="80" align="center"
-          v-if="getColumnVisibility('apiKeyNum')"
-          label="密钥数"
-          prop="createBy"
-        >
-          <template #default="scope">
-            {{ scope.row.apiKeyNum ?? "-" }}
-          </template>
-        </el-table-column>
+          <template #columns>
+            <el-table-column type="selection" width="55" align="center" />
+            <el-table-column
+              v-if="getColumnVisibility('id')"
+              label="编号"
+              align="center"
+              prop="id"
+              width="60"
+              sortable="custom"
+              :sort-orders="['descending', 'ascending']"
+            />
+            <el-table-column
+              v-if="getColumnVisibility('name')"
+              label="名称"
+              align="left"
+              prop="name"
+              min-width="250"
+              :show-overflow-tooltip="{ effect: 'light' }"
+            >
+              <template #default="scope">
+                <el-link
+                  v-if="checkPermi(['kb:bot:bot:query'])"
+                  type="primary"
+                  :underline="false"
+                  @click="handleDetail(scope.row)"
+                >
+                  {{ scope.row.name || "-" }}
+                </el-link>
+                <span v-else>{{ scope.row.name || "-" }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column
+              min-width="250"
+              v-if="getColumnVisibility('description')"
+              label="描述"
+              align="left"
+              prop="description"
+              :show-overflow-tooltip="{ effect: 'light' }"
+            >
+              <template #default="scope">
+                {{ scope.row.description || "-" }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              v-if="getColumnVisibility('type')"
+              label="类型"
+              align="center"
+              prop="type"
+              width="100"
+            >
+              <template #default="scope">
+                <div>
+                  <qt-dict-tag :options="kg_bot_type" :value="scope.row.type" />
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column
+              v-if="getColumnVisibility('builtinFlag')"
+              label="是否内置"
+              align="center"
+              prop="builtinFlag"
+              width="80"
+            >
+              <template #default="scope">
+                <div>
+                  <qt-dict-tag :options="sys_is_or_not" :value="scope.row.builtinFlag" />
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column
+              width="80"
+              min-width="80"
+              align="center"
+              v-if="getColumnVisibility('nodeNum') && (botType === 1 || botType === 0)"
+              label="节点数"
+              prop="nodeNum"
+            >
+              <template #default="scope">
+                {{ scope.row.nodeNum ?? "-" }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              width="80"
+              min-width="80"
+              align="center"
+              v-if="getColumnVisibility('nodeNum') && botType === 2"
+              label="工具数"
+              prop="nodeNum"
+            >
+              <template #default="scope">
+                {{ scope.row.nodeNum ?? "-" }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              width="80"
+              min-width="80"
+              align="center"
+              v-if="getColumnVisibility('apiKeyNum')"
+              label="密钥数"
+              prop="apiKeyNum"
+            >
+              <template #default="scope">
+                {{ scope.row.apiKeyNum ?? "-" }}
+              </template>
+            </el-table-column>
 
-        <el-table-column width="80" min-width="80" align="center"
-          v-if="getColumnVisibility('createBy')"
-          label="创建人"
-          prop="createBy"
-        >
-          <template #default="scope">
-            {{ scope.row.createBy || "-" }}
+            <el-table-column
+              min-width="150"
+              align="center"
+              v-if="getColumnVisibility('updateTime')"
+              label="最后更新时间"
+              prop="updateTime"
+              sortable="custom"
+              :sort-orders="['descending', 'ascending']"
+            >
+              <template #default="scope">
+                <span>{{ parseTime(scope.row.updateTime, "{y}-{m}-{d} {h}:{i}") }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column
+              width="80"
+              min-width="80"
+              align="center"
+              v-if="getColumnVisibility('createBy')"
+              label="创建人"
+              prop="createBy"
+            >
+              <template #default="scope">
+                {{ scope.row.createBy || "-" }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              min-width="150"
+              align="center"
+              v-if="getColumnVisibility('createTime')"
+              label="创建时间"
+              prop="createTime"
+              sortable="custom"
+              :sort-orders="['descending', 'ascending']"
+            >
+              <template #default="scope">
+                <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d} {h}:{i}") }}</span>
+              </template>
+            </el-table-column>
+
+            <el-table-column
+              v-if="getColumnVisibility(8)"
+              label="操作"
+              align="center"
+              class-name="small-padding fixed-width"
+              fixed="right"
+              width="240"
+            >
+              <template #default="scope">
+                <qt-row-actions :actions="rowActions(scope.row)" />
+              </template>
+            </el-table-column>
           </template>
-        </el-table-column>
-        <el-table-column min-width="150" align="center"
-          v-if="getColumnVisibility('createTime')"
-          label="创建时间"
-          prop="createTime"
-          sortable="custom"
-          :sort-orders="['descending', 'ascending']"
-        >
-          <template #default="scope">
-            <span>{{
-              parseTime(scope.row.createTime, "{y}-{m}-{d} {h}:{i}")
-            }}</span>
+          <template #empty>
+            <div class="empty-bg">
+              <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
+              <p>暂无记录</p>
+            </div>
           </template>
-        </el-table-column>
-        <el-table-column min-width="150" align="center"
-          v-if="getColumnVisibility('updateTime')"
-          label="最后更新时间"
-          prop="updateTime"
-          sortable="custom"
-          :sort-orders="['descending', 'ascending']"
-        >
-          <template #default="scope">
-            <span>{{
-              parseTime(scope.row.updateTime, "{y}-{m}-{d} {h}:{i}")
-            }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(8)"
-          label="操作"
-          align="center"
-          class-name="small-padding fixed-width"
-          fixed="right"
-          width="240"
-        >
-          <template #default="scope">
-            <kb-row-actions :actions="rowActions(scope.row)" />
-          </template>
-        </el-table-column>
-        </template>
-        <template #empty>
-          <div class="empty-bg">
-            <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
-            <p>暂无记录</p>
-          </div>
-        </template>
-      </qt-table>
+        </qt-table>
       </template>
     </qt-wrap>
 
@@ -238,6 +257,9 @@
       width="800px"
       :append-to="$refs['app-container']"
       draggable
+      :close-on-click-modal="!saving"
+      :close-on-press-escape="!saving"
+      :show-close="!saving"
     >
       <template #header>
         <span role="heading" aria-level="2" class="el-dialog__title">
@@ -246,6 +268,8 @@
       </template>
       <el-form
         ref="botRef"
+        v-loading="formLoading"
+        :disabled="saving || formLoading"
         :model="form"
         :rules="rules"
         label-width="80px"
@@ -289,11 +313,9 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="cancel">取 消</el-button>
-          <el-button
- type="primary"
-            @click="submitForm" :loading="saving"
-          >确 定
+          <el-button @click="cancel" :disabled="saving">取 消</el-button>
+          <el-button type="primary" @click="submitForm" :loading="saving" :disabled="formLoading">
+            确 定
           </el-button>
         </div>
       </template>
@@ -302,53 +324,75 @@
 </template>
 
 <script setup name="Bot">
-import { useQtTableParams } from '@/composables/useQtTableParams';
-
-const saving = ref(false);
-
-
-const selectedRows = ref([]);
-const deleting = ref(false);
-const canEdit = row => (row.builtinFlag === 0 || (row.builtinFlag === 1 && checkRole(['admin'])));
-const canDelete = row => checkPermi(['kb:bot:bot:remove']) && canEdit(row);
-function rowActions(row) {
-  return [
-    { key: 'build', label: '构建', icon: 'Operation', permission: 'kb:bot:bot:query', run: () => handleBuild(row) },
-    { key: 'detail', label: '详情', icon: 'View', permission: 'kb:bot:bot:query', run: () => handleDetail(row) },
-    { key: 'edit', label: '修改', icon: 'Edit', permission: 'kb:bot:bot:edit', run: () => handleUpdate(row), disabled: !canEdit(row) },
-    { key: 'remove', label: '删除', icon: 'Delete', permission: 'kb:bot:bot:remove', run: () => handleDelete(row), disabled: !canDelete(row) || deleting.value }
-  ];
-}
-
-import KbRowActions from '@/views/kb/components/KbRowActions.vue';
-import { deleteRecords } from '@/views/kb/components/deleteRecords';
-
+import { useQtTableParams } from "@/composables/useQtTableParams";
+import QtRowActions from "@/components/QtRowActions/index.vue";
+import { useRecordDelete } from "@/composables/useRecordDelete";
 import { useRoute, useRouter } from "vue-router";
-
 import { listBot, getBot, delBot, addBot, updateBot } from "@/api/kb/bot/bot";
 import { getToken } from "@/utils/auth.js";
 import { checkRole, checkPermi } from "@/utils/permission";
 
+const saving = ref(false);
+
+const selectedRows = ref([]);
+
+const canEdit = (row) => row.builtinFlag === 0 || (row.builtinFlag === 1 && checkRole(["admin"]));
+const canDelete = (row) => checkPermi(["kb:bot:bot:remove"]) && row.builtinFlag === 0;
+function rowActions(row) {
+  return [
+    {
+      key: "build",
+      label: "构建",
+      icon: "Operation",
+      permission: "kb:bot:bot:query",
+      run: () => handleBuild(row),
+    },
+    {
+      key: "detail",
+      label: "详情",
+      icon: "View",
+      permission: "kb:bot:bot:query",
+      run: () => handleDetail(row),
+    },
+    {
+      key: "edit",
+      label: "修改",
+      icon: "Edit",
+      permission: "kb:bot:bot:edit",
+      run: () => handleUpdate(row),
+      reason: !canEdit(row) ? "内置 Bot 仅管理员可修改" : "",
+      disabled: !canEdit(row),
+    },
+    {
+      key: "remove",
+      label: "删除",
+      icon: "Delete",
+      permission: "kb:bot:bot:remove",
+      run: () => handleDelete(row),
+      reason: row.builtinFlag === 1 ? "内置 Bot 不可删除" : "",
+      disabled: !canDelete(row) || deleting.value,
+    },
+  ];
+}
+
 const { proxy } = getCurrentInstance();
-const { kg_bot_type, sys_is_or_not } = proxy.useDict(
-  "kg_bot_type",
-  "sys_is_or_not"
-);
+const { kg_bot_type, sys_is_or_not } = proxy.useDict("kg_bot_type", "sys_is_or_not");
 const router = useRouter();
 const tableRef = ref(null);
 
 // 列显隐信息
 const columns = ref([
-  { prop: 'id', label: "编号", hide: false },
-  { prop: 'name', label: "名称", hide: false },
-  { prop: 'description', label: "描述", hide: false },
-  { prop: 'type', label: "类型", hide: false },
-  { prop: 'builtinFlag', label: "是否内置", hide: false },
-  { prop: 'nodeNum', label: "节点数", hide: false },
-  { prop: 'apiKeyNum', label: "密钥数", hide: false },
-  { prop: 'createBy', label: "创建人", hide: false, width: 80, minWidth: 80, align: 'center' },
-  { prop: 'createTime', label: "创建时间", hide: false, minWidth: 150, align: 'center' },
-  { prop: 'updateTime', label: "最后更新时间", hide: false, minWidth: 150, align: 'center' },
+  { prop: "id", label: "编号", hide: false },
+  { prop: "name", label: "名称", hide: false },
+  { prop: "description", label: "描述", hide: false },
+  { prop: "type", label: "类型", hide: false },
+  { prop: "builtinFlag", label: "是否内置", hide: false },
+  { prop: "nodeNum", label: "节点数", hide: false },
+  { prop: "apiKeyNum", label: "密钥数", hide: false },
+  { prop: "updateTime", label: "最后更新时间", hide: false, minWidth: 150, align: "center" },
+  { prop: "createBy", label: "创建人", hide: false, width: 80, minWidth: 80, align: "center" },
+  { prop: "createTime", label: "创建时间", hide: false, minWidth: 150, align: "center" },
+
   { prop: 8, label: "操作", hide: false },
 ]);
 
@@ -407,35 +451,24 @@ const { queryParams, form, rules } = toRefs(data);
 const searchStore = reactive({
   items: [
     { label: "名称", prop: "name", component: { is: "input", class: "el-form-input-width" } },
-    { label: "是否内置", prop: "builtinFlag", component: { is: "select", options: sys_is_or_not, class: "el-form-input-width" } },
+    {
+      label: "是否内置",
+      prop: "builtinFlag",
+      component: { is: "select", options: sys_is_or_not, class: "el-form-input-width" },
+    },
   ],
 });
 const route = useRoute();
 
 watch(
-  () => route.fullPath,
-  () => {
-    // 获取 id
-    botType.value = Number(route.query.botType);
-    let path = "";
-    if (botType.value === 0) {
-      botTypeName.value = "工作流";
-      path = "/kb/bot/workflow";
-    } else if (botType.value === 1) {
-      botTypeName.value = "chatflow";
-      path = "/kb/bot/chatflow";
-    } else if (botType.value === 3) {
-      botTypeName.value = "agent";
-      path = "/kb/bot/agent";
-    } else {
-      return;
-    }
-    router.push({
-      path: path,
-      query: {
-        botType: botType.value,
-      },
-    });
+  () => route.query.botType,
+  (value) => {
+    const type = Number(
+      value ?? (route.path.includes("agent") ? 2 : route.path.includes("chatflow") ? 1 : 0)
+    );
+    if (![0, 1, 2, 3].includes(type)) return;
+    botType.value = type;
+    botTypeName.value = type === 0 ? "工作流" : type === 1 ? "Chatflow" : "Agent";
   },
   { immediate: true }
 );
@@ -471,6 +504,7 @@ function syncPaginationParams(params) {
 
 /** 详情按钮操作 */
 function handleDetail(row) {
+  if (!checkPermi(["kb:bot:bot:query"])) return;
   reset();
   router.push({
     path: route.path + "/detail",
@@ -512,11 +546,17 @@ function reset() {
 
 /** 搜索按钮操作 */
 function handleQuery() {
+  queryParams.value.pageNum = 1;
+  tableStore.config.pagination = {
+    params: { pageNum: 1, pageSize: queryParams.value.pageSize || 10 },
+  };
   tableRef.value?.resetQuery();
 }
 
 /** 重置按钮操作 */
 function resetQuery() {
+  queryParams.value.name = null;
+  queryParams.value.builtinFlag = null;
   handleQuery();
 }
 
@@ -530,26 +570,37 @@ function handleSelectionChange(selection) {
 
 /** 新增按钮操作 */
 function handleAdd() {
+  if (saving.value || !checkPermi(["kb:bot:bot:add"])) return;
+  formVersion++;
+  formLoading.value = false;
   reset();
   open.value = true;
   title.value = "新增" + botTypeName.value;
 }
 
 /** 修改按钮操作 */
-function handleUpdate(row) {
-  if (!checkPermi(['kb:bot:bot:edit']) || !canEdit(row)) return;
+async function handleUpdate(row) {
+  if (saving.value || !checkPermi(["kb:bot:bot:edit"]) || !canEdit(row)) return;
   reset();
-  const _id = row.id || ids.value;
-  getBot(_id).then((response) => {
-    form.value = response.data;
+  const version = ++formVersion;
+  open.value = true;
+  title.value = "修改" + botTypeName.value;
+  formLoading.value = true;
+  try {
+    const response = await getBot(row.id);
+    if (version !== formVersion) return;
+    form.value = JSON.parse(JSON.stringify(response.data));
     form.value.type = String(form.value.type);
-    open.value = true;
-    title.value = "修改" + botTypeName.value;
-  });
+  } catch {
+    if (version === formVersion) open.value = false;
+  } finally {
+    if (version === formVersion) formLoading.value = false;
+  }
 }
 
 /** 详情按钮操作 */
 function handleBuild(row) {
+  if (!checkPermi(["kb:bot:bot:query"])) return;
   let path = "";
   let title = "";
   let activeMenu = "";
@@ -583,58 +634,86 @@ function handleBuild(row) {
 
 /** 提交按钮 */
 async function submitForm() {
-  if (saving.value) return;
+  if (saving.value || formLoading.value || !open.value) return;
+  const draft = form.value;
+  const version = formVersion;
+  const updating = draft.id != null;
+  if (!checkPermi(["kb:bot:bot:" + (updating ? "edit" : "add")]) || (updating && !canEdit(draft)))
+    return;
   saving.value = true;
   try {
-    await proxy.$refs['botRef'].validate();
-    form.value.type = botType.value;
-    const updating = form.value.id != null;
-    await (updating ? updateBot(form.value) : addBot(form.value));
-    proxy.$modal.msgSuccess(updating ? '修改成功' : '新增成功');
+    if (!(await proxy.$refs["botRef"].validate().catch(() => false))) return;
+    if (version !== formVersion || draft !== form.value || !open.value) return;
+    const payload = { ...draft, type: botType.value };
+    await (updating ? updateBot(payload) : addBot(payload));
+    proxy.$modal.msgSuccess(updating ? "修改成功" : "新增成功");
     open.value = false;
     tableRef.value?.getList();
-  } catch { /* Keep the current form after validation or API errors. */ }
-  finally { saving.value = false; }
+  } catch {
+    // 校验失败和接口异常保留当前输入，接口异常由统一拦截器提示。
+  } finally {
+    saving.value = false;
+  }
 }
 
 /** 删除按钮操作 */
-async function handleDelete(row) {
-  if (deleting.value) return;
-  deleting.value = true;
-  try {
-    await deleteRecords({
-      rows: row ? [row] : [...selectedRows.value], canDelete,
-      confirm: message => proxy.$modal.confirm(message),
-      remove: ids => delBot(ids.join(',')),
-      notify: message => proxy.$modal.msgWarning(message),
-      noun: '工作流',
-      refresh: () => {
-        proxy.$modal.msgSuccess('删除成功');
-        tableRef.value?.elTableRef?.clearSelection();
-        tableRef.value?.resetQuery();
-      }
-    });
-  } catch {
-    // The shared request interceptor displays API errors; retain the selection.
-  } finally { deleting.value = false; }
+function handleDelete(row) {
+  return removeRows([row]);
+}
+
+/** 批量删除按钮操作 */
+function handleBatchDelete() {
+  return removeRows(selectedRows.value);
 }
 
 // 排序列顺序与实际显示的自定义列一致。
 const tableSortColumns = computed(() => [
   {},
-  ...(getColumnVisibility('id') ? [{ prop: "id" }] : []),
-  ...(getColumnVisibility('name') ? [{ prop: "name" }] : []),
-  ...(getColumnVisibility('description') ? [{ prop: "description" }] : []),
-  ...(getColumnVisibility('type') ? [{ prop: "type" }] : []),
-  ...(getColumnVisibility('builtinFlag') ? [{ prop: "type" }] : []),
-  ...(getColumnVisibility('nodeNum') && (botType.value === 1 || botType.value === 0) ? [{ prop: "createBy" }] : []),
-  ...(getColumnVisibility('nodeNum') && botType.value === 2 ? [{ prop: "createBy" }] : []),
-  ...(getColumnVisibility('apiKeyNum') ? [{ prop: "createBy" }] : []),
-  ...(getColumnVisibility('createBy') ? [{ prop: "createBy" }] : []),
-  ...(getColumnVisibility('createTime') ? [{ prop: "createTime" }] : []),
-  ...(getColumnVisibility('updateTime') ? [{ prop: "updateTime" }] : []),
-  ...(getColumnVisibility(8) ? [{}] : [])
+  ...(getColumnVisibility("id") ? [{ prop: "id" }] : []),
+  ...(getColumnVisibility("name") ? [{ prop: "name" }] : []),
+  ...(getColumnVisibility("description") ? [{ prop: "description" }] : []),
+  ...(getColumnVisibility("type") ? [{ prop: "type" }] : []),
+  ...(getColumnVisibility("builtinFlag") ? [{ prop: "builtinFlag" }] : []),
+  ...(getColumnVisibility("nodeNum") && (botType.value === 1 || botType.value === 0)
+    ? [{ prop: "nodeNum" }]
+    : []),
+  ...(getColumnVisibility("nodeNum") && botType.value === 2 ? [{ prop: "nodeNum" }] : []),
+  ...(getColumnVisibility("apiKeyNum") ? [{ prop: "apiKeyNum" }] : []),
+  ...(getColumnVisibility("updateTime") ? [{ prop: "updateTime" }] : []),
+  ...(getColumnVisibility("createBy") ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility("createTime") ? [{ prop: "createTime" }] : []),
+  ...(getColumnVisibility(8) ? [{}] : []),
 ]);
+const formLoading = ref(false);
+let formVersion = 0;
+watch(
+  open,
+  (value) => {
+    if (!value) formVersion++;
+  },
+  { flush: "sync" }
+);
+
+const { deleting, removeRows } = useRecordDelete({
+  getDeletedCount: (response) => response.data,
+  proxy,
+  permission: "kb:bot:bot:remove",
+  noun: "Bot",
+  canDelete,
+  loadRecords: async () => (await listBot({ ...queryParams.value, type: botType.value })).data.rows,
+  remove: (ids) => delBot(ids.join(",")),
+  refresh: () => {
+    selectedRows.value = [];
+    ids.value = [];
+    tableRef.value?.elTableRef?.clearSelection();
+    handleQuery();
+  },
+});
+watch(botType, () => {
+  open.value = false;
+  selectedRows.value = [];
+  handleQuery();
+});
 </script>
 
 <style lang="scss" scoped>

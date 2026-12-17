@@ -30,44 +30,100 @@
 -->
 
 <template>
-    <div v-loading="appLoading" ref="app-container" class="app-container">
-        <div class="head-title">
-            <div class="name">{{ taskInfo.name }}</div>
-            <div class="btns">
+    <div
+        v-loading="appLoading"
+        ref="app-container"
+        class="app-container"
+        :class="{
+            'complex-detail-page graph-result-page': ['1', '2'].includes(String(taskInfo.pageType))
+        }"
+    >
+        <qt-detail-info
+            v-if="['1', '2'].includes(String(taskInfo.pageType))"
+            v-loading="taskLoading"
+            :data="taskRecord"
+            :header="{
+                idKey: 'id',
+                nameKey: 'name',
+                statusKey: 'status',
+                statusOptions: ext_task_status,
+                routerBack: false
+            }"
+            :items="taskItems"
+            mode="free"
+            :default-span="8"
+            @back="handleBack"
+        >
+            <template #btn-right>
                 <el-button
-                  v-if="taskInfo.pageType != 0"
-                  icon="Back"
-                  @click="handleBack"
-                >返回</el-button>
-                <!-- 结构化/非结构化 -->
-                <el-button
-                  v-if="taskInfo.pageType != 0 && !releaseStatus"
-                  :disabled="graphData.nodes.length == 0"
-                  icon="Upload"
-                  type="primary"
-                  @click="handleRelease"
+                    v-if="taskInfo.pageType != 0 && !releaseStatus"
+                    :disabled="graphData.nodes.length == 0 || publishing"
+                    :loading="publishing"
+                    icon="Upload"
+                    type="primary"
+                    @click="handleRelease"
                 >
                     发布
                 </el-button>
                 <el-button
-                  v-if="taskInfo.pageType != 0 && releaseStatus"
-                  :disabled="graphData.nodes.length == 0"
-                  icon="Upload"
-                  type="primary"
-                  @click="handleCancelRelease"
+                    v-if="taskInfo.pageType != 0 && releaseStatus"
+                    :disabled="graphData.nodes.length == 0 || publishing"
+                    :loading="publishing"
+                    icon="Upload"
+                    type="primary"
+                    @click="handleCancelRelease"
                 >
                     取消发布
                 </el-button>
-                <!-- 故障树 -->
                 <el-button v-if="taskInfo.pageType == 3" type="primary" @click="handleAddEntity">
-                    <i class="iconfont-mini icon-xinzeng mr5"></i>编辑实体
+                    <i class="iconfont-mini icon-xinzeng mr5"></i>
+                    编辑实体
                 </el-button>
                 <el-button
-                  v-if="taskInfo.pageType == 3"
-                  type="primary"
-                  @click="handleAddRelationship"
+                    v-if="taskInfo.pageType == 3"
+                    type="primary"
+                    @click="handleAddRelationship"
                 >
-                    <i class="iconfont-mini icon-xinzeng mr5"></i>编辑三元组
+                    <i class="iconfont-mini icon-xinzeng mr5"></i>
+                    编辑三元组
+                </el-button>
+            </template>
+        </qt-detail-info>
+        <div v-else class="head-title">
+            <div class="name">{{ taskInfo.name }}</div>
+            <div class="btns">
+                <el-button v-if="taskInfo.pageType != 0" icon="Back" @click="handleBack">
+                    返回
+                </el-button>
+                <el-button
+                    v-if="taskInfo.pageType != 0 && !releaseStatus"
+                    :disabled="graphData.nodes.length == 0"
+                    icon="Upload"
+                    type="primary"
+                    @click="handleRelease"
+                >
+                    发布
+                </el-button>
+                <el-button
+                    v-if="taskInfo.pageType != 0 && releaseStatus"
+                    :disabled="graphData.nodes.length == 0"
+                    icon="Upload"
+                    type="primary"
+                    @click="handleCancelRelease"
+                >
+                    取消发布
+                </el-button>
+                <el-button v-if="taskInfo.pageType == 3" type="primary" @click="handleAddEntity">
+                    <i class="iconfont-mini icon-xinzeng mr5"></i>
+                    编辑实体
+                </el-button>
+                <el-button
+                    v-if="taskInfo.pageType == 3"
+                    type="primary"
+                    @click="handleAddRelationship"
+                >
+                    <i class="iconfont-mini icon-xinzeng mr5"></i>
+                    编辑三元组
                 </el-button>
             </div>
         </div>
@@ -75,17 +131,17 @@
             <div :class="['gragh-wrap', { isfull: isfull }]">
                 <div class="control-tree">
                     <el-tree
-                      node-key="id"
-                      :props="props"
-                      show-checkbox
-                      highlight-current
-                      ref="treeRef"
-                      :data="treeData"
-                      :default-checked-keys="checkedKeys"
-                      default-expand-all
-                      :filter-node-method="filterNode"
-                      @check="handleCheck"
-                      @node-click="handleNodeClick"
+                        node-key="id"
+                        :props="props"
+                        show-checkbox
+                        highlight-current
+                        ref="treeRef"
+                        :data="treeData"
+                        :default-checked-keys="checkedKeys"
+                        default-expand-all
+                        :filter-node-method="filterNode"
+                        @check="handleCheck"
+                        @node-click="handleNodeClick"
                     >
                         <template #default="{ node }">
                             <span :title="`${node.label}`" class="ellipsis">{{ node.label }}</span>
@@ -95,10 +151,10 @@
                 <div ref="toolbarRef" class="toolbar">
                     <template v-for="item in toolbar" :key="item.id">
                         <el-tooltip
-                          effect="light"
-                          :content="item.tip"
-                          placement="bottom"
-                          class="box-item"
+                            effect="light"
+                            :content="item.tip"
+                            placement="bottom"
+                            class="box-item"
                         >
                             <div @click="toolbarClick(item)" class="toolbar-item">
                                 <img :src="getAssetsFile(item.icon)" alt="" />
@@ -107,12 +163,12 @@
                     </template>
                     <div v-if="searchShow" class="search">
                         <el-autocomplete
-                          v-model="searchVal"
-                          :fetch-suggestions="querySearchAsync"
-                          placeholder="请输入实体名称"
-                          clearable
-                          @select="searchSelect"
-                          class="autocomplete-size"
+                            v-model="searchVal"
+                            :fetch-suggestions="querySearchAsync"
+                            placeholder="请输入实体名称"
+                            clearable
+                            @select="searchSelect"
+                            class="autocomplete-size"
                         >
                             <template #suffix>
                                 <el-icon class="el-input__icon"><search /></el-icon>
@@ -127,12 +183,12 @@
                             <div class="mask-icon">
                                 <svg aria-hidden="true" viewBox="0 0 18 18">
                                     <circle
-                                      cx="9"
-                                      cy="9"
-                                      r="8"
-                                      :fill="item.icon"
-                                      stroke="rgba(0, 0, 0, 0.3)"
-                                      stroke-width="2"
+                                        cx="9"
+                                        cy="9"
+                                        r="8"
+                                        :fill="item.icon"
+                                        stroke="rgba(0, 0, 0, 0.3)"
+                                        stroke-width="2"
                                     />
                                 </svg>
                             </div>
@@ -143,8 +199,8 @@
                     </div>
                 </div>
                 <div
-                  id="gragh-container"
-                  :class="['gragh-container', { 'detail-show': detailShow }]"
+                    id="gragh-container"
+                    :class="['gragh-container', { 'detail-show': detailShow }]"
                 ></div>
                 <transition name="el-zoom-in-right">
                     <div v-if="detailShow" class="details-dialog">
@@ -153,18 +209,19 @@
                                 <el-icon @click="detailClose" class="icon">
                                     <close />
                                 </el-icon>
-                                <span :title="currentNodeData.name" class="label ellipsis">{{
-                                    currentNodeData.name
-                                }}</span>
+                                <span :title="currentNodeData.name" class="label ellipsis">
+                                    {{ currentNodeData.name }}
+                                </span>
                             </div>
                             <div class="title-slot">
                                 <el-button
-                                  :disabled="releaseStatus"
-                                  size="small"
-                                  type="danger"
-                                  icon="Delete"
-                                  @click="handleDel"
-                                >删除
+                                    :disabled="releaseStatus || graphDeleting"
+                                    size="small"
+                                    type="danger"
+                                    icon="Delete"
+                                    @click="handleDel"
+                                >
+                                    删除
                                 </el-button>
                             </div>
                         </div>
@@ -176,67 +233,65 @@
                                     </template>
                                     <div class="collapse-con">
                                         <el-table
-                                          v-loading="attrLoading"
-                                          stripe
-                                          height="150px"
-                                          :data="attrData"
+                                            v-loading="attrLoading"
+                                            stripe
+                                            height="150px"
+                                            :data="attrData"
                                         >
                                             <el-table-column
-                                              label="属性名称"
-                                              align="center"
-                                              prop="name"
-                                              show-overflow-tooltip
+                                                label="属性名称"
+                                                align="center"
+                                                prop="name"
+                                                show-overflow-tooltip
                                             />
                                             <el-table-column
-                                              label="数据类型"
-                                              prop="dataType"
-                                              align="center"
-                                              show-overflow-tooltip
+                                                label="数据类型"
+                                                prop="dataType"
+                                                align="center"
+                                                show-overflow-tooltip
                                             >
                                                 <template #default="scope">
                                                     <qt-dict-tag
-                                                      :options="ext_data_type"
-                                                      :value="scope.row.dataType"
+                                                        :options="ext_data_type"
+                                                        :value="scope.row.dataType"
                                                     />
                                                 </template>
                                             </el-table-column>
                                             <el-table-column
-                                              label="属性值"
-                                              prop="dataValue"
-                                              align="center"
-                                              show-overflow-tooltip
+                                                label="属性值"
+                                                prop="dataValue"
+                                                align="center"
+                                                show-overflow-tooltip
                                             >
                                                 <template #default="scope">
-                                                    {{
-                                                        scope.row.dataValue
-                                                            ? scope.row.dataValue
-                                                            : '-'
-                                                    }}
+                                                    {{ scope.row.dataValue ?? '-' }}
                                                 </template>
                                             </el-table-column>
                                             <el-table-column
-                                              label="操作"
-                                              class-name="small-padding fixed-width"
-                                              fixed="right"
-                                              align="center"
-                                              width="120"
+                                                label="操作"
+                                                class-name="small-padding fixed-width"
+                                                fixed="right"
+                                                align="center"
+                                                width="120"
                                             >
                                                 <template #default="scope">
                                                     <el-button
-                                                      :disabled="releaseStatus"
-                                                      link
-                                                      type="primary"
-                                                      icon="Edit"
-                                                      @click="attrUpdate(scope.row)"
-                                                    >修改
+                                                        :disabled="releaseStatus || graphDeleting"
+                                                        link
+                                                        type="primary"
+                                                        icon="Edit"
+                                                        @click="attrUpdate(scope.row)"
+                                                    >
+                                                        修改
                                                     </el-button>
                                                     <el-button
-                                                      :disabled="releaseStatus"
-                                                      link
-                                                      type="danger"
-                                                      icon="Delete"
-                                                      @click="attrDelete(scope.row)"
-                                                    >删除
+                                                        :disabled="releaseStatus || graphDeleting"
+                                                        link
+                                                        type="danger"
+                                                        icon="Delete"
+                                                        @click="attrDelete(scope.row)"
+                                                    >
+                                                        删除
                                                     </el-button>
                                                 </template>
                                             </el-table-column>
@@ -249,42 +304,44 @@
                                     </template>
                                     <div class="collapse-con">
                                         <el-table
-                                          v-loading="tripletLoading"
-                                          stripe
-                                          height="200px"
-                                          :data="tripletData"
+                                            v-loading="tripletLoading"
+                                            stripe
+                                            height="200px"
+                                            :data="tripletData"
                                         >
                                             <el-table-column
-                                              key="startName"
-                                              label="起点"
-                                              prop="startName"
-                                              show-overflow-tooltip
+                                                key="startName"
+                                                label="起点"
+                                                prop="startName"
+                                                show-overflow-tooltip
                                             />
                                             <el-table-column
-                                              key="name"
-                                              label="关系"
-                                              prop="name"
-                                              show-overflow-tooltip
+                                                key="name"
+                                                label="关系"
+                                                prop="name"
+                                                show-overflow-tooltip
                                             />
                                             <el-table-column
-                                              key="endName"
-                                              label="终点"
-                                              prop="endName"
-                                              show-overflow-tooltip
+                                                key="endName"
+                                                label="终点"
+                                                prop="endName"
+                                                show-overflow-tooltip
                                             />
                                             <el-table-column
-                                              label="操作"
-                                              class-name="small-padding fixed-width"
-                                              fixed="right"
+                                                label="操作"
+                                                class-name="small-padding fixed-width"
+                                                fixed="right"
                                             >
                                                 <template #default="scope">
                                                     <el-button
-                                                      :disabled="releaseStatus"
-                                                      link
-                                                      type="danger"
-                                                      icon="Delete"
-                                                      @click="tripletDelete(scope.row)"
-                                                    >删除</el-button>
+                                                        :disabled="releaseStatus || graphDeleting"
+                                                        link
+                                                        type="danger"
+                                                        icon="Delete"
+                                                        @click="tripletDelete(scope.row)"
+                                                    >
+                                                        删除
+                                                    </el-button>
                                                 </template>
                                             </el-table-column>
                                         </el-table>
@@ -296,9 +353,7 @@
                                             <div class="collapse-title">关联数据源</div>
                                         </template>
                                         <div class="collapse-con1">
-                                            <div
-                                              class="div-layout"
-                                            >
+                                            <div class="div-layout">
                                                 <div class="div-alignment">
                                                     数据库名称:
                                                     {{ dataSource.database.type }}
@@ -307,9 +362,7 @@
                                                     数据库地址: {{ dataSource.database.host }}
                                                 </div>
                                             </div>
-                                            <div
-                                              class="div-layout"
-                                            >
+                                            <div class="div-layout">
                                                 <div class="div-alignment">
                                                     数据库名称:
                                                     {{ dataSource.database.databaseName }}
@@ -319,26 +372,24 @@
                                                 </div>
                                             </div>
                                             <el-table
-                                              v-loading="dataSourceLoading"
-                                              height="200px"
-                                              :data="dataSource.tableData"
+                                                v-loading="dataSourceLoading"
+                                                height="200px"
+                                                :data="dataSource.tableData"
                                             >
                                                 <el-table-column
-                                                  label="表字段"
-                                                  align="center"
-                                                  prop="field"
-                                                  width="200"
-                                                  :show-overflow-tooltip="{ effect: 'light' }"
+                                                    label="表字段"
+                                                    align="center"
+                                                    prop="field"
+                                                    width="200"
+                                                    :show-overflow-tooltip="{ effect: 'light' }"
                                                 />
                                                 <el-table-column
-                                                  label="数据"
-                                                  align="center"
-                                                  prop="value"
+                                                    label="数据"
+                                                    align="center"
+                                                    prop="value"
                                                 >
                                                     <template #default="scope">
-                                                        {{
-                                                            scope.row.value ? scope.row.value : '-'
-                                                        }}
+                                                        {{ scope.row.value ?? '-' }}
                                                     </template>
                                                 </el-table-column>
                                             </el-table>
@@ -353,13 +404,15 @@
                                         <div class="collapse-con1">
                                             <div v-for="item in textList" :key="item.id">
                                                 <span
-                                                  v-if="
+                                                    v-if="
                                                         currentNodeData.textIds &&
                                                         currentNodeData.textIds
                                                             .split(',')
                                                             .includes(item.id.toString())
                                                     "
-                                                >{{ item.text }}</span>
+                                                >
+                                                    {{ item.text }}
+                                                </span>
                                             </div>
                                             <!-- <span
                           v-if="
@@ -378,13 +431,13 @@
                                         <div class="collapse-con1">
                                             <div v-for="doc in docList" :key="doc.id">
                                                 <div
-                                                  v-if="currentNodeData.docId == doc.id"
-                                                  class="doc-item"
+                                                    v-if="currentNodeData.docId == doc.id"
+                                                    class="doc-item"
                                                 >
                                                     <span
-                                                      :title="doc.name"
-                                                      @click="previewRefactoring(doc)"
-                                                      class="doc-td"
+                                                        :title="doc.name"
+                                                        @click="previewRefactoring(doc)"
+                                                        class="doc-td"
                                                     >
                                                         {{ doc.name }}
                                                     </span>
@@ -404,25 +457,25 @@
                 </transition>
                 <!-- 属性信息修改 -->
                 <el-dialog
-                  title="属性信息"
-                  v-model="attrVisible"
-                  width="500px"
-                  :append-to="$refs['app-container']"
-                  draggable
-                  destroy-on-close
-                  class="attr-dialog"
+                    title="属性信息"
+                    v-model="attrVisible"
+                    width="500px"
+                    :append-to="$refs['app-container']"
+                    draggable
+                    destroy-on-close
+                    class="attr-dialog"
                 >
                     <el-form ref="attrRef" :model="attrForm" label-width="80px">
                         <el-row :gutter="20">
                             <el-col :span="24">
                                 <el-form-item
-                                  label="属性值"
-                                  prop="name"
-                                  :rules="{ required: true }"
+                                    label="属性值"
+                                    prop="dataValue"
+                                    :rules="{ required: true }"
                                 >
                                     <el-input
-                                      v-model="attrForm.dataValue"
-                                      placeholder="请输入属性值"
+                                        v-model="attrForm.dataValue"
+                                        placeholder="请输入属性值"
                                     />
                                 </el-form-item>
                             </el-col>
@@ -430,23 +483,27 @@
                     </el-form>
                     <template #footer>
                         <div class="dialog-footer">
-                            <el-button @click="attrFormCancel">取 消</el-button>
-                            <el-button type="primary" @click="attrFormSubmit">确 定</el-button>
+                            <el-button @click="attrFormCancel" :disabled="attrSaving">
+                                取 消
+                            </el-button>
+                            <el-button type="primary" @click="attrFormSubmit" :loading="attrSaving">
+                                确 定
+                            </el-button>
                         </div>
                     </template>
                 </el-dialog>
                 <!--  弹框  -->
                 <add-entity
-                  ref="nodeRef"
-                  :title="addTitle"
-                  :graphId="taskInfo"
-                  @handle-refresh="handleRefresh"
+                    ref="nodeRef"
+                    :title="addTitle"
+                    :graphId="taskInfo"
+                    @handle-refresh="handleRefresh"
                 ></add-entity>
                 <add-relationship
-                  ref="edgeRef"
-                  :title="addTitle"
-                  :graphId="taskInfo"
-                  @handle-refresh="handleRefresh"
+                    ref="edgeRef"
+                    :title="addTitle"
+                    :graphId="taskInfo"
+                    @handle-refresh="handleRefresh"
                 ></add-relationship>
             </div>
         </el-container>
@@ -454,19 +511,19 @@
         <el-dialog v-model="dialogVisible" :title="'预览'" class="file-dialog">
             <div class="filecont div-size">
                 <vue-office-pdf
-                  v-if="fileType === 'pdf'"
-                  :src="fileUrl"
-                  class="graph-upload-height" 
+                    v-if="fileType === 'pdf'"
+                    :src="fileUrl"
+                    class="graph-upload-height"
                 />
                 <vue-office-excel
-                  v-if="fileType === 'xls'"
-                  :src="fileUrl"
-                  class="graph-upload-height" 
+                    v-if="fileType === 'xls'"
+                    :src="fileUrl"
+                    class="graph-upload-height"
                 />
                 <vue-office-docx
-                  v-if="fileType === 'docx'"
-                  :src="fileUrl"
-                  class="graph-upload-height" 
+                    v-if="fileType === 'docx'"
+                    :src="fileUrl"
+                    class="graph-upload-height"
                 />
             </div>
         </el-dialog>
@@ -474,32 +531,34 @@
 </template>
 
 <script setup name="KEresult">
+    import { listUnstructTask } from '@/api/ext/extUnstructTask/unstructTask';
+    import { getExtStruct } from '@/api/ext/extStructTask/extStruct';
     //引入VueOfficeDocx组件
     import VueOfficeDocx from '@vue-office/docx';
-//引入VueOfficeExcel组件
+    //引入VueOfficeExcel组件
     import VueOfficeExcel from '@vue-office/excel';
-//引入VueOfficePdf组件
+    //引入VueOfficePdf组件
     import VueOfficePdf from '@vue-office/pdf';
-// 初始化画布
+    // 初始化画布
     import Vis from 'vis-network/dist/vis-network.min.js';
-// 智能体构建平台
+    // 智能体构建平台
     import { useFullscreen } from '@vueuse/core';
 
-import AddEntity from './addEntity.vue';
-import AddRelationship from './addRelationship.vue';
-// 非结构化接口
+    import AddEntity from './addEntity.vue';
+    import AddRelationship from './addRelationship.vue';
+    // 非结构化接口
     import {
         getTaskTextList,
         updateUnStructTaskPublishStatus
     } from '@/api/ext/extUnstructTask/unstructTask';
-// 结构化接口
+    // 结构化接口
     import {
         getAttributeInformation,
         updateNodeAttribute,
         updateStructTaskPublishStatus
     } from '@/api/ext/extStructTask/extStruct';
-import { getTableDataByDataId } from '@/api/ext/extDatasource/datasource';
-// 综合接口
+    import { getTableDataByDataId } from '@/api/ext/extDatasource/datasource';
+    // 综合接口
     import {
         getGraph,
         updateReleaseStatus,
@@ -507,14 +566,14 @@ import { getTableDataByDataId } from '@/api/ext/extDatasource/datasource';
         deleteRelationshipById,
         deleteNode
     } from '@/api/app/graph';
-// 概念列表
+    // 概念列表
     import { listSchema } from '@/api/ext/extSchema/schema';
 
-//引入相关样式
+    //引入相关样式
     import '@vue-office/docx/lib/index.css';
-//引入相关样式
+    //引入相关样式
     import '@vue-office/excel/lib/index.css';
-import 'vis-network/dist/dist/vis-network.min.css';
+    import 'vis-network/dist/dist/vis-network.min.css';
 
     const getAssetsFile = (url) => {
         return new URL(`/src/assets/modules/app/images/graph/${url}`, import.meta.url).href;
@@ -522,18 +581,19 @@ import 'vis-network/dist/dist/vis-network.min.css';
 
     // 界面路由入参
     const { proxy } = getCurrentInstance();
-    const { ext_data_type } = proxy.useDict('ext_data_type');
+    const { ext_data_type, ext_task_status, publish_status } = proxy.useDict(
+        'ext_data_type',
+        'ext_task_status',
+        'publish_status'
+    );
     const router = useRouter();
     // 1结构化 2非结构化 3故障 0探索,
     const taskInfo = ref({ id: '', name: '图谱探索', pageType: '0' });
     let selectedIds = ref([]);
     watch(
-        () => router.currentRoute.value.query.pageType,
+        () => router.currentRoute.value.query,
         (val) => {
-            if (val) {
-                taskInfo.value = router.currentRoute.value.query;
-                taskInfo.value.id = taskInfo.value.id - 0;
-            }
+            taskInfo.value = { id: '', name: '图谱探索', pageType: '0', ...val };
         },
         { immediate: true }
     );
@@ -562,53 +622,9 @@ import 'vis-network/dist/dist/vis-network.min.css';
     };
     // 发布
     const releaseStatus = ref(false);
-    const handleRelease = () => {
-        let params = {
-            id: taskInfo.value.id,
-            entityId: taskInfo.value.id,
-            entityType: taskInfo.value.pageType,
-            releaseStatus: 1,
-            publishStatus: 1
-        };
-        proxy.$modal.confirm(`是否确认发布？`).then(() => {
-            updateReleaseStatus(params).then((res) => {
-                if (res && res.code == 200) {
-                    releaseStatus.value = true;
-                    proxy.$modal.msgSuccess('发布成功');
-                }
-            });
-            if (taskInfo.value.pageType == '1') {
-                updateStructTaskPublishStatus(params).then(() => {});
-            }
-            if (taskInfo.value.pageType == '2') {
-                updateUnStructTaskPublishStatus(params).then(() => {});
-            }
-        });
-    };
+    const handleRelease = () => changePublishStatus(1);
     //取消发布
-    const handleCancelRelease = () => {
-        let params = {
-            id: taskInfo.value.id,
-            entityId: taskInfo.value.id,
-            entityType: taskInfo.value.pageType,
-            releaseStatus: 0,
-            publishStatus: 0
-        };
-        proxy.$modal.confirm(`是否确认取消发布？`).then(() => {
-            updateReleaseStatus(params).then((res) => {
-                if (res && res.code == 200) {
-                    releaseStatus.value = false;
-                    proxy.$modal.msgSuccess('取消发布成功');
-                }
-            });
-            if (taskInfo.value.pageType == '1') {
-                updateStructTaskPublishStatus(params).then(() => {});
-            }
-            if (taskInfo.value.pageType == '2') {
-                updateUnStructTaskPublishStatus(params).then(() => {});
-            }
-        });
-    };
+    const handleCancelRelease = () => changePublishStatus(0);
     // 编辑实体
     const nodeRef = ref();
     const edgeRef = ref();
@@ -641,8 +657,10 @@ import 'vis-network/dist/dist/vis-network.min.css';
     const schemaList = ref({ data: { rows: [] } });
     //查询抽取结果
     function getGraphData(params) {
+        const version = ++graphRequestVersion;
         appLoading.value = true;
         getGraph(params).then((response) => {
+            if (version !== graphRequestVersion) return;
             appLoading.value = false;
             let data = response.data;
             // step：普通：0，特殊颜色：1，选中：2，相邻节点：-1
@@ -1243,27 +1261,24 @@ import 'vis-network/dist/dist/vis-network.min.css';
         return data.label.includes(value);
     };
 
-    const handleDel = () => {
-        const id = currentNodeData.value.id;
-        proxy.$modal
-            .confirm(`是否确认删除实体为【${currentNodeData.value.name}】的数据项？`)
-            .then(() => {
-                // 隐藏弹框，过滤树，暂隐node节点
-                detailClose();
-                treeData.value[0].children = treeData.value[0].children.filter((e) => e.id !== id);
-                graphData.value.nodes.update([{ id: id, hidden: true }]);
-                // 过滤数据
-                nodes.value = nodes.value.filter((e) => e.id !== id);
-                edges.value = edges.value.filter((e) => e.from !== id && e.to !== id);
-                // 接口
-                deleteNode(id).then((response) => {
-                    console.log('-------删除成功------', response);
-                    proxy.$modal.msgSuccess('删除成功');
-                });
-            })
-            .catch((err) => {
-                console.log(err);
-            });
+    const handleDel = async () => {
+        if (graphDeleting.value || releaseStatus.value || !currentNodeData.value?.id) return;
+        const node = { ...currentNodeData.value };
+        graphDeleting.value = true;
+        try {
+            try {
+                await proxy.$modal.confirm('是否确认删除实体编号为「' + node.id + '」的数据？');
+            } catch {
+                return;
+            }
+            if (releaseStatus.value) return;
+            await deleteNode(node.id);
+            detailClose();
+            handleRefresh();
+            proxy.$modal.msgSuccess('删除成功');
+        } finally {
+            graphDeleting.value = false;
+        }
     };
     const collapseAct = ref(['1', '2', '3', '4']);
     const collapseChange = (val) => {
@@ -1305,45 +1320,62 @@ import 'vis-network/dist/dist/vis-network.min.css';
     const attrVisible = ref(false);
     const attrForm = ref({});
     const attrUpdate = (row) => {
+        if (releaseStatus.value) return;
+        attrNode.value = { ...currentNodeData.value };
+        attrForm.value = { ...row };
         attrVisible.value = true;
-        attrForm.value = row;
+        nextTick(() => proxy.$refs.attrRef?.clearValidate());
     };
-    const attrDelete = (row) => {
-        proxy.$modal.confirm(`是否确认删除属性名称为【${row.name}】的数据项？`).then(() => {
-            let node = currentNodeData.value;
-            deleteNodeAttributeById({
-                nodeId: node.id,
-                attributeKey: 'attribute_id_' + row.id
-            }).then((res) => {
-                if (res && res.code == 200) {
-                    attrData.value = attrData.value.filter((e) => e.id != row.id);
-                    proxy.$modal.msgSuccess('删除成功');
-                }
-            });
-        });
+    const attrDelete = async (row) => {
+        if (graphDeleting.value || releaseStatus.value) return;
+        const nodeId = currentNodeData.value.id,
+            attributeId = row.id;
+        graphDeleting.value = true;
+        try {
+            try {
+                await proxy.$modal.confirm('是否确认删除属性编号为「' + attributeId + '」的数据？');
+            } catch {
+                return;
+            }
+            if (releaseStatus.value) return;
+            await deleteNodeAttributeById({ nodeId, attributeKey: 'attribute_id_' + attributeId });
+            if (currentNodeData.value.id === nodeId)
+                attrData.value = attrData.value.filter((item) => item.id !== attributeId);
+            proxy.$modal.msgSuccess('删除成功');
+        } finally {
+            graphDeleting.value = false;
+        }
     };
     const attrFormCancel = () => {
         attrForm.value = {};
         attrVisible.value = false;
         proxy.resetForm('attrRef');
     };
-    const attrFormSubmit = () => {
-        let node = currentNodeData.value;
-        updateNodeAttribute({
-            taskId: node.taskId,
-            tableName: node.tableName,
-            dataId: node.dataId,
-            extractType: node.extractType,
-            attributeKey: 'attribute_id_' + attrForm.value.id,
-            attributeValue: attrForm.value.dataValue
-        }).then((res) => {
-            if (res && res.code == 200) {
-                proxy.$modal.msgSuccess('修改成功');
+    const attrFormSubmit = async () => {
+        if (attrSaving.value || releaseStatus.value || !attrNode.value) return;
+        attrSaving.value = true;
+        try {
+            if (!(await proxy.$refs.attrRef.validate().catch(() => false))) return;
+            const node = { ...attrNode.value },
+                draft = { ...attrForm.value };
+            await updateNodeAttribute({
+                taskId: node.taskId,
+                tableName: node.tableName,
+                dataId: node.dataId,
+                extractType: node.extractType,
+                attributeKey: 'attribute_id_' + draft.id,
+                attributeValue: draft.dataValue
+            });
+            if (currentNodeData.value.id === node.id) {
+                const row = attrData.value.find((item) => item.id === draft.id);
+                if (row) row.dataValue = draft.dataValue;
+                currentNodeData.value['attributeId' + draft.id] = draft.dataValue;
             }
-        });
-        attrForm.value = {};
-        attrVisible.value = false;
-        proxy.resetForm('attrRef');
+            attrVisible.value = false;
+            proxy.$modal.msgSuccess('修改成功');
+        } finally {
+            attrSaving.value = false;
+        }
     };
     // 关联三元组
     const getTripletData = (id) => {
@@ -1352,23 +1384,26 @@ import 'vis-network/dist/dist/vis-network.min.css';
     const tripletLoading = ref(false);
     const tripletData = ref([]);
     // const tripletUpdate = () => {};
-    const tripletDelete = (row) => {
-        const id = row.id.replace(/edge/g, '');
-        proxy.$modal
-            .confirm(`是否确认删除当前三元组？`)
-            .then(() => {
-                // 暂隐edge节点
-                graphData.value.edges.remove({ id: row.id });
-                // 过滤数据
-                edges.value = edges.value.filter((e) => e.id !== row.id);
-                getTripletData(currentNodeData.value.id);
-                // 接口
-                deleteRelationshipById(id).then((response) => {
-                    console.log('-------删除成功------', response);
-                    proxy.$modal.msgSuccess('删除成功');
-                });
-            })
-            .catch(() => {});
+    const tripletDelete = async (row) => {
+        if (graphDeleting.value || releaseStatus.value) return;
+        const graphId = row.id,
+            id = String(row.id).replace(/edge/g, '');
+        graphDeleting.value = true;
+        try {
+            try {
+                await proxy.$modal.confirm('是否确认删除三元组编号为「' + id + '」的数据？');
+            } catch {
+                return;
+            }
+            if (releaseStatus.value) return;
+            await deleteRelationshipById(id);
+            graphData.value.edges.remove({ id: graphId });
+            edges.value = edges.value.filter((item) => item.id !== graphId);
+            getTripletData(currentNodeData.value.id);
+            proxy.$modal.msgSuccess('删除成功');
+        } finally {
+            graphDeleting.value = false;
+        }
     };
 
     //关联数据源
@@ -1443,6 +1478,95 @@ import 'vis-network/dist/dist/vis-network.min.css';
         dialogVisible.value = true;
     }
     // #endregion
+
+    const taskRecord = ref({});
+    const taskLoading = ref(false);
+    const publishing = ref(false);
+    let taskVersion = 0;
+    const taskItems = computed(() => [
+        { key: 'publishStatus', label: '发布状态', dictOptions: publish_status.value },
+        { key: 'publishBy', label: '发布人' },
+        { key: 'publishTime', label: '发布时间', type: 'time' },
+        {
+            key: String(taskInfo.value.pageType) === '2' ? 'remark' : 'description',
+            label: String(taskInfo.value.pageType) === '2' ? '备注' : '描述',
+            span: 24
+        },
+        { key: 'createBy', label: '创建人' },
+        { key: 'createTime', label: '创建时间', type: 'time' },
+        { key: 'updateBy', label: '更新人' },
+        { key: 'updateTime', label: '更新时间', type: 'time', span: 24 }
+    ]);
+    watch(
+        () => [taskInfo.value.id, taskInfo.value.pageType],
+        async ([id, pageType]) => {
+            const version = ++taskVersion;
+            taskRecord.value = { id, name: taskInfo.value.name };
+            taskLoading.value = false;
+            if (!id || !['1', '2'].includes(String(pageType))) return;
+            taskLoading.value = true;
+            try {
+                const result = await (String(pageType) === '1'
+                    ? getExtStruct(id)
+                    : listUnstructTask({ id, pageNum: 1, pageSize: 1 }));
+                if (version === taskVersion)
+                    taskRecord.value =
+                        String(pageType) === '1'
+                            ? result.data.structTask || result.data
+                            : result.data.rows[0] || {};
+            } catch {
+                // 接口异常由统一拦截器提示，保留当前任务上下文。
+            } finally {
+                if (version === taskVersion) taskLoading.value = false;
+            }
+        },
+        { immediate: true }
+    );
+    async function changePublishStatus(status) {
+        if (publishing.value) return;
+        publishing.value = true;
+        const current = { ...taskInfo.value };
+        const params = {
+            id: current.id,
+            entityId: current.id,
+            entityType: current.pageType,
+            releaseStatus: status,
+            publishStatus: status
+        };
+        try {
+            try {
+                await proxy.$modal.confirm(status ? '是否确认发布？' : '是否确认取消发布？');
+            } catch {
+                return;
+            }
+            await updateReleaseStatus(params);
+            if (String(current.pageType) === '1') await updateStructTaskPublishStatus(params);
+            if (String(current.pageType) === '2') await updateUnStructTaskPublishStatus(params);
+            if (current.id === taskInfo.value.id) {
+                releaseStatus.value = !!status;
+                taskRecord.value.publishStatus = status;
+            }
+            proxy.$modal.msgSuccess(status ? '发布成功' : '取消发布成功');
+        } catch {
+            handleRefresh();
+        } finally {
+            publishing.value = false;
+        }
+    }
+    const graphDeleting = ref(false);
+    const attrSaving = ref(false);
+    const attrNode = ref(null);
+
+    let graphRequestVersion = 0;
+    watch(
+        () => [taskInfo.value.id, taskInfo.value.pageType],
+        () => {
+            if (graph) {
+                detailClose();
+                handleRefresh();
+            }
+        }
+    );
 </script>
 
 <style scoped lang="scss">
@@ -1548,14 +1672,16 @@ import 'vis-network/dist/dist/vis-network.min.css';
                         .el-checkbox__input {
                             &.is-checked {
                                 .el-checkbox__inner {
-                                    background: url('@/assets/modules/app/images/graph/check-fff.png') no-repeat;
+                                    background: url('@/assets/modules/app/images/graph/check-fff.png')
+                                        no-repeat;
                                     &::after {
                                         border-color: transparent;
                                     }
                                 }
                             }
                             .el-checkbox__inner {
-                                background: url('@/assets/modules/app/images/graph/check-no-fff.png') no-repeat;
+                                background: url('@/assets/modules/app/images/graph/check-no-fff.png')
+                                    no-repeat;
                             }
                         }
                     }
@@ -1571,14 +1697,16 @@ import 'vis-network/dist/dist/vis-network.min.css';
                         .el-checkbox__input {
                             &.is-checked {
                                 .el-checkbox__inner {
-                                    background: url('@/assets/modules/app/images/graph/check-fff.png') no-repeat;
+                                    background: url('@/assets/modules/app/images/graph/check-fff.png')
+                                        no-repeat;
                                     &::after {
                                         border-color: transparent;
                                     }
                                 }
                             }
                             .el-checkbox__inner {
-                                background: url('@/assets/modules/app/images/graph/check-no-fff.png') no-repeat;
+                                background: url('@/assets/modules/app/images/graph/check-no-fff.png')
+                                    no-repeat;
                             }
                         }
                     }
@@ -1696,7 +1824,8 @@ import 'vis-network/dist/dist/vis-network.min.css';
             .gragh-container {
                 width: 100%;
                 height: 100%;
-                background: var(--qt-surface-background) url('@/assets/modules/app/images/graph/bg1.png') no-repeat;
+                background: var(--qt-surface-background)
+                    url('@/assets/modules/app/images/graph/bg1.png') no-repeat;
                 background-size: 100% 100%;
                 transition: width var(--qt-motion-duration);
                 &.detail-show {
@@ -1840,31 +1969,44 @@ import 'vis-network/dist/dist/vis-network.min.css';
 </style>
 
 <style scoped>
-.autocomplete-size {
-  width: 240px;
-}
+    .autocomplete-size {
+        width: 240px;
+    }
 
-.div-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin-bottom: 8px;
-}
+    .div-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        margin-bottom: 8px;
+    }
 
-.div-alignment {
-  text-align: left;
-}
+    .div-alignment {
+        text-align: left;
+    }
 
-.span-alignment {
-  text-align: right;
-}
+    .span-alignment {
+        text-align: right;
+    }
 
-.div-size {
-  height: 100%;
-}
+    .div-size {
+        height: 100%;
+    }
 </style>
 
 <style scoped>
-.graph-upload-height {
-  height: 100%;
-}
+    .graph-upload-height {
+        height: 100%;
+    }
+</style>
+
+<style scoped lang="scss">
+    .app-container.graph-result-page {
+        .detail-info {
+            flex-shrink: 0;
+        }
+        .wrap-container {
+            height: auto;
+            min-height: 420px;
+            flex: 1;
+        }
+    }
 </style>

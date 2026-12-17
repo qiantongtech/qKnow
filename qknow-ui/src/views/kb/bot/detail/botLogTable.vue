@@ -30,115 +30,137 @@
 -->
 
 <template>
-    <qt-wrap :table-ref="tableRef" :config="{ fullContent: false, searchShadow: false, actions: { table: { columns: false } } }">
-      <template #search><qt-search-bar :items="searchItems" :params="queryParams" @query="handleQuery" @reset="handleQuery" /></template>
-    <qt-table
-      ref="tableRef"
-      stripe
-      :default-sort="{ prop: 'createTime', order: 'descending' }"
-      height="58vh"
-      :data="botLogList"
-      :loading="loading"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      :refresh="queryBotLogPage"
-      @sort-change="handleSortChange"
-      @pagination="queryBotLogPage"
+    <qt-wrap
+        :table-ref="tableRef"
+        :config="{
+            fullContent: false,
+            searchShadow: false,
+            actions: { table: { columns: false } }
+        }"
     >
-        <template #columns>
-        <el-table-column label="编号" align="center" width="60">
-            <template #default="scope">
-                <span>{{ scope.row.id }}</span>
-            </template>
-        </el-table-column>
-        <el-table-column min-width="150" align="center"
-          label="开始时间"
-          sortable="custom"
-          :sort-orders="sortOrders"
-          prop="createTime"
+        <template #search>
+            <qt-search-bar
+                :visible-count="4"
+                :items="searchItems"
+                :params="queryParams"
+                @query="handleQuery"
+                @reset="resetQuery"
+            />
+        </template>
+        <qt-table
+            ref="tableRef"
+            stripe
+            :default-sort="{ prop: 'createTime', order: 'descending' }"
+            height="58vh"
+            :data="botLogList"
+            :loading="loading"
+            :total="total"
+            v-model:page="queryParams.pageNum"
+            v-model:limit="queryParams.pageSize"
+            :refresh="queryBotLogPage"
+            @sort-change="handleSortChange"
+            @pagination="queryBotLogPage"
         >
-            <template #default="scope">
-                {{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}') }}
+            <template #columns>
+                <el-table-column label="编号" align="center" width="60">
+                    <template #default="scope">
+                        <span>{{ scope.row.id }}</span>
+                    </template>
+                </el-table-column>
+                <el-table-column
+                    min-width="150"
+                    align="center"
+                    label="开始时间"
+                    sortable="custom"
+                    :sort-orders="sortOrders"
+                    prop="createTime"
+                >
+                    <template #default="scope">
+                        {{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}') }}
+                    </template>
+                </el-table-column>
+                <el-table-column label="执行状态" align="center" prop="status" width="100">
+                    <template #default="scope">
+                        <div>
+                            <qt-dict-tag :options="bot_run_status" :value="scope.row.status" />
+                        </div>
+                    </template>
+                </el-table-column>
+                <el-table-column label="运行时间" align="center" prop="runtime" width="130">
+                    <template #default="scope">
+                        {{ scope.row.runtime == null ? '-' : scope.row.runtime + ' ms' }}
+                    </template>
+                </el-table-column>
+                <el-table-column
+                    width="80"
+                    min-width="80"
+                    align="center"
+                    label="创建人"
+                    prop="createBy"
+                >
+                    <template #default="scope">
+                        <span>{{ scope.row.createBy || '-' }}</span>
+                    </template>
+                </el-table-column>
+                <el-table-column
+                    fixed="right"
+                    label="操作"
+                    align="center"
+                    width="100"
+                    class-name="small-padding fixed-width"
+                >
+                    <template #default="scope">
+                        <el-button link type="primary" icon="view" @click="handleDetail(scope.row)">
+                            详情
+                        </el-button>
+                    </template>
+                </el-table-column>
             </template>
-        </el-table-column>
-        <el-table-column
-          label="执行状态"
-          align="center"
-          prop="status"
-          width="100"
-          sortable="custom"
-          :sort-orders="sortOrders"
-        >
-            <template #default="scope">
-                <div>
-                    <qt-dict-tag :options="bot_run_status" :value="scope.row.status" />
+            <template #empty>
+                <div class="empty-bg">
+                    <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
+                    <p>暂无记录</p>
                 </div>
             </template>
-        </el-table-column>
-        <el-table-column
-          label="运行时间"
-          align="center"
-          prop="runtime"
-          width="130"
-          sortable="custom"
-          :sort-orders="sortOrders"
-        >
-            <template #default="scope">
-                {{ scope.row.runtime == null ? '-' : scope.row.runtime + ' ms' }}
-            </template>
-        </el-table-column>
-        <el-table-column width="80" min-width="80" align="center"
-          label="创建人"
-          prop="createBy"
-          sortable="custom"
-          :sort-orders="sortOrders"
-        >
-            <template #default="scope">
-                <span>{{ scope.row.createBy || '-' }}</span>
-            </template>
-        </el-table-column>
-        <el-table-column fixed="right"
-          label="操作"
-          align="center"
-          width="100"
-          class-name="small-padding fixed-width"
-        >
-            <template #default="scope">
-                <el-button
-                  link
-                  type="primary"
-                  icon="view"
-                  @click="handleDetail(scope.row)"
-                >详情</el-button>
-            </template>
-        </el-table-column>
-
-        </template>
-        <template #empty>
-            <div class="empty-bg">
-                <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
-                <p>暂无记录</p>
-            </div>
-        </template>
-    </qt-table>
+        </qt-table>
     </qt-wrap>
 
-    <kb-record-detail ref="detailRef" title="执行日志详情"
-      :fields="[{ key: 'status', label: '执行状态', options: bot_run_status }, { key: 'runtime', label: '运行时间', format: value => value == null ? '-' : `${value} ms` }, { key: 'input', label: '输入参数', multiline: true }, { key: 'output', label: '输出结果', multiline: true }]"
-/>
+    <qt-record-detail
+        ref="detailRef"
+        title="执行日志详情"
+        :fields="[
+            { key: 'status', label: '执行状态', options: bot_run_status },
+            {
+                key: 'runtime',
+                label: '运行时间',
+                format: (value) => (value == null ? '-' : `${value} ms`)
+            },
+            { key: 'input', label: '输入参数', multiline: true },
+            { key: 'output', label: '输出结果', multiline: true }
+        ]"
+    />
 </template>
 
 <script setup name="botLogTable">
-const searchItems = computed(() => [{ label: '输入参数', prop: 'input', component: { is: 'input', placeholder: '请输入完整输入参数' } }, { label: '执行状态', prop: 'status', component: { is: 'select', options: bot_run_status.value } }]);
-
-const tableRef = ref(null);
-
-import KbRecordDetail from '@/views/kb/components/KbRecordDetail.vue';
-const detailRef = ref(null);
-
-
+    import QtRecordDetail from '@/components/QtRecordDetail/index.vue';
     import { botLogPage } from '@/api/kb/bot/botLog.js';
+
+    const searchItems = computed(() => [
+        {
+            label: '输入参数',
+            prop: 'input',
+            component: { is: 'input', placeholder: '请输入完整输入参数' }
+        },
+        {
+            label: '执行状态',
+            prop: 'status',
+            component: { is: 'select', options: bot_run_status.value }
+        }
+    ]);
+
+    const tableRef = ref(null);
+
+    const detailRef = ref(null);
 
     const { proxy } = getCurrentInstance();
     const { bot_run_status } = proxy.useDict('bot_run_status');
@@ -157,8 +179,8 @@ const detailRef = ref(null);
         input: null,
         status: null,
         botId: null,
-        orderByColumn: "createTime",
-        isAsc: "descending"
+        orderByColumn: 'createTime',
+        isAsc: 'descending'
     });
 
     const props = defineProps({
@@ -168,42 +190,62 @@ const detailRef = ref(null);
         }
     });
 
+    let listVersion = 0;
     // 监听父组件传递的Bot列表变化
     watch(
         () => props.botId,
-        (newVal) => {
-            if (newVal) {
-                queryBotLogPage();
-            }
+        () => {
+            queryParams.value.pageNum = 1;
+            queryBotLogPage();
         },
         { immediate: true }
     );
 
-    function queryBotLogPage() {
-        if (!props.botId) return;
+    async function queryBotLogPage() {
+        const version = ++listVersion;
+        botLogList.value = [];
+        total.value = 0;
+        if (!props.botId) {
+            loading.value = false;
+            return;
+        }
         loading.value = true;
         queryParams.value.botId = props.botId;
-        botLogPage(queryParams.value).then((response) => {
+        try {
+            const response = await botLogPage({ ...queryParams.value });
+            if (version !== listVersion) return;
             botLogList.value = response.data.rows;
             total.value = response.data.total;
-            loading.value = false;
-        }).catch(() => { loading.value = false; botLogList.value = []; total.value = 0; });
+        } catch {
+            /* 接口异常由统一拦截器提示，不保留其他父记录的数据。 */
+        } finally {
+            if (version === listVersion) loading.value = false;
+        }
     }
 
     /** 排序触发事件 */
-    function handleSortChange(column) {
-        queryParams.value.orderByColumn = column.prop;
-        queryParams.value.isAsc = column.order;
-        queryParams.value.pageNum = 1;
-        queryBotLogPage();
+    function handleSortChange({ prop, order }) {
+        queryParams.value.orderByColumn = prop || 'createTime';
+        queryParams.value.isAsc = order || 'descending';
+        return handleQuery();
     }
 
-    function handleDetail(row) { detailRef.value.show(row); }
-function handleQuery() { queryParams.value.pageNum = 1; queryBotLogPage(); }
+    function handleDetail(row) {
+        detailRef.value.show(row);
+    }
+    function handleQuery() {
+        queryParams.value.pageNum = 1;
+        return queryBotLogPage();
+    }
+    function resetQuery() {
+        queryParams.value.input = null;
+        queryParams.value.status = null;
+        return handleQuery();
+    }
 </script>
 
 <style scoped>
-.select-size {
-  width: 100%;
-}
+    .select-size {
+        width: 100%;
+    }
 </style>

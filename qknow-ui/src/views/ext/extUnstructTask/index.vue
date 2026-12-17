@@ -32,89 +32,15 @@
 <template>
   <div ref="app-container" class="app-container">
     <qt-guide-tip tip-id="kg/ext/unstructTask.list" />
-    <qt-wrap
-      :columns="columns"
-      :table-ref="tableRef"
-      :config="{ fullContent: false }"
-    >
+    <qt-wrap :columns="columns" :table-ref="tableRef">
       <template #search>
         <qt-search-bar
           v-bind="searchStore"
-          :params="queryParams"
-          :config="{ form: { class: 'btn-style' } }"
+          v-model:params="queryParams"
+          :visible-count="4"
           @query="handleQuery"
           @reset="resetQuery"
-        >
-        <template #fields>
-        <el-form-item label="任务名称" prop="name">
-          <el-input
-            v-model="queryParams.name"
-            placeholder="请输入任务名称"
-            clearable
-            @keyup.enter="handleQuery"
-            class="el-form-input-width"
-          />
-        </el-form-item>
-        <el-form-item label="任务状态" prop="status">
-          <el-select
-            v-model="queryParams.status"
-            placeholder="任务状态"
-            clearable
-            class="select-size"
-          >
-            <el-option
-              v-for="dict in ext_task_status"
-              :key="dict.value"
-              :label="dict.label"
-              :value="parseInt(dict.value)"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="发布状态" prop="publishStatus">
-          <el-select
-            v-model="queryParams.publishStatus"
-            placeholder="发布状态"
-            clearable
-            class="select-size"
-          >
-            <el-option
-              v-for="dict in publish_status"
-              :key="dict.value"
-              :label="dict.label"
-              :value="parseInt(dict.value)"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="创建时间" prop="reportTime">
-          <el-date-picker
-            v-model="daterangeCreateTime"
-            value-format="YYYY-MM-DD"
-            type="daterange"
-            range-separator="-"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            :clearable="false"
-            class="el-form-input-width"
-          ></el-date-picker>
-        </el-form-item>
-
-        </template>
-        <template #actions>
-          <el-form-item>
-            <el-button
-              plain
-              type="primary"
-              @click="handleQuery"
-              @mousedown="(e) => e.preventDefault()"
-            >
-              <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-            </el-button>
-            <el-button @click="resetQuery" @mousedown="(e) => e.preventDefault()">
-              <i class="iconfont-mini icon-a-zu22378 mr5"></i>重置
-            </el-button>
-          </el-form-item>
-        </template>
-        </qt-search-bar>
+        />
       </template>
       <template #actions-data>
         <el-button
@@ -124,226 +50,175 @@
           @click="handleAdd"
           @mousedown="(e) => e.preventDefault()"
         >
-          <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+          <i class="iconfont-mini icon-xinzeng mr5"></i>
+          新增
         </el-button>
         <el-button
           type="danger"
           plain
-          :disabled="ids.length == 0"
-          @click="handleDelete()"
           @mousedown="(e) => e.preventDefault()"
+          @click="handleBatchDelete"
+          :disabled="!selectedRows.length || deleting"
+          :loading="deleting"
+          v-hasPermi="['ext:extUnstructTask:unstructtask:remove']"
         >
-          <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
+          <i class="iconfont-mini icon-shanchu-huise mr5"></i>
+          批量删除
         </el-button>
         <div class="hint-style">
           <el-icon class="icon">
             <info-filled />
           </el-icon>
-          <span
-            class="text"
-          >当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
-            Key）来开启使用。</span>
+          <span class="text">
+            当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
+            Key）来开启使用。
+          </span>
         </div>
       </template>
       <template #default>
-      <qt-table
-        ref="tableRef"
-        v-bind="tableStore"
-       :columns="tableSortColumns"
->
-        <template #columns>
-        <el-table-column type="selection" :selectable="selectable" width="55" />
-        <el-table-column
-          v-if="getColumnVisibility(1)"
-          label="编号"
-          align="center"
-          prop="id"
-          sortable="custom"
-          :sort-orders="['descending', 'ascending']"
-        />
-        <el-table-column
-          v-if="getColumnVisibility(2)"
-          label="任务名称"
-          prop="name"
-          width="250"
-          align="left"
-          :show-overflow-tooltip="{ effect: 'light' }"
-        >
-          <template #default="scope">
-            {{ scope.row.name || "-" }}
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(16)"
-          label="描述"
-          align="left"
-          prop="description"
-          min-width="260"
-          :show-overflow-tooltip="{ effect: 'light' }"
-        >
-          <template #default="scope">
-            {{ scope.row.description || "-" }}
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(3)"
-          label="任务状态"
-          align="center"
-          prop="status"
-        >
-          <template #default="scope">
-            <div>
-              <qt-dict-tag :options="ext_task_status" :value="scope.row.status" />
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(4)"
-          label="发布状态"
-          align="center"
-          prop="publishStatus"
-        >
-          <template #default="scope">
-            <div>
-              <qt-dict-tag
-                :options="publish_status"
-                :value="scope.row.publishStatus"
-              />
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(7)"
-          label="发布人"
-          align="center"
-          prop="publishBy"
-        >
-          <template #default="scope">
-            {{ scope.row.publishBy || "-" }}
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(5)"
-          label="发布时间"
-          align="center"
-          prop="publishTime"
-          sortable="custom"
-          :sort-orders="['descending', 'ascending']"
-          width="180"
-        >
-          <template #default="scope">
-            <span>{{
-              scope.row.publishTime == null
-                ? "-"
-                : parseTime(scope.row.publishTime, "{y}-{m}-{d} {h}:{i}")
-            }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(10)"
-          label="创建人"
-          align="center"
-          prop="createBy"
-        >
-          <template #default="scope">
-            {{ scope.row.createBy || "-" }}
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(12)"
-          label="创建时间"
-          align="center"
-          prop="createTime"
-          width="180"
-          sortable="custom"
-          :sort-orders="['descending', 'ascending']"
-        >
-          <template #default="scope">
-            <span>{{
-              parseTime(scope.row.createTime, "{y}-{m}-{d} {h}:{i}")
-            }}</span>
-          </template>
-        </el-table-column>
-
-        <el-table-column
-          v-if="getColumnVisibility(17)"
-          label="操作"
-          align="center"
-          class-name="small-padding fixed-width"
-          fixed="right"
-          width="280"
-        >
-          <template #default="scope">
-            <el-button
-              v-hasPermi="['ext:extUnstructTask:unstructtask:edit']"
-              link
-              type="primary"
-              :disabled="scope.row.publishStatus == 1"
-              icon="VideoPlay"
-              @click="extraction(scope.row)"
-              class="button-spacing"
+        <qt-table ref="tableRef" v-bind="tableStore" :columns="tableSortColumns">
+          <template #columns>
+            <el-table-column type="selection" width="55" align="center" />
+            <el-table-column
+              v-if="getColumnVisibility(1)"
+              label="编号"
+              prop="id"
+              sortable="custom"
+              :sort-orders="['descending', 'ascending']"
+              width="60"
+              align="center"
+            />
+            <el-table-column
+              v-if="getColumnVisibility(2)"
+              label="任务名称"
+              prop="name"
+              :show-overflow-tooltip="{ effect: 'light' }"
+              min-width="250"
+              align="left"
             >
-              执行
-            </el-button>
-            <el-button
-              v-hasPermi="['ext:extUnstructTask:unstructtask:extractResults']"
-              link
-              type="primary"
-              :disabled="scope.row.status !== 2"
-              icon="view"
-              @click="handleResult(scope.row)"
-            >抽取结果
-            </el-button>
-
-            <el-popover placement="bottom" :width="100" trigger="click">
-              <template #reference>
-                <el-button link type="primary" icon="ArrowDown">更多</el-button>
+              <template #default="scope">
+                <el-link
+                  v-if="checkPermi(['ext:extUnstructTask:unstructtask:query'])"
+                  type="primary"
+                  :underline="false"
+                  @click="handleDetail(scope.row)"
+                >
+                  {{ scope.row.name ?? "-" }}
+                </el-link>
+                <span v-else>{{ scope.row.name ?? "-" }}</span>
               </template>
-              <div class="butgdlist div-size">
-                <el-button
-                  v-hasPermi="['ext:extUnstructTask:unstructtask:taskLog']"
-                  link
-                  type="primary"
-                  icon="List"
-                  @click="showLogDialog(scope.row)"
-                  class="button-spacing-2"
-                >执行日志
-                </el-button>
+            </el-table-column>
+            <el-table-column
+              v-if="getColumnVisibility(16)"
+              label="备注"
+              prop="remark"
+              :show-overflow-tooltip="{ effect: 'light' }"
+              min-width="250"
+              align="left"
+            >
+              <template #default="scope">
+                {{ scope.row.remark || "-" }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              v-if="getColumnVisibility(3)"
+              label="任务状态"
+              align="center"
+              prop="status"
+            >
+              <template #default="scope">
+                <div>
+                  <qt-dict-tag :options="ext_task_status" :value="scope.row.status" />
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column
+              v-if="getColumnVisibility(4)"
+              label="发布状态"
+              align="center"
+              prop="publishStatus"
+            >
+              <template #default="scope">
+                <div>
+                  <qt-dict-tag :options="publish_status" :value="scope.row.publishStatus" />
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column
+              v-if="getColumnVisibility(7)"
+              label="发布人"
+              prop="publishBy"
+              width="80"
+              align="center"
+            >
+              <template #default="scope">
+                {{ scope.row.publishBy || "-" }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              v-if="getColumnVisibility(5)"
+              label="发布时间"
+              prop="publishTime"
+              sortable="custom"
+              :sort-orders="['descending', 'ascending']"
+              min-width="150"
+              align="center"
+            >
+              <template #default="scope">
+                <span>
+                  {{
+                    scope.row.publishTime == null
+                      ? "-"
+                      : parseTime(scope.row.publishTime, "{y}-{m}-{d} {h}:{i}")
+                  }}
+                </span>
+              </template>
+            </el-table-column>
+            <el-table-column
+              v-if="getColumnVisibility(10)"
+              label="创建人"
+              prop="createBy"
+              width="80"
+              align="center"
+            >
+              <template #default="scope">
+                {{ scope.row.createBy || "-" }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              v-if="getColumnVisibility(12)"
+              label="创建时间"
+              prop="createTime"
+              sortable="custom"
+              :sort-orders="['descending', 'ascending']"
+              min-width="150"
+              align="center"
+            >
+              <template #default="scope">
+                <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d} {h}:{i}") }}</span>
+              </template>
+            </el-table-column>
 
-                <el-button
-                  v-hasPermi="['ext:extUnstructTask:unstructtask:edit']"
-                  link
-                  type="primary"
-                  :disabled="scope.row.publishStatus == 1"
-                  icon="Edit"
-                  @click="handleUpdate(scope.row)"
-                  class="button-spacing"
-                >修改
-                </el-button>
-
-                <el-button
-                  v-hasPermi="['ext:extUnstructTask:unstructtask:remove']"
-                  link
-                  type="danger"
-                  :disabled="scope.row.publishStatus == 1"
-                  icon="Delete"
-                  @click="handleDelete(scope.row)"
-                  class="button-spacing"
-                >删除
-                </el-button>
-              </div>
-            </el-popover>
+            <el-table-column
+              v-if="getColumnVisibility(17)"
+              label="操作"
+              align="center"
+              class-name="small-padding fixed-width"
+              fixed="right"
+              width="240"
+            >
+              <template #default="scope">
+                <QtRowActions :actions="rowActions(scope.row)" />
+              </template>
+            </el-table-column>
           </template>
-        </el-table-column>
-
-        </template>
-        <template #empty>
-          <div class="empty-bg">
-            <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
-            <p>暂无记录</p>
-          </div>
-        </template>
-      </qt-table>
+          <template #empty>
+            <div class="empty-bg">
+              <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
+              <p>暂无记录</p>
+            </div>
+          </template>
+        </qt-table>
       </template>
     </qt-wrap>
 
@@ -354,8 +229,11 @@
       width="800px"
       :append-to="$refs['app-container']"
       draggable
+      :close-on-click-modal="!saving"
+      :close-on-press-escape="!saving"
+      :show-close="!saving"
     >
-      <template #header="{ close, titleId, titleClass }">
+      <template #header>
         <span role="heading" aria-level="2" class="el-dialog__title">
           {{ title }}
         </span>
@@ -366,6 +244,8 @@
         :rules="rules"
         label-width="80px"
         @submit.prevent
+        v-loading="formLoading"
+        :disabled="saving || formLoading"
       >
         <el-row :gutter="20">
           <el-col :span="24">
@@ -383,32 +263,25 @@
                   plain
                   @click="openDocumentSelection"
                 >
-                  <i class="iconfont icon-upload-cloud-line mr5"></i>导入知识中心文件
+                  <i class="iconfont icon-upload-cloud-line mr5"></i>
+                  导入知识中心文件
                 </el-button>
               </div>
             </el-form-item>
             <div class="div-spacing">
-              <el-table
-                v-loading="loading"
-                stripe
-                height="300px"
-                :data="docTitles"
-              >
+              <el-table v-loading="loading" stripe height="300px" :data="docTitles">
                 <el-table-column
-                  width="450"
                   label="文件名称"
                   prop="status"
                   :show-overflow-tooltip="{ effect: 'light' }"
+                  min-width="250"
+                  align="left"
                 >
                   <template #default="scope">
                     {{ scope.row.name || "-" }}
                   </template>
                 </el-table-column>
-                <el-table-column
-                  label="操作"
-                  align="center"
-                  class-name="small-padding fixed-width"
-                >
+                <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
                   <template #default="scope">
                     <el-button
                       link
@@ -416,7 +289,8 @@
                       icon="Delete"
                       :disabled="form.status && form.status != 0"
                       @click="removeSelectDoc(scope.row)"
-                    >删除
+                    >
+                      删除
                     </el-button>
                   </template>
                 </el-table-column>
@@ -438,11 +312,7 @@
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="三元组" prop="relationIds">
-              <el-button
-                type="primary"
-                plain
-                @click="addItem"
-              >导入三元组</el-button>
+              <el-button type="primary" plain @click="addItem">导入三元组</el-button>
             </el-form-item>
             <div class="div-spacing">
               <el-table :data="form.tableData" class="table-size">
@@ -451,7 +321,7 @@
                     {{ getLabelByValue(scope.row.startSchemaId) || "-" }}
                   </template>
                 </el-table-column>
-                <el-table-column label="关系" min-width="180">
+                <el-table-column label="关系" min-width="250" align="left">
                   <template #default="scope">
                     {{ scope.row.relation || "-" }}
                   </template>
@@ -469,7 +339,8 @@
                       type="danger"
                       plain
                       @click="deleteItem(scope.$index, scope.row)"
-                    >删除
+                    >
+                      删除
                     </el-button>
                   </template>
                 </el-table-column>
@@ -486,6 +357,7 @@
                 placeholder="请输入内容"
                 maxlength="500"
                 show-word-limit
+                :rows="4"
               />
             </el-form-item>
           </el-col>
@@ -493,12 +365,10 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="mini" @click="cancel">取 消</el-button>
-          <el-button
-            type="primary"
-            size="mini"
-            @click="submitForm"
-          >确 定</el-button>
+          <el-button @click="cancel" :disabled="saving">取 消</el-button>
+          <el-button type="primary" @click="submitForm" :loading="saving" :disabled="formLoading">
+            确 定
+          </el-button>
         </div>
       </template>
     </el-dialog>
@@ -508,16 +378,23 @@
       @close-dialog="handleChildClose"
       @confirm="selectConfirmData"
     ></select-doc>
-    <relation-multiple
-      ref="relationMultiple"
-      @confirm="relationConfirm"
-    ></relation-multiple>
+    <relation-multiple ref="relationMultiple" @confirm="relationConfirm"></relation-multiple>
     <task-log-dialog ref="logDialog"></task-log-dialog>
+    <QtRecordDetail
+      ref="recordDetailRef"
+      title="非结构化抽取任务详情"
+      :fields="detailFields"
+      permission="ext:extUnstructTask:unstructtask:query"
+    />
   </div>
 </template>
 
 <script setup name="UnstructTask">
-import { useQtTableParams } from '@/composables/useQtTableParams';
+import { useRecordDelete } from "@/composables/useRecordDelete";
+import QtRecordDetail from "@/components/QtRecordDetail/index.vue";
+import QtRowActions from "@/components/QtRowActions/index.vue";
+import { checkPermi } from "@/utils/permission";
+import { useQtTableParams } from "@/composables/useQtTableParams";
 
 import { ref } from "vue";
 
@@ -540,13 +417,40 @@ import RelationMultiple from "@/views/ext/extSchemaRelation/selection/relationMu
 import { listByIds } from "../../../api/ext/extSchemaRelation/relation.js";
 
 const { proxy } = getCurrentInstance();
-const { ext_task_status, publish_status } = proxy.useDict(
-  "ext_task_status",
-  "publish_status"
-);
+const { ext_task_status, publish_status } = proxy.useDict("ext_task_status", "publish_status");
 
 const tableRef = ref(null);
-const searchStore = reactive({ items: [] });
+const searchStore = computed(() => ({
+  items: [
+    { label: "任务名称", prop: "name", component: { is: "input" } },
+    {
+      label: "任务状态",
+      prop: "status",
+      component: {
+        is: "select",
+        options: ext_task_status.value.map((item) => ({ ...item, value: Number(item.value) })),
+      },
+    },
+    {
+      label: "发布状态",
+      prop: "publishStatus",
+      component: {
+        is: "select",
+        options: publish_status.value.map((item) => ({ ...item, value: Number(item.value) })),
+      },
+    },
+    {
+      label: "创建时间",
+      prop: "createTimeRange",
+      component: {
+        is: "date-picker",
+        type: "daterange",
+        startPlaceholder: "开始日期",
+        endPlaceholder: "结束日期",
+      },
+    },
+  ],
+}));
 const visible = ref(false);
 const selectOptions = ref([]);
 
@@ -557,11 +461,10 @@ const columns = ref([
   { prop: 3, label: "任务状态", hide: false },
   { prop: 4, label: "发布状态", hide: false },
   { prop: 5, label: "发布时间", hide: false },
-  { prop: 6, label: "发布人id", hide: false },
   { prop: 7, label: "发布人", hide: false },
   { prop: 10, label: "创建人", hide: false },
   { prop: 12, label: "创建时间", hide: false },
-  { prop: 16, label: "描述", hide: false },
+  { prop: 16, label: "备注", hide: false },
   { prop: 17, label: "操作", hide: false },
 ]);
 
@@ -620,36 +523,18 @@ const data = reactive({
     },
   },
   rules: {
-    workspaceId: [
-      { required: true, message: "工作区id不能为空", trigger: "blur" },
-    ],
+    workspaceId: [{ required: true, message: "工作区id不能为空", trigger: "blur" }],
     name: [{ required: true, message: "任务名称不能为空", trigger: "blur" }],
     docIds: [{ required: true, message: "文件不能为空", trigger: "blur" }],
-    relationIds: [
-      { required: true, message: "三元组不能为空", trigger: "blur" },
-    ],
-    status: [
-      { required: true, message: "任务状态不能为空", trigger: "change" },
-    ],
-    publishStatus: [
-      { required: true, message: "发布状态不能为空", trigger: "change" },
-    ],
-    publishTime: [
-      { required: true, message: "发布时间不能为空", trigger: "blur" },
-    ],
-    publisherId: [
-      { required: true, message: "发布人id不能为空", trigger: "blur" },
-    ],
-    validFlag: [
-      { required: true, message: "是否有效不能为空", trigger: "blur" },
-    ],
+    relationIds: [{ required: true, message: "三元组不能为空", trigger: "blur" }],
+    status: [{ required: true, message: "任务状态不能为空", trigger: "change" }],
+    publishStatus: [{ required: true, message: "发布状态不能为空", trigger: "change" }],
+    publishTime: [{ required: true, message: "发布时间不能为空", trigger: "blur" }],
+    publisherId: [{ required: true, message: "发布人id不能为空", trigger: "blur" }],
+    validFlag: [{ required: true, message: "是否有效不能为空", trigger: "blur" }],
     delFlag: [{ required: true, message: "删除标志不能为空", trigger: "blur" }],
-    createTime: [
-      { required: true, message: "创建时间不能为空", trigger: "blur" },
-    ],
-    updateTime: [
-      { required: true, message: "更新时间不能为空", trigger: "blur" },
-    ],
+    createTime: [{ required: true, message: "创建时间不能为空", trigger: "blur" }],
+    updateTime: [{ required: true, message: "更新时间不能为空", trigger: "blur" }],
   },
 });
 
@@ -661,8 +546,6 @@ queryParams.value.pageSize = Number(router.currentRoute.value.query.pageSize) ||
 const handleChildClose = () => {
   visible.value = false;
 };
-
-const daterangeCreateTime = ref([]);
 
 //选择文件数据
 const selectConfirmData = (data) => {
@@ -703,9 +586,6 @@ function relationConfirm(val) {
   form.value.tableData = val;
   form.value.relationIds = val.map((e) => e.id).join(",");
 }
-function handleDel() {
-  // 多选删除
-}
 
 /** 查询概念全部数据 */
 function getAllList() {
@@ -718,67 +598,11 @@ function getAllList() {
 }
 
 const getLabelByValue = (value) => {
-  const selectedOption = selectOptions.value.find(
-    (item) => item.value === value
-  );
+  const selectedOption = selectOptions.value.find((item) => item.value === value);
   return selectedOption ? selectedOption.label : "";
 };
 
 /** 查询非结构化抽取任务列表 */
-const taskDescriptionMap = {
-  疾病与诊断抽取任务:
-    "从疾病与诊断类文档中识别疾病名称、症状表现、诊断依据、检查项目等核心医学知识。",
-  治疗与干预综合抽取任务:
-    "抽取治疗方案、干预措施、康复建议及随访要求，形成治疗与干预相关结构化信息。",
-  人体结构学抽取:
-    "识别人体器官、组织结构、解剖部位及其层级关系，支撑医学知识图谱构建。",
-  疾病治疗方案抽取:
-    "围绕具体疾病抽取用药方案、手术方式、护理措施和疗效评估等治疗方案信息。",
-  药物机械知识抽取:
-    "抽取药物名称、适应症、用法用量以及医疗器械用途、操作规范等知识内容。",
-  治疗方法综合抽取:
-    "汇总药物治疗、手术治疗、物理治疗和康复治疗等方法，抽取适用场景与注意事项。",
-  疾病识别综合抽取:
-    "从多格式文本中识别疾病实体、临床表现、检查结果与诊断结论等综合信息。",
-  医疗人力资源组织抽取:
-    "抽取医疗机构人员、岗位职责、组织架构和科室协作关系等管理类知识。",
-  医学健康综合抽取:
-    "面向医学健康资料抽取疾病、药物、检查、干预和健康管理等综合知识要素。",
-  综合器械应用抽取:
-    "识别医疗器械名称、应用场景、操作流程、维护要求及安全注意事项。",
-  医学机械抽取任务:
-    "抽取医学设备和医疗机械的名称、功能、适用科室、使用规范及维护信息。",
-  医学器械抽取任务:
-    "抽取医学设备和医疗器械的名称、功能、适用科室、使用规范及维护信息。",
-  药物器械知识抽取:
-    "抽取药物名称、适应症、用法用量以及医疗器械用途、操作规范等知识内容。",
-  医学机构抽取任务:
-    "抽取医院、科室、医疗机构类型、等级、地址及服务能力等机构相关信息。",
-};
-
-const taskDescriptionIdMap = {
-  13: taskDescriptionMap["医学机械抽取任务"],
-  14: taskDescriptionMap["疾病与诊断抽取任务"],
-  15: taskDescriptionMap["治疗与干预综合抽取任务"],
-  16: taskDescriptionMap["人体结构学抽取"],
-  17: taskDescriptionMap["疾病治疗方案抽取"],
-  18: taskDescriptionMap["药物机械知识抽取"],
-  19: taskDescriptionMap["治疗方法综合抽取"],
-  20: taskDescriptionMap["疾病识别综合抽取"],
-  21: taskDescriptionMap["医疗人力资源组织抽取"],
-  22: taskDescriptionMap["医学健康综合抽取"],
-  23: taskDescriptionMap["综合器械应用抽取"],
-};
-
-const getTaskDescription = (row) => {
-  const taskName = row.name ? row.name.trim() : "";
-  return (
-    taskDescriptionMap[taskName] ||
-    taskDescriptionIdMap[row.id] ||
-    row.remark ||
-    "-"
-  );
-};
 
 const tableStore = reactive({
   config: {
@@ -791,7 +615,7 @@ const tableStore = reactive({
     },
     table: {
       stripe: true,
-      defaultSort: { prop: "createTime", order: "desc" },
+      defaultSort: { prop: "createTime", order: "descending" },
       onSelectionChange: handleSelectionChange,
     },
   },
@@ -802,10 +626,6 @@ const tableStore = reactive({
     })),
   params: useQtTableParams(() => queryParams, true),
   events: {
-    formatData: (rows) => rows.map((item) => ({
-      ...item,
-      description: getTaskDescription(item),
-    })),
     onPageCurrentChange: syncTableParams,
     onPageSizeChange: syncTableParams,
     onSortChange: syncTableParams,
@@ -813,15 +633,16 @@ const tableStore = reactive({
 });
 
 function formatTaskParams(params) {
-  const requestParams = { ...params, params: { ...params.params } };
-  if (daterangeCreateTime.value?.length === 2) {
-    const [startDate, endDate] = daterangeCreateTime.value;
-    const nextDay = new Date(endDate);
-    nextDay.setDate(nextDay.getDate() + 1);
-    requestParams.params.beginCreateTime = startDate;
-    requestParams.params.endCreateTime = nextDay.toISOString().split("T")[0];
+  const { createTimeRange, ...filters } = params;
+  const request = { ...filters, params: { ...filters.params } };
+  if (createTimeRange?.length === 2) {
+    request.params.beginCreateTime = createTimeRange[0] + " 00:00:00";
+    request.params.endCreateTime = createTimeRange[1] + " 23:59:59";
+  } else {
+    delete request.params.beginCreateTime;
+    delete request.params.endCreateTime;
   }
-  return requestParams;
+  return request;
 }
 
 function syncTableParams(params) {
@@ -879,6 +700,11 @@ function reset() {
 
 /** 搜索按钮操作 */
 function handleQuery() {
+  queryParams.value.pageNum = 1;
+  tableStore.config.pagination = {
+    ...tableStore.config.pagination,
+    params: { pageNum: 1, pageSize: queryParams.value.pageSize || 10 },
+  };
   tableRef.value?.resetQuery();
 }
 
@@ -887,9 +713,9 @@ function resetQuery() {
   queryParams.value.name = null;
   queryParams.value.status = null;
   queryParams.value.publishStatus = null;
-  daterangeCreateTime.value = [];
+  queryParams.value.createTimeRange = [];
   queryParams.value.params = {};
-  tableRef.value?.resetQuery();
+  handleQuery();
 }
 
 // 多选框选中数据
@@ -902,52 +728,41 @@ function handleSelectionChange(selection) {
 
 /** 新增按钮操作 */
 function handleAdd() {
+  if (!checkPermi(["ext:extUnstructTask:unstructtask:add"])) return;
+  formVersion++;
+  formLoading.value = false;
   reset();
+  docTitles.value = [];
+  docList.value = [];
   open.value = true;
-  docTitles.value = null;
-  form.value.docIds = null;
-  docList.value = null;
   title.value = "新增非结构化抽取任务";
 }
 
 /** 修改按钮操作 */
-function handleUpdate(row) {
-  if (row.status == 1) {
-    proxy.$modal.msgError("任务执行中");
-    return;
-  }
-  docTitles.value = null;
-  form.value.docIds = null;
-  form.value.relationIds = null;
+async function handleUpdate(row) {
+  if (!canDeleteTask(row)) return;
+  if (!checkPermi(["ext:extUnstructTask:unstructtask:edit"])) return;
   reset();
-  const _id = row.id || ids.value;
-  getUnstructTask(_id).then((response) => {
-    form.value = response.data;
-    let relPageReqVOS = response.data.relPageReqVOS;
-
-    let ids = relPageReqVOS.map((e) => e.docId).join(",");
-    let data = [];
-    relPageReqVOS.forEach((e) => {
-      data.push({
-        id: e.docId,
-        name: e.docName,
-      });
-    });
-    docTitles.value = data;
-    form.value.docIds = ids;
-    if (form.value.relRelationDOList) {
-      listByIds(form.value.relRelationDOList.map((e) => e.relationId)).then(
-        (rel) => {
-          form.value.tableData = rel.data;
-        }
-      );
-    } else {
-      form.value.tableData = [];
-    }
-    console.log("---------relPageReqVOS--------", relPageReqVOS);
-    open.value = true;
-    title.value = "修改非结构化抽取任务";
-  });
+  const version = ++formVersion;
+  open.value = true;
+  title.value = "修改非结构化抽取任务";
+  formLoading.value = true;
+  try {
+    const response = await getUnstructTask(row.id);
+    if (version !== formVersion) return;
+    form.value = { ...response.data };
+    const rels = response.data.relPageReqVOS || [];
+    docTitles.value = rels.map((item) => ({ id: item.docId, name: item.docName }));
+    form.value.docIds = rels.map((item) => item.docId).join(",");
+    const relationIds = (response.data.relRelationDOList || []).map((item) => item.relationId);
+    const relations = relationIds.length ? await listByIds(relationIds) : { data: [] };
+    if (version !== formVersion) return;
+    form.value.tableData = relations.data || [];
+  } catch {
+    if (version === formVersion) open.value = false;
+  } finally {
+    if (version === formVersion) formLoading.value = false;
+  }
 }
 
 // 抽取结果
@@ -966,54 +781,43 @@ function handleResult(row) {
 
 /** 详情按钮操作 */
 function handleDetail(row) {
-  reset();
-  const _id = row.id || ids.value;
-  getUnstructTask(_id).then((response) => {
-    form.value = response.data;
-    openDetail.value = true;
-    title.value = "非结构化抽取任务详情";
-  });
+  recordDetailRef.value?.show(row, getUnstructTask);
 }
 
 /** 提交按钮 */
-function submitForm() {
-  proxy.$refs["unstructTaskRef"].validate((valid) => {
-    if (valid) {
-      if (form.value.docIds == null || form.value.docIds == "") {
-        proxy.$modal.msgWarning(`文件不能为空`);
-        return;
-      }
-      let req = {
-        ...form.value,
-        params: {
-          docIds: form.value.docIds,
-          relationIds: form.value.tableData.map((e) => e.id).join(","),
-        },
-      };
-      if (form.value.id != null) {
-        req.createTime = formatDate(req.createTime);
-        req.updateTime = formatDate(req.updateTime);
-        req.publishTime = formatDate(req.publishTime);
-        req.params.oldDocRelIds = req.relPageReqVOS.map((e) => e.id).join(",");
-        req.relPageReqVOS = null;
-        updateUnstructTask(req)
-          .then((response) => {
-            proxy.$modal.msgSuccess("修改成功");
-            open.value = false;
-            tableRef.value?.getList();
-          })
-          .catch((error) => {});
-      } else {
-        addUnstructTask(req)
-          .then((response) => {
-            proxy.$modal.msgSuccess("新增成功");
-            open.value = false;
-            tableRef.value?.getList();
-          })
-          .catch((error) => {});
-      }
+async function submitForm() {
+  if (saving.value || formLoading.value || !open.value) return;
+  if (!checkPermi(["ext:extUnstructTask:unstructtask:" + (form.value.id != null ? "edit" : "add")]))
+    return;
+  saving.value = true;
+  try {
+    if (!(await proxy.$refs["unstructTaskRef"].validate().catch(() => false))) return;
+    if (!form.value.docIds) {
+      proxy.$modal.msgWarning("文件不能为空");
+      return;
     }
-  });
+    const payload = {
+      ...form.value,
+      createTime: formatDate(form.value.createTime),
+      updateTime: formatDate(form.value.updateTime),
+      publishTime: formatDate(form.value.publishTime),
+      relPageReqVOS: undefined,
+      params: {
+        docIds: form.value.docIds,
+        relationIds: (form.value.tableData || []).map((row) => row.id).join(","),
+        oldDocRelIds: (form.value.relPageReqVOS || []).map((row) => row.id).join(","),
+      },
+    };
+    const editing = payload.id != null;
+    await (editing ? updateUnstructTask(payload) : addUnstructTask(payload));
+    proxy.$modal.msgSuccess(editing ? "修改成功" : "新增成功");
+    open.value = false;
+    tableRef.value?.getList();
+  } catch {
+    /* 接口异常由统一拦截器提示，保留表单输入。 */
+  } finally {
+    saving.value = false;
+  }
 }
 
 function formatDate(inputDate) {
@@ -1024,79 +828,51 @@ function formatDate(inputDate) {
 }
 
 //执行抽取
-function extraction(row) {
-  if (row.status == 1) {
-    proxy.$modal.msgError("任务执行中");
-    return;
+const executingIds = ref(new Set());
+
+function canExecuteTask(row) {
+  return (
+    checkPermi(["ext:extUnstructTask:unstructtask:edit"]) &&
+    ![1, 4].includes(Number(row.status)) &&
+    Number(row.publishStatus) !== 1
+  );
+}
+
+async function extraction(row) {
+  if (executingIds.value.has(row.id) || !canExecuteTask(row)) return;
+  executingIds.value.add(row.id);
+  try {
+    await proxy.$modal.confirm('是否确认执行任务名称为"' + row.name + '"的数据项？');
+    if (!canExecuteTask(row)) return;
+    const response = await executeExtraction({ id: row.id });
+    proxy.$modal.msgSuccess(response.msg);
+    tableRef.value?.getList();
+  } catch {
+    // 取消不提交；接口异常由统一拦截器提示。
+  } finally {
+    executingIds.value.delete(row.id);
   }
-  if (row.status == 4) {
-    proxy.$modal.msgError("任务已在队列中");
-    return;
-  }
-  proxy.$modal
-    .confirm('是否确认执行任务名称为"' + row.name + '"的数据项？')
-    .then(function () {})
-    .then(() => {
-      executeExtraction({ id: row.id })
-        .then((response) => {
-          console.log("---执行抽取-------", response);
-          proxy.$modal.msgSuccess(response.msg);
-          tableRef.value?.getList();
-        })
-        .catch((error) => {});
-    })
-    .catch(() => {});
 }
 
 /** 删除按钮操作 */
 function canDeleteTask(row) {
-  return ![1, 4].includes(Number(row.status));
+  return (
+    row.status != null &&
+    row.status !== "" &&
+    ext_task_status.value.some((item) => Number(item.value) === Number(row.status)) &&
+    ![1, 4].includes(Number(row.status)) &&
+    row.publishStatus != null &&
+    Number(row.publishStatus) === 0
+  );
 }
 
 function handleDelete(row) {
-  if (row) {
-    if (!canDeleteTask(row)) {
-      proxy.$modal.msgError(row.status == 4 ? "任务已在队列中" : "任务执行中");
-      return;
-    }
+  return removeRows([row]);
+}
 
-    proxy.$modal
-      .confirm('是否确认删除任务名称为"' + row.name + '"的数据项？')
-      .then(function () {
-        return delUnstructTask(row.id);
-      })
-      .then(() => {
-        tableRef.value?.getList();
-        proxy.$modal.msgSuccess("删除成功");
-      })
-      .catch(() => {});
-    return;
-  }
-
-  const canDeleteRows = selectedRows.value.filter(canDeleteTask);
-  const canDeleteIds = canDeleteRows.map((item) => item.id);
-  const canDeleteCount = canDeleteRows.length;
-  const cannotDeleteCount = selectedRows.value.length - canDeleteCount;
-
-  if (!canDeleteCount) {
-    proxy.$modal.msgWarning("选中的任务为进行中或队列中，无法删除");
-    return;
-  }
-
-  const confirmText = cannotDeleteCount
-    ? `可删除${canDeleteCount}个，不可删除${cannotDeleteCount}个，是否删除可删部分？`
-    : `是否确认删除选中的${canDeleteCount}个任务？`;
-
-  proxy.$modal
-    .confirm(confirmText)
-    .then(function () {
-      return delUnstructTask(canDeleteIds);
-    })
-    .then(() => {
-      tableRef.value?.getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {});
+/** 批量删除按钮操作 */
+function handleBatchDelete() {
+  return removeRows(selectedRows.value);
 }
 
 /** 导出按钮操作 */
@@ -1182,15 +958,120 @@ const tableSortColumns = computed(() => [
   {},
   ...(getColumnVisibility(1) ? [{ prop: "id" }] : []),
   ...(getColumnVisibility(2) ? [{ prop: "name" }] : []),
-  ...(getColumnVisibility(16) ? [{ prop: "description" }] : []),
+  ...(getColumnVisibility(16) ? [{ prop: "remark" }] : []),
   ...(getColumnVisibility(3) ? [{ prop: "status" }] : []),
   ...(getColumnVisibility(4) ? [{ prop: "publishStatus" }] : []),
   ...(getColumnVisibility(7) ? [{ prop: "publishBy" }] : []),
   ...(getColumnVisibility(5) ? [{ prop: "publishTime" }] : []),
   ...(getColumnVisibility(10) ? [{ prop: "createBy" }] : []),
   ...(getColumnVisibility(12) ? [{ prop: "createTime" }] : []),
-  ...(getColumnVisibility(17) ? [{}] : [])
+  ...(getColumnVisibility(17) ? [{}] : []),
 ]);
+
+const recordDetailRef = ref(null);
+
+const { deleting, removeRows } = useRecordDelete({
+  proxy,
+  permission: "ext:extUnstructTask:unstructtask:remove",
+  noun: "非结构化抽取任务",
+  remove: (ids) => delUnstructTask(ids),
+  loadRecord: async (row) => {
+    const result = await listUnstructTask({ id: row.id, pageNum: 1, pageSize: 1 });
+    return result.data.rows.find((item) => String(item.id) === String(row.id));
+  },
+  canDelete: canDeleteTask,
+
+  refresh: () => {
+    selectedRows.value = [];
+    ids.value = [];
+    handleQuery();
+  },
+});
+
+const detailFields = computed(() => [
+  { key: "id", label: "编号" },
+  { key: "name", label: "任务名称" },
+  { key: "status", label: "任务状态", options: ext_task_status.value },
+  { key: "publishStatus", label: "发布状态", options: publish_status.value },
+  {
+    key: "relPageReqVOS",
+    label: "文件名称",
+    multiline: true,
+    format: (rows) => (rows || []).map((row) => row.docName).join("、"),
+  },
+  { key: "publishBy", label: "发布人" },
+  {
+    key: "publishTime",
+    label: "发布时间",
+    format: (value) => (value ? proxy.parseTime(value, "{y}-{m}-{d} {h}:{i}") : "-"),
+  },
+  { key: "remark", label: "备注", multiline: true },
+]);
+function rowActions(row) {
+  const busy = [1, 4].includes(Number(row.status));
+  const published = Number(row.publishStatus) === 1;
+  return [
+    {
+      key: "execute",
+      label: "执行",
+      icon: "VideoPlay",
+      permission: "ext:extUnstructTask:unstructtask:edit",
+      disabled: busy || published || executingIds.value.has(row.id),
+      reason: busy ? "任务执行中或排队中" : "",
+      run: () => extraction(row),
+    },
+    {
+      key: "result",
+      label: "抽取结果",
+      icon: "View",
+      permission: "ext:extUnstructTask:unstructtask:extractResults",
+      disabled: Number(row.status) !== 2,
+      run: () => handleResult(row),
+    },
+    {
+      key: "detail",
+      label: "详情",
+      icon: "View",
+      permission: "ext:extUnstructTask:unstructtask:query",
+      run: () => handleDetail(row),
+    },
+    {
+      key: "log",
+      label: "执行日志",
+      icon: "List",
+      permission: "ext:extUnstructTask:unstructtask:taskLog",
+      run: () => showLogDialog(row),
+    },
+    {
+      key: "edit",
+      label: "修改",
+      icon: "Edit",
+      permission: "ext:extUnstructTask:unstructtask:edit",
+      disabled: busy || published,
+      run: () => handleUpdate(row),
+    },
+    {
+      key: "remove",
+      label: "删除",
+      icon: "Delete",
+      permission: "ext:extUnstructTask:unstructtask:remove",
+      disabled: deleting.value || !canDeleteTask(row),
+      reason: published ? "已发布任务不可删除" : busy ? "任务执行中或排队中，不可删除" : "",
+      run: () => handleDelete(row),
+    },
+  ];
+}
+
+const saving = ref(false);
+const formLoading = ref(false);
+let formVersion = 0;
+watch(
+  open,
+  (value) => {
+    if (!value) formVersion++;
+  },
+  { flush: "sync" }
+);
 </script>
 
 <style lang="scss" scoped>

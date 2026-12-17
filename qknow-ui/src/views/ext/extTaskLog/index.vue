@@ -31,280 +31,295 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <qt-wrap
-          :columns="columns"
-          :table-ref="tableRef"
-          :config="{ fullContent: false }"
-        >
-        <template #search>
-            <qt-search-bar
-              v-bind="searchStore"
-              :params="queryParams"
-              :config="{ form: { class: 'btn-style' } }"
-              @query="handleQuery"
-              @reset="resetQuery"
-            >
-                <template #taskName="{ params }">
-                    <el-input
-                      v-model="params.taskName"
-                      placeholder="请输入任务名称"
-                      clearable
-                      @keyup.enter="handleQuery"
-                      class="el-form-input-width"
-                    />
-                </template>
-                <template #status="{ params }">
-                    <el-select
-                      v-model="params.status"
-                      placeholder="请选择执行状态"
-                      clearable
-                      class="select-size"
-                    >
-                        <el-option
-                          v-for="dict in ext_log_status"
-                          :key="dict.value"
-                          :label="dict.label"
-                          :value="parseInt(dict.value)"
-                        ></el-option>
-                    </el-select>
-                </template>
-            </qt-search-bar>
-        </template>
-        <template #actions-data>
-            <el-button
-              type="danger"
-              plain
-              :disabled="multiple"
-              icon="Delete"
-              @click="handleDelete"
-              @mousedown="(e) => e.preventDefault()"
-            >
-                删除
-            </el-button>
-        </template>
-        <template #default>
-            <qt-table
-              ref="tableRef"
-              v-bind="tableStore"
-             :columns="tableSortColumns"
->
-                <template #columns>
-                <el-table-column type="selection" width="55" align="center" />
-                <el-table-column
-                  v-if="getColumnVisibility(1)"
-                  label="编号"
-                  align="center"
-                  prop="id"
-                  width="100"
-                  sortable="custom"
-                  :sort-orders="['descending', 'ascending']"
-                  show-overflow-tooltip
-                />
-                <el-table-column
-                  v-if="getColumnVisibility(2)"
-                  label="任务名称"
-                  align="left"
-                  prop="taskName"
-                  width="260"
+        <qt-wrap :columns="columns" :table-ref="tableRef">
+            <template #search>
+                <qt-search-bar
+                    v-bind="searchStore"
+                    :params="queryParams"
+                    :config="{ form: { class: 'btn-style' } }"
+                    @query="handleQuery"
+                    @reset="resetQuery"
+                    :visible-count="4"
                 >
-                    <template #default="scope">
-                        {{ scope.row.taskName || '-' }}
+                    <template #taskName="{ params }">
+                        <el-input
+                            v-model="params.taskName"
+                            placeholder="请输入任务名称"
+                            clearable
+                            @keyup.enter="handleQuery"
+                            class="el-form-input-width"
+                        />
                     </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(3)"
-                  label="执行类型"
-                  align="center"
-                  prop="taskType"
-                  width="150"
+                    <template #status="{ params }">
+                        <el-select
+                            v-model="params.status"
+                            placeholder="请选择执行状态"
+                            clearable
+                            class="select-size"
+                        >
+                            <el-option
+                                v-for="dict in ext_log_status"
+                                :key="dict.value"
+                                :label="dict.label"
+                                :value="parseInt(dict.value)"
+                            ></el-option>
+                        </el-select>
+                    </template>
+                </qt-search-bar>
+            </template>
+            <template #actions-data>
+                <el-button
+                    type="danger"
+                    plain
+                    icon="Delete"
+                    @mousedown="(e) => e.preventDefault()"
+                    @click="handleBatchDelete"
+                    :disabled="!selectedRows.length || deleting"
+                    :loading="deleting"
                 >
-                    <template #default="scope">
-                        <div>
-                            <qt-dict-tag :options="ext_task_log_type" :value="scope.row.taskType" />
+                    批量删除
+                </el-button>
+            </template>
+            <template #default>
+                <qt-table ref="tableRef" v-bind="tableStore" :columns="tableSortColumns">
+                    <template #columns>
+                        <el-table-column type="selection" width="55" align="center" />
+                        <el-table-column
+                            v-if="getColumnVisibility(1)"
+                            label="编号"
+                            prop="id"
+                            sortable="custom"
+                            :sort-orders="['descending', 'ascending']"
+                            show-overflow-tooltip
+                            width="60"
+                            align="center"
+                        />
+                        <el-table-column
+                            v-if="getColumnVisibility(2)"
+                            label="任务名称"
+                            prop="taskName"
+                            min-width="300"
+                            align="left"
+                        >
+                            <template #default="scope">
+                                <el-link
+                                    v-if="checkPermi(logPermissions)"
+                                    type="primary"
+                                    :underline="false"
+                                    @click="showRecordDetail(scope.row)"
+                                >
+                                    {{ scope.row.taskName || '-' }}
+                                </el-link>
+                                <span v-else>{{ scope.row.taskName || '-' }}</span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column
+                            v-if="getColumnVisibility(3)"
+                            label="执行类型"
+                            align="center"
+                            prop="taskType"
+                            width="150"
+                        >
+                            <template #default="scope">
+                                <div>
+                                    <qt-dict-tag
+                                        :options="ext_task_log_type"
+                                        :value="scope.row.taskType"
+                                    />
+                                </div>
+                            </template>
+                        </el-table-column>
+                        <el-table-column
+                            v-if="getColumnVisibility(4)"
+                            label="执行状态"
+                            align="center"
+                            prop="status"
+                        >
+                            <template #default="scope">
+                                <div>
+                                    <qt-dict-tag
+                                        :options="ext_log_status"
+                                        :value="scope.row.status"
+                                    />
+                                </div>
+                            </template>
+                        </el-table-column>
+                        <el-table-column
+                            v-if="getColumnVisibility(5)"
+                            label="开始时间"
+                            prop="startTime"
+                            sortable="custom"
+                            :sort-orders="['descending', 'ascending']"
+                            min-width="150"
+                            align="center"
+                        >
+                            <template #default="scope">
+                                <span>
+                                    {{ parseTime(scope.row.startTime, '{y}-{m}-{d} {h}:{i}') }}
+                                </span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column
+                            v-if="getColumnVisibility(6)"
+                            label="结束时间"
+                            prop="endTime"
+                            sortable="custom"
+                            :sort-orders="['descending', 'ascending']"
+                            min-width="150"
+                            align="center"
+                        >
+                            <template #default="scope">
+                                <span>
+                                    {{ parseTime(scope.row.endTime, '{y}-{m}-{d} {h}:{i}') }}
+                                </span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column
+                            v-if="getColumnVisibility(7)"
+                            label="创建人"
+                            prop="createBy"
+                            width="80"
+                            align="center"
+                        >
+                            <template #default="scope">
+                                {{ scope.row.createBy || '-' }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column
+                            v-if="getColumnVisibility(8)"
+                            label="创建时间"
+                            prop="createTime"
+                            min-width="150"
+                            align="center"
+                        >
+                            <template #default="scope">
+                                <span>
+                                    {{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}
+                                </span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column
+                            v-if="getColumnVisibility(9)"
+                            label="操作"
+                            align="center"
+                            class-name="small-padding fixed-width"
+                            fixed="right"
+                            width="200"
+                        >
+                            <template #default="scope">
+                                <QtRowActions :actions="rowActions(scope.row)" />
+                            </template>
+                        </el-table-column>
+                    </template>
+                    <template #empty>
+                        <div class="empty-bg">
+                            <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
+                            <p>暂无记录</p>
                         </div>
                     </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(4)"
-                  label="执行状态"
-                  align="center"
-                  prop="status"
-                >
-                    <template #default="scope">
-                        <div>
-                            <qt-dict-tag :options="ext_log_status" :value="scope.row.status" />
-                        </div>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(5)"
-                  label="开始时间"
-                  align="center"
-                  prop="startTime"
-                  width="160"
-                  sortable="custom"
-                  :sort-orders="['descending', 'ascending']"
-                >
-                    <template #default="scope">
-                        <span>{{ parseTime(scope.row.startTime, '{y}-{m}-{d} {h}:{i}') }}</span>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(6)"
-                  label="结束时间"
-                  align="center"
-                  prop="endTime"
-                  width="160"
-                  sortable="custom"
-                  :sort-orders="['descending', 'ascending']"
-                >
-                    <template #default="scope">
-                        <span>{{ parseTime(scope.row.endTime, '{y}-{m}-{d} {h}:{i}') }}</span>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(7)"
-                  label="创建人"
-                  align="center"
-                  prop="createBy"
-                  width="160"
-                >
-                    <template #default="scope">
-                        {{ scope.row.createBy || '-' }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(8)"
-                  label="创建时间"
-                  align="center"
-                  prop="createTime"
-                  width="160"
-                  sortable="custom"
-                  :sort-orders="['descending', 'ascending']"
-                >
-                    <template #default="scope">
-                        <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(9)"
-                  label="操作"
-                  align="center"
-                  class-name="small-padding fixed-width"
-                  fixed="right"
-                  width="200"
-                >
-                    <template #default="scope">
-                        <!-- <el-button link type="primary" icon="view"
-                       @click="handleDetail(scope.row)"
-                       v-if="scope.row.errorMsg"
-            >查看错误日志
-            </el-button> -->
-
-                        <el-button
-                          link
-                          type="primary"
-                          icon="view"
-                          @click="showLogDetail(scope.row)"
-                        >查看步骤
-                        </el-button>
-                    </template>
-                </el-table-column>
-
-                </template>
-                <template #empty>
-                    <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
-                        <p>暂无记录</p>
-                    </div>
-                </template>
-            </qt-table>
-        </template>
+                </qt-table>
+            </template>
         </qt-wrap>
 
         <!-- 查看具体步骤 -->
-        <el-dialog
-          v-model="open"
-          width="800px"
-          :append-to="$refs['app-container']"
-          draggable
-        >
-            <template #header="{ close, titleId, titleClass }">
-                <span role="heading" aria-level="2" class="el-dialog__title"> 抽取步骤 </span>
+        <el-dialog v-model="open" width="800px" :append-to="$refs['app-container']" draggable>
+            <template #header>
+                <span role="heading" aria-level="2" class="el-dialog__title">抽取步骤</span>
             </template>
 
             <qt-wrap
-              :config="{ fullContent: false, search: false, actions: { show: false } }"
+                :config="{
+                    fullContent: false,
+                    searchShadow: false,
+                    search: false,
+                    actions: { show: false }
+                }"
             >
-            <qt-table
-              ref="detailTableRef"
-              v-bind="detailTableStore"
-             :columns="tableSortColumns2"
->
-                <template #columns>
-                <el-table-column
-                  type="index"
-                  label="编号"
-                  align="center"
-                  prop="id"
-                  width="60"
+                <qt-table
+                    ref="detailTableRef"
+                    :key="logId"
+                    v-bind="detailTableStore"
+                    :columns="tableSortColumns2"
                 >
-                    <template #default="scope">
-                        {{ scope.$index + 1 || '-' }}
+                    <template #columns>
+                        <el-table-column
+                            type="index"
+                            label="编号"
+                            align="center"
+                            prop="id"
+                            width="60"
+                        >
+                            <template #default="scope">
+                                {{ scope.$index + 1 || '-' }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="执行步骤" align="left" prop="step">
+                            <template #default="scope">
+                                <span>{{ scope.row.step || '-' }}</span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column
+                            label="执行时间"
+                            prop="createTime"
+                            sortable="custom"
+                            :sort-orders="['descending', 'ascending']"
+                            min-width="150"
+                            align="center"
+                        >
+                            <template #default="scope">
+                                <span>
+                                    {{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}
+                                </span>
+                            </template>
+                        </el-table-column>
                     </template>
-                </el-table-column>
-                <el-table-column label="执行步骤" align="left" prop="step">
-                    <template #default="scope">
-                        <span>{{ scope.row.step || '-' }}</span>
+                    <template #empty>
+                        <div class="empty-bg">
+                            <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
+                            <p>暂无记录</p>
+                        </div>
                     </template>
-                </el-table-column>
-                <el-table-column
-                  label="执行时间"
-                  align="center"
-                  prop="createTime"
-                  sortable="custom"
-                  :sort-orders="['descending', 'ascending']"
-                >
-                    <template #default="scope">
-                        <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
-                    </template>
-                </el-table-column>
-
-                </template>
-                <template #empty>
-                    <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
-                        <p>暂无记录</p>
-                    </div>
-                </template>
-            </qt-table>
+                </qt-table>
             </qt-wrap>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button size="mini" @click="cancel">关 闭</el-button>
+                    <el-button @click="cancel">关 闭</el-button>
                 </div>
             </template>
         </el-dialog>
 
         <!-- 查看错误消息 -->
         <el-dialog v-model="centerDialogVisible" width="800px" destroy-on-close>
-            <template #header="{ close, titleId, titleClass }">
-                <span role="heading" aria-level="2" class="el-dialog__title"> 错误日志 </span>
+            <template #header>
+                <span role="heading" aria-level="2" class="el-dialog__title">错误日志</span>
             </template>
             <div class="wrap-line">
                 {{ errorMsg }}
             </div>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button size="mini" @click="centerDialogVisible = false">关 闭</el-button>
+                    <el-button @click="centerDialogVisible = false">关 闭</el-button>
                 </div>
             </template>
         </el-dialog>
+        <QtRecordDetail
+            ref="recordDetailRef"
+            title="抽取任务日志详情"
+            :fields="detailFields"
+            :permission="[
+                'ext:extTasklog:tasklog:list',
+                'ext:extUnstructTask:unstructtask:taskLog'
+            ]"
+        />
     </div>
 </template>
 
 <script setup name="ExtTaskLog">
-import { useQtTableParams } from '@/composables/useQtTableParams';
+    import { useRecordDelete } from '@/composables/useRecordDelete';
+    import QtRecordDetail from '@/components/QtRecordDetail/index.vue';
+    import QtRowActions from '@/components/QtRowActions/index.vue';
+    import { checkPermi } from '@/utils/permission';
+    import { useQtTableParams } from '@/composables/useQtTableParams';
 
     import { listTaskLog, getDetailPage, delTaskLog } from '@/api/ext/extTaskLog/extTaskLog';
 
@@ -388,9 +403,10 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
             }
         },
         columns,
-        func: (params) => listTaskLog(params).then((response) => ({
-            data: { rows: response.data.rows, total: response.data.total }
-        })),
+        func: (params) =>
+            listTaskLog(params).then((response) => ({
+                data: { rows: response.data.rows, total: response.data.total }
+            })),
         params: useQtTableParams(() => queryParams, true),
         events: {
             onPageCurrentChange: syncTableParams,
@@ -401,6 +417,7 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
 
     const detailTableStore = reactive({
         config: {
+            initResquest: false,
             sort: { prop: 'orderByColumn', order: 'isAsc' },
             table: {
                 stripe: true,
@@ -443,9 +460,7 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
         logId.value = row.id;
         logDetailParams.value.pageNum = 1;
         open.value = true;
-        if (hasLoadedDetailTable.value) {
-            nextTick(() => detailTableRef.value?.resetQuery());
-        }
+        nextTick(() => detailTableRef.value?.resetQuery());
     }
 
     function getDetailList(params) {
@@ -482,6 +497,11 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
 
     /** 搜索按钮操作 */
     function handleQuery() {
+        queryParams.value.pageNum = 1;
+        tableStore.config.pagination = {
+            ...tableStore.config.pagination,
+            params: { pageNum: 1, pageSize: queryParams.value.pageSize || 10 }
+        };
         tableRef.value?.resetQuery();
     }
 
@@ -502,46 +522,99 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
 
     // 多选框选中数据
     function handleSelectionChange(selection) {
+        selectedRows.value = selection;
         ids.value = selection.map((item) => item.id);
         single.value = selection.length != 1;
         multiple.value = !selection.length;
     }
 
-    /** 删除按钮操作 */
-    function handleDelete(row) {
-        const _ids = row.id || ids.value;
-        proxy.$modal
-            .confirm('是否确认删除抽取日志编号为"' + _ids + '"的数据项？')
-            .then(function () {
-                return delTaskLog(_ids);
-            })
-            .then(() => {
-                tableRef.value?.getList();
-                proxy.$modal.msgSuccess('删除成功');
-            })
-            .catch(() => {});
+    /** 批量删除按钮操作 */
+    function handleBatchDelete() {
+        return removeRows(selectedRows.value);
     }
 
-// 排序列顺序与实际显示的自定义列一致。
-const tableSortColumns = computed(() => [
-  {},
-  ...(getColumnVisibility(1) ? [{ prop: "id" }] : []),
-  ...(getColumnVisibility(2) ? [{ prop: "taskName" }] : []),
-  ...(getColumnVisibility(3) ? [{ prop: "taskType" }] : []),
-  ...(getColumnVisibility(4) ? [{ prop: "status" }] : []),
-  ...(getColumnVisibility(5) ? [{ prop: "startTime" }] : []),
-  ...(getColumnVisibility(6) ? [{ prop: "endTime" }] : []),
-  ...(getColumnVisibility(7) ? [{ prop: "createBy" }] : []),
-  ...(getColumnVisibility(8) ? [{ prop: "createTime" }] : []),
-  ...(getColumnVisibility(9) ? [{}] : [])
-]);
+    // 排序列顺序与实际显示的自定义列一致。
+    const tableSortColumns = computed(() => [
+        {},
+        ...(getColumnVisibility(1) ? [{ prop: 'id' }] : []),
+        ...(getColumnVisibility(2) ? [{ prop: 'taskName' }] : []),
+        ...(getColumnVisibility(3) ? [{ prop: 'taskType' }] : []),
+        ...(getColumnVisibility(4) ? [{ prop: 'status' }] : []),
+        ...(getColumnVisibility(5) ? [{ prop: 'startTime' }] : []),
+        ...(getColumnVisibility(6) ? [{ prop: 'endTime' }] : []),
+        ...(getColumnVisibility(7) ? [{ prop: 'createBy' }] : []),
+        ...(getColumnVisibility(8) ? [{ prop: 'createTime' }] : []),
+        ...(getColumnVisibility(9) ? [{}] : [])
+    ]);
 
-// 排序列顺序与实际显示的自定义列一致。
-const tableSortColumns2 = computed(() => [
-  { prop: "id" },
-  { prop: "step" },
-  { prop: "createTime" }
-]);
+    // 排序列顺序与实际显示的自定义列一致。
+    const tableSortColumns2 = computed(() => [
+        { prop: 'id' },
+        { prop: 'step' },
+        { prop: 'createTime' }
+    ]);
+
+    const selectedRows = ref([]);
+
+    const recordDetailRef = ref(null);
+
+    const logPermissions = [
+        'ext:extTasklog:tasklog:list',
+        'ext:extUnstructTask:unstructtask:taskLog'
+    ];
+    const detailFields = computed(() => [
+        { key: 'id', label: '编号' },
+        { key: 'taskName', label: '任务名称' },
+        { key: 'taskType', label: '执行类型', options: ext_task_log_type.value },
+        { key: 'status', label: '执行状态', options: ext_log_status.value },
+        {
+            key: 'startTime',
+            label: '开始时间',
+            format: (val) => (val ? proxy.parseTime(val, '{y}-{m}-{d} {h}:{i}') : '-')
+        },
+        {
+            key: 'endTime',
+            label: '结束时间',
+            format: (val) => (val ? proxy.parseTime(val, '{y}-{m}-{d} {h}:{i}') : '-')
+        },
+        { key: 'errorMsg', label: '错误消息', multiline: true },
+        { key: 'remark', label: '备注', multiline: true }
+    ]);
+    function showRecordDetail(row) {
+        recordDetailRef.value?.show(row);
+    }
+    function rowActions(row) {
+        return [
+            {
+                key: 'steps',
+                label: '查看步骤',
+                icon: 'List',
+                permission: logPermissions,
+                run: () => showLogDetail(row)
+            },
+            {
+                key: 'detail',
+                label: '详情',
+                icon: 'View',
+                permission: logPermissions,
+                run: () => showRecordDetail(row)
+            }
+        ];
+    }
+
+    const { deleting, removeRows } = useRecordDelete({
+        proxy,
+        noun: '抽取日志',
+        remove: (ids) => delTaskLog(ids),
+
+        canDelete: () => true,
+
+        refresh: () => {
+            selectedRows.value = [];
+            ids.value = [];
+            handleQuery();
+        }
+    });
 </script>
 
 <style scoped>
@@ -551,7 +624,7 @@ const tableSortColumns2 = computed(() => [
 </style>
 
 <style scoped>
-.select-size {
-  width: 200px;
-}
+    .select-size {
+        width: 200px;
+    }
 </style>

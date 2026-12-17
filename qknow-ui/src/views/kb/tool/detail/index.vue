@@ -32,18 +32,28 @@
 <template>
     <div ref="app-container" class="app-container complex-detail-page">
         <qt-detail-info
-          :data="toolDetail"
-          :header="{ idKey: 'id', nameKey: 'name', statusKey: 'status', statusOptions, routerBack: false }"
-          :items="detailItems"
-          :default-span="8"
-          mode="free"
-          @back="handleReturn"
+            :data="toolDetail"
+            :header="{
+                idKey: 'id',
+                nameKey: 'name',
+                statusKey: 'status',
+                statusOptions,
+                routerBack: false
+            }"
+            :items="detailItems"
+            :default-span="8"
+            mode="free"
+            @back="handleReturn"
         />
 
         <div class="pagecont-bottom">
             <el-tabs v-model="activeName" class="demo-tabs">
                 <el-tab-pane label="工具方法" name="1">
-                    <method v-if="toolDetail.id" :key="toolDetail.id" :toolId="toolDetail.id"></method>
+                    <method
+                        v-if="toolDetail.id"
+                        :key="toolDetail.id"
+                        :toolId="toolDetail.id"
+                    ></method>
                 </el-tab-pane>
             </el-tabs>
         </div>
@@ -51,37 +61,46 @@
 </template>
 
 <script setup>
-import { ref, watch, getCurrentInstance } from 'vue';
-import { useRoute } from 'vue-router';
-import { getTool } from '@/api/kb/tool/tool';
-import Method from './method.vue';
+    import { ref, watch, getCurrentInstance } from 'vue';
+    import { useRoute } from 'vue-router';
+    import { getTool } from '@/api/kb/tool/tool';
+    import Method from './method.vue';
 
-const { proxy } = getCurrentInstance();
-const route = useRoute();
-const toolDetail = ref({});
-const statusOptions = [{ label: '正常', value: 1 }, { label: '停用', value: 0 }];
-const detailItems = [
-  { key: 'name', label: '名称' },
-  { key: 'categoryName', label: '分类' },
-  { key: 'status', label: '状态', dictOptions: statusOptions },
-  { key: 'description', label: '描述', span: 24, className: 'mt2 mb2' },
-  { key: 'createBy', label: '创建人' },
-  { key: 'createTime', label: '创建时间', type: 'time' },
-  { key: 'updateBy', label: '更新人' },
-  { key: 'updateTime', label: '更新时间', type: 'time', span: 24 }
-];
-const activeName = ref('1');
-let requestVersion = 0;
-watch(() => route.query.id, async id => {
-  const version = ++requestVersion;
-  toolDetail.value = {};
-  if (!id) return;
-  try {
-    const response = await getTool(id);
-    if (version === requestVersion) toolDetail.value = response.data;
-  } catch { /* Errors are displayed by the shared request handler. */ }
-}, { immediate: true });
-function handleReturn() {
-  proxy.$tab.closeOpenPage({ path: '/kb/tool' });
-}
+    const { proxy } = getCurrentInstance();
+    const route = useRoute();
+    const toolDetail = ref({});
+    const statusOptions = [
+        { label: '正常', value: 1 },
+        { label: '停用', value: 0 }
+    ];
+    const detailItems = [
+        { key: 'name', label: '名称' },
+        { key: 'categoryName', label: '分类' },
+        { key: 'status', label: '状态', dictOptions: statusOptions },
+        { key: 'description', label: '描述', span: 24, className: 'mt2 mb2' },
+        { key: 'createBy', label: '创建人', span: 8 },
+        { key: 'createTime', label: '创建时间', type: 'time', span: 16 },
+        { key: 'updateBy', label: '更新人', span: 16 },
+        { key: 'updateTime', label: '更新时间', type: 'time', span: 8 }
+    ];
+    const activeName = ref('1');
+    let requestVersion = 0;
+    watch(
+        () => route.query.id,
+        async (id) => {
+            const version = ++requestVersion;
+            toolDetail.value = {};
+            if (!id) return;
+            try {
+                const response = await getTool(id);
+                if (version === requestVersion) toolDetail.value = response.data;
+            } catch {
+                /* Errors are displayed by the shared request handler. */
+            }
+        },
+        { immediate: true }
+    );
+    function handleReturn() {
+        proxy.$tab.closeOpenPage({ path: '/kb/tool' });
+    }
 </script>

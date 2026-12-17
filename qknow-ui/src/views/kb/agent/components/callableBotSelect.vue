@@ -1,4 +1,3 @@
-
 <!--
   @file src/views/kb/agent/components/callableBotSelect.vue
   @description Implements the kb agent components callableBotSelect view and its page interactions.
@@ -16,96 +15,89 @@
     @close="cancel"
   >
     <qt-wrap
-      :config="{ search: true, actions: { show: false } }"
+      :config="{ fullContent: false, searchShadow: false, search: true, actions: { show: false } }"
     >
-    <template #search>
-      <qt-search-bar
-        :items="searchItems"
-        :params="queryParams"
-        :config="{ form: { class: 'btn-style' } }"
-        @query="handleQuery"
-        @reset="resetQuery"
-      >
-        <template #name="{ params }">
-        <el-input
-          v-model="params.name"
-          clearable
-          placeholder="请输入名称"
-          @keyup.enter="handleQuery"
-          class="input-size"
-        />
-        </template>
-      </qt-search-bar>
-    </template>
-    <template #default>
-    <qt-table
-      ref="tableRef"
-      v-bind="tableStore"
-     :columns="tableSortColumns"
->
-      <template #columns>
-      <el-table-column
-        type="selection"
-        width="55"
-        align="center"
-        reserve-selection
-      />
-      <el-table-column
-        label="编号"
-        prop="id"
-        width="60"
-        align="center"
-        sortable="custom"
-        :sort-orders="['descending', 'ascending']"
-      />
-      <el-table-column label="名称" prop="name" min-width="250">
-        <template #default="{ row }">
-          {{ row.name || "-" }}
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="描述"
-        prop="description"
-        min-width="250"
-        :show-overflow-tooltip="{ effect: 'light' }"
-      >
-        <template #default="{ row }">
-          {{ row.description || "-" }}
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="类型"
-        prop="type"
-        width="100"
-        align="center"
-      >
-        <template #default="scope">
-          <div>
-            <qt-dict-tag :options="kg_bot_type" :value="scope.row.type" />
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column width="80" min-width="80" align="center"
-        label="创建人"
-        prop="createBy"
-      >
-        <template #default="{ row }">
-          {{ row.createBy || "-" }}
-        </template>
-      </el-table-column>
-      <el-table-column min-width="150" align="center"
-        label="创建时间"
-        prop="createTime"
-        sortable="custom"
-        :sort-orders="['descending', 'ascending']"
-      >
-        <template #default="{ row }">
-          <span>{{ parseTime(row.createTime, "{y}-{m}-{d} {h}:{i}") }}</span>
-        </template>
-      </el-table-column>
+      <template #search>
+        <qt-search-bar
+          :visible-count="4"
+          :items="searchItems"
+          :params="queryParams"
+          :config="{ form: { class: 'btn-style' } }"
+          @query="handleQuery"
+          @reset="resetQuery"
+        >
+          <template #name="{ params }">
+            <el-input
+              v-model="params.name"
+              clearable
+              placeholder="请输入名称"
+              @keyup.enter="handleQuery"
+              class="input-size"
+            />
+          </template>
+        </qt-search-bar>
       </template>
-    </qt-table>
-    </template>
+      <template #default>
+        <qt-table ref="tableRef" v-bind="tableStore" :columns="tableSortColumns">
+          <template #columns>
+            <el-table-column type="selection" width="55" align="center" />
+            <el-table-column
+              label="编号"
+              prop="id"
+              width="60"
+              align="center"
+              sortable="custom"
+              :sort-orders="['descending', 'ascending']"
+            />
+            <el-table-column align="left" label="名称" prop="name" min-width="250">
+              <template #default="{ row }">
+                {{ row.name || "-" }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              align="left"
+              label="描述"
+              prop="description"
+              min-width="250"
+              :show-overflow-tooltip="{ effect: 'light' }"
+            >
+              <template #default="{ row }">
+                {{ row.description || "-" }}
+              </template>
+            </el-table-column>
+            <el-table-column label="类型" prop="type" width="100" align="center">
+              <template #default="scope">
+                <div>
+                  <qt-dict-tag :options="kg_bot_type" :value="scope.row.type" />
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column
+              width="80"
+              min-width="80"
+              align="center"
+              label="创建人"
+              prop="createBy"
+            >
+              <template #default="{ row }">
+                {{ row.createBy || "-" }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              min-width="150"
+              align="center"
+              label="创建时间"
+              prop="createTime"
+              sortable="custom"
+              :sort-orders="['descending', 'ascending']"
+            >
+              <template #default="{ row }">
+                <span>{{ parseTime(row.createTime, "{y}-{m}-{d} {h}:{i}") }}</span>
+              </template>
+            </el-table-column>
+          </template>
+        </qt-table>
+      </template>
     </qt-wrap>
 
     <template #footer>
@@ -118,9 +110,7 @@
 </template>
 
 <script setup name="CallableBotMultipleSelection">
-import { useQtTableParams } from '@/composables/useQtTableParams';
-
-
+import { useQtTableParams } from "@/composables/useQtTableParams";
 import { listBot } from "@/api/kb/bot/bot";
 
 const props = defineProps({
@@ -137,7 +127,10 @@ const visible = ref(false);
 const callableBotList = ref([]);
 const selectedCallableBots = ref([]);
 const tableRef = ref(null);
-const searchItems = [{ label: '名称', prop: 'name', component: { is: 'input' } }, { label: '描述', prop: 'description', component: { is: 'input' } }];
+const searchItems = [
+  { label: "名称", prop: "name", component: { is: "input" } },
+  { label: "描述", prop: "description", component: { is: "input" } },
+];
 const syncingSelection = ref(false);
 const ownerBotId = ref(null);
 const defaultSort = { prop: "createTime", order: "descending" };
@@ -154,23 +147,31 @@ const queryParams = reactive({
 
 const tableStore = reactive({
   config: {
+    initResquest: false,
     sort: { prop: "orderByColumn", order: "isAsc" },
     table: {
       stripe: true,
       rowKey: "id",
       defaultSort,
       onSelectionChange: handleSelectionChange,
-      onRowClick: handleRowClick
-    }
+      onRowClick: handleRowClick,
+    },
   },
   columns: [
-    { type: "selection", width: 55, minWidth: 55, reserveSelection: true },
+    { type: "selection", width: 55, minWidth: 55, reserveSelection: false },
     { label: "编号", prop: "id", width: 60, minWidth: 60, sortable: true },
     { label: "名称", prop: "name", minWidth: 250 },
     { label: "描述", prop: "description", minWidth: 250, showOverflowTooltip: { effect: "light" } },
     { label: "类型", prop: "type", width: 100, minWidth: 100, dict: "kg_bot_type" },
-    { label: "创建人", prop: "createBy", width: 80, minWidth: 80, align: 'center' },
-    { label: "创建时间", prop: "createTime", date: "{y}-{m}-{d} {h}:{i}", sortable: true, minWidth: 150, align: 'center' }
+    { label: "创建人", prop: "createBy", width: 80, minWidth: 80, align: "center" },
+    {
+      label: "创建时间",
+      prop: "createTime",
+      date: "{y}-{m}-{d} {h}:{i}",
+      sortable: true,
+      minWidth: 150,
+      align: "center",
+    },
   ],
   func: (params) => listBot(params).then((response) => ({ data: response.data })),
   params: useQtTableParams(() => queryParams, true),
@@ -187,28 +188,25 @@ const tableStore = reactive({
       syncTableSelection().finally(() => {
         syncingSelection.value = false;
       });
-    }
-  }
+    },
+  },
 });
 
 function open(current = [], currentOwnerBotId = null) {
-  selectedCallableBots.value = Array.isArray(current)
-    ? [...current]
-    : [current];
+  selectedCallableBots.value = Array.isArray(current) ? [...current] : current ? [current] : [];
   ownerBotId.value = currentOwnerBotId;
   queryParams.excludeId = currentOwnerBotId;
+  queryParams.name = null;
+  queryParams.description = null;
   visible.value = true;
+  nextTick(handleQuery);
 }
 
 async function syncTableSelection() {
   await nextTick();
   tableRef.value?.elTableRef?.clearSelection();
   callableBotList.value.forEach((callableBot) => {
-    if (
-      selectedCallableBots.value.some(
-        (selected) => selected.id === callableBot.id
-      )
-    ) {
+    if (selectedCallableBots.value.some((selected) => selected.id === callableBot.id)) {
       tableRef.value?.elTableRef?.toggleRowSelection(callableBot, true);
     }
   });
@@ -237,24 +235,22 @@ function handleSelectionChange(selection) {
     return;
   }
 
-  const currentPageIds = new Set(callableBotList.value.map((item) => item.id));
+  const currentPageIds = new Set(callableBotList.value.map((item) => String(item.id)));
   selectedCallableBots.value = [
-    ...selectedCallableBots.value.filter(
-      (item) => !currentPageIds.has(item.id)
-    ),
+    ...selectedCallableBots.value.filter((item) => !currentPageIds.has(String(item.id))),
     ...selection,
   ];
 }
 
 function handleRowClick(row, column) {
   if (column?.type === "selection") return;
-  const selected = selectedCallableBots.value.some(
-    (item) => item.id === row.id
-  );
+  const selected = selectedCallableBots.value.some((item) => item.id === row.id);
   tableRef.value?.elTableRef?.toggleRowSelection(row, !selected);
 }
 
 function handleQuery() {
+  queryParams.pageNum = 1;
+  tableStore.config.pagination = { params: { pageNum: 1, pageSize: queryParams.pageSize || 10 } };
   tableRef.value?.resetQuery();
 }
 
@@ -264,7 +260,7 @@ function resetQuery() {
   queryParams.types = [0, 2];
   queryParams.validFlag = true;
   queryParams.excludeId = ownerBotId.value;
-  tableRef.value?.resetQuery();
+  handleQuery();
 }
 
 function cancel() {
@@ -294,7 +290,7 @@ const tableSortColumns = computed(() => [
   { prop: "description" },
   { prop: "type" },
   { prop: "createBy" },
-  { prop: "createTime" }
+  { prop: "createTime" },
 ]);
 </script>
 

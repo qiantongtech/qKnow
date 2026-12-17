@@ -31,12 +31,15 @@
 
 <template>
     <el-dialog
-      v-model="open"
-      width="800px"
-      :append-to="$refs['app-container']"
-      draggable
-      destroy-on-close
-      @close="handleClose"
+        v-model="open"
+        width="800px"
+        :append-to="$refs['app-container']"
+        draggable
+        destroy-on-close
+        :close-on-click-modal="!saving"
+        :close-on-press-escape="!saving"
+        :show-close="!saving"
+        @close="handleClose"
     >
         <template #header>
             <span role="heading" aria-level="2" class="el-dialog__title">
@@ -44,39 +47,40 @@
             </span>
         </template>
         <el-form
-          ref="handleRef"
-          :model="form"
-          :rules="rules"
-          label-width="80px"
-          @submit.prevent
+            ref="handleRef"
+            :model="form"
+            :rules="rules"
+            :disabled="saving || deleting"
+            label-width="80px"
+            @submit.prevent
         >
             <el-row :gutter="20">
                 <el-col :span="24">
                     <el-form-item label="实体" prop="tableData">
-                        <template #label> 实体 </template>
-                        <el-button
-                          type="primary"
-                          plain
-                          @click="addItem"
-                          class="button-spacing"
-                        >新增实体</el-button>
+                        <template #label>实体</template>
+                        <el-button type="primary" plain @click="addItem" class="button-spacing">
+                            新增实体
+                        </el-button>
                         <el-table :data="form.tableData" class="table-size">
                             <el-table-column label="实体名称" min-width="180">
                                 <template #default="scope">
                                     <el-input
-                                      v-model="scope.row.name"
-                                      type="text"
-                                      placeholder="请填写名称"
+                                        v-model="scope.row.name"
+                                        type="text"
+                                        placeholder="请填写名称"
                                     />
                                 </template>
                             </el-table-column>
                             <el-table-column label="描述" min-width="180">
                                 <template #default="scope">
                                     <el-input
-                                      v-model="scope.row.dec"
-                                      autosize
-                                      type="textarea"
-                                      placeholder="请填写描述"
+                                        v-model="scope.row.dec"
+                                        autosize
+                                        type="textarea"
+                                        placeholder="请填写描述"
+                                        :maxlength="256"
+                                        show-word-limit
+                                        :rows="4"
                                     />
                                 </template>
                             </el-table-column>
@@ -84,11 +88,12 @@
                             <el-table-column label="操作" min-width="70">
                                 <template #default="scope">
                                     <el-button
-                                      size="mini"
-                                      type="danger"
-                                      plain
-                                      @click="deleteItem(scope.$index, scope.row)"
-                                    >删除
+                                        size="mini"
+                                        type="danger"
+                                        plain
+                                        @click="deleteItem(scope.row)"
+                                    >
+                                        删除
                                     </el-button>
                                 </template>
                             </el-table-column>
@@ -99,8 +104,15 @@
         </el-form>
         <template #footer>
             <div class="dialog-footer">
-                <el-button type="primary" size="mini" @click="submitForm">提交</el-button>
-                <el-button size="mini" @click="handleClose">取 消</el-button>
+                <el-button @click="handleClose" :disabled="saving">取消</el-button>
+                <el-button
+                    type="primary"
+                    @click="submitForm"
+                    :loading="saving"
+                    :disabled="deleting"
+                >
+                    确定
+                </el-button>
             </div>
         </template>
     </el-dialog>
@@ -124,6 +136,8 @@
         }
     });
     const open = ref(false);
+    const saving = ref(false);
+    const deleting = ref(false);
     const title = computed(() => props.title);
     const graphId = computed(() => props.graphId.id);
     const itemData = () => {
@@ -169,6 +183,7 @@
     }
 
     function handleClose() {
+        if (saving.value) return;
         reset();
         open.value = false;
     }
@@ -185,43 +200,60 @@
     const { form, rules } = toRefs(data);
 
     /** 提交按钮 */
-    function submitForm() {
-        proxy.$refs['handleRef'].validate(async (valid) => {
-            if (valid) {
-                if (!form.value.tableData[0].name) {
-                    form.value.tableData = [];
-                }
-                if (ids.value.length > 0) {
-                    await deleteNodeByIds(ids.value);
-                }
-                const addRes = await addNode(form.value.tableData);
-                if (addRes.code == 200) {
-                    proxy.$modal.msgSuccess('提交成功');
-                    emit('handleRefresh');
-                    handleClose();
-                }
+    async function submitForm() {
+        if (saving.value || deleting.value || !open.value) return;
+        saving.value = true;
+        let removed = false;
+        try {
+            if (!(await proxy.$refs['handleRef'].validate().catch(() => false))) return;
+            const rows = form.value.tableData
+                .filter((row) => row.id != null || row.name || row.dec)
+                .map((row) => ({ ...row }));
+            if (rows.some((row) => !row.name?.trim())) {
+                proxy.$modal.msgWarning('请填写全部实体的名称');
+                return;
             }
-        });
+            if (ids.value.length) {
+                await deleteNodeByIds([...ids.value]);
+                ids.value = [];
+                removed = true;
+            }
+            const response = await addNode(rows);
+            if (response.code === 200) {
+                proxy.$modal.msgSuccess('提交成功');
+                emit('handleRefresh');
+                open.value = false;
+                reset();
+            }
+        } catch {
+            if (removed) {
+                proxy.$modal.msgWarning('已删除选定实体，其余修改保存失败，请核对后重试');
+                emit('handleRefresh');
+            }
+        } finally {
+            saving.value = false;
+        }
     }
     const ids = ref([]);
     // 删除操作
-    const deleteItem = (index, row) => {
-        if (row.id) {
-            proxy.$modal
-                .confirm(`是否确认删除实体为【${row.name}】的数据项？`)
-                .then(() => {
-                    // 使用 splice 方法根据索引删除数据
-                    form.value.tableData.splice(index, 1);
-                    ids.value.push(row.id);
-                    // 最后一条清空不删掉
-                    form.value.tableData.length == 0 && form.value.tableData.push(itemData());
-                })
-                .catch(() => {});
-        } else {
-            // 使用 splice 方法根据索引删除数据
-            form.value.tableData.splice(index, 1);
-            // 最后一条清空不删掉
-            form.value.tableData.length == 0 && form.value.tableData.push(itemData());
+    const deleteItem = async (row) => {
+        if (saving.value || deleting.value || !open.value) return;
+        const draft = form.value;
+        deleting.value = true;
+        try {
+            if (row.id != null) {
+                await proxy.$modal.confirm(`是否确认删除实体为【${row.name}】的数据项？`);
+            }
+            if (!open.value || draft !== form.value) return;
+            const currentIndex = draft.tableData.indexOf(row);
+            if (currentIndex < 0) return;
+            draft.tableData.splice(currentIndex, 1);
+            if (row.id != null) ids.value.push(row.id);
+            if (!draft.tableData.length) draft.tableData.push(itemData());
+        } catch {
+            // 取消确认时保留当前草稿。
+        } finally {
+            deleting.value = false;
         }
     };
 
@@ -232,11 +264,11 @@
 </script>
 
 <style scoped>
-.button-spacing {
-  margin-bottom: 15px;
-}
+    .button-spacing {
+        margin-bottom: 15px;
+    }
 
-.table-size {
-  width: 100%;
-}
+    .table-size {
+        width: 100%;
+    }
 </style>

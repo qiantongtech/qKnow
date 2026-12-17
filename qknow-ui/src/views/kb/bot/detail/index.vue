@@ -32,25 +32,30 @@
 <template>
     <div ref="app-container" class="app-container complex-detail-page">
         <qt-detail-info
-          :data="bot"
-          :header="{ idKey: 'id', nameKey: 'name', routerBack: false }"
-          :items="detailItems"
-          :default-span="8"
-          mode="free"
-          @back="handleReturn"
+            :data="bot"
+            :header="{ idKey: 'id', nameKey: 'name', routerBack: false }"
+            :items="detailItems"
+            :default-span="8"
+            mode="free"
+            @back="handleReturn"
         />
 
         <div class="pagecont-bottom">
             <el-tabs v-model="activeName" class="demo-tabs">
                 <el-tab-pane label="访问密钥" name="apiKey">
                     <bot-api-key-table
-                      v-if="bot.id && activeName === 'apiKey'" :key="bot.id"
-                      :botId="bot.id"
-                      ref="botApuKeyTable"
+                        v-if="bot.id && activeName === 'apiKey'"
+                        :key="bot.id"
+                        :botId="bot.id"
+                        ref="botApuKeyTable"
                     ></bot-api-key-table>
                 </el-tab-pane>
                 <el-tab-pane label="执行日志" name="log">
-                    <bot-log-table v-if="bot.id && activeName === 'log'" :key="bot.id" :botId="bot.id"></bot-log-table>
+                    <bot-log-table
+                        v-if="bot.id && activeName === 'log'"
+                        :key="bot.id"
+                        :botId="bot.id"
+                    ></bot-log-table>
                 </el-tab-pane>
             </el-tabs>
         </div>
@@ -58,41 +63,54 @@
 </template>
 
 <script setup>
-import { computed, ref, watch, getCurrentInstance } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { getBot } from '@/api/kb/bot/bot';
-import BotLogTable from './botLogTable.vue';
-import BotApiKeyTable from './botApiKeyTable.vue';
+    import { computed, ref, watch, getCurrentInstance } from 'vue';
+    import { useRoute } from 'vue-router';
+    import { getBot } from '@/api/kb/bot/bot';
+    import BotLogTable from './botLogTable.vue';
+    import BotApiKeyTable from './botApiKeyTable.vue';
 
-const { proxy } = getCurrentInstance();
-const route = useRoute();
-const router = useRouter();
-const bot = ref({});
-const { kg_bot_type, sys_is_or_not } = proxy.useDict('kg_bot_type', 'sys_is_or_not');
-const detailItems = computed(() => [
-  { key: 'name', label: '名称' },
-  { key: 'type', label: '类型', dictOptions: kg_bot_type.value },
-  { key: 'builtinFlag', label: '是否内置', dictOptions: sys_is_or_not.value },
-  { key: 'description', label: '描述', span: 24, className: 'mt2 mb2' },
-  { key: 'createBy', label: '创建人' },
-  { key: 'createTime', label: '创建时间', type: 'time' },
-  { key: 'updateBy', label: '更新人' },
-  { key: 'updateTime', label: '更新时间', type: 'time', span: 24 }
-]);
-const activeName = ref('apiKey');
-let requestVersion = 0;
-watch(() => route.query.botId, async id => {
-  const version = ++requestVersion;
-  bot.value = {};
-  if (!id) return;
-  try {
-    const response = await getBot(id);
-    if (version === requestVersion) bot.value = response.data;
-  } catch { /* Errors are displayed by the shared request handler. */ }
-}, { immediate: true });
-function handleReturn() {
-  const type = route.path.includes('chatflow') ? 1 : route.path.includes('agent') ? 3 : 0;
-  const page = type === 1 ? 'chatflow' : type === 3 ? 'agent' : 'workflow';
-  router.push({ path: '/kb/bot/' + page, query: { botType: type } });
-}
+    const { proxy } = getCurrentInstance();
+    const route = useRoute();
+    const bot = ref({});
+    const { kg_bot_type, sys_is_or_not } = proxy.useDict('kg_bot_type', 'sys_is_or_not');
+    const detailItems = computed(() => [
+        { key: 'name', label: '名称' },
+        { key: 'type', label: '类型', dictOptions: kg_bot_type.value },
+        { key: 'builtinFlag', label: '是否内置', dictOptions: sys_is_or_not.value },
+        { key: 'description', label: '描述', span: 24, className: 'mt2 mb2' },
+        { key: 'createBy', label: '创建人', span: 8 },
+        { key: 'createTime', label: '创建时间', type: 'time', span: 16 },
+        { key: 'updateBy', label: '更新人', span: 16 },
+        { key: 'updateTime', label: '更新时间', type: 'time', span: 8 }
+    ]);
+    const activeName = ref('apiKey');
+    let requestVersion = 0;
+    watch(
+        () => route.query.botId,
+        async (id) => {
+            const version = ++requestVersion;
+            bot.value = {};
+            if (!id) return;
+            try {
+                const response = await getBot(id);
+                if (version === requestVersion) bot.value = response.data;
+            } catch {
+                /* Errors are displayed by the shared request handler. */
+            }
+        },
+        { immediate: true }
+    );
+    function handleReturn() {
+        const storedType = Number(bot.value.type);
+        const type =
+            bot.value.type != null && [0, 1, 2, 3].includes(storedType)
+                ? storedType
+                : route.path.includes('chatflow')
+                  ? 1
+                  : route.path.includes('agent')
+                    ? 2
+                    : 0;
+        const page = type === 0 ? 'workflow' : type === 1 ? 'chatflow' : 'agent';
+        proxy.$tab.closeOpenPage({ path: '/kb/bot/' + page, query: { botType: type } });
+    }
 </script>

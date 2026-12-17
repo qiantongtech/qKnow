@@ -30,279 +30,340 @@
 -->
 
 <template>
-    <div ref="app-container" class="app-container">
-        <qt-wrap
-          :columns="columns"
-          :table-ref="tableRef"
-          :config="{ fullContent: false, search: true, }"
-        >
-        <template #search>
-        <div v-show="showSearch" class="pagecont-top">
-            <qt-search-bar
-              v-bind="searchStore"
-              v-model:params="queryParams"
-              :config="{ form: { class: 'btn-style' } }"
-              @query="handleQuery"
-              @reset="resetQuery"
-            />
-        </div>
-        </template>
-        <template #actions-data>
-            <el-button
-              type="primary"
-              plain
-              @click="handleAdd"
-              @mousedown="(e) => e.preventDefault()"
-            >
-                <i class="iconfont-mini icon-xinzeng mr5"></i>新增
-            </el-button>
-            <el-button
-              type="danger"
-              plain
-              :disabled="ids.length == 0"
-              @click="handleDelete"
-              @mousedown="(e) => e.preventDefault()"
-            >
-                <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
-            </el-button>
-            <el-button icon="Back" @click="close()">返回</el-button>
-
-                    <!--            <el-button type="primary" plain :disabled="single" @click="handleUpdate" v-hasPermi="['ext:extSchemaAttribute:attribute:edit']"-->
-                    <!--                       @mousedown="(e) => e.preventDefault()">-->
-                    <!--              <i class="iconfont-mini icon-xiugai&#45;&#45;copy mr5"></i>修改-->
-                    <!--            </el-button>-->
-
-                    <!--            <el-button type="danger" plain :disabled="multiple" @click="handleDelete" v-hasPermi="['ext:extSchemaAttribute:attribute:remove']"-->
-                    <!--                       @mousedown="(e) => e.preventDefault()">-->
-                    <!--              <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除-->
-                    <!--            </el-button>-->
-
-                    <!--            <el-button type="info" plain  @click="handleImport" v-hasPermi="['ext:extSchemaAttribute:attribute:export']"-->
-                    <!--                       @mousedown="(e) => e.preventDefault()">-->
-                    <!--              <i class="iconfont-mini icon-upload-cloud-line mr5"></i>导入-->
-                    <!--            </el-button>-->
-
-                    <!--            <el-button type="warning" plain @click="handleExport" v-hasPermi="['ext:extSchemaAttribute:attribute:export']"-->
-                    <!--                       @mousedown="(e) => e.preventDefault()">-->
-                    <!--              <i class="iconfont-mini icon-download-line mr5"></i>导出-->
-                    <!--            </el-button>-->
-
-        </template>
-        <template #default>
-            <qt-table
-              ref="tableRef"
-              v-bind="tableStore"
-            >
-                <template #columns>
-                <el-table-column type="selection" width="55" align="center" />
-                <el-table-column
-                  v-if="getColumnVisibility(0)"
-                  width="80"
-                  label="编号"
-                  align="center"
-                  prop="id"
-                />
-                <!--        <el-table-column v-if="getColumnVisibility(1)" label="工作区id" align="center" prop="workspaceId">-->
-                <!--          <template #default="scope">-->
-                <!--            {{ scope.row.workspaceId || '-' }}-->
-                <!--          </template>-->
-                <!--        </el-table-column>-->
-                <!--        <el-table-column v-if="getColumnVisibility(2)" label="概念id" align="center" prop="schemaId">-->
-                <!--          <template #default="scope">-->
-                <!--            {{ scope.row.schemaId || '-' }}-->
-                <!--          </template>-->
-                <!--        </el-table-column>-->
-                <!--        <el-table-column v-if="getColumnVisibility(3)" label="概念名称" align="center" prop="schemaName">-->
-                <!--          <template #default="scope">-->
-                <!--            {{ scope.row.schemaName || '-' }}-->
-                <!--          </template>-->
-                <!--        </el-table-column>-->
-                <el-table-column
-                  v-if="getColumnVisibility(4)"
-                  label="属性名"
-                  align="left"
-                  prop="name"
-                  :show-overflow-tooltip="{ effect: 'light' }"
+    <div ref="app-container" class="app-container complex-detail-page">
+        <qt-detail-info
+            v-loading="schemaLoading"
+            :data="schemaRecord"
+            :header="{ idKey: 'id', nameKey: 'name', routerBack: false }"
+            :items="schemaItems"
+            mode="free"
+            :default-span="8"
+            @back="close"
+        />
+        <el-tabs v-model="activeTab">
+            <el-tab-pane label="属性配置" name="attributes">
+                <qt-wrap
+                    :columns="columns"
+                    :table-ref="tableRef"
+                    :config="{ fullContent: false, searchShadow: false, search: true }"
                 >
-                    <template #default="scope">
-                        {{ scope.row.name || '-' }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(5)"
-                  label="属性代码"
-                  align="left"
-                  prop="nameCode"
-                  :show-overflow-tooltip="{ effect: 'light' }"
-                >
-                    <template #default="scope">
-                        {{ scope.row.nameCode || '-' }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(5)"
-                  width="200"
-                  label="描述"
-                  align="left"
-                  prop="description"
-                  :show-overflow-tooltip="{ effect: 'light' }"
-                >
-                    <template #default="scope">
-                        {{ scope.row.description }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(6)"
-                  label="是否必填"
-                  align="center"
-                  prop="requireFlag"
-                >
-                    <template #default="scope">
-                        {{
-                            scope.row.requireFlag === 1
-                                ? '是'
-                                : scope.row.requireFlag === 0
-                                  ? '否'
-                                  : '-'
-                        }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(7)"
-                  label="数据类型"
-                  align="center"
-                  prop="dataType"
-                >
-                    <template #default="scope">
-                        <qt-dict-tag :options="ext_data_type" :value="scope.row.dataType" />
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(8)"
-                  label="单/多值"
-                  align="center"
-                  prop="multipleFlag"
-                >
-                    <template #default="scope">
-                        {{
-                            scope.row.multipleFlag === 1
-                                ? '多值'
-                                : scope.row.multipleFlag === 0
-                                  ? '单值'
-                                  : '-'
-                        }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(9)"
-                  label="校验方式"
-                  align="center"
-                  prop="validateType"
-                >
-                    <template #default="scope">
-                        <qt-dict-tag
-                          v-if="scope.row.validateType"
-                          :options="ext_data_check"
-                          :value="scope.row.validateType"
+                    <template #search>
+                        <qt-search-bar
+                            v-bind="searchStore"
+                            v-model:params="queryParams"
+                            :config="{ form: { class: 'btn-style' } }"
+                            @query="handleQuery"
+                            @reset="resetQuery"
+                            :visible-count="4"
                         />
-                        <span v-else>-</span>
                     </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(10)"
-                  label="校验规则"
-                  align="center"
-                  prop="id"
-                  :show-overflow-tooltip="{ effect: 'light' }"
-                >
-                    <template #default="scope">
-                        <span v-if="scope.row.validateType === 0">不可重复</span>
-                        <span v-else-if="scope.row.validateType === 2">
-                            <template
-                              v-if="scope.row.minValue != null && scope.row.maxValue != null"
-                            >
-                                {{ scope.row.minValue }} &lt; value &lt; {{ scope.row.maxValue }}
-                            </template>
-                            <template v-else-if="scope.row.minValue != null">
-                                value > {{ scope.row.minValue }}
-                            </template>
-                            <template v-else-if="scope.row.maxValue != null">
-                                value &lt; {{ scope.row.maxValue }}
-                            </template>
-                        </span>
-                        <span v-else-if="scope.row.validateType === 1">
-                            <template v-if="scope.row.maxValue != null">
-                                长度 &lt; {{ scope.row.maxValue }}
-                            </template>
-                        </span>
-                        <span v-else>-</span>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(20)"
-                  label="备注"
-                  align="left"
-                  prop="remark"
-                  :show-overflow-tooltip="{ effect: 'light' }"
-                >
-                    <template #default="scope">
-                        {{ scope.row.remark || '-' }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  label="操作"
-                  align="center"
-                  class-name="small-padding fixed-width"
-                  fixed="right"
-                  width="240"
-                >
-                    <template #default="scope">
+                    <template #actions-data>
                         <el-button
-                          link
-                          type="primary"
-                          icon="Edit"
-                          @click="handleUpdate(scope.row)"
-                        >修改</el-button>
+                            type="primary"
+                            plain
+                            @click="handleAdd"
+                            @mousedown="(e) => e.preventDefault()"
+                        >
+                            <i class="iconfont-mini icon-xinzeng mr5"></i>
+                            新增
+                        </el-button>
                         <el-button
-                          link
-                          type="danger"
-                          icon="Delete"
-                          @click="handleDelete(scope.row)"
-                        >删除</el-button>
-                    </template>
-                </el-table-column>
+                            type="danger"
+                            plain
+                            @mousedown="(e) => e.preventDefault()"
+                            @click="handleBatchDelete"
+                            :disabled="!selectedRows.length || deleting"
+                            :loading="deleting"
+                        >
+                            <i class="iconfont-mini icon-shanchu-huise mr5"></i>
+                            批量删除
+                        </el-button>
 
-                </template>
-                <template #empty>
-                    <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
-                        <p>暂无记录</p>
-                    </div>
-                </template>
-            </qt-table>
-        </template>
-        </qt-wrap>
+                        <!--            <el-button type="primary" plain :disabled="single" @click="handleUpdate" v-hasPermi="['ext:extSchemaAttribute:attribute:edit']"-->
+                        <!--                       @mousedown="(e) => e.preventDefault()">-->
+                        <!--              <i class="iconfont-mini icon-xiugai&#45;&#45;copy mr5"></i>修改-->
+                        <!--            </el-button>-->
+
+                        <!--            <el-button type="danger" plain :disabled="multiple" @click="handleDelete" v-hasPermi="['ext:extSchemaAttribute:attribute:remove']"-->
+                        <!--                       @mousedown="(e) => e.preventDefault()">-->
+                        <!--              <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除-->
+                        <!--            </el-button>-->
+
+                        <!--            <el-button type="info" plain  @click="handleImport" v-hasPermi="['ext:extSchemaAttribute:attribute:export']"-->
+                        <!--                       @mousedown="(e) => e.preventDefault()">-->
+                        <!--              <i class="iconfont-mini icon-upload-cloud-line mr5"></i>导入-->
+                        <!--            </el-button>-->
+
+                        <!--            <el-button type="warning" plain @click="handleExport" v-hasPermi="['ext:extSchemaAttribute:attribute:export']"-->
+                        <!--                       @mousedown="(e) => e.preventDefault()">-->
+                        <!--              <i class="iconfont-mini icon-download-line mr5"></i>导出-->
+                        <!--            </el-button>-->
+                    </template>
+                    <template #default>
+                        <qt-table
+                            ref="tableRef"
+                            v-bind="tableStore"
+                            :columns="tableSortColumns"
+                            :key="receptionId"
+                        >
+                            <template #columns>
+                                <el-table-column type="selection" width="55" align="center" />
+                                <el-table-column
+                                    v-if="getColumnVisibility(0)"
+                                    label="编号"
+                                    prop="id"
+                                    width="60"
+                                    align="center"
+                                    sortable="custom"
+                                    :sort-orders="['descending', 'ascending']"
+                                />
+                                <!--        <el-table-column v-if="getColumnVisibility(1)" label="工作区id" align="center" prop="workspaceId">-->
+                                <!--          <template #default="scope">-->
+                                <!--            {{ scope.row.workspaceId || '-' }}-->
+                                <!--          </template>-->
+                                <!--        </el-table-column>-->
+                                <!--        <el-table-column v-if="getColumnVisibility(2)" label="概念id" align="center" prop="schemaId">-->
+                                <!--          <template #default="scope">-->
+                                <!--            {{ scope.row.schemaId || '-' }}-->
+                                <!--          </template>-->
+                                <!--        </el-table-column>-->
+                                <!--        <el-table-column v-if="getColumnVisibility(3)" label="概念名称" align="center" prop="schemaName">-->
+                                <!--          <template #default="scope">-->
+                                <!--            {{ scope.row.schemaName || '-' }}-->
+                                <!--          </template>-->
+                                <!--        </el-table-column>-->
+                                <el-table-column
+                                    v-if="getColumnVisibility(4)"
+                                    label="属性名"
+                                    prop="name"
+                                    :show-overflow-tooltip="{ effect: 'light' }"
+                                    min-width="250"
+                                    align="left"
+                                >
+                                    <template #default="scope">
+                                        <el-link
+                                            type="primary"
+                                            :underline="false"
+                                            @click="handleDetail(scope.row)"
+                                        >
+                                            {{ scope.row.name ?? '-' }}
+                                        </el-link>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column
+                                    v-if="getColumnVisibility(5)"
+                                    label="属性代码"
+                                    align="left"
+                                    prop="nameCode"
+                                    :show-overflow-tooltip="{ effect: 'light' }"
+                                >
+                                    <template #default="scope">
+                                        {{ scope.row.nameCode || '-' }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column
+                                    v-if="getColumnVisibility(21)"
+                                    label="描述"
+                                    prop="description"
+                                    :show-overflow-tooltip="{ effect: 'light' }"
+                                    min-width="250"
+                                    align="left"
+                                >
+                                    <template #default="scope">
+                                        {{ scope.row.description }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column
+                                    v-if="getColumnVisibility(6)"
+                                    label="是否必填"
+                                    align="center"
+                                    prop="requireFlag"
+                                >
+                                    <template #default="scope">
+                                        {{
+                                            scope.row.requireFlag === 1
+                                                ? '是'
+                                                : scope.row.requireFlag === 0
+                                                  ? '否'
+                                                  : '-'
+                                        }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column
+                                    v-if="getColumnVisibility(7)"
+                                    label="数据类型"
+                                    align="center"
+                                    prop="dataType"
+                                >
+                                    <template #default="scope">
+                                        <qt-dict-tag
+                                            :options="ext_data_type"
+                                            :value="scope.row.dataType"
+                                        />
+                                    </template>
+                                </el-table-column>
+                                <el-table-column
+                                    v-if="getColumnVisibility(8)"
+                                    label="单/多值"
+                                    align="center"
+                                    prop="multipleFlag"
+                                >
+                                    <template #default="scope">
+                                        {{
+                                            scope.row.multipleFlag === 1
+                                                ? '多值'
+                                                : scope.row.multipleFlag === 0
+                                                  ? '单值'
+                                                  : '-'
+                                        }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column
+                                    v-if="getColumnVisibility(9)"
+                                    label="校验方式"
+                                    align="center"
+                                    prop="validateType"
+                                >
+                                    <template #default="scope">
+                                        <qt-dict-tag
+                                            v-if="
+                                                scope.row.validateType != null &&
+                                                scope.row.validateType !== ''
+                                            "
+                                            :options="ext_data_check"
+                                            :value="scope.row.validateType"
+                                        />
+                                        <span v-else>-</span>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column
+                                    v-if="getColumnVisibility(10)"
+                                    label="校验规则"
+                                    align="center"
+                                    prop="id"
+                                    :show-overflow-tooltip="{ effect: 'light' }"
+                                >
+                                    <template #default="scope">
+                                        <span v-if="scope.row.validateType === 0">不可重复</span>
+                                        <span v-else-if="scope.row.validateType === 2">
+                                            <template
+                                                v-if="
+                                                    scope.row.minValue != null &&
+                                                    scope.row.maxValue != null
+                                                "
+                                            >
+                                                {{ scope.row.minValue }} &lt; value &lt;
+                                                {{ scope.row.maxValue }}
+                                            </template>
+                                            <template v-else-if="scope.row.minValue != null">
+                                                value > {{ scope.row.minValue }}
+                                            </template>
+                                            <template v-else-if="scope.row.maxValue != null">
+                                                value &lt; {{ scope.row.maxValue }}
+                                            </template>
+                                        </span>
+                                        <span v-else-if="scope.row.validateType === 1">
+                                            <template v-if="scope.row.maxValue != null">
+                                                长度 &lt; {{ scope.row.maxValue }}
+                                            </template>
+                                        </span>
+                                        <span v-else>-</span>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column
+                                    v-if="getColumnVisibility(20)"
+                                    label="备注"
+                                    prop="remark"
+                                    :show-overflow-tooltip="{ effect: 'light' }"
+                                    min-width="250"
+                                    align="left"
+                                >
+                                    <template #default="scope">
+                                        {{ scope.row.remark || '-' }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column
+                                    v-if="getColumnVisibility(22)"
+                                    label="创建人"
+                                    prop="createBy"
+                                    width="80"
+                                    align="center"
+                                >
+                                    <template #default="scope">
+                                        {{ scope.row.createBy ?? '-' }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column
+                                    v-if="getColumnVisibility(23)"
+                                    label="创建时间"
+                                    prop="createTime"
+                                    min-width="150"
+                                    align="center"
+                                    sortable="custom"
+                                    :sort-orders="['descending', 'ascending']"
+                                >
+                                    <template #default="scope">
+                                        {{
+                                            parseTime(
+                                                scope.row.createTime,
+                                                '{y}-{m}-{d} {h}:{i}'
+                                            ) || '-'
+                                        }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column
+                                    v-if="getColumnVisibility(24)"
+                                    label="操作"
+                                    align="center"
+                                    class-name="small-padding fixed-width"
+                                    fixed="right"
+                                    width="240"
+                                >
+                                    <template #default="scope">
+                                        <QtRowActions :actions="rowActions(scope.row)" />
+                                    </template>
+                                </el-table-column>
+                            </template>
+                            <template #empty>
+                                <div class="empty-bg">
+                                    <img
+                                        src="@/assets/common/images/empty-state/no-data.png"
+                                        alt=""
+                                    />
+                                    <p>暂无记录</p>
+                                </div>
+                            </template>
+                        </qt-table>
+                    </template>
+                </qt-wrap>
+            </el-tab-pane>
+        </el-tabs>
 
         <!-- 添加或修改概念属性对话框 -->
         <el-dialog
-          :title="title"
-          v-model="open"
-          width="800px"
-          :append-to="$refs['app-container']"
-          draggable
+            :title="title"
+            v-model="open"
+            width="800px"
+            :append-to="$refs['app-container']"
+            draggable
+            :close-on-click-modal="!saving"
+            :close-on-press-escape="!saving"
+            :show-close="!saving"
         >
-            <template #header="{ close, titleId, titleClass }">
+            <template #header>
                 <span role="heading" aria-level="2" class="el-dialog__title">
                     {{ title }}
                 </span>
             </template>
             <el-form
-              ref="attributeRef"
-              :model="form"
-              :rules="rules"
-              label-width="80px"
-              label-position="right"
-              @submit.prevent
+                ref="attributeRef"
+                :model="form"
+                :rules="rules"
+                label-width="80px"
+                label-position="right"
+                @submit.prevent
+                v-loading="formLoading"
+                :disabled="saving || formLoading"
             >
                 <el-row :gutter="20">
                     <el-col :span="24">
@@ -332,15 +393,15 @@
                     <el-col :span="24">
                         <el-form-item label="数据类型" prop="dataType">
                             <el-select
-                              v-model="form.dataType"
-                              placeholder="请选择数据类型"
-                              clearable
+                                v-model="form.dataType"
+                                placeholder="请选择数据类型"
+                                clearable
                             >
                                 <el-option
-                                  v-for="dict in ext_data_type"
-                                  :key="dict.value"
-                                  :label="dict.label"
-                                  :value="parseInt(dict.value)"
+                                    v-for="dict in ext_data_type"
+                                    :key="dict.value"
+                                    :label="dict.label"
+                                    :value="parseInt(dict.value)"
                                 ></el-option>
                             </el-select>
                         </el-form-item>
@@ -360,15 +421,15 @@
                     <el-col :span="24">
                         <el-form-item label="校验方式" prop="validateType">
                             <el-select
-                              v-model="form.validateType"
-                              placeholder="请选择校验方式"
-                              clearable
+                                v-model="form.validateType"
+                                placeholder="请选择校验方式"
+                                clearable
                             >
                                 <el-option
-                                  v-for="dict in ext_data_check"
-                                  :key="dict.value"
-                                  :label="dict.label"
-                                  :value="parseInt(dict.value)"
+                                    v-for="dict in ext_data_check"
+                                    :key="dict.value"
+                                    :label="dict.label"
+                                    :value="parseInt(dict.value)"
                                 ></el-option>
                             </el-select>
                         </el-form-item>
@@ -392,11 +453,12 @@
                     <el-col :span="24">
                         <el-form-item label="备注" prop="remark">
                             <el-input
-                              v-model="form.remark"
-                              type="textarea"
-                              placeholder="请输入备注"
-                              maxlength="500"
-                              show-word-limit
+                                v-model="form.remark"
+                                type="textarea"
+                                placeholder="请输入备注"
+                                maxlength="256"
+                                show-word-limit
+                                :rows="4"
                             />
                         </el-form-item>
                     </el-col>
@@ -405,11 +467,12 @@
                     <el-col :span="24">
                         <el-form-item label="描述" prop="description">
                             <el-input
-                              v-model="form.description"
-                              type="textarea"
-                              placeholder="请输入描述"
-                              maxlength="1000"
-                              show-word-limit
+                                v-model="form.description"
+                                type="textarea"
+                                placeholder="请输入描述"
+                                maxlength="1000"
+                                show-word-limit
+                                :rows="4"
                             />
                         </el-form-item>
                     </el-col>
@@ -417,167 +480,68 @@
             </el-form>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button size="mini" @click="cancel">取 消</el-button>
-                    <el-button type="primary" size="mini" @click="submitForm">确 定</el-button>
+                    <el-button @click="cancel" :disabled="saving">取 消</el-button>
+                    <el-button
+                        type="primary"
+                        @click="submitForm"
+                        :loading="saving"
+                        :disabled="formLoading"
+                    >
+                        确 定
+                    </el-button>
                 </div>
             </template>
         </el-dialog>
 
         <!-- 概念属性详情对话框 -->
-        <el-dialog
-          :title="title"
-          v-model="openDetail"
-          width="800px"
-          :append-to="$refs['app-container']"
-          draggable
-        >
-            <template #header="{ close, titleId, titleClass }">
-                <span role="heading" aria-level="2" class="el-dialog__title">
-                    {{ title }}
-                </span>
-            </template>
-            <el-form ref="attributeRef" :model="form" label-width="80px">
-                <el-row :gutter="20">
-                    <el-col :span="12">
-                        <el-form-item label="工作区id" prop="workspaceId">
-                            <div>
-                                {{ form.workspaceId }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="12">
-                        <el-form-item label="概念id" prop="schemaId">
-                            <div>
-                                {{ form.schemaId }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-                <el-row :gutter="20">
-                    <el-col :span="12">
-                        <el-form-item label="概念名称" prop="schemaName">
-                            <div>
-                                {{ form.schemaName }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="12">
-                        <el-form-item label="属性名称" prop="name">
-                            <div>
-                                {{ form.name }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-                <el-row :gutter="20">
-                    <el-col :span="12">
-                        <el-form-item label="属性名称" prop="nameCode">
-                            <div>
-                                {{ form.nameCode }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="12">
-                        <el-form-item label="是否必填" prop="requireFlag">
-                            <div>
-                                {{ form.requireFlag }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-                <el-row :gutter="20">
-                    <el-col :span="12">
-                        <el-form-item label="数据类型" prop="dataType">
-                            <div>
-                                {{ form.dataType }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="12">
-                        <el-form-item label="单/多值" prop="multipleFlag">
-                            <div>
-                                {{ form.multipleFlag }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-                <el-row :gutter="20">
-                    <el-col :span="12">
-                        <el-form-item label="校验方式" prop="validateType">
-                            <div>
-                                {{ form.validateType }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="12">
-                        <el-form-item label="最小值" prop="minValue">
-                            <div>
-                                {{ form.minValue }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-                <el-row :gutter="20">
-                    <el-col :span="12">
-                        <el-form-item label="最大值" prop="maxValue">
-                            <div>
-                                {{ form.maxValue }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="24">
-                        <el-form-item label="备注" prop="remark">
-                            <div>
-                                {{ form.remark }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-            </el-form>
-            <template #footer>
-                <div class="dialog-footer">
-                    <el-button size="mini" @click="cancel">关 闭</el-button>
-                </div>
-            </template>
-        </el-dialog>
+        <QtRecordDetail
+            ref="recordDetailRef"
+            title="概念属性详情"
+            :fields="detailFields"
+            permission=""
+        />
 
         <!-- 用户导入对话框 -->
         <el-dialog
-          :title="upload.title"
-          v-model="upload.open"
-          width="800px"
-          :append-to="$refs['app-container']"
-          draggable
-          destroy-on-close
+            :title="upload.title"
+            v-model="upload.open"
+            width="800px"
+            :append-to="$refs['app-container']"
+            draggable
+            destroy-on-close
         >
             <el-upload
-              ref="uploadRef"
-              :limit="1"
-              accept=".xlsx, .xls"
-              :headers="upload.headers"
-              :action="upload.url + '?updateSupport=' + upload.updateSupport"
-              :disabled="upload.isUploading"
-              :on-progress="handleFileUploadProgress"
-              :on-success="handleFileSuccess"
-              :auto-upload="false"
-              drag
+                ref="uploadRef"
+                :limit="1"
+                accept=".xlsx, .xls"
+                :headers="upload.headers"
+                :action="upload.url + '?updateSupport=' + upload.updateSupport"
+                :disabled="upload.isUploading"
+                :on-progress="handleFileUploadProgress"
+                :on-success="handleFileSuccess"
+                :auto-upload="false"
+                drag
             >
                 <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-                <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+                <div class="el-upload__text">
+                    将文件拖到此处，或
+                    <em>点击上传</em>
+                </div>
                 <template #tip>
                     <div class="el-upload__tip text-center">
                         <div class="el-upload__tip">
-                            <el-checkbox
-                              v-model="upload.updateSupport"
-                            />是否更新已经存在的概念属性数据
+                            <el-checkbox v-model="upload.updateSupport" />
+                            是否更新已经存在的概念属性数据
                         </div>
                         <span>仅允许导入xls、xlsx格式文件。</span>
                         <el-link
-                          type="primary"
-                          :underline="false"
-                          @click="importTemplate"
-                          class="link-text"
-                        >下载模板</el-link>
+                            type="primary"
+                            :underline="false"
+                            @click="importTemplate"
+                            class="link-text"
+                        >
+                            下载模板
+                        </el-link>
                     </div>
                 </template>
             </el-upload>
@@ -592,27 +556,39 @@
 </template>
 
 <script setup name="Attribute">
-import { useQtTableParams } from '@/composables/useQtTableParams';
+    import { useRecordDelete } from '@/composables/useRecordDelete';
+    import QtRecordDetail from '@/components/QtRecordDetail/index.vue';
+    import { getSchema } from '@/api/ext/extSchema/schema';
+    import QtRowActions from '@/components/QtRowActions/index.vue';
+
+    import { useQtTableParams } from '@/composables/useQtTableParams';
 
     import { useRoute, useRouter } from 'vue-router';
-import moment from 'moment';
 
-import {
+    import {
         listAttribute,
         getAttribute,
         delAttribute,
         addAttribute,
         updateAttribute
     } from '@/api/ext/extSchemaAttribute/attribute';
-import { getToken } from '@/utils/auth.js';
+    import { getToken } from '@/utils/auth.js';
 
     const { proxy } = getCurrentInstance();
     const { ext_data_type, ext_data_check } = proxy.useDict('ext_data_type', 'ext_data_check');
     const tableRef = ref(null);
     const searchStore = reactive({
         items: [
-            { label: '属性名', prop: 'name', component: { is: 'input', placeholder: '请输入属性名' } },
-            { label: '属性代码', prop: 'nameCode', component: { is: 'input', placeholder: '请输入属性代码' } }
+            {
+                label: '属性名',
+                prop: 'name',
+                component: { is: 'input', placeholder: '请输入属性名' }
+            },
+            {
+                label: '属性代码',
+                prop: 'nameCode',
+                component: { is: 'input', placeholder: '请输入属性代码' }
+            }
         ]
     });
 
@@ -621,12 +597,16 @@ import { getToken } from '@/utils/auth.js';
         { prop: 0, label: '编号', hide: false },
         { prop: 4, label: '属性名', hide: false },
         { prop: 5, label: '属性代码', hide: false },
+        { prop: 21, label: '描述', hide: false },
         { prop: 6, label: '是否必填', hide: false },
         { prop: 7, label: '数据类型', hide: false },
         { prop: 8, label: '单/多值', hide: false },
         { prop: 9, label: '校验方式', hide: false },
         { prop: 10, label: '校验规则', hide: false },
-        { prop: 20, label: '备注', hide: false }
+        { prop: 20, label: '备注', hide: false },
+        { prop: 22, label: '创建人', hide: false },
+        { prop: 23, label: '创建时间', hide: false },
+        { prop: 24, label: '操作', hide: false }
     ]);
 
     const getColumnVisibility = (key) => {
@@ -638,32 +618,17 @@ import { getToken } from '@/utils/auth.js';
 
     const open = ref(false);
     const openDetail = ref(false);
-    const showSearch = ref(true);
+
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
     const title = ref('');
-    let receptionId = ref(0);
-    let receptionName = ref('');
-    let receptionPageNum = ref(1);
+    const receptionId = computed(() => route.query.id);
+    const receptionName = computed(() => schemaRecord.value.name || route.query.name || '');
+    const receptionPageNum = computed(() => Number(route.query.pageNum) || 1);
 
     const route = useRoute();
     const router = useRouter();
-    let id = route.query.id || 1;
-    let name = route.query.name;
-    let pageNum = route.query.pageNum;
-    watch(
-        () => [id, name, pageNum],
-        ([newId, newName, newPageNum]) => {
-            id = newId || 1;
-            name = newName || '';
-            pageNum = newPageNum || 1;
-            receptionId = id;
-            receptionName = name;
-            receptionPageNum = pageNum;
-        },
-        { immediate: true }
-    );
 
     /*** 用户导入参数 */
     const upload = reactive({
@@ -744,9 +709,13 @@ import { getToken } from '@/utils/auth.js';
             }
         },
         columns,
-        func: (params) => listAttribute({ ...params, schemaId: receptionId }).then((response) => ({
-            data: { rows: response.data.rows, total: response.data.total }
-        })),
+        func: (params) =>
+            (receptionId.value
+                ? listAttribute({ ...params, schemaId: receptionId.value })
+                : Promise.resolve({ data: { rows: [], total: 0 } })
+            ).then((response) => ({
+                data: { rows: response.data.rows, total: response.data.total }
+            })),
         params: useQtTableParams(() => queryParams, true),
         events: {
             onPageCurrentChange: syncTableParams,
@@ -761,7 +730,6 @@ import { getToken } from '@/utils/auth.js';
         queryParams.value.orderByColumn = params.orderByColumn;
         queryParams.value.isAsc = params.isAsc;
     }
-    function handleDel() {}
     // 取消按钮
     function cancel() {
         open.value = false;
@@ -800,6 +768,11 @@ import { getToken } from '@/utils/auth.js';
 
     /** 搜索按钮操作 */
     function handleQuery() {
+        queryParams.value.pageNum = 1;
+        tableStore.config.pagination = {
+            ...tableStore.config.pagination,
+            params: { pageNum: 1, pageSize: queryParams.value.pageSize || 10 }
+        };
         tableRef.value?.resetQuery();
     }
 
@@ -807,11 +780,12 @@ import { getToken } from '@/utils/auth.js';
     function resetQuery() {
         queryParams.value.name = null;
         queryParams.value.nameCode = null;
-        tableRef.value?.resetQuery();
+        handleQuery();
     }
 
     // 多选框选中数据
     function handleSelectionChange(selection) {
+        selectedRows.value = selection;
         ids.value = selection.map((item) => item.id);
         single.value = selection.length != 1;
         multiple.value = !selection.length;
@@ -819,95 +793,74 @@ import { getToken } from '@/utils/auth.js';
 
     /** 新增按钮操作 */
     function handleAdd() {
+        formVersion++;
+        formLoading.value = false;
         reset();
+
         open.value = true;
         title.value = '新增概念属性';
     }
 
     /** 修改按钮操作 */
-    function handleUpdate(row) {
+    async function handleUpdate(row) {
         reset();
-        const _id = row.id || ids.value;
-        getAttribute(_id).then((response) => {
-            form.value = response.data;
-            open.value = true;
-            title.value = '修改概念属性';
-        });
+        const version = ++formVersion;
+        open.value = true;
+        title.value = '修改概念属性';
+        formLoading.value = true;
+        try {
+            const response = await getAttribute(row.id);
+            if (version !== formVersion) return;
+            form.value = { ...response.data };
+        } catch {
+            if (version === formVersion) open.value = false;
+        } finally {
+            if (version === formVersion) formLoading.value = false;
+        }
     }
 
     /** 详情按钮操作 */
     function handleDetail(row) {
-        reset();
-        const _id = row.id || ids.value;
-        getAttribute(_id).then((response) => {
-            form.value = response.data;
-            openDetail.value = true;
-            title.value = '概念属性详情';
-        });
+        recordDetailRef.value?.show(row, getAttribute);
     }
 
     /** 提交按钮 */
-    function submitForm() {
-        if (form.value.validateType === 0) {
-            form.value.maxValue = null;
-            form.value.minValue = null;
+    async function submitForm() {
+        if (saving.value || formLoading.value || !open.value) return;
+        const parentId = receptionId.value;
+        const parentName = receptionName.value;
+        const draft = form.value;
+        saving.value = true;
+        try {
+            if (!(await proxy.$refs['attributeRef'].validate().catch(() => false))) return;
+            if (!open.value || parentId !== receptionId.value || draft !== form.value) return;
+            const payload = {
+                ...form.value,
+                schemaId: parentId,
+                schemaName: parentName,
+                minValue: form.value.validateType === 2 ? form.value.minValue : null,
+                maxValue: [1, 2].includes(form.value.validateType) ? form.value.maxValue : null
+            };
+            const editing = payload.id != null;
+            await (editing ? updateAttribute(payload) : addAttribute(payload));
+            proxy.$modal.msgSuccess(editing ? '修改成功' : '新增成功');
+            open.value = false;
+            tableRef.value?.getList();
+        } catch {
+            /* 接口异常由统一拦截器提示，保留表单输入。 */
+        } finally {
+            saving.value = false;
         }
-        if (form.value.validateType === 1) {
-            form.value.minValue = null;
-        }
-        if (form.value.validateType == null) {
-            form.value.maxValue = null;
-            form.value.minValue = null;
-        }
-        proxy.$refs['attributeRef'].validate((valid) => {
-            if (valid) {
-                form.value.schemaId = receptionId;
-                form.value.schemaName = receptionName;
-                if (form.value.createTime != null) {
-                    form.value.createTime = moment(form.value.createTime).format(
-                        'YYYY-MM-DD HH:mm:ss'
-                    );
-                }
-                if (form.value.updateTime != null) {
-                    form.value.updateTime = moment(form.value.updateTime).format(
-                        'YYYY-MM-DD HH:mm:ss'
-                    );
-                }
-                if (form.value.id != null) {
-                    updateAttribute(form.value)
-                        .then((response) => {
-                            proxy.$modal.msgSuccess('修改成功');
-                            open.value = false;
-                            tableRef.value?.getList();
-                        })
-                        .catch((error) => {});
-                } else {
-                    addAttribute(form.value)
-                        .then((response) => {
-                            proxy.$modal.msgSuccess('新增成功');
-                            open.value = false;
-                            tableRef.value?.getList();
-                        })
-                        .catch((error) => {});
-                }
-            }
-        });
     }
 
     /** 删除按钮操作 */
     function handleDelete(row) {
-        const _ids = row.id || ids.value;
-        const name = row.name || ids.value;
-        proxy.$modal
-            .confirm('是否确认删除概念属性名为"' + name + '"的数据项？')
-            .then(function () {
-                return delAttribute(_ids);
-            })
-            .then(() => {
-                tableRef.value?.getList();
-                proxy.$modal.msgSuccess('删除成功');
-            })
-            .catch(() => {});
+        return removeRows([row]);
+    }
+
+    /** 批量删除按钮操作 */
+    function handleBatchDelete() {
+        return removeRows(selectedRows.value);
     }
 
     /** 导出按钮操作 */
@@ -964,15 +917,131 @@ import { getToken } from '@/utils/auth.js';
     /** ---------------------------------**/
 
     function close() {
-        const obj = { path: '/kg/ext/schema', query: { pageNum: receptionPageNum } };
-        proxy.$tab.closeOpenPage(obj);
+        proxy.$tab.closeOpenPage({
+            path: '/kg/ext/schema',
+            query: { pageNum: receptionPageNum.value }
+        });
     }
 
+    const selectedRows = ref([]);
+
+    const recordDetailRef = ref(null);
+
+    const saving = ref(false);
+    const formLoading = ref(false);
+    let formVersion = 0;
+    watch(
+        open,
+        (value) => {
+            if (!value) formVersion++;
+        },
+        { flush: 'sync' }
+    );
+
+    const { deleting, removeRows } = useRecordDelete({
+        proxy,
+        noun: '概念属性',
+        remove: (ids) => delAttribute(ids),
+        loadRecord: async (row) => (await getAttribute(row.id)).data,
+        canDelete: (row) => String(row.schemaId) === String(receptionId.value),
+
+        refresh: () => {
+            selectedRows.value = [];
+            ids.value = [];
+            handleQuery();
+        }
+    });
+
+    const schemaRecord = ref({});
+    const schemaLoading = ref(false);
+    const activeTab = ref('attributes');
+    let schemaVersion = 0;
+    const schemaItems = [
+        { key: 'color', label: '概念颜色' },
+        { key: 'createBy', label: '创建人' },
+        { key: 'createTime', label: '创建时间', type: 'time' },
+        { key: 'description', label: '概念描述', span: 24 },
+        { key: 'updateBy', label: '更新人' },
+        { key: 'updateTime', label: '更新时间', type: 'time' },
+        { key: 'remark', label: '备注' }
+    ];
+    watch(
+        () => route.query.id,
+        async (id) => {
+            const version = ++schemaVersion;
+            open.value = false;
+            selectedRows.value = [];
+            schemaRecord.value = {};
+            schemaLoading.value = false;
+            if (!id) return;
+            schemaLoading.value = true;
+            try {
+                const response = await getSchema(id);
+                if (version === schemaVersion) schemaRecord.value = response.data;
+            } catch {
+                // 接口异常由统一拦截器提示，切换父记录后不保留旧详情。
+            } finally {
+                if (version === schemaVersion) schemaLoading.value = false;
+            }
+        },
+        { immediate: true }
+    );
+    const detailFields = computed(() => [
+        { key: 'id', label: '编号' },
+        { key: 'name', label: '属性名' },
+        { key: 'nameCode', label: '属性代码' },
+        { key: 'description', label: '描述', multiline: true },
+        {
+            key: 'requireFlag',
+            label: '是否必填',
+            format: (value) => (value == null ? '-' : Number(value) === 1 ? '是' : '否')
+        },
+        { key: 'dataType', label: '数据类型', options: ext_data_type.value },
+        {
+            key: 'multipleFlag',
+            label: '单/多值',
+            format: (value) => (value == null ? '-' : Number(value) === 1 ? '多值' : '单值')
+        },
+        { key: 'validateType', label: '校验方式', options: ext_data_check.value },
+        { key: 'minValue', label: '最小值' },
+        { key: 'maxValue', label: '最大值' },
+        { key: 'remark', label: '备注', multiline: true }
+    ]);
+    function rowActions(row) {
+        return [
+            { key: 'detail', label: '详情', icon: 'View', run: () => handleDetail(row) },
+            { key: 'edit', label: '修改', icon: 'Edit', run: () => handleUpdate(row) },
+            {
+                key: 'remove',
+                label: '删除',
+                icon: 'Delete',
+                disabled: deleting.value,
+                run: () => handleDelete(row)
+            }
+        ];
+    }
+
+    const tableSortColumns = computed(() => [
+        {},
+        ...(getColumnVisibility(0) ? [{ prop: 'id' }] : []),
+        ...(getColumnVisibility(4) ? [{ prop: 'name' }] : []),
+        ...(getColumnVisibility(5) ? [{ prop: 'nameCode' }] : []),
+        ...(getColumnVisibility(21) ? [{ prop: 'description' }] : []),
+        ...(getColumnVisibility(6) ? [{ prop: 'requireFlag' }] : []),
+        ...(getColumnVisibility(7) ? [{ prop: 'dataType' }] : []),
+        ...(getColumnVisibility(8) ? [{ prop: 'multipleFlag' }] : []),
+        ...(getColumnVisibility(9) ? [{ prop: 'validateType' }] : []),
+        ...(getColumnVisibility(10) ? [{ prop: 'id' }] : []),
+        ...(getColumnVisibility(20) ? [{ prop: 'remark' }] : []),
+        ...(getColumnVisibility(22) ? [{ prop: 'createBy' }] : []),
+        ...(getColumnVisibility(23) ? [{ prop: 'createTime' }] : []),
+        ...(getColumnVisibility(24) ? [{}] : [])
+    ]);
 </script>
 
 <style scoped>
-.link-text {
-  font-size: 12px;
-  vertical-align: baseline;
-}
+    .link-text {
+        font-size: 12px;
+        vertical-align: baseline;
+    }
 </style>

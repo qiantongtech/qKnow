@@ -32,25 +32,25 @@
 <!-- index.vue -->
 <template>
     <div
-      v-loading="loadingInstance"
-      ref="app-container"
-      class="app-container div-appearance"
+        v-loading="loadingInstance || loadingOptions.loading || formLoading"
+        ref="app-container"
+        class="app-container div-appearance"
     >
         <div class="custom-card">
             <div class="steps-inner">
                 <ul class="zl-step">
                     <li
-                      v-for="(item, index) in stepsList"
-                      :key="item.id"
-                      :class="{
+                        v-for="(item, index) in stepsList"
+                        :key="item.id"
+                        :class="{
                             'status-end': activeReult === index,
                             'prev-step': index < activeReult,
                             cur: index > activeReult
                         }"
                     >
                         <div
-                          class="step-circle"
-                          :class="{
+                            class="step-circle"
+                            :class="{
                                 active: activeReult === index,
                                 prev: index < activeReult
                             }"
@@ -70,51 +70,51 @@
                 <div class="main">
                     <!-- 第一步：基础信息 -->
                     <basic-info-form
-                      v-show="activeReult == 0"
-                      ref="extStructRef"
-                      :form-data="form"
-                      :rules="rules"
-                      :data-source-list="dataSourceList"
-                      :update-type-options="ext_update_type"
-                      :disabled="!!route.query.info"
-                      :connection-success="connectionSuccess"
-                      :connection-error="connectionError"
-                      @data-source-change="changeDataSource"
-                      @test-connection="testConnection"
-                      @show-cron-dialog="handleShowCron"
-                      @update:form-data="(value) => (form = value)"
+                        v-show="activeReult == 0"
+                        ref="extStructRef"
+                        :form-data="form"
+                        :rules="rules"
+                        :data-source-list="dataSourceList"
+                        :update-type-options="ext_update_type"
+                        :disabled="!!route.query.info || loadingOptions.loading || !formReady"
+                        :connection-success="connectionSuccess"
+                        :connection-error="connectionError"
+                        @data-source-change="changeDataSource"
+                        @test-connection="testConnection"
+                        @show-cron-dialog="handleShowCron"
+                        @update:form-data="(value) => (form = value)"
                     />
 
                     <!-- 第二步：表映射 -->
                     <div v-show="activeReult == 1">
                         <table-mapping
-                          :table-data="tableData"
-                          :mapping-status-options="ext_mapping_status"
-                          @import-table="openImportTable"
-                          @mapping-click="mappingClick"
-                          @delete-click="tableDataDeleteClick"
+                            :table-data="tableData"
+                            :mapping-status-options="ext_mapping_status"
+                            @import-table="openImportTable"
+                            @mapping-click="mappingClick"
+                            @delete-click="tableDataDeleteClick"
                         />
                     </div>
 
                     <!-- 第三步：关系映射 -->
                     <div v-show="activeReult == 2">
                         <relation-mapping
-                          ref="relationFormRef"
-                          :form-data="relationForm"
-                          :rules="relationRules"
-                          :table-data="tableData"
-                          :db-table-list="dbTableList"
-                          :relation-type-options="relationTypeOptions"
-                          :loading="loading"
-                          :should-show-form-labels="shouldShowFormLabels"
-                          @add-relation="addRelationItem"
-                          @delete-relation="deleteItem"
-                          @relation-type-change="handleRelationTypeChange"
-                          @table-change="handleTableChange"
-                          @add-intermediate="addIntermediateTable"
-                          @remove-intermediate="removeIntermediateTable"
-                          @intermediate-table-change="handleIntermediateTableChange"
-                          @update:form-data="(value) => (relationForm = value)"
+                            ref="relationFormRef"
+                            :form-data="relationForm"
+                            :rules="relationRules"
+                            :table-data="tableData"
+                            :db-table-list="dbTableList"
+                            :relation-type-options="relationTypeOptions"
+                            :loading="loading"
+                            :should-show-form-labels="shouldShowFormLabels"
+                            @add-relation="addRelationItem"
+                            @delete-relation="deleteItem"
+                            @relation-type-change="handleRelationTypeChange"
+                            @table-change="handleTableChange"
+                            @add-intermediate="addIntermediateTable"
+                            @remove-intermediate="removeIntermediateTable"
+                            @intermediate-table-change="handleIntermediateTableChange"
+                            @update:form-data="(value) => (relationForm = value)"
                         />
                     </div>
                 </div>
@@ -122,30 +122,36 @@
                     <el-button type="primary" @click="handleSuccess">返回列表</el-button>
                     <el-button v-if="activeReult != 0" @click="handleLastStep">上一步</el-button>
                     <el-button
-                      v-if="activeReult === 2 && !route.query.info"
-                      type="primary"
-                      :loading="loadingOptions.loading"
-                      @click="submitForm"
+                        v-if="activeReult === 2 && !route.query.info"
+                        type="primary"
+                        :loading="loadingOptions.loading"
+                        :disabled="!formReady"
+                        @click="submitForm"
                     >
                         确定并退出
                     </el-button>
-                    <el-button v-if="activeReult !== 2" @click="handleNextStep">下一步</el-button>
+                    <el-button
+                        v-if="activeReult !== 2"
+                        @click="handleNextStep"
+                        :disabled="!formReady"
+                    >
+                        下一步
+                    </el-button>
                 </div>
             </div>
         </div>
         <el-dialog
-          title="Cron表达式生成器"
-          v-model="openCron"
-          :append-to="$refs['app-container']"
-          destroy-on-close
+            title="Cron表达式生成器"
+            v-model="openCron"
+            :append-to="$refs['app-container']"
+            destroy-on-close
         >
             <qt-cron-editor
-              ref="crontabRef"
-              :expression="updateFrequency"
-              @hide="openCron = false"
-              @fill="crontabFill"
-            >
-            </qt-cron-editor>
+                ref="crontabRef"
+                :expression="updateFrequency"
+                @hide="openCron = false"
+                @fill="crontabFill"
+            ></qt-cron-editor>
         </el-dialog>
 
         <import-table ref="importRef" @importDataTable="importDataTable" class="custom-import" />
@@ -156,25 +162,25 @@
 <script setup name="qualityTask">
     import { ref, reactive, toRefs, onMounted, watch, computed } from 'vue';
 
-import { useRoute, useRouter } from 'vue-router';
+    import { useRoute } from 'vue-router';
 
-import QtCronEditor from '@/components/QtCronEditor/index.vue';
-import { listDaDatasource, clientsTest } from '@/api/da/datasource/daDatasource';
-import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
-import {
+    import QtCronEditor from '@/components/QtCronEditor/index.vue';
+    import { listDaDatasource, clientsTest } from '@/api/da/datasource/daDatasource';
+    import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
+    import {
         addExtStructDataMapping,
         updateExtStructDataMapping,
         getExtStruct
     } from '@/api/ext/extStructTask/extStruct';
-import { getColumnsList } from '@/api/da/datasource/daDatasource';
-import { listRelation } from '@/api/ext/extSchemaRelation/relation';
-// 导入子组件
+    import { getColumnsList } from '@/api/da/datasource/daDatasource';
+    import { listRelation } from '@/api/ext/extSchemaRelation/relation';
+    // 导入子组件
     import BasicInfoForm from './basicInfoForm.vue';
-import TableMapping from './tableMapping.vue';
-import RelationMapping from './relationMapping.vue';
-//导入表页面
+    import TableMapping from './tableMapping.vue';
+    import RelationMapping from './relationMapping.vue';
+    //导入表页面
     import ImportTable from '../importTable.vue';
-//数据映射页面
+    //数据映射页面
     import Mapping from '../mapping.vue';
 
     const { proxy } = getCurrentInstance();
@@ -185,12 +191,12 @@ import RelationMapping from './relationMapping.vue';
     const route = useRoute();
     const loading = ref(false);
     const showSearch = ref(true);
-    const router = useRouter();
+
     let loadingInstance = ref(null); // 全局 loading 实例
 
     const extStructRef = ref();
     const relationFormRef = ref();
-    const dataSourceList = ref(null); //数据源列表
+    const dataSourceList = ref([]); //数据源列表
     const updateFrequency = ref('');
     const connectionSuccess = ref(false);
     const connectionError = ref(false);
@@ -202,6 +208,9 @@ import RelationMapping from './relationMapping.vue';
     const queryParams = ref(null);
     const emit = defineEmits(['ok', 'close-dialog']);
 
+    let formLoadVersion = 0;
+    const formLoading = ref(false);
+    const formReady = ref(true);
     const data = reactive({
         //基本信息
         form: {
@@ -273,9 +282,7 @@ import RelationMapping from './relationMapping.vue';
     watch(
         () => route.query.taskId,
         (newId) => {
-            if (newId) {
-                getOpenPage(newId);
-            }
+            getOpenPage(newId);
         },
         { immediate: true } //
     );
@@ -314,6 +321,11 @@ import RelationMapping from './relationMapping.vue';
      * 进入页面
      */
     function getOpenPage(id) {
+        formLoadVersion++;
+        formLoading.value = false;
+        formReady.value = true;
+        activeReult.value = 0;
+        relationForm.value.dataList = [];
         proxy.resetForm('extStructRef');
         structTaskStatus.value = null;
         form.value = {
@@ -335,91 +347,104 @@ import RelationMapping from './relationMapping.vue';
      * 查询任务信息
      */
     async function getExtStructInfo(taskId) {
+        const version = ++formLoadVersion;
         form.value = {
             dataSourceId: null,
             updateType: 0
         };
 
-        await getExtStruct(taskId).then(async (res) => {
-            let structTask = res.data.structTask;
-            structTaskStatus.value = structTask.status;
+        formLoading.value = true;
+        formReady.value = false;
+        try {
+            await getExtStruct(taskId).then(async (res) => {
+                if (version !== formLoadVersion) return;
+                let structTask = res.data.structTask;
+                structTaskStatus.value = structTask.status;
 
-            await getTableName(structTask.datasourceId);
+                await getTableName(structTask.datasourceId, version);
+                if (version !== formLoadVersion) return;
 
-            let formData = {
-                id: taskId,
-                name: structTask.name,
-                dataSourceId: structTask.datasourceId,
-                remark: structTask.remark,
-                updateType: structTask.updateType,
-                updateFrequency: structTask.updateFrequency
-            };
-            form.value = formData;
+                let formData = {
+                    id: taskId,
+                    name: structTask.name,
+                    dataSourceId: structTask.datasourceId,
+                    remark: structTask.remark,
+                    updateType: structTask.updateType,
+                    updateFrequency: structTask.updateFrequency
+                };
+                form.value = formData;
 
-            //导入过的表
-            let tableMappingList = res.data.tableMappingList;
+                //导入过的表
+                let tableMappingList = res.data.tableMappingList;
 
-            let schemaMappingList = res.data.schemaMappingList;
-            let attributeMappingList = res.data.attributeMappingList;
-            let relationMappingList = res.data.relationMappingList;
+                let schemaMappingList = res.data.schemaMappingList;
+                let attributeMappingList = res.data.attributeMappingList;
+                let relationMappingList = res.data.relationMappingList;
 
-            tableMappingList.forEach((e) => {
-                e.operate = e.schemaName;
-                if (!e.tableComment) {
-                    dbTableList.value.forEach((db) => {
-                        if (e.tableName == db.tableName) {
-                            e.tableComment = db.tableComment;
+                tableMappingList.forEach((e) => {
+                    e.operate = e.schemaName;
+                    if (!e.tableComment) {
+                        dbTableList.value.forEach((db) => {
+                            if (e.tableName == db.tableName) {
+                                e.tableComment = db.tableComment;
+                            }
+                        });
+                    }
+                    e.status = e.status == true ? 1 : 0;
+
+                    let mappingData = {};
+                    // 对应概念
+                    schemaMappingList.forEach((sch) => {
+                        if (e.tableName == sch.tableName) {
+                            mappingData.concept = sch.schemaId;
+                            mappingData.conceptName = sch.schemaName;
+                            mappingData.entityNameField = sch.entityNameField;
+                            mappingData.primaryKey = sch.primaryKey;
+                            return;
                         }
                     });
-                }
-                e.status = e.status == true ? 1 : 0;
 
-                let mappingData = {};
-                // 对应概念
-                schemaMappingList.forEach((sch) => {
-                    if (e.tableName == sch.tableName) {
-                        mappingData.concept = sch.schemaId;
-                        mappingData.conceptName = sch.schemaName;
-                        mappingData.entityNameField = sch.entityNameField;
-                        mappingData.primaryKey = sch.primaryKey;
-                        return;
-                    }
-                });
-
-                // 属性映射
-                let attList = [];
-                let attributeMapping = attributeMappingList.filter(
-                    (item) => e.tableName == item.tableName && item.attributeId
-                );
-                attributeMapping.forEach((e) => {
-                    attList.push({
-                        field: e.fieldName,
-                        fieldDescription: e.fieldComment,
-                        conceptId: e.attributeId,
-                        conceptName: e.attributeName
+                    // 属性映射
+                    let attList = [];
+                    let attributeMapping = attributeMappingList.filter(
+                        (item) => e.tableName == item.tableName && item.attributeId
+                    );
+                    attributeMapping.forEach((e) => {
+                        attList.push({
+                            field: e.fieldName,
+                            fieldDescription: e.fieldComment,
+                            conceptId: e.attributeId,
+                            conceptName: e.attributeName
+                        });
                     });
+                    mappingData.attributeList = attList;
+
+                    //关系映射
+                    let relationMapping = relationMappingList.filter(
+                        (item) => e.tableName == item.tableName
+                    );
+                    mappingData.relationshipList = relationMapping;
+                    e.mappingData = mappingData;
                 });
-                mappingData.attributeList = attList;
+                tableData.value = tableMappingList;
 
-                //关系映射
-                let relationMapping = relationMappingList.filter(
-                    (item) => e.tableName == item.tableName
-                );
-                mappingData.relationshipList = relationMapping;
-                e.mappingData = mappingData;
+                console.log('--回显任务数据---', tableData.value);
             });
-            tableData.value = tableMappingList;
-
-            console.log('--回显任务数据---', tableData.value);
-        });
+            if (version === formLoadVersion) formReady.value = true;
+        } catch {
+            // 详情未加载成功时禁止提交空草稿，接口异常由统一拦截器提示。
+        } finally {
+            if (version === formLoadVersion) formLoading.value = false;
+        }
     }
 
     /**
      * 查询数据源的所有数据表，用于中间表使用
      */
-    const getTableName = async (datasourceId) => {
+    const getTableName = async (datasourceId, version = formLoadVersion) => {
         try {
             const res = await getDaDatasourceTableList(datasourceId);
+            if (version !== formLoadVersion) return;
             const data = res.data;
 
             // 从 tableData 中提取出已有的表名
@@ -440,14 +465,11 @@ import RelationMapping from './relationMapping.vue';
     /**
      * 获取数据源
      */
-    function getDataSourceList() {
-        listDaDatasource().then((res) => {
-            dataSourceList.value = res.data.list;
-            // 默认选中第一个选项
-            if (res.data.list.length > 0) {
-                form.value.dataSourceId = res.data.list[0].id;
-            }
-        });
+    async function getDataSourceList() {
+        const result = await listDaDatasource();
+        dataSourceList.value = result.data.list || [];
+        if (!route.query.taskId && !form.value.dataSourceId)
+            form.value.dataSourceId = dataSourceList.value[0]?.id ?? null;
     }
     /**
      * 测试连接
@@ -944,6 +966,7 @@ import RelationMapping from './relationMapping.vue';
     }
     /** 下一步 */
     async function handleNextStep() {
+        if (!formReady.value || loadingOptions.value.loading) return;
         try {
             await extStructRef.value?.validate();
         } catch (err) {
@@ -990,111 +1013,53 @@ import RelationMapping from './relationMapping.vue';
         activeReult.value++;
     }
     /** 返回列表 */
-    const handleSuccess = () => {
-        // 然后跳转
-        setTimeout(() => {
-            router.push('/da/quality/qualityTask');
-            const obj = { path: '/kg/ext/extStructTask' };
-            proxy.$tab.closeOpenPage(obj);
-        }, 800);
-    };
+    const handleSuccess = () => proxy.$tab.closeOpenPage({ path: '/kg/ext/extStructTask' });
     // 提交表单方法
     async function submitForm() {
+        if (loadingOptions.value.loading || !formReady.value || route.query.info) return;
+        loadingOptions.value.loading = true;
         try {
-            // 验证基本表单
-            await extStructRef.value?.validate();
-
-            // 验证关系表单
-            if (relationForm.value.dataList.length > 0) {
-                const relationFormRef = proxy.$refs.relationFormRef;
-                if (relationFormRef) {
-                    await relationFormRef.validate();
-                }
-
-                // 额外验证
-                const isValid = await validateRelationForm();
-                if (!isValid) {
-                    return;
-                }
+            const baseValid = await extStructRef.value?.validate().catch(() => false);
+            if (!baseValid) return;
+            if (relationForm.value.dataList.length) {
+                const relationValid = await proxy.$refs.relationFormRef
+                    ?.validate()
+                    .catch(() => false);
+                if (!relationValid || !(await validateRelationForm())) return;
             }
-
-            //关系映射数据
-            const relationData = formatRelationData();
-            console.log('关系映射数据：', relationData);
-
-            //基础信息数据
-            console.log('基础信息数据：', form.value);
-
-            //表映射数据
-            console.log('表映射数据：', tableData.value);
-            //执行数据保存逻辑
-            //提交之前测试数据库连通性
-            clientsTest(form.value.dataSourceId).then((res) => {
-                if (res && res.code == 200) {
-                    if (form.value.name.length >= 256) {
-                        return;
-                    } else if (form.value.remark && form.value.remark.length >= 512) {
-                        return;
-                    }
-
-                    //定义保存数据格式
-                    const dataList = {
-                        taskId: form.value.id,
-                        taskName: form.value.name,
-                        remark: form.value.remark,
-                        dataSourceId: form.value.dataSourceId,
-                        updateType: form.value.updateType,
-                        updateFrequency: form.value.updateFrequency,
-                        //关系映射数据
-                        relationData: relationData
-                    };
-
-                    console.log('最终保存数据', dataList);
-
-                    if (form.value.id) {
-                        let data = tableData.value.filter((e) => e.status == 1);
-                        //表映射数据
-                        dataList.tableData = data;
-                        if (relationData.length > 0) {
-                            dataList.tableData.forEach((item) => {
-                                item.mappingData.relationshipList = relationData.filter(
-                                    (e) => item.tableName == e.tableName
-                                );
-                            });
-                        }
-                        dataList.taskId = form.value.id;
-                        updateExtStructDataMapping(dataList).then((res) => {
-                            if (res && res.code == 200) {
-                                // 显示消息
-                                ElMessage.success('编辑成功');
-                                handleSuccess();
-                            }
-                        });
-                    } else {
-                        //表映射数据
-                        dataList.tableData = tableData.value;
-                        if (relationData.length > 0) {
-                            dataList.tableData.forEach((item) => {
-                                item.mappingData.relationshipList = relationData.filter(
-                                    (e) => item.tableName == e.tableName
-                                );
-                            });
-                        }
-                        console.log('新增保存数据', dataList);
-                        addExtStructDataMapping(dataList).then((res) => {
-                            if (res && res.code == 200) {
-                                // 显示消息
-                                ElMessage.success('新增成功');
-                                handleSuccess();
-                            }
-                        });
-                    }
-                }
-            });
-        } catch (err) {
-            console.warn('表单校验未通过：', err);
-            ElMessage.warning('请检查必填项');
-            loadingInstance.value = false;
+            const result = await clientsTest(form.value.dataSourceId);
+            if (result.code !== 200) return;
+            const dataList = {
+                taskId: form.value.id,
+                taskName: form.value.name,
+                remark: form.value.remark,
+                dataSourceId: form.value.dataSourceId,
+                updateType: form.value.updateType,
+                updateFrequency: form.value.updateFrequency,
+                relationData: formatRelationData()
+            };
+            dataList.tableData = JSON.parse(
+                JSON.stringify(
+                    form.value.id
+                        ? tableData.value.filter((row) => row.status == 1)
+                        : tableData.value
+                )
+            );
+            if (dataList.relationData.length)
+                dataList.tableData.forEach((item) => {
+                    item.mappingData.relationshipList = dataList.relationData.filter(
+                        (relation) => item.tableName === relation.tableName
+                    );
+                });
+            await (form.value.id
+                ? updateExtStructDataMapping(dataList)
+                : addExtStructDataMapping(dataList));
+            ElMessage.success(form.value.id ? '修改成功' : '新增成功');
+            handleSuccess();
+        } catch {
+            /* 校验与接口分别由表单及统一拦截器提示，保留当前步骤。 */
+        } finally {
+            loadingOptions.value.loading = false;
         }
     }
 
@@ -1259,7 +1224,11 @@ import RelationMapping from './relationMapping.vue';
                     }
 
                     &.status-end {
-                        background: linear-gradient(270deg, var(--qt-primary-light) 0%, #5589fa 100%);
+                        background: linear-gradient(
+                            270deg,
+                            var(--qt-primary-light) 0%,
+                            #5589fa 100%
+                        );
                         color: var(--qt-primary) !important;
                     }
 
@@ -1326,7 +1295,7 @@ import RelationMapping from './relationMapping.vue';
 </style>
 
 <style scoped>
-.div-appearance {
-  background-color: #f0f2f5;
-}
+    .div-appearance {
+        background-color: #f0f2f5;
+    }
 </style>

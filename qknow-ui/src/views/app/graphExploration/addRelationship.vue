@@ -31,12 +31,15 @@
 
 <template>
     <el-dialog
-      v-model="open"
-      width="800px"
-      :append-to="$refs['app-container']"
-      draggable
-      destroy-on-close
-      @close="handleClose"
+        v-model="open"
+        width="800px"
+        :append-to="$refs['app-container']"
+        draggable
+        destroy-on-close
+        :close-on-click-modal="!saving"
+        :close-on-press-escape="!saving"
+        :show-close="!saving"
+        @close="handleClose"
     >
         <template #header>
             <span role="heading" aria-level="2" class="el-dialog__title">
@@ -44,51 +47,49 @@
             </span>
         </template>
         <el-form
-          ref="handleRef"
-          :model="form"
-          :rules="rules"
-          label-width="80px"
-          @submit.prevent
+            ref="handleRef"
+            :model="form"
+            :rules="rules"
+            :disabled="saving || deleting"
+            label-width="80px"
+            @submit.prevent
         >
             <el-row :gutter="20">
                 <el-col :span="24">
                     <el-form-item label="实体关系" prop="tableData">
-                        <template #label> 实体关系 </template>
-                        <el-button
-                          type="primary"
-                          plain
-                          @click="addItem"
-                          class="button-spacing"
-                        >新增实体关系</el-button>
+                        <template #label>实体关系</template>
+                        <el-button type="primary" plain @click="addItem" class="button-spacing">
+                            新增实体关系
+                        </el-button>
                         <el-table :data="form.tableData" class="table-size">
                             <el-table-column label="实体名称1" min-width="180">
                                 <template #default="scope">
                                     <el-input
-                                      v-model="scope.row.entityName1"
-                                      readonly
-                                      type="text"
-                                      placeholder="请选择实体名称"
-                                      @click="openEntity(scope.row, 'pre')"
+                                        v-model="scope.row.entityName1"
+                                        readonly
+                                        type="text"
+                                        placeholder="请选择实体名称"
+                                        @click="openEntity(scope.row, 'pre')"
                                     />
                                 </template>
                             </el-table-column>
                             <el-table-column label="关系名称" min-width="180">
                                 <template #default="scope">
                                     <el-input
-                                      v-model="scope.row.relationshipType"
-                                      type="text"
-                                      placeholder="请填写名称"
+                                        v-model="scope.row.relationshipType"
+                                        type="text"
+                                        placeholder="请填写名称"
                                     />
                                 </template>
                             </el-table-column>
                             <el-table-column label="实体名称2" min-width="180">
                                 <template #default="scope">
                                     <el-input
-                                      v-model="scope.row.entityName2"
-                                      readonly
-                                      type="text"
-                                      placeholder="请选择实体名称"
-                                      @click="openEntity(scope.row, 'post')"
+                                        v-model="scope.row.entityName2"
+                                        readonly
+                                        type="text"
+                                        placeholder="请选择实体名称"
+                                        @click="openEntity(scope.row, 'post')"
                                     />
                                 </template>
                             </el-table-column>
@@ -96,11 +97,12 @@
                             <el-table-column label="操作" min-width="70">
                                 <template #default="scope">
                                     <el-button
-                                      size="mini"
-                                      type="danger"
-                                      plain
-                                      @click="deleteItem(scope.$index, scope.row)"
-                                    >删除
+                                        size="mini"
+                                        type="danger"
+                                        plain
+                                        @click="deleteItem(scope.row)"
+                                    >
+                                        删除
                                     </el-button>
                                 </template>
                             </el-table-column>
@@ -111,8 +113,15 @@
         </el-form>
         <template #footer>
             <div class="dialog-footer">
-                <el-button type="primary" size="mini" @click="submitForm">提交</el-button>
-                <el-button size="mini" @click="handleClose">取 消</el-button>
+                <el-button @click="handleClose" :disabled="saving">取消</el-button>
+                <el-button
+                    type="primary"
+                    @click="submitForm"
+                    :loading="saving"
+                    :disabled="deleting"
+                >
+                    确定
+                </el-button>
             </div>
         </template>
         <entity-single ref="entitySingle" :graphId="graphId" @confirm="confirm"></entity-single>
@@ -121,7 +130,7 @@
 
 <script setup name="addEntity">
     import EntitySingle from './selection/entitySingle.vue';
-import { addTripletRel, deleteRelationshipsByIds } from '@/api/app/graph';
+    import { addTripletRel, deleteRelationshipsByIds } from '@/api/app/graph';
 
     const { proxy } = getCurrentInstance();
 
@@ -138,6 +147,8 @@ import { addTripletRel, deleteRelationshipsByIds } from '@/api/app/graph';
         }
     });
     const open = ref(false);
+    const saving = ref(false);
+    const deleting = ref(false);
     const title = computed(() => props.title);
     const graphId = computed(() => props.graphId);
     const itemData = () => {
@@ -152,7 +163,7 @@ import { addTripletRel, deleteRelationshipsByIds } from '@/api/app/graph';
     const openDialog = (row) => {
         let data = row.map((item) => {
             return {
-                id: item.id.replace(/edge/g, ''),
+                id: String(item.id).replace(/edge/g, ''),
                 entityId1: item.startId,
                 entityName1: item.startName,
                 relationshipType: item.relationType,
@@ -182,6 +193,7 @@ import { addTripletRel, deleteRelationshipsByIds } from '@/api/app/graph';
     }
 
     function handleClose() {
+        if (saving.value) return;
         reset();
         open.value = false;
     }
@@ -198,47 +210,72 @@ import { addTripletRel, deleteRelationshipsByIds } from '@/api/app/graph';
     const { form, rules } = toRefs(data);
 
     /** 提交按钮 */
-    function submitForm() {
-        proxy.$refs['handleRef'].validate(async (valid) => {
-            if (valid) {
-                if (
-                    form.value.tableData[0].entityId1 == null ||
-                    form.value.tableData[0].entityId1 == undefined
-                ) {
-                    form.value.tableData = [];
-                }
-                if (ids.value.length > 0) {
-                    await deleteRelationshipsByIds(ids.value);
-                }
-                const addRes = await addTripletRel(form.value.tableData);
-                if (addRes.code == 200) {
-                    proxy.$modal.msgSuccess('提交成功');
-                    emit('handleRefresh');
-                    handleClose();
-                }
+    async function submitForm() {
+        if (saving.value || deleting.value || !open.value) return;
+        saving.value = true;
+        let removed = false;
+        try {
+            if (!(await proxy.$refs['handleRef'].validate().catch(() => false))) return;
+            const rows = form.value.tableData
+                .filter(
+                    (row) =>
+                        row.id != null ||
+                        row.entityId1 != null ||
+                        row.entityId2 != null ||
+                        row.relationshipType
+                )
+                .map((row) => ({ ...row }));
+            if (
+                rows.some(
+                    (row) =>
+                        row.entityId1 == null ||
+                        row.entityId2 == null ||
+                        !row.relationshipType?.trim()
+                )
+            ) {
+                proxy.$modal.msgWarning('请填写全部三元组的实体及关系名称');
+                return;
             }
-        });
+            if (ids.value.length) {
+                await deleteRelationshipsByIds([...ids.value]);
+                ids.value = [];
+                removed = true;
+            }
+            const response = await addTripletRel(rows);
+            if (response.code === 200) {
+                proxy.$modal.msgSuccess('提交成功');
+                emit('handleRefresh');
+                open.value = false;
+                reset();
+            }
+        } catch {
+            if (removed) {
+                proxy.$modal.msgWarning('已删除选定三元组，其余修改保存失败，请核对后重试');
+                emit('handleRefresh');
+            }
+        } finally {
+            saving.value = false;
+        }
     }
 
     const ids = ref([]);
     // 删除操作
-    const deleteItem = (index, row) => {
-        if (row.id) {
-            // 使用 splice 方法根据索引删除数据
-            proxy.$modal
-                .confirm(`是否确认删除当前三元组？`)
-                .then(() => {
-                    form.value.tableData.splice(index, 1);
-                    row.id && ids.value.push(row.id);
-                    // 最后一条清空不删掉
-                    form.value.tableData.length == 0 && form.value.tableData.push(itemData());
-                })
-                .catch(() => {});
-        } else {
-            // 使用 splice 方法根据索引删除数据
-            form.value.tableData.splice(index, 1);
-            // 最后一条清空不删掉
-            form.value.tableData.length == 0 && form.value.tableData.push(itemData());
+    const deleteItem = async (row) => {
+        if (saving.value || deleting.value || !open.value) return;
+        const draft = form.value;
+        deleting.value = true;
+        try {
+            if (row.id != null) await proxy.$modal.confirm('是否确认删除当前三元组？');
+            if (!open.value || draft !== form.value) return;
+            const currentIndex = draft.tableData.indexOf(row);
+            if (currentIndex < 0) return;
+            draft.tableData.splice(currentIndex, 1);
+            if (row.id != null) ids.value.push(row.id);
+            if (!draft.tableData.length) draft.tableData.push(itemData());
+        } catch {
+            // 取消确认时保留当前草稿。
+        } finally {
+            deleting.value = false;
         }
     };
 
@@ -267,11 +304,11 @@ import { addTripletRel, deleteRelationshipsByIds } from '@/api/app/graph';
 </script>
 
 <style scoped>
-.button-spacing {
-  margin-bottom: 15px;
-}
+    .button-spacing {
+        margin-bottom: 15px;
+    }
 
-.table-size {
-  width: 100%;
-}
+    .table-size {
+        width: 100%;
+    }
 </style>

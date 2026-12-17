@@ -42,11 +42,7 @@
         @node-click="handleNodeClick"
       />
       <el-main>
-        <qt-wrap
-          :columns="columns"
-          :table-ref="tableRef"
-          :config="{ fullContent: true }"
-        >
+        <qt-wrap :columns="columns" :table-ref="tableRef">
           <template #search>
             <qt-search-bar
               :items="searchStore.items"
@@ -54,6 +50,7 @@
               :config="{ form: { class: 'btn-style' } }"
               @query="handleQuery"
               @reset="resetQuery"
+              :visible-count="4"
             />
           </template>
           <template #actions-data>
@@ -64,18 +61,20 @@
               @click="handleAdd"
               @mousedown="(e) => e.preventDefault()"
             >
-              <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+              <i class="iconfont-mini icon-xinzeng mr5"></i>
+              新增
             </el-button>
             <el-button
-              v-hasPermi="['kg:knowledge:document:remove']"
               type="danger"
               plain
-              :disabled="multiple"
               icon="Delete"
-              @click="handleDelete"
               @mousedown="(e) => e.preventDefault()"
+              @click="handleBatchDelete"
+              :disabled="!selectedRows.length || deleting"
+              :loading="deleting"
+              v-hasPermi="['kg:knowledge:document:remove']"
             >
-              删除
+              批量删除
             </el-button>
             <el-button
               v-hasPermi="['kg:knowledge:document:add']"
@@ -88,196 +87,165 @@
               数据同步
             </el-button>
           </template>
-          <qt-table
-            ref="tableRef"
-            v-bind="tableStore"
-           :columns="tableSortColumns"
->
+          <qt-table ref="tableRef" v-bind="tableStore" :columns="tableSortColumns">
             <template #columns>
-            <el-table-column type="selection" width="55" align="center" />
-            <el-table-column
-              v-if="getColumnVisibility(1)"
-              label="编号"
-              align="center"
-              prop="id"
-              width="80"
-              sortable="custom"
-            />
-            <el-table-column
-              v-if="getColumnVisibility(2)"
-              label="文件名称"
-              prop="name"
-              align="left"
-              width="200px"
-              :show-overflow-tooltip="{ effect: 'light' }"
-            >
-              <template #default="scope">
-                <div class="file-name-cell">
-                  <img
-                    v-if="getFileType(scope.row.name)"
-                    :src="getFileType(scope.row.name)"
-                    class="file-type-icon"
-                  />
-                  <span class="file-name-text">{{
-                    scope.row.name || "-"
-                  }}</span>
-                </div>
-              </template>
-            </el-table-column>
-            <el-table-column
-              v-if="getColumnVisibility(3)"
-              label="文件描述"
-              align="left"
-              prop="description"
-              width="300px"
-              :show-overflow-tooltip="{ effect: 'light' }"
-            >
-              <template #default="scope">
-                {{ scope.row.description || "-" }}
-              </template>
-            </el-table-column>
-            <el-table-column
-              v-if="getColumnVisibility(4)"
-              label="分类"
-              align="left"
-              prop="categoryName"
-              width="120px"
-              :show-overflow-tooltip="{ effect: 'light' }"
-            >
-              <template #default="scope">
-                {{ scope.row.categoryName || "-" }}
-              </template>
-            </el-table-column>
-            <el-table-column
-              v-if="getColumnVisibility(10)"
-              label="文件类型"
-              align="center"
-              prop="fileType"
-              width="140px"
-            >
-              <template #default="scope">
-                <qt-dict-tag
-                  :options="kmc_file_type"
-                  :value="scope.row.fileType || 'text'"
-                />
-              </template>
-            </el-table-column>
-            <el-table-column
-              v-if="getColumnVisibility(5)"
-              label="文件大小"
-              align="center"
-              prop="fileSize"
-              width="100"
-            >
-              <template #default="scope">
-                {{ scope.row.fileSize || "0.00" }} MB
-              </template>
-            </el-table-column>
-            <el-table-column
-              v-if="getColumnVisibility(6)"
-              label="备注"
-              align="left"
-              prop="remark"
-              width="280px"
-              :show-overflow-tooltip="{ effect: 'light' }"
-            >
-              <template #default="scope">
-                {{ scope.row.remark || "-" }}
-              </template>
-            </el-table-column>
-            <el-table-column
-              v-if="getColumnVisibility(7)"
-              label="创建人"
-              align="center"
-              prop="createBy"
-            >
-              <template #default="scope">
-                {{ scope.row.createBy || "-" }}
-              </template>
-            </el-table-column>
-            <el-table-column
-              v-if="getColumnVisibility(8)"
-              label="创建时间"
-              align="center"
-              prop="createTime"
-              width="180"
-              sortable="custom"
-              :sort-orders="['descending', 'ascending']"
-            >
-              <template #default="scope">
-                <span>{{
-                  parseTime(scope.row.createTime, "{y}-{m}-{d} {h}:{i}")
-                }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column
-              v-if="getColumnVisibility(9)"
-              label="操作"
-              align="center"
-              class-name="small-padding fixed-width"
-              fixed="right"
-              width="240"
-            >
-              <template #default="scope">
-                <el-button
-                  v-track="{
-                    type: 'preview',
-                    documentId: scope.row.id,
-                    module: 'kg',
-                  }"
-                  link
-                  type="primary"
-                  icon="view"
-                  @click="previewRefactoring(scope.row)"
-                >预览</el-button>
-                <el-button
-                  v-track="{
-                    type: 'download',
-                    documentId: scope.row.id,
-                    module: 'kg',
-                  }"
-                  link
-                  type="primary"
-                  icon="download"
-                  @click="handleDownload(scope.row)"
-                >下载</el-button>
-                <el-popover placement="bottom" :width="150" trigger="click">
-                  <template #reference>
-                    <el-button type="primary" link @click.stop>
-                      <template
-                        #icon
-                      ><el-icon :size="14"><arrow-down /></el-icon></template>
-                      更多
-                    </el-button>
-                  </template>
-                  <div class="card-button-group">
-                    <el-button
-                      v-hasPermi="['kg:knowledge:document:edit']"
-                      link
+              <el-table-column type="selection" width="55" align="center" />
+              <el-table-column
+                v-if="getColumnVisibility(1)"
+                label="编号"
+                prop="id"
+                sortable="custom"
+                width="60"
+                align="center"
+              />
+              <el-table-column
+                v-if="getColumnVisibility(2)"
+                label="文件名称"
+                prop="name"
+                :show-overflow-tooltip="{ effect: 'light' }"
+                min-width="250"
+                align="left"
+              >
+                <template #default="scope">
+                  <div class="file-name-cell">
+                    <img
+                      v-if="getFileType(scope.row.name)"
+                      :src="getFileType(scope.row.name)"
+                      class="file-type-icon"
+                    />
+                    <el-link
+                      v-if="checkPermi(['kg:knowledge:document:query'])"
                       type="primary"
-                      @click="handleUpdate(scope.row)"
+                      :underline="false"
+                      class="file-name-text"
+                      @click="handleDetail(scope.row)"
                     >
-                      <template
-                        #icon
-                      ><el-icon :size="14"><edit /></el-icon></template>
-                      修改
-                    </el-button>
-                    <el-button
-                      v-hasPermi="['kg:knowledge:document:remove']"
-                      link
-                      type="danger"
-                      @click="handleDelete(scope.row)"
-                    >
-                      <template
-                        #icon
-                      ><el-icon :size="14"><delete /></el-icon></template>
-                      删除
-                    </el-button>
+                      {{ scope.row.name || "-" }}
+                    </el-link>
+                    <span v-else class="file-name-text">{{ scope.row.name || "-" }}</span>
                   </div>
-                </el-popover>
-              </template>
-            </el-table-column>
-
+                </template>
+              </el-table-column>
+              <el-table-column
+                v-if="getColumnVisibility(3)"
+                label="文件描述"
+                prop="description"
+                :show-overflow-tooltip="{ effect: 'light' }"
+                min-width="250"
+                align="left"
+              >
+                <template #default="scope">
+                  {{ scope.row.description || "-" }}
+                </template>
+              </el-table-column>
+              <el-table-column
+                v-if="getColumnVisibility(4)"
+                label="分类"
+                align="left"
+                prop="categoryName"
+                width="120px"
+                :show-overflow-tooltip="{ effect: 'light' }"
+              >
+                <template #default="scope">
+                  {{ scope.row.categoryName || "-" }}
+                </template>
+              </el-table-column>
+              <el-table-column
+                v-if="getColumnVisibility(10)"
+                label="文件类型"
+                align="center"
+                prop="fileType"
+                width="140px"
+              >
+                <template #default="scope">
+                  <qt-dict-tag :options="kmc_file_type" :value="scope.row.fileType || 'text'" />
+                </template>
+              </el-table-column>
+              <el-table-column
+                v-if="getColumnVisibility(5)"
+                label="文件大小"
+                align="center"
+                prop="fileSize"
+                width="100"
+              >
+                <template #default="scope">
+                  {{ scope.row.fileSize == null ? "-" : scope.row.fileSize + " MB" }}
+                </template>
+              </el-table-column>
+              <el-table-column
+                v-if="getColumnVisibility(6)"
+                label="备注"
+                prop="remark"
+                :show-overflow-tooltip="{ effect: 'light' }"
+                min-width="250"
+                align="left"
+              >
+                <template #default="scope">
+                  {{ scope.row.remark || "-" }}
+                </template>
+              </el-table-column>
+              <el-table-column
+                v-if="getColumnVisibility(7)"
+                label="创建人"
+                prop="createBy"
+                width="80"
+                align="center"
+              >
+                <template #default="scope">
+                  {{ scope.row.createBy || "-" }}
+                </template>
+              </el-table-column>
+              <el-table-column
+                v-if="getColumnVisibility(8)"
+                label="创建时间"
+                prop="createTime"
+                sortable="custom"
+                :sort-orders="['descending', 'ascending']"
+                min-width="150"
+                align="center"
+              >
+                <template #default="scope">
+                  <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d} {h}:{i}") }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column
+                v-if="getColumnVisibility(9)"
+                label="操作"
+                align="center"
+                class-name="small-padding fixed-width"
+                fixed="right"
+                width="240"
+              >
+                <template #default="scope">
+                  <el-button
+                    v-track="{
+                      type: 'preview',
+                      documentId: scope.row.id,
+                      module: 'kg',
+                    }"
+                    link
+                    type="primary"
+                    icon="view"
+                    @click="previewRefactoring(scope.row)"
+                  >
+                    预览
+                  </el-button>
+                  <el-button
+                    v-track="{
+                      type: 'download',
+                      documentId: scope.row.id,
+                      module: 'kg',
+                    }"
+                    link
+                    type="primary"
+                    icon="download"
+                    @click="handleDownload(scope.row)"
+                  >
+                    下载
+                  </el-button>
+                  <QtRowActions :actions="rowActions(scope.row)" menu-only />
+                </template>
+              </el-table-column>
             </template>
             <template #empty>
               <div class="empty-bg">
@@ -297,8 +265,11 @@
       width="800px"
       :append-to="$refs['app-container']"
       draggable
+      :close-on-click-modal="!saving"
+      :close-on-press-escape="!saving"
+      :show-close="!saving"
     >
-      <template #header="{ close, titleId, titleClass }">
+      <template #header>
         <span role="heading" aria-level="2" class="el-dialog__title">
           {{ title }}
         </span>
@@ -309,6 +280,8 @@
         :rules="rules"
         label-width="80px"
         @submit.prevent
+        v-loading="formLoading"
+        :disabled="saving || formLoading"
       >
         <el-row :gutter="20">
           <el-col :span="24">
@@ -329,11 +302,7 @@
           <el-col :span="24">
             <el-form-item label="文件类型" prop="fileType">
               <el-radio-group v-model="form.fileType">
-                <el-radio
-                  v-for="item in kmc_file_type"
-                  :key="item.value"
-                  :value="item.value"
-                >
+                <el-radio v-for="item in kmc_file_type" :key="item.value" :value="item.value">
                   {{ item.label }}
                 </el-radio>
               </el-radio-group>
@@ -384,6 +353,7 @@
                 placeholder="请输入文件描述"
                 maxlength="1024"
                 show-word-limit
+                :rows="4"
               />
             </el-form-item>
           </el-col>
@@ -397,6 +367,7 @@
                 placeholder="请输入备注"
                 maxlength="512"
                 show-word-limit
+                :rows="4"
               />
             </el-form-item>
           </el-col>
@@ -404,25 +375,32 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="mini" @click="cancel">取 消</el-button>
-          <el-button
-            type="primary"
-            size="mini"
-            @click="submitForm"
-          >确 定</el-button>
+          <el-button @click="cancel" :disabled="saving">取 消</el-button>
+          <el-button type="primary" @click="submitForm" :loading="saving" :disabled="formLoading">
+            确 定
+          </el-button>
         </div>
       </template>
     </el-dialog>
+    <QtRecordDetail
+      ref="recordDetailRef"
+      title="知识文件详情"
+      :fields="detailFields"
+      permission="kg:knowledge:document:query"
+    />
   </div>
 </template>
 
 <script setup name="Document">
-import { useQtTableParams } from '@/composables/useQtTableParams';
+import { useRecordDelete } from "@/composables/useRecordDelete";
+import QtRecordDetail from "@/components/QtRecordDetail/index.vue";
+import QtRowActions from "@/components/QtRowActions/index.vue";
+import { checkPermi } from "@/utils/permission";
+import { useQtTableParams } from "@/composables/useQtTableParams";
 
 import { ref } from "vue";
 
 import { ElMessage } from "element-plus";
-import { ArrowDown, Edit, Delete } from "@element-plus/icons-vue";
 
 import QtTree from "@/components/QtTree";
 import {
@@ -522,14 +500,10 @@ const data = reactive({
     isAsc: "descending",
   },
   rules: {
-    categoryId: [
-      { required: true, message: "知识分类不能为空", trigger: "blur" },
-    ],
+    categoryId: [{ required: true, message: "知识分类不能为空", trigger: "blur" }],
     name: [{ required: true, message: "文件名称不能为空", trigger: "blur" }],
     path: [{ required: true, message: "文件路径不能为空", trigger: "blur" }],
-    fileType: [
-      { required: true, message: "文件类型不能为空", trigger: "blur" },
-    ],
+    fileType: [{ required: true, message: "文件类型不能为空", trigger: "blur" }],
   },
 });
 
@@ -537,37 +511,16 @@ const { queryParams, form, rules } = toRefs(data);
 
 const tableStore = reactive({
   config: {
-    sort: { prop: "orderByColumn", order: "isAsc" },
+    sort: true,
     table: {
       stripe: true,
+      rowKey: "id",
       defaultSort: { prop: "createTime", order: "descending" },
       onSelectionChange: handleSelectionChange,
     },
   },
   columns,
-  func: (params) => {
-  const fileSizes = [
-    "0.52",
-    "1.34",
-    "2.68",
-    "0.89",
-    "3.12",
-    "4.56",
-    "1.78",
-    "2.34",
-    "0.95",
-    "3.78",
-  ];
-    return listDocument(params).then((response) => ({
-      data: {
-        rows: response.data.rows.map((row, index) => ({
-          ...row,
-          fileSize: fileSizes[index % fileSizes.length],
-        })),
-        total: response.data.total,
-      },
-    }));
-  },
+  func: listDocument,
   params: useQtTableParams(() => queryParams, true),
   events: {
     onPageCurrentChange: syncTableParams,
@@ -583,9 +536,6 @@ function syncTableParams(params) {
   queryParams.value.isAsc = params.isAsc;
 }
 
-function getList() {
-  tableRef.value?.getList();
-}
 /** 查询部门下拉树结构 */
 function getCategoryTree() {
   getFileTypes().then((response) => {
@@ -595,10 +545,7 @@ function getCategoryTree() {
         name: "知识分类",
         children: response.data,
         count: response.data.length,
-        totalCount: response.data.reduce(
-          (sum, item) => sum + item.totalCount,
-          0
-        ),
+        totalCount: response.data.reduce((sum, item) => sum + item.totalCount, 0),
       },
     ];
   });
@@ -667,9 +614,12 @@ function reset() {
 
 /** 搜索按钮操作 */
 function handleQuery() {
+  queryParams.value.pageNum = 1;
+  tableStore.config.pagination = {
+    ...tableStore.config.pagination,
+    params: { pageNum: 1, pageSize: queryParams.value.pageSize || 10 },
+  };
   tableRef.value?.resetQuery();
-  //请求树形数据
-  // getCategoryTree();
 }
 
 /** 重置按钮操作 */
@@ -690,6 +640,7 @@ function resetQuery() {
 
 // 多选框选中数据
 function handleSelectionChange(selection) {
+  selectedRows.value = selection;
   ids.value = selection.map((item) => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
@@ -697,7 +648,11 @@ function handleSelectionChange(selection) {
 
 /** 新增按钮操作 */
 function handleAdd() {
+  if (!checkPermi(["kg:knowledge:document:add"])) return;
+  formVersion++;
+  formLoading.value = false;
   reset();
+
   open.value = true;
   title.value = "新增知识文件";
 }
@@ -708,16 +663,24 @@ function showStorageSync() {
 }
 
 /** 修改按钮操作 */
-function handleUpdate(row) {
+async function handleUpdate(row) {
+  if (!checkPermi(["kg:knowledge:document:edit"])) return;
   reset();
-  const _id = row.id || ids.value;
-  getDocument(_id).then((response) => {
-    form.value = response.data;
+  const version = ++formVersion;
+  open.value = true;
+  title.value = "修改知识文件";
+  formLoading.value = true;
+  try {
+    const response = await getDocument(row.id);
+    if (version !== formVersion) return;
+    form.value = { ...response.data };
     form.value.fileType = response.data.fileType || "text";
-    form.value.name = response.data.name.split(",");
-    open.value = true;
-    title.value = "修改知识文件";
-  });
+    form.value.name = String(response.data.name || "").split(",");
+  } catch {
+    if (version === formVersion) open.value = false;
+  } finally {
+    if (version === formVersion) formLoading.value = false;
+  }
 }
 
 // 处理文件删除
@@ -729,55 +692,37 @@ const handleDeleteFile = (index) => {
 };
 
 /** 提交按钮 */
-function submitForm() {
-  proxy.$refs["documentRef"].validate((valid) => {
-    if (valid) {
-      const payload = {
-        ...form.value,
-        name: Array.isArray(form.value.name)
-          ? form.value.name.join(",")
-          : form.value.name,
-        fileType: form.value.fileType,
-      };
-      if (form.value.id != null) {
-        updateDocument(payload)
-          .then((response) => {
-            proxy.$modal.msgSuccess("修改成功");
-            open.value = false;
-            getList();
-          })
-          .catch((error) => {
-            proxy.$modal.msgError(error?.msg || error?.message || "修改失败");
-          });
-      } else {
-        addDocument(payload)
-          .then((response) => {
-            proxy.$modal.msgSuccess("新增成功");
-            open.value = false;
-            getList();
-          })
-          .catch((error) => {
-            proxy.$modal.msgError(error?.msg || error?.message || "新增失败");
-          });
-      }
-    }
-  });
+async function submitForm() {
+  if (saving.value || formLoading.value || !open.value) return;
+  if (!checkPermi(["kg:knowledge:document:" + (form.value.id != null ? "edit" : "add")])) return;
+  saving.value = true;
+  try {
+    if (!(await proxy.$refs["documentRef"].validate().catch(() => false))) return;
+
+    const payload = {
+      ...form.value,
+      name: Array.isArray(form.value.name) ? form.value.name.join(",") : form.value.name,
+    };
+    const editing = payload.id != null;
+    await (editing ? updateDocument(payload) : addDocument(payload));
+    proxy.$modal.msgSuccess(editing ? "修改成功" : "新增成功");
+    open.value = false;
+    tableRef.value?.getList();
+  } catch {
+    /* 接口异常由统一拦截器提示，保留表单输入。 */
+  } finally {
+    saving.value = false;
+  }
 }
 
 /** 删除按钮操作 */
 function handleDelete(row) {
-  const _ids = row.id || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除知识文件编号为"' + _ids + '"的数据项？')
-    .then(function () {
-      return delDocument(_ids);
-    })
-    .then(() => {
-      getCategoryTree();
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {});
+  return removeRows([row]);
+}
+
+/** 批量删除按钮操作 */
+function handleBatchDelete() {
+  return removeRows(selectedRows.value);
 }
 
 const handleTypeChange = (value) => {
@@ -878,8 +823,78 @@ const tableSortColumns = computed(() => [
   ...(getColumnVisibility(6) ? [{ prop: "remark" }] : []),
   ...(getColumnVisibility(7) ? [{ prop: "createBy" }] : []),
   ...(getColumnVisibility(8) ? [{ prop: "createTime" }] : []),
-  ...(getColumnVisibility(9) ? [{}] : [])
+  ...(getColumnVisibility(9) ? [{}] : []),
 ]);
+
+const selectedRows = ref([]);
+
+const recordDetailRef = ref(null);
+
+const detailFields = computed(() => [
+  { key: "id", label: "编号" },
+  { key: "name", label: "文件名称" },
+  { key: "description", label: "文件描述", multiline: true },
+  { key: "categoryName", label: "知识分类" },
+  { key: "fileType", label: "文件类型", options: kmc_file_type.value },
+  { key: "path", label: "文件路径", multiline: true },
+  { key: "remark", label: "备注", multiline: true },
+]);
+function handleDetail(row) {
+  recordDetailRef.value?.show(row, getDocument);
+}
+function rowActions(row) {
+  return [
+    {
+      key: "detail",
+      label: "详情",
+      icon: "View",
+      permission: "kg:knowledge:document:query",
+      run: () => handleDetail(row),
+    },
+    {
+      key: "edit",
+      label: "修改",
+      icon: "Edit",
+      permission: "kg:knowledge:document:edit",
+      run: () => handleUpdate(row),
+    },
+    {
+      key: "remove",
+      label: "删除",
+      icon: "Delete",
+      permission: "kg:knowledge:document:remove",
+      disabled: deleting.value,
+      run: () => handleDelete(row),
+    },
+  ];
+}
+
+const saving = ref(false);
+const formLoading = ref(false);
+let formVersion = 0;
+watch(
+  open,
+  (value) => {
+    if (!value) formVersion++;
+  },
+  { flush: "sync" }
+);
+
+const { deleting, removeRows } = useRecordDelete({
+  proxy,
+  permission: "kg:knowledge:document:remove",
+  noun: "知识文件",
+  remove: (ids) => delDocument(ids),
+
+  canDelete: () => true,
+
+  refresh: () => {
+    selectedRows.value = [];
+    ids.value = [];
+    getCategoryTree();
+    handleQuery();
+  },
+});
 </script>
 
 <style scoped lang="scss">

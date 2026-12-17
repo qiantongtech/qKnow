@@ -32,39 +32,43 @@
 <!-- BasicInfoForm.vue -->
 <template>
     <el-form
-      ref="formRef"
-      :model="formData"
-      :rules="rules"
-      label-width="170px"
-      :disabled="disabled"
-      class="form-spacing"
+        ref="formRef"
+        :model="formData"
+        :rules="rules"
+        label-width="170px"
+        :disabled="disabled"
+        class="form-spacing"
     >
         <div class="h2-titles">基础信息</div>
         <el-row :gutter="20">
             <el-col :span="11">
                 <el-form-item label="任务名称" prop="name">
-                    <el-input v-model="formData.name" placeholder="请输入任务名称" />
+                    <el-input
+                        maxlength="256"
+                        v-model="formData.name"
+                        placeholder="请输入任务名称"
+                    />
                 </el-form-item>
             </el-col>
             <el-col :span="9">
                 <el-form-item label="数据源" prop="dataSourceId">
                     <el-select
-                      v-model="formData.dataSourceId"
-                      placeholder="请选择"
-                      @change="onDataSourceChange"
+                        v-model="formData.dataSourceId"
+                        placeholder="请选择数据源"
+                        @change="onDataSourceChange"
                     >
                         <el-option
-                          v-for="item in dataSourceList"
-                          :key="item.id"
-                          :label="item.datasourceName"
-                          :value="item.id"
+                            v-for="item in dataSourceList"
+                            :key="item.id"
+                            :label="item.datasourceName"
+                            :value="item.id"
                         />
                     </el-select>
                 </el-form-item>
             </el-col>
             <el-col :span="2">
                 <div>
-                    <el-button type="primary" plain @click="onTestConnection"> 测试连接 </el-button>
+                    <el-button type="primary" plain @click="onTestConnection">测试连接</el-button>
                     <div v-if="connectionSuccess" class="success-icon">
                         <el-icon class="icon-text"><check /></el-icon>
                     </div>
@@ -79,9 +83,9 @@
                 <el-form-item label="更新类型" prop="updateType">
                     <el-radio-group v-model="formData.updateType">
                         <el-radio
-                          v-for="item in updateTypeOptions"
-                          :key="parseInt(item.value)"
-                          :label="parseInt(item.value)"
+                            v-for="item in updateTypeOptions"
+                            :key="parseInt(item.value)"
+                            :label="parseInt(item.value)"
                         >
                             {{ item.label }}
                         </el-radio>
@@ -92,11 +96,7 @@
                 <el-form-item label="更新频率" prop="updateFrequency">
                     <el-input v-model="formData.updateFrequency" placeholder="请输入cron执行表达式">
                         <template #append>
-                            <el-button
-                              type="primary"
-                              @click="onShowCron"
-                              class="button-text"
-                            >
+                            <el-button type="primary" @click="onShowCron" class="button-text">
                                 生成
                                 <i class="el-icon-time el-icon--right"></i>
                             </el-button>
@@ -109,11 +109,11 @@
             <el-col :span="24">
                 <el-form-item label="备注" prop="remark">
                     <el-input
-                      type="textarea"
-                      v-model="formData.remark"
-                      :rows="2"
-                      maxlength="500"
-                      show-word-limit
+                        type="textarea"
+                        v-model="formData.remark"
+                        :rows="2"
+                        maxlength="256"
+                        show-word-limit
                     />
                 </el-form-item>
             </el-col>
@@ -124,7 +124,7 @@
 <script setup>
     import { ref, watch } from 'vue';
 
-import { Check, Close } from '@element-plus/icons-vue';
+    import { Check, Close } from '@element-plus/icons-vue';
 
     const props = defineProps({
         formData: {
@@ -227,16 +227,16 @@ import { Check, Close } from '@element-plus/icons-vue';
 </style>
 
 <style scoped>
-.form-spacing {
-  padding-right: 90px;
-}
+    .form-spacing {
+        padding-right: 90px;
+    }
 
-.icon-text {
-  color: white;
-}
+    .icon-text {
+        color: white;
+    }
 
-.button-text {
-  background-color: #2666fb;
-  color: #fff;
-}
+    .button-text {
+        background-color: #2666fb;
+        color: #fff;
+    }
 </style>

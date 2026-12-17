@@ -31,27 +31,31 @@
 
 <template>
     <el-dialog
-      title="关系配置-多选"
-      v-model="visible"
-      width="1200px"
-      :append-to="$refs['app-container']"
-      draggable
-      destroy-on-close
-      @close="cancel"
+        title="关系配置-多选"
+        v-model="visible"
+        width="1200px"
+        :append-to="$refs['app-container']"
+        draggable
+        destroy-on-close
+        @close="cancel"
     >
         <qt-wrap
-          :config="{ fullContent: false, search: true, searchShadow: false, actions: { show: false } }"
+            :config="{
+                fullContent: false,
+                search: true,
+                searchShadow: false,
+                actions: { show: false }
+            }"
         >
             <template #search>
-                <div v-show="showSearch" class="pagecont-top">
                 <qt-search-bar
-                  v-bind="searchStore"
-                  :params="queryParams"
-                  :config="{ form: { class: 'btn-style' } }"
-                  @query="handleQuery"
-                  @reset="resetQuery"
+                    v-bind="searchStore"
+                    :params="queryParams"
+                    :config="{ form: { class: 'btn-style' } }"
+                    @query="handleQuery"
+                    @reset="resetQuery"
+                    :visible-count="4"
                 />
-                </div>
             </template>
             <qt-table v-bind="tableStore" ref="tableRef">
                 <template #startSchemaId="{ row }">
@@ -67,18 +71,18 @@
         </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
-                <el-button size="mini" @click="cancel">取 消</el-button>
-                <el-button type="primary" size="mini" @click="confirm"> 确 定 </el-button>
+                <el-button @click="cancel">取 消</el-button>
+                <el-button type="primary" @click="confirm">确 定</el-button>
             </div>
         </template>
     </el-dialog>
 </template>
 
 <script setup name="RelationMultiple">
-import { useQtTableParams } from '@/composables/useQtTableParams';
+    import { useQtTableParams } from '@/composables/useQtTableParams';
 
     import { listRelation } from '@/api/ext/extSchemaRelation/relation';
-import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
+    import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
     const { proxy } = getCurrentInstance();
 
     const data = reactive({
@@ -99,49 +103,87 @@ import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
 
     // -------------------------------------------
     const visible = ref(false);
-    const showSearch = ref(true);
     // 定义多选数据
     const multiple = ref([]);
+    const pageRows = ref([]);
     // 是否分页切换
     const isAuto = ref(false);
     // 当前界面table
     const tableRef = ref(null);
-    const searchStore = reactive({
+    const searchStore = computed(() => ({
         items: [
+            { label: '关系', prop: 'relation', component: { is: 'input' } },
             {
-                label: '关系',
-                prop: 'relation',
-                component: { is: 'input', placeholder: '请输入关系', style: { width: '240px' } }
+                label: '是否可逆',
+                prop: 'inverseFlag',
+                component: {
+                    is: 'select',
+                    options: [
+                        { label: '是', value: 1 },
+                        { label: '否', value: 0 }
+                    ]
+                }
             }
         ]
-    });
+    }));
 
     const emit = defineEmits(['open', 'confirm', 'cancel']);
     const tableStore = reactive({
         config: {
             initResquest: false,
-            sort: false,
+            sort: { prop: 'orderByColumn', order: 'isAsc' },
             table: {
                 stripe: true,
                 height: '300px',
-                reserveSelection: true,
                 rowKey: 'id',
+                defaultSort: { prop: 'createTime', order: 'descending' },
                 onSelectionChange: handleSelectionChange
             }
         },
         columns: [
-            { type: 'selection', width: 55, minWidth: 55 },
-            { label: '起点', prop: 'startSchemaId', slot: 'startSchemaId' },
-            { label: '关系', prop: 'relation' },
-            { label: '终点', prop: 'endSchemaId', slot: 'endSchemaId' },
-            { label: '是否可逆', prop: 'inverseFlag', slot: 'inverseFlag' }
+            { type: 'selection', width: 55, minWidth: 55, align: 'center' },
+            {
+                label: '起点',
+                prop: 'startSchemaId',
+                slot: 'startSchemaId',
+                minWidth: 250,
+                align: 'left',
+                showOverflowTooltip: true
+            },
+            {
+                label: '关系',
+                prop: 'relation',
+                minWidth: 250,
+                align: 'left',
+                showOverflowTooltip: true
+            },
+            {
+                label: '终点',
+                prop: 'endSchemaId',
+                slot: 'endSchemaId',
+                minWidth: 250,
+                align: 'left',
+                showOverflowTooltip: true
+            },
+            { label: '是否可逆', prop: 'inverseFlag', slot: 'inverseFlag' },
+            { label: '创建人', prop: 'createBy', width: 80, minWidth: 80, align: 'center' },
+            {
+                label: '创建时间',
+                prop: 'createTime',
+                minWidth: 150,
+                align: 'center',
+                sortable: 'custom',
+                sortOrders: ['descending', 'ascending'],
+                date: '{y}-{m}-{d} {h}:{i}'
+            }
         ],
         func: requestRelationList,
-        params: useQtTableParams(() => queryParams.value),
+        params: useQtTableParams(() => queryParams.value, true),
         events: {
             onDataLoaded: restorePageSelection,
             onPageCurrentChange: syncPaginationParams,
-            onPageSizeChange: syncPaginationParams
+            onPageSizeChange: syncPaginationParams,
+            onSortChange: syncPaginationParams
         }
     });
 
@@ -157,6 +199,8 @@ import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
     function syncPaginationParams(params) {
         queryParams.value.pageNum = params.pageNum;
         queryParams.value.pageSize = params.pageSize;
+        queryParams.value.orderByColumn = params.orderByColumn;
+        queryParams.value.isAsc = params.isAsc;
     }
 
     /** 查询概念全部数据 */
@@ -177,7 +221,11 @@ import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
     /** 多选框选中事件 */
     function handleSelectionChange(selection) {
         if (isAuto.value) return;
-        multiple.value = selection;
+        const pageIds = new Set(pageRows.value.map((row) => String(row.id)));
+        multiple.value = [
+            ...multiple.value.filter((row) => !pageIds.has(String(row.id))),
+            ...selection
+        ];
     }
 
     /**
@@ -187,7 +235,7 @@ import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
      */
     function setSelectionRow(rows, ignoreSelectable) {
         rows.forEach((row) => {
-            if (multiple.value.some((item) => item.id == row.id)) {
+            if (multiple.value.some((item) => String(item.id) === String(row.id))) {
                 tableRef.value?.elTableRef?.toggleRowSelection(row, true, ignoreSelectable);
             }
         });
@@ -195,6 +243,7 @@ import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
 
     async function restorePageSelection(rows) {
         isAuto.value = true;
+        pageRows.value = rows;
         await nextTick();
         setSelectionRow(rows);
         isAuto.value = false;
@@ -203,6 +252,7 @@ import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
     function rest() {
         queryParams.value.pageNum = 1;
         queryParams.value.relation = null;
+        queryParams.value.inverseFlag = null;
     }
 
     /**
@@ -211,11 +261,9 @@ import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
      */
     function open(val) {
         visible.value = true;
-        showSearch.value = true;
         multiple.value = Array.isArray(val) ? [...val] : val ? [val] : [];
-        queryParams.value.relation = null;
-        queryParams.value.pageNum = 1;
-        nextTick(() => tableRef.value?.resetQuery());
+        rest();
+        nextTick(handleQuery);
         getAllList();
     }
 
@@ -245,14 +293,17 @@ import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
     /** 查询字典类型列表 */
     /** 搜索按钮操作 */
     function handleQuery() {
+        queryParams.value.pageNum = 1;
+        tableStore.config.pagination = {
+            params: { pageNum: 1, pageSize: queryParams.value.pageSize || 10 }
+        };
         tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
     function resetQuery() {
-        queryParams.value.relation = null;
-        queryParams.value.pageNum = 1;
-        tableRef.value?.resetQuery();
+        rest();
+        handleQuery();
     }
 
     defineExpose({ open });

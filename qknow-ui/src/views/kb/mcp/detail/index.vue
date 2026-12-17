@@ -30,62 +30,76 @@
 -->
 
 <template>
-  <div ref="app-container" class="app-container complex-detail-page">
-    <qt-detail-info
-      :data="mcpConfigDetail"
-      :header="{ idKey: 'id', nameKey: 'name', statusKey: 'status', statusOptions: bot_mcp_status, routerBack: false }"
-      :items="detailItems"
-      :default-span="8"
-      mode="free"
-      @back="handleReturn"
-    />
+    <div ref="app-container" class="app-container complex-detail-page">
+        <qt-detail-info
+            :data="mcpConfigDetail"
+            :header="{
+                idKey: 'id',
+                nameKey: 'name',
+                statusKey: 'status',
+                statusOptions: bot_mcp_status,
+                routerBack: false
+            }"
+            :items="detailItems"
+            :default-span="8"
+            mode="free"
+            @back="handleReturn"
+        />
 
         <div class="pagecont-bottom">
-      <el-tabs v-model="activeName" class="demo-tabs">
-        <el-tab-pane label="工具" name="1">
-          <mcp-tool-list v-if="mcpConfigDetail.id" :key="mcpConfigDetail.id" :mcpId="mcpConfigDetail.id"></mcp-tool-list>
-        </el-tab-pane>
-      </el-tabs>
+            <el-tabs v-model="activeName" class="demo-tabs">
+                <el-tab-pane label="工具" name="1">
+                    <mcp-tool-list
+                        v-if="mcpConfigDetail.id"
+                        :key="mcpConfigDetail.id"
+                        :mcpId="mcpConfigDetail.id"
+                    ></mcp-tool-list>
+                </el-tab-pane>
+            </el-tabs>
+        </div>
     </div>
-
-  </div>
 </template>
 
 <script setup>
-import { computed, ref, watch, getCurrentInstance } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { getMcpConfig } from '@/api/kb/mcp/mcpConfig';
-import McpToolList from './mcpToolList.vue';
+    import { computed, ref, watch, getCurrentInstance } from 'vue';
+    import { useRoute } from 'vue-router';
+    import { getMcpConfig } from '@/api/kb/mcp/mcpConfig';
+    import McpToolList from './mcpToolList.vue';
 
-const { proxy } = getCurrentInstance();
-const route = useRoute();
-const router = useRouter();
-const mcpConfigDetail = ref({});
-const { bot_mcp_type, bot_mcp_status } = proxy.useDict('bot_mcp_type', 'bot_mcp_status');
-const detailItems = computed(() => [
-  { key: 'name', label: '名称' },
-  { key: 'type', label: '类型', dictOptions: bot_mcp_type.value },
-  { key: 'status', label: '状态', dictOptions: bot_mcp_status.value },
-  { key: 'description', label: '描述', span: 24, className: 'mt2 mb2' },
-  { key: 'url', label: 'URL' },
-  { key: 'command', label: '命令' },
-  { key: 'createBy', label: '创建人' },
-  { key: 'createTime', label: '创建时间', type: 'time' },
-  { key: 'updateBy', label: '更新人' },
-  { key: 'updateTime', label: '更新时间', type: 'time' }
-]);
-const activeName = ref('1');
-let requestVersion = 0;
-watch(() => route.query.id, async id => {
-  const version = ++requestVersion;
-  mcpConfigDetail.value = {};
-  if (!id) return;
-  try {
-    const response = await getMcpConfig(id);
-    if (version === requestVersion) mcpConfigDetail.value = response.data;
-  } catch { /* Errors are displayed by the shared request handler. */ }
-}, { immediate: true });
-function handleReturn() {
-  router.push({ path: '/kb/mcp' });
-}
+    const { proxy } = getCurrentInstance();
+    const route = useRoute();
+    const mcpConfigDetail = ref({});
+    const { bot_mcp_type, bot_mcp_status } = proxy.useDict('bot_mcp_type', 'bot_mcp_status');
+    const detailItems = computed(() => [
+        { key: 'name', label: '名称' },
+        { key: 'type', label: '类型', dictOptions: bot_mcp_type.value },
+        { key: 'status', label: '状态', dictOptions: bot_mcp_status.value },
+        { key: 'description', label: '描述', span: 24, className: 'mt2 mb2' },
+        { key: 'url', label: 'URL' },
+        { key: 'command', label: '命令' },
+        { key: 'createBy', label: '创建人' },
+        { key: 'createTime', label: '创建时间', type: 'time' },
+        { key: 'updateBy', label: '更新人' },
+        { key: 'updateTime', label: '更新时间', type: 'time' }
+    ]);
+    const activeName = ref('1');
+    let requestVersion = 0;
+    watch(
+        () => route.query.id,
+        async (id) => {
+            const version = ++requestVersion;
+            mcpConfigDetail.value = {};
+            if (!id) return;
+            try {
+                const response = await getMcpConfig(id);
+                if (version === requestVersion) mcpConfigDetail.value = response.data;
+            } catch {
+                /* Errors are displayed by the shared request handler. */
+            }
+        },
+        { immediate: true }
+    );
+    function handleReturn() {
+        proxy.$tab.closeOpenPage({ path: '/kb/mcp' });
+    }
 </script>

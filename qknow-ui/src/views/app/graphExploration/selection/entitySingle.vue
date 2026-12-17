@@ -31,42 +31,46 @@
 
 <template>
     <el-dialog
-      title="实体-单选"
-      v-model="visible"
-      width="1200px"
-      :append-to="$refs['app-container']"
-      draggable
-      destroy-on-close
-      @close="cancel"
+        title="实体-单选"
+        v-model="visible"
+        width="1200px"
+        :append-to="$refs['app-container']"
+        draggable
+        destroy-on-close
+        @close="cancel"
     >
         <qt-wrap
-          :config="{ fullContent: false, search: true, searchShadow: false, actions: { show: false } }"
+            :config="{
+                fullContent: false,
+                search: true,
+                searchShadow: false,
+                actions: { show: false }
+            }"
         >
             <template #search>
-                <div v-show="showSearch" class="pagecont-top">
                 <qt-search-bar
-                  v-bind="searchStore"
-                  :params="queryParams"
-                  :config="{ form: { class: 'btn-style' } }"
-                  @query="handleQuery"
-                  @reset="resetQuery"
+                    v-bind="searchStore"
+                    :params="queryParams"
+                    :config="{ form: { class: 'btn-style' } }"
+                    @query="handleQuery"
+                    @reset="resetQuery"
+                    :visible-count="4"
                 />
-                </div>
             </template>
             <qt-table v-bind="tableStore" ref="tableRef" />
         </qt-wrap>
 
         <template #footer>
             <div class="dialog-footer">
-                <el-button size="mini" @click="cancel">取 消</el-button>
-                <el-button type="primary" size="mini" @click="confirm"> 确 定 </el-button>
+                <el-button @click="cancel">取 消</el-button>
+                <el-button type="primary" @click="confirm">确 定</el-button>
             </div>
         </template>
     </el-dialog>
 </template>
 
 <script setup name="ParameterSingle">
-import { useQtTableParams } from '@/composables/useQtTableParams';
+    import { useQtTableParams } from '@/composables/useQtTableParams';
 
     import { getGraphPage } from '@/api/app/graph';
     const { proxy } = getCurrentInstance();
@@ -97,14 +101,13 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
             {
                 label: '实体名称',
                 prop: 'name',
-                component: { is: 'input', placeholder: '请输入参数名称', style: { width: '240px' } }
+                component: { is: 'input', placeholder: '请输入实体名称', style: { width: '240px' } }
             }
         ]
     });
 
     // -------------------------------------------
     const visible = ref(false);
-    const showSearch = ref(true);
     // 定义单选数据
     const single = ref();
     // 当前界面table
@@ -122,9 +125,27 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
             }
         },
         columns: [
-            { label: '名称', prop: 'name' },
-            { label: '描述', prop: 'description' },
-            { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180, date: '{y}-{m}-{d}' }
+            {
+                label: '名称',
+                prop: 'name',
+                minWidth: 300,
+                align: 'left',
+                showOverflowTooltip: true
+            },
+            {
+                label: '描述',
+                prop: 'description',
+                minWidth: 300,
+                align: 'left',
+                showOverflowTooltip: true
+            },
+            {
+                label: '创建时间',
+                prop: 'createTime',
+                minWidth: 150,
+                align: 'center',
+                date: '{y}-{m}-{d} {h}:{i}'
+            }
         ],
         func: requestGraphPage,
         params: useQtTableParams(() => queryParams.value),
@@ -178,7 +199,6 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
         queryParams.value.name = null;
         queryParams.value.pageNum = 1;
         visible.value = true;
-        showSearch.value = true;
         single.value = val;
         nextTick(() => tableRef.value?.resetQuery());
     }
