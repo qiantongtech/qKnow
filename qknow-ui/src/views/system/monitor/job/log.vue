@@ -32,14 +32,9 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
-          v-model:show-search="showSearch"
-          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
             fullContent: false,
-            searchClass: 'pagecont-top',
-            contentClass: 'pagecont-bottom',
-            actionsClass: 'justify-between mb15',
             actions: { table: { columns: false } }
           }"
         >
@@ -265,6 +260,8 @@
 </template>
 
 <script setup name="JobLog">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { getJob } from '@/api/system/monitor/job.js';
 import { listJobLog, delJobLog, cleanJobLog } from '@/api/system/monitor/jobLog.js';
 
@@ -275,7 +272,6 @@ import { listJobLog, delJobLog, cleanJobLog } from '@/api/system/monitor/jobLog.
     );
 
     const open = ref(false);
-    const showSearch = ref(true);
     const ids = ref([]);
     const multiple = ref(true);
     const dateRange = ref([]);
@@ -305,9 +301,8 @@ import { listJobLog, delJobLog, cleanJobLog } from '@/api/system/monitor/jobLog.
                 onSelectionChange: handleSelectionChange
             }
         },
-        columns: [],
         func: requestJobLogList,
-        params: queryParams,
+        params: useQtTableParams(() => queryParams),
         events: {
             onPageCurrentChange: syncPaginationParams,
             onPageSizeChange: syncPaginationParams

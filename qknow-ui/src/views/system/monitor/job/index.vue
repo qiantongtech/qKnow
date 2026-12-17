@@ -32,14 +32,9 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
-          v-model:show-search="showSearch"
-          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
             fullContent: false,
-            searchClass: 'pagecont-top',
-            contentClass: 'pagecont-bottom',
-            actionsClass: 'justify-between mb15',
             actions: { table: { columns: false } }
           }"
         >
@@ -465,6 +460,8 @@
 </template>
 
 <script setup name="Job">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import {
         listJob,
         getJob,
@@ -480,7 +477,6 @@ import QtCronEditor from '@/components/QtCronEditor/index.vue';
     const { sys_job_group, sys_job_status } = proxy.useDict('sys_job_group', 'sys_job_status');
 
     const open = ref(false);
-    const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
@@ -519,9 +515,8 @@ import QtCronEditor from '@/components/QtCronEditor/index.vue';
                 onSelectionChange: handleSelectionChange
             }
         },
-        columns: [],
         func: requestJobList,
-        params: queryParams,
+        params: useQtTableParams(() => queryParams),
         events: {
             onPageCurrentChange: syncPaginationParams,
             onPageSizeChange: syncPaginationParams

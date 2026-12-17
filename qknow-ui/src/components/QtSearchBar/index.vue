@@ -23,63 +23,71 @@
 -->
 
 <!--
-  @file src/components/QtSearchBar/index.vue
-  @description Provides the shared QtSearchBar component.
-  @author gpz
-  @created 2026-12-09
+  @description 通用搜索栏，支持配置化搜索项、自定义字段和宽度自适应折叠。
+  @prop params 查询参数；items 搜索项；config 表单配置；visibleCount 自定义插槽模式下的折叠数量；tableRef 可选表格实例。
+  @emits update:params、query、reset；暴露 resetFields、validate。
 -->
 
-<!--
-  QtSearchBar shared component.
-  @description Renders list filters and emits query and reset events.
-  @prop {Object} config Component behavior and presentation configuration.
-  @prop {Array} items Items rendered by the component.
-  @prop {Number} visibleCount visible count component property.
-  @prop {Object} tableRef table ref component property.
-  @emits update:params The update params event occurs.
-  @emits query The user submits the search conditions.
-  @emits reset The user resets the search conditions.
--->
 <template>
   <div class="qt-search-bar" :class="{ 'qt-search-bar--auto': autoLayout }">
     <el-form
       ref="formRef"
       :model="params"
       :inline="true"
-      @submit.prevent
       v-bind="props.config?.form"
-      :class="{ 'qt-search-bar-form--wrap': autoLayout && store.expand && !measuring, 'qt-search-bar-form--nowrap': autoLayout && (!store.expand || measuring) }"
+      @submit.prevent
+      :class="searchFormClasses"
     >
       <slot name="fields" />
       <el-form-item
+        v-for="(item, index) in items"
+        v-show="measuring || store.expand || index < visibleCount"
+        :key="item.prop"
         :label="item.label"
         :prop="item.prop"
-        v-for="(item, index) in items"
-        :key="item.prop"
         v-bind="getFormItemProps(item)"
         :ref="(element) => setItemRef(element, index)"
-        v-show="measuring || store.expand || index < visibleCount"
       >
         <slot :name="item.prop" :item="item" :params="params">
           <!-- Input box -->
           <el-input
-            class="search-content"
             v-if="item.component.is == 'input'"
             v-model="params[item.prop]"
             clearable
             :placeholder="`请输入${item.label}`"
             v-bind="item.component"
             @keyup.enter="handleQueryClick"
-          />
-          <!-- 下拉框 -->
-          <el-select
             class="search-content"
-            v-if="item.component.is === 'select'"
+          />
+          <!-- 数据源列表选择器 -->
+          <qt-datasource-list
+            v-if="
+              item.component.is == 'DatasourceList' ||
+                item.prop == 'datasourceType'
+            "
+            v-model="params[item.prop]"
+            :selectionMode="
+              item.component.selectionMode ||
+                (item.prop == 'datasourceType' ? 'type' : 'instance')
+            "
+            :hideTypeCount="
+              item.component.hideTypeCount ?? item.prop == 'datasourceType'
+            "
+            :clearable="true"
+            :placeholder="`请选择${item.label}`"
+            v-bind="item.component"
+            @change="handleQueryClick"
+            class="search-content"
+          />
+          <!-- drop down box -->
+          <el-select
+            v-if="item.component.is == 'select' && item.prop != 'datasourceType'"
             v-model="params[item.prop]"
             clearable
             filterable
             :placeholder="`请选择${item.label}`"
             v-bind="item.component"
+            class="search-content"
           >
             <el-option
               v-for="(option, index) in item.component.options"
@@ -90,7 +98,6 @@
 
           <!-- time picker -->
           <el-date-picker
-            class="search-content"
             v-if="item.component.is == 'date-picker'"
             v-model="params[item.prop]"
             :type="item.component.type || 'date'"
@@ -99,11 +106,11 @@
             format="YYYY-MM-DD"
             value-format="YYYY-MM-DD"
             v-bind="item.component"
+            class="search-content"
           />
 
           <!-- tree selection box -->
           <el-tree-select
-            class="search-content"
             v-if="item.component.is == 'tree-select'"
             v-model="params[item.prop]"
             clearable
@@ -112,6 +119,7 @@
             v-bind="item.component"
             :ref="(el) => setTreeSelectRef(el, item.prop)"
             @node-click="() => handleNodeClick(item.prop, item.component)"
+            class="search-content"
           />
         </slot>
       </el-form-item>
@@ -141,38 +149,38 @@
 </template>
 
 <script setup name="QtSearchBar">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useSlots, watch } from "vue";
+import {
+  computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useSlots, watch
+} from 'vue';
 
-import { useEventListener, useResizeObserver } from "@vueuse/core";
+import { useEventListener, useResizeObserver } from '@vueuse/core';
+
+import QtDatasourceList from '@/components/QtDatasource/selectorList.vue';
 
 const props = defineProps({
   config: {
     type: Object,
-    default: () => {
-      return {};
-    },
+    default: () => ({})
   },
   items: {
     type: Array,
-    default: () => [],
+    default: () => []
   },
   visibleCount: {
     type: Number,
-    default: undefined,
+    default: undefined
   },
   tableRef: {
     type: Object,
-    default: () => {
-      return {};
-    },
-  },
+    default: () => ({})
+  }
 });
 
-const params = defineModel("params", {
+const params = defineModel('params', {
   type: Object,
-  required: true,
+  required: true
 });
-const emits = defineEmits(["query", "reset"]);
+const emits = defineEmits(['query', 'reset']);
 const slots = useSlots();
 const items = computed(() => props.items ?? []);
 const autoLayout = computed(() => items.value.length > 0 && !slots.fields && !slots.actions);
@@ -196,10 +204,14 @@ const visibleCount = computed(() =>
   autoLayout.value ? store.visibleCount : props.visibleCount ?? 3
 );
 const hasOverflow = computed(() => visibleCount.value < items.value.length);
+const searchFormClasses = computed(() => ({
+  'qt-search-bar-form--wrap': autoLayout.value && store.expand && !measuring.value,
+  'qt-search-bar-form--nowrap': autoLayout.value && (!store.expand || measuring.value)
+}));
 
 defineExpose({
   resetFields: () => formRef.value?.resetFields(),
-  validate: (...args) => formRef.value?.validate(...args),
+  validate: (...args) => formRef.value?.validate(...args)
 });
 
 // 搜索项宽度只有在全部可见时才能准确获取，测量后缓存供容器缩放时重复计算
@@ -215,10 +227,12 @@ let measurementVersion = 0;
 let actionCheckVersion = 0;
 
 // Element Plus 组件 ref 指向组件实例，原生元素 ref 则直接指向 DOM
+/** 兼容原生元素与 Element Plus 组件实例，取得可测量的 DOM。 */
 function getElement(target) {
   return target?.$el || target || null;
 }
 
+/** 记录搜索项元素，用于测量折叠布局。 */
 function setItemRef(element, index) {
   itemRefs[index] = getElement(element);
 }
@@ -430,7 +444,10 @@ useEventListener('resize', scheduleCalculate);
 watch(
   [items, autoLayout, () => props.config?.form, () => props.visibleCount],
   () => measureLayout(),
-  { deep: true, flush: 'post' }
+  {
+    deep: true,
+    flush: 'post'
+  }
 );
 
 // 挂载后才能量到真实宽度，首次计算不能在页面还没渲染时进行。
@@ -443,12 +460,14 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(resizeFrame);
 });
 
+/** 记录树选择器实例，用于单选后关闭下拉面板。 */
 function setTreeSelectRef(el, prop) {
   if (el) {
     treeSelectRefs.value[prop] = el;
   }
 }
 
+/** 树节点单选完成后取消焦点，保留多选面板。 */
 function handleNodeClick(prop, component) {
   if (!component.multiple) {
     const el = treeSelectRefs.value[prop];
@@ -458,36 +477,51 @@ function handleNodeClick(prop, component) {
   }
 }
 
-// Filter form parameters
+// 过滤搜索项中的控件配置，避免透传到表单项。
 function getFormItemProps(item) {
   const data = { ...item };
   delete data.component;
   return data;
 }
 
-// Query
+// 触发查询事件，并按配置调用关联表格。
 function handleQueryClick() {
-  emits("query");
+  emits('query');
   props.tableRef?.getList?.();
 }
 
-// reset
+// 重置表单后通知调用方刷新。
 function handleResetClick() {
   formRef.value.resetFields();
-  emits("reset");
+  emits('reset');
   props.tableRef?.resetQuery?.();
 }
 </script>
 
 <style lang="scss">
-/* 非 scoped: 自定义字段插槽中的选择器和输入框也需要统一固定宽度。 */
+/*
+ * 非 scoped: search-content 需要穿透 DatasourceList(el-popover→el-tooltip→slot)
+ * 等多层组件才能落到触发器元素上, scoped 属性选择器在这种链路会丢失,
+ * 故用全局后代选择器统一锁宽; 否则 .el-input 默认 width:100% 落到内容自适应的
+ * inline 表单项上, 选中回显文案越长触发器就被撑得越长
+ */
+
 .qt-search-bar .search-content {
   width: 210px;
 }
 </style>
 
 <style lang="scss" scoped>
-// 搜索项本身不压缩，折叠态由可见数量控制宽度，避免按钮被挤到第二行。
+.qt-search-bar-form--wrap {
+  flex-wrap: wrap;
+}
+
+.qt-search-bar-form--nowrap {
+  flex-wrap: nowrap;
+}
+
+/* 搜索项本身不压缩，折叠态由可见数量控制宽度，避免按钮被挤到第二行。 */
+
 .qt-search-bar--auto :deep(.el-form) {
   display: flex;
   align-items: flex-start;
@@ -504,26 +538,28 @@ function handleResetClick() {
 
 .search-content {
   width: 210px;
-
-  /* filterable 下拉选中后, 内部测量输入框按回显文案宽度撑开, 会把触发器顶长;
-     统一锁死触发器宽度并裁剪内部内容, 回显过长时省略号截断 */
+  /*
+   * filterable 下拉选中后, 内部测量输入框按回显文案宽度撑开, 会把触发器顶长;
+   * 统一锁死触发器宽度并裁剪内部内容, 回显过长时省略号截断
+   */
   :deep(.el-select__wrapper) {
     width: 100%;
     overflow: hidden;
   }
-
   :deep(.el-select__selection) {
     flex-wrap: nowrap;
     overflow: hidden;
   }
-
   :deep(.el-select__input) {
     max-width: 100%;
   }
 }
 
-/* inline 表单项默认 margin-right:32px; 换行判定按 margin box 计算,
-   末尾按钮组的右边距会白白占位, 导致视觉上放得下却被挤到下一行 */
+/*
+ * inline 表单项默认 margin-right:32px; 换行判定按 margin box 计算,
+ * 末尾按钮组的右边距会白白占位, 导致视觉上放得下却被挤到下一行
+ */
+
 .el-form--inline .el-form-item {
   margin-right: 24px;
 }
@@ -542,17 +578,8 @@ function handleResetClick() {
 
 .extend-btn {
   .svg-icon {
-    font-size: 12px;
     margin-right: 6px;
+    font-size: 12px;
   }
-}
-</style>
-
-<style scoped>
-.qt-search-bar-form--nowrap {
-  flex-wrap: nowrap;
-}
-.qt-search-bar-form--wrap {
-  flex-wrap: wrap;
 }
 </style>

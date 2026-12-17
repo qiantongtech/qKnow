@@ -31,9 +31,10 @@
 
 <template>
     <qt-wrap :columns="columns" :table-ref="tableRef" :config="{ fullContent: false, searchShadow: false }">
-      <template #search><qt-search-bar :items="searchItems" :params="queryParams" :visible-count="4" @query="handleQuery" @reset="handleQuery" /></template>
+      <template #search><qt-search-bar :items="searchItems" :params="queryParams" @query="handleQuery" @reset="handleQuery" /></template>
       <template #actions-data><el-button type="primary" plain icon="Plus" :loading="generating" @click="genApiKey">新增密钥</el-button></template>
-    <qt-table ref="tableRef"
+    <qt-table
+      ref="tableRef"
       stripe
       :default-sort="{ prop: 'createTime', order: 'descending' }"
       height="58vh"

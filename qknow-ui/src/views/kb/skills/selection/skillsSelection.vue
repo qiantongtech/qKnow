@@ -46,7 +46,7 @@
     >
       <template #search>
         <qt-search-bar
-          v-bind="searchStore" :visible-count="4"
+          v-bind="searchStore"
           :params="queryParams"
           @query="handleQuery"
           @reset="resetQuery"
@@ -66,6 +66,8 @@
 </template>
 
 <script setup name="SkillsSelection">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
 import '@/views/kb/components/standard.scss';
 
 import { listSkills } from "@/api/kb/skills/skills";
@@ -127,7 +129,7 @@ const tableStore = reactive({
     { label: "创建时间", prop: "createTime", width: 180, minWidth: 180, sortable: "custom", date: "{y}-{m}-{d} {h}:{i}" }
   ],
   func: requestSkills,
-  params: queryParams.value,
+  params: useQtTableParams(() => queryParams.value, true),
   events: {
     onDataLoaded: restorePageSelection,
     onPageCurrentChange: syncPaginationParams,

@@ -32,14 +32,9 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
-          v-model:show-search="showSearch"
-          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
             fullContent: false,
-            searchClass: 'pagecont-top',
-            contentClass: 'pagecont-bottom',
-            actionsClass: 'justify-between mb15',
             actions: { table: { columns: false } }
           }"
         >
@@ -135,6 +130,8 @@
 </template>
 
 <script setup name="AuthUser">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import selectUser from './selectUser.vue';
 import {
         allocatedUserList,
@@ -146,7 +143,6 @@ import {
     const { proxy } = getCurrentInstance();
     const { sys_normal_disable } = proxy.useDict('sys_normal_disable');
 
-    const showSearch = ref(true);
     const multiple = ref(true);
     const userIds = ref([]);
     const tableRef = ref(null);
@@ -169,9 +165,8 @@ import {
                 onSelectionChange: handleSelectionChange
             }
         },
-        columns: [],
         func: requestAllocatedUserList,
-        params: queryParams,
+        params: useQtTableParams(() => queryParams),
         events: {
             onPageCurrentChange: syncPaginationParams,
             onPageSizeChange: syncPaginationParams

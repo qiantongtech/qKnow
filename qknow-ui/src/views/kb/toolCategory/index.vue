@@ -32,15 +32,13 @@
 <template>
   <div ref="app-container" class="app-container">
     <qt-wrap
-      v-model:show-search="showSearch"
       :columns="tableStore.columns"
       :table-ref="tableRef"
-      :config="{ fullContent: false, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15' }"
+      :config="{ fullContent: false }"
     >
       <template #search>
         <qt-search-bar
           v-bind="searchStore"
-          :visible-count="4"
           :params="queryParams"
           :config="{ form: { class: 'btn-style' } }"
           @query="handleQuery"
@@ -251,6 +249,8 @@
 </template>
 
 <script setup name="kbToolCategory">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
 const deleting = ref(false);
 
 const saving = ref(false);
@@ -307,7 +307,6 @@ const getColumnVisibility = (key) => {
 
 const open = ref(false);
 const openDetail = ref(false);
-const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
@@ -357,7 +356,7 @@ const tableStore = reactive({
   func: (params) => getAllList(params).then((response) => ({
     data: proxy.handleTree(response.data, 'id')
   })),
-  params: queryParams
+  params: useQtTableParams(() => queryParams)
 });
 
 // 取消按钮

@@ -34,7 +34,7 @@
         <qt-wrap
           :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{ fullContent: true, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom' }"
+          :config="{ fullContent: true }"
         >
             <template #search>
                 <qt-search-bar
@@ -62,6 +62,8 @@
 </template>
 
 <script setup name="Log">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { ref } from 'vue';
 
 import { listLog } from '@/api/kmc/knowledgeBase/log';
@@ -95,7 +97,7 @@ import { listLog } from '@/api/kmc/knowledgeBase/log';
 
     const tableStore = reactive({
         config: {
-            sort: false,
+            sort: true,
             table: {
                 stripe: true,
                 defaultSort: { prop: 'createTime', order: 'descending' }
@@ -110,7 +112,7 @@ import { listLog } from '@/api/kmc/knowledgeBase/log';
             { label: '更新时间', prop: 'updateTime', width: 180, minWidth: 180, sortable: 'custom', slot: 'updateTime' }
         ],
         func: listLog,
-        params: queryParams.value,
+        params: useQtTableParams(() => queryParams.value, true),
         events: {
             onSortChange: (params) => {
                 queryParams.value.orderByColumn = params.orderByColumn;

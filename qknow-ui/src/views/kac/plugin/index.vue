@@ -34,13 +34,7 @@
         <qt-wrap
           :columns="columns"
           :table-ref="tableRef"
-          :config="{
-            fullContent: false,
-            searchClass: 'pagecont-top',
-            contentClass: 'pagecont-bottom',
-            actionsClass: 'mb15'
-          }"
-          v-model:show-search="showSearch"
+          :config="{ fullContent: false }"
         >
             <template #search>
                 <qt-search-bar
@@ -80,7 +74,8 @@
             <qt-table
               ref="tableRef"
               v-bind="tableStore"
-            >
+             :columns="tableSortColumns"
+>
                 <template #columns>
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column
@@ -341,6 +336,8 @@
 </template>
 
 <script setup name="Plugin">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     // import {
     //   listPlugin,
     //   getPlugin,
@@ -874,7 +871,6 @@ import GraphCover from '@/assets/modules/app/images/wzbx.png'; // 修正导入
 
     const open = ref(false);
     const openDetail = ref(false);
-    const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
@@ -969,7 +965,7 @@ import GraphCover from '@/assets/modules/app/images/wzbx.png'; // 修正导入
             const start = (pageNum - 1) * pageSize;
             return Promise.resolve({ data: { rows: list.slice(start, start + pageSize), total } });
         },
-        params: queryParams,
+        params: useQtTableParams(() => queryParams, true),
         events: {
             onPageCurrentChange: syncTableParams,
             onPageSizeChange: syncTableParams,
@@ -1222,6 +1218,21 @@ import GraphCover from '@/assets/modules/app/images/wzbx.png'; // 修正导入
         tableRef.value?.getList();
     };
 
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  {},
+  ...(getColumnVisibility(1) ? [{ prop: "id" }] : []),
+  ...(getColumnVisibility(2) ? [{ prop: "name" }] : []),
+  ...(getColumnVisibility(3) ? [{ prop: "description" }] : []),
+  ...(getColumnVisibility(2) ? [{ prop: "name" }] : []),
+  { prop: "path" },
+  { prop: "fileSize" },
+  { prop: "coverImage" },
+  ...(getColumnVisibility(4) ? [{ prop: "status" }] : []),
+  ...(getColumnVisibility(5) ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility(6) ? [{ prop: "createTime" }] : []),
+  {}
+]);
 </script>
 
 <style scoped lang="scss">

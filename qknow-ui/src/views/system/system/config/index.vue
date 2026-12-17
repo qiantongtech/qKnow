@@ -32,14 +32,9 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
-          v-model:show-search="showSearch"
-          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
             fullContent: false,
-            searchClass: 'pagecont-top',
-            contentClass: 'pagecont-bottom',
-            actionsClass: 'justify-between mb15',
             actions: { table: { columns: false } }
           }"
         >
@@ -284,6 +279,8 @@
 </template>
 
 <script setup name="Config">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import {
         listConfig,
         getConfig,
@@ -297,7 +294,6 @@
     const { sys_yes_no } = proxy.useDict('sys_yes_no');
 
     const open = ref(false);
-    const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
@@ -332,9 +328,8 @@
                 onSelectionChange: handleSelectionChange
             }
         },
-        columns: [],
         func: requestConfigList,
-        params: queryParams,
+        params: useQtTableParams(() => queryParams),
         events: {
             onPageCurrentChange: syncPaginationParams,
             onPageSizeChange: syncPaginationParams

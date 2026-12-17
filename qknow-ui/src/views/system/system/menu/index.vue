@@ -32,14 +32,9 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
-          v-model:show-search="showSearch"
-          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
             fullContent: false,
-            searchClass: 'pagecont-top',
-            contentClass: 'pagecont-bottom',
-            actionsClass: 'justify-between mb15',
             actions: { table: { columns: false } }
           }"
         >
@@ -477,6 +472,8 @@
 </template>
 
 <script setup name="Menu">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { addMenu, delMenu, getMenu, listMenu, updateMenu } from '@/api/system/system/menu.js';
 import QtSvgIcon from '@/components/QtSvgIcon/index.vue';
 import QtIconSelect from '@/components/QtIconSelect/index.vue';
@@ -488,7 +485,6 @@ import QtIconSelect from '@/components/QtIconSelect/index.vue';
     );
 
     const open = ref(false);
-    const showSearch = ref(true);
     const tableRef = ref(null);
     const title = ref('');
     const menuOptions = ref([]);
@@ -532,7 +528,7 @@ import QtIconSelect from '@/components/QtIconSelect/index.vue';
         func: (params) => listMenu(params).then((response) => ({
             data: { rows: proxy.handleTree(response.data, 'menuId') }
         })),
-        params: queryParams
+        params: useQtTableParams(() => queryParams)
     });
 
     /** 查询菜单下拉树结构 */

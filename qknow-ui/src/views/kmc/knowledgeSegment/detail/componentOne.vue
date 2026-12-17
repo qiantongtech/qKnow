@@ -58,7 +58,8 @@
     <qt-table
       ref="tableRef"
       v-bind="tableStore"
-    >
+     :columns="tableSortColumns"
+>
         <template #columns>
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column
@@ -316,6 +317,8 @@
 </template>
 
 <script setup name="ComponentOne">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import {
         listKnowledgeSegment,
         getKnowledgeSegment,
@@ -419,7 +422,7 @@
         func: (params) => listKnowledgeSegment(params).then((response) => ({
             data: { rows: response.data.rows, total: response.data.total }
         })),
-        params: queryParams,
+        params: useQtTableParams(() => queryParams, true),
         events: {
             onPageCurrentChange: syncTableParams,
             onPageSizeChange: syncTableParams,
@@ -583,6 +586,19 @@
         );
     }
 
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  {},
+  ...(getColumnVisibility(0) ? [{ prop: "id" }] : []),
+  ...(getColumnVisibility(7) ? [{ prop: "content" }] : []),
+  ...(getColumnVisibility(9) ? [{ prop: "answer" }] : []),
+  ...(getColumnVisibility(10) ? [{ prop: "wordCount" }] : []),
+  ...(getColumnVisibility(12) ? [{ prop: "keywords" }] : []),
+  ...(getColumnVisibility(15) ? [{ prop: "hitCount" }] : []),
+  ...(getColumnVisibility(21) ? [{ prop: "syncStatus" }] : []),
+  ...(getColumnVisibility(28) ? [{ prop: "createTime" }] : []),
+  {}
+]);
 </script>
 
 <style scoped>

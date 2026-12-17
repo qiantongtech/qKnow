@@ -1,5 +1,4 @@
 
-
 <!--
   @file src/views/kb/agent/components/callableBotSelect.vue
   @description Implements the kb agent components callableBotSelect view and its page interactions.
@@ -17,13 +16,11 @@
     @close="cancel"
   >
     <qt-wrap
-      :columns="tableStore.columns"
-      :table-ref="tableRef"
       :config="{ fullContent: false, search: true, actions: { show: false } }"
     >
     <template #search>
       <qt-search-bar
-        :items="searchItems" :visible-count="4"
+        :items="searchItems"
         :params="queryParams"
         :config="{ form: { class: 'btn-style' } }"
         @query="handleQuery"
@@ -44,7 +41,8 @@
     <qt-table
       ref="tableRef"
       v-bind="tableStore"
-    >
+     :columns="tableSortColumns"
+>
       <template #columns>
       <el-table-column
         type="selection"
@@ -124,6 +122,8 @@
 </template>
 
 <script setup name="CallableBotMultipleSelection">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
 import '@/views/kb/components/standard.scss';
 
 import { listBot } from "@/api/kb/bot/bot";
@@ -178,7 +178,7 @@ const tableStore = reactive({
     { label: "创建时间", prop: "createTime", width: 180, minWidth: 180, date: "{y}-{m}-{d} {h}:{i}", sortable: true }
   ],
   func: (params) => listBot(params).then((response) => ({ data: response.data })),
-  params: queryParams,
+  params: useQtTableParams(() => queryParams, true),
   events: {
     formatParams: (params) => {
       const isAsc = params.isAsc === "ascending" ? "asc" : "desc";
@@ -290,6 +290,17 @@ function confirm() {
 }
 
 defineExpose({ open });
+
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  {},
+  { prop: "id" },
+  { prop: "name" },
+  { prop: "description" },
+  { prop: "type" },
+  { prop: "createBy" },
+  { prop: "createTime" }
+]);
 </script>
 
 <style scoped>

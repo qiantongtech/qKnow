@@ -45,7 +45,7 @@
         <qt-wrap
           :columns="columns"
           :table-ref="tableRef"
-          :config="{ fullContent: true, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom' }"
+          :config="{ fullContent: true }"
         >
           <template #search>
             <qt-search-bar
@@ -91,7 +91,8 @@
           <qt-table
             ref="tableRef"
             v-bind="tableStore"
-          >
+           :columns="tableSortColumns"
+>
             <template #columns>
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column
@@ -416,6 +417,8 @@
 </template>
 
 <script setup name="Document">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
 import { ref } from "vue";
 
 import { ElMessage } from "element-plus";
@@ -565,7 +568,7 @@ const tableStore = reactive({
       },
     }));
   },
-  params: queryParams,
+  params: useQtTableParams(() => queryParams, true),
   events: {
     onPageCurrentChange: syncTableParams,
     onPageSizeChange: syncTableParams,
@@ -862,6 +865,21 @@ function previewRefactoring(row) {
 onMounted(() => {
   getCategoryTree();
 });
+
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  {},
+  ...(getColumnVisibility(1) ? [{ prop: "id" }] : []),
+  ...(getColumnVisibility(2) ? [{ prop: "name" }] : []),
+  ...(getColumnVisibility(3) ? [{ prop: "description" }] : []),
+  ...(getColumnVisibility(4) ? [{ prop: "categoryName" }] : []),
+  ...(getColumnVisibility(10) ? [{ prop: "fileType" }] : []),
+  ...(getColumnVisibility(5) ? [{ prop: "fileSize" }] : []),
+  ...(getColumnVisibility(6) ? [{ prop: "remark" }] : []),
+  ...(getColumnVisibility(7) ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility(8) ? [{ prop: "createTime" }] : []),
+  ...(getColumnVisibility(9) ? [{}] : [])
+]);
 </script>
 
 <style scoped lang="scss">

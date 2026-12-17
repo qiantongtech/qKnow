@@ -32,14 +32,9 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
-          v-model:show-search="showSearch"
-          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
             fullContent: false,
-            searchClass: 'pagecont-top',
-            contentClass: 'pagecont-bottom',
-            actionsClass: 'justify-between mb15',
             actions: { table: { columns: false } }
           }"
         >
@@ -275,6 +270,8 @@
 </template>
 
 <script setup name="Gen">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
 import { listTable, previewTable, delTable, genCode } from '@/api/system/tool/gen.js';
 import router from '@/router/index.js';
 import importTable from './importTable.vue';
@@ -283,7 +280,6 @@ import createTable from './createTable.vue';
     const route = useRoute();
     const { proxy } = getCurrentInstance();
 
-    const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
@@ -333,7 +329,7 @@ import createTable from './createTable.vue';
                 data: { rows: response.rows || [], total: response.total || 0 }
             }));
         },
-        params: queryParams,
+        params: useQtTableParams(() => queryParams),
         events: {
             onPageCurrentChange: syncPaginationParams,
             onPageSizeChange: syncPaginationParams

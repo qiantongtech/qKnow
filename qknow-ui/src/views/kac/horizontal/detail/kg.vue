@@ -31,14 +31,13 @@
 
 <template>
     <qt-wrap
-      :columns="columns"
-      :table-ref="associationTableRef"
       :config="{ fullContent: false, actions: { show: false } }"
     >
     <qt-table
       ref="associationTableRef"
       v-bind="tableStore"
-    >
+     :columns="tableSortColumns"
+>
         <template #columns>
         <el-table-column
           v-if="getColumnVisibility(1)"
@@ -163,8 +162,6 @@
             </span>
         </template>
         <qt-wrap
-          :columns="graphPickerColumns"
-          :table-ref="graphTableRef"
           :config="{ fullContent: false, actions: { show: false } }"
         >
         <template #search>
@@ -253,6 +250,8 @@
 </template>
 
 <script setup name="Method">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { listKacGraph, getKacGraph, updateKacGraph } from '@/api/kac/applyGraph/applyGraph.js';
     // import { listSimple } from "@/api/kg/graph/graph.js";
 
@@ -301,7 +300,6 @@
         return column.visible;
     };
 
-    const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
@@ -357,7 +355,7 @@
         func: (params) => listKacGraph({ ...params, applyId: props.applyId }).then((response) => ({
             data: { rows: response.data.rows, total: response.data.total }
         })),
-        params: queryParams,
+        params: useQtTableParams(() => queryParams, true),
         events: {
             onPageCurrentChange: syncAssociationParams,
             onPageSizeChange: syncAssociationParams,
@@ -392,7 +390,7 @@
                 data: { rows: rows.slice(start, start + pageSize), total: rows.length }
             });
         },
-        params: queryParamsGraph,
+        params: useQtTableParams(() => queryParamsGraph),
         events: {
             onPageCurrentChange: syncGraphPickerParams,
             onPageSizeChange: syncGraphPickerParams,
@@ -570,6 +568,17 @@
         return '';
     }
 
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  ...(getColumnVisibility(1) ? [{}] : []),
+  ...(getColumnVisibility(2) ? [{ prop: "graphId" }] : []),
+  ...(getColumnVisibility(3) ? [{ prop: "description" }] : []),
+  ...(getColumnVisibility(4) ? [{ prop: "graphId" }] : []),
+  ...(getColumnVisibility(7) ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility(8) ? [{ prop: "createTime" }] : []),
+  ...(getColumnVisibility(8) ? [{ prop: "updateTime" }] : []),
+  ...(props.source === 'myApp' ? [{}] : [])
+]);
 </script>
 
 <style lang="scss" scoped>

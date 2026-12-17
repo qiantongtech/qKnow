@@ -31,8 +31,9 @@
 
 <template>
   <qt-wrap :table-ref="tableRef" :config="{ fullContent: false, searchShadow: false, actions: { table: { columns: false } } }">
-    <template #search><qt-search-bar :items="searchItems" :params="queryParams" :visible-count="4" @query="handleQuery" @reset="handleQuery" /></template>
-  <qt-table ref="tableRef"
+    <template #search><qt-search-bar :items="searchItems" :params="queryParams" @query="handleQuery" @reset="handleQuery" /></template>
+  <qt-table
+    ref="tableRef"
     stripe
     :data="mcpConfigList"
     :loading="loading"

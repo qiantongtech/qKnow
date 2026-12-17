@@ -37,13 +37,13 @@
         <qt-wrap
           :columns="columns"
           :table-ref="tableRef"
-          :config="{ fullContent: false, contentClass: 'pagecont-bottom', actions: { table: { search: false } } }"
+          :config="{ fullContent: false, actions: { table: { search: false } } }"
         >
             <qt-table
               ref="tableRef"
               v-bind="tableStore"
-              :tooltip-options="tooltipOptions"
-            >
+             :columns="tableSortColumns"
+>
                 <template #columns>
                 <el-table-column
                   v-if="!columns[0].hide"
@@ -141,14 +141,14 @@
                 <span role="heading" aria-level="2" class="el-dialog__title"> 操作步骤 </span>
             </template>
             <qt-wrap
-              :columns="detailColumns"
               :table-ref="detailTableRef"
               :config="{ fullContent: false, actions: { table: { search: false, columns: false } } }"
             >
             <qt-table
               ref="detailTableRef"
               v-bind="detailTableStore"
-            >
+             :columns="tableSortColumns2"
+>
                 <template #columns>
                 <el-table-column
                   v-if="!detailColumns[0].hide"
@@ -213,6 +213,8 @@
 </template>
 
 <script setup name="ExtTaskLog">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { listTaskLog, getDetailPage } from '@/api/ext/extTaskLog/extTaskLog';
 
     const { proxy } = getCurrentInstance();
@@ -247,7 +249,6 @@
     const taskId = ref(0);
     const taskType = ref(0);
     const logIsShow = ref(false);
-    const tooltipOptions = ref({ effect: 'light' });
 
     const data = reactive({
         form: {},
@@ -283,7 +284,7 @@
         }).then((response) => ({
             data: { rows: response.data.rows, total: response.data.total }
         })),
-        params: queryParams,
+        params: useQtTableParams(() => queryParams, true),
         events: {
             onPageCurrentChange: syncTableParams,
             onPageSizeChange: syncTableParams,
@@ -302,7 +303,7 @@
         },
         columns: detailColumns,
         func: getDetailList,
-        params: logDetailParams,
+        params: useQtTableParams(() => logDetailParams, true),
         events: {
             onPageCurrentChange: syncDetailTableParams,
             onPageSizeChange: syncDetailTableParams,
@@ -382,6 +383,21 @@
     }
 
     defineExpose({ show });
+
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  ...(!columns.value[0].hide ? [{ prop: "id" }] : []),
+  ...(!columns.value[1].hide ? [{ prop: "status" }] : []),
+  ...(!columns.value[2].hide ? [{ prop: "startTime" }] : []),
+  ...(!columns.value[3].hide ? [{ prop: "endTime" }] : []),
+  {}
+]);
+
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns2 = computed(() => [
+  ...(!detailColumns.value[0].hide ? [{ prop: "step" }] : []),
+  ...(!detailColumns.value[1].hide ? [{ prop: "createTime" }] : [])
+]);
 </script>
 
 <style scoped>

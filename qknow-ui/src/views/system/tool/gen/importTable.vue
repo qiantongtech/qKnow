@@ -41,7 +41,6 @@
       destroy-on-close
     >
         <qt-wrap
-          :table-ref="tableRef"
           :config="{
             fullContent: false,
             searchShadow: false,
@@ -98,6 +97,8 @@
 </template>
 
 <script setup>
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { listDbTable, importTable } from '@/api/system/tool/gen.js';
 
     const visible = ref(false);
@@ -133,7 +134,7 @@
             { label: '更新时间', prop: 'updateTime' }
         ],
         func: requestDbTableList,
-        params: queryParams,
+        params: useQtTableParams(() => queryParams),
         events: {
             onPageCurrentChange: syncPaginationParams,
             onPageSizeChange: syncPaginationParams

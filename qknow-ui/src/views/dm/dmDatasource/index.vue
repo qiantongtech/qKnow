@@ -35,13 +35,7 @@
         <qt-wrap
           :columns="columns"
           :table-ref="tableRef"
-          :config="{
-            fullContent: false,
-            searchClass: 'pagecont-top',
-            contentClass: 'pagecont-bottom',
-            actionsClass: 'mb15'
-          }"
-          v-model:show-search="showSearch"
+          :config="{ fullContent: false }"
         >
             <template #search>
                 <qt-search-bar
@@ -78,8 +72,8 @@
             <qt-table
               ref="tableRef"
               v-bind="tableStore"
-              :tooltip-options="{ effect: 'light' }"
-            >
+             :columns="tableSortColumns"
+>
                 <template #columns>
                 <el-table-column
                   v-if="getColumnVisibility(1)"
@@ -584,6 +578,8 @@
 </template>
 
 <script setup name="DaDatasource">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { View as ViewIcon } from '@element-plus/icons-vue';
 
 import {
@@ -645,7 +641,6 @@ import { getToken } from '@/utils/auth.js';
 
     const open = ref(false);
     const openDetail = ref(false);
-    const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
@@ -720,7 +715,7 @@ import { getToken } from '@/utils/auth.js';
         func: (params) => listDaDatasource(params).then((response) => ({
             data: { rows: response.data.rows, total: response.data.total }
         })),
-        params: queryParams,
+        params: useQtTableParams(() => queryParams, true),
         events: {
             onPageCurrentChange: syncTableParams,
             onPageSizeChange: syncTableParams,
@@ -998,6 +993,18 @@ import { getToken } from '@/utils/auth.js';
         }
     }
 
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  ...(getColumnVisibility(1) ? [{ prop: "id" }] : []),
+  ...(getColumnVisibility(2) ? [{ prop: "datasourceName" }] : []),
+  ...(getColumnVisibility(3) ? [{ prop: "description" }] : []),
+  ...(getColumnVisibility(4) ? [{ prop: "datasourceType" }] : []),
+  ...(getColumnVisibility(5) ? [{ prop: "validFlag" }] : []),
+  ...(getColumnVisibility(6) ? [{ prop: "remark" }] : []),
+  ...(getColumnVisibility(7) ? [{ prop: "description" }] : []),
+  ...(getColumnVisibility(8) ? [{ prop: "createTime" }] : []),
+  ...(getColumnVisibility(9) ? [{}] : [])
+]);
 </script>
 
 <style scoped lang="scss">

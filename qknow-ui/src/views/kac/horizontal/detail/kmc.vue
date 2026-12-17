@@ -38,14 +38,13 @@
     <!--    </div>-->
     <!--  </div>-->
     <qt-wrap
-      :columns="columns"
-      :table-ref="associationTableRef"
       :config="{ fullContent: false, actions: { show: false } }"
     >
     <qt-table
       ref="associationTableRef"
       v-bind="tableStore"
-    >
+     :columns="tableSortColumns"
+>
         <template #columns>
         <el-table-column
           v-if="getColumnVisibility(1)"
@@ -172,8 +171,6 @@
             </span>
         </template>
         <qt-wrap
-          :columns="knowledgePickerColumns"
-          :table-ref="knowledgeTableRef"
           :config="{ fullContent: false, actions: { show: false } }"
         >
         <template #search>
@@ -269,6 +266,8 @@
 </template>
 
 <script setup name="Method">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import {
         listKnowledge,
         getKnowledge,
@@ -378,7 +377,7 @@ import { listKnowledgeBase } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
         func: (params) => listKnowledge({ ...params, applyId: props.applyId }).then((response) => ({
             data: { rows: response.data.rows, total: response.data.total }
         })),
-        params: queryParams,
+        params: useQtTableParams(() => queryParams, true),
         events: {
             onPageCurrentChange: syncAssociationParams,
             onPageSizeChange: syncAssociationParams,
@@ -402,7 +401,7 @@ import { listKnowledgeBase } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
         func: (params) => listKnowledgeBase(params).then((response) => ({
             data: { rows: response.data.rows, total: response.data.total }
         })),
-        params: queryParamsKnowledge,
+        params: useQtTableParams(() => queryParamsKnowledge),
         events: {
             onPageCurrentChange: syncKnowledgePickerParams,
             onPageSizeChange: syncKnowledgePickerParams,
@@ -568,6 +567,18 @@ import { listKnowledgeBase } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
         }
         return '';
     }
+
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  ...(getColumnVisibility(1) ? [{}] : []),
+  ...(getColumnVisibility(2) ? [{ prop: "knowledgeId" }] : []),
+  ...(getColumnVisibility(3) ? [{ prop: "description" }] : []),
+  ...(getColumnVisibility(4) ? [{ prop: "knowledgeId" }] : []),
+  ...(getColumnVisibility(7) ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility(8) ? [{ prop: "createTime" }] : []),
+  ...(getColumnVisibility(8) ? [{ prop: "updateTime" }] : []),
+  ...(props.source === 'myApp' ? [{}] : [])
+]);
 </script>
 
 <style lang="scss" scoped>

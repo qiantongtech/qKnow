@@ -32,10 +32,9 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
-          v-model:show-search="showSearch"
           :columns="columns"
           :table-ref="tableRef"
-          :config="{ fullContent: false, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15' }"
+          :config="{ fullContent: false }"
         >
         <template #search>
             <qt-search-bar
@@ -87,8 +86,8 @@
             <qt-table
               ref="tableRef"
               v-bind="tableStore"
-              :tooltip-options="tooltipOptions"
-            >
+             :columns="tableSortColumns"
+>
                 <template #columns>
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column
@@ -235,13 +234,13 @@
             </template>
 
             <qt-wrap
-              :table-ref="detailTableRef"
               :config="{ fullContent: false, search: false, actions: { show: false } }"
             >
             <qt-table
               ref="detailTableRef"
               v-bind="detailTableStore"
-            >
+             :columns="tableSortColumns2"
+>
                 <template #columns>
                 <el-table-column
                   type="index"
@@ -305,6 +304,8 @@
 </template>
 
 <script setup name="ExtTaskLog">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { listTaskLog, getDetailPage, delTaskLog } from '@/api/ext/extTaskLog/extTaskLog';
 
     const { proxy } = getCurrentInstance();
@@ -345,7 +346,6 @@
     const open = ref(false);
     const centerDialogVisible = ref(false);
     const errorMsg = ref('');
-    const showSearch = ref(true);
     const logId = ref(0);
     const hasLoadedDetailTable = ref(false);
     const logDetailParams = ref({
@@ -355,7 +355,6 @@
         orderByColumn: 'createTime',
         isAsc: 'descending'
     });
-    const tooltipOptions = ref({ effect: 'light' });
     const router = useRouter();
 
     const ids = ref([]);
@@ -392,7 +391,7 @@
         func: (params) => listTaskLog(params).then((response) => ({
             data: { rows: response.data.rows, total: response.data.total }
         })),
-        params: queryParams,
+        params: useQtTableParams(() => queryParams, true),
         events: {
             onPageCurrentChange: syncTableParams,
             onPageSizeChange: syncTableParams,
@@ -409,9 +408,8 @@
                 defaultSort: { prop: 'createTime', order: 'descending' }
             }
         },
-        columns: [],
         func: getDetailList,
-        params: logDetailParams,
+        params: useQtTableParams(() => logDetailParams, true),
         events: {
             onPageCurrentChange: syncDetailTableParams,
             onPageSizeChange: syncDetailTableParams,
@@ -524,6 +522,26 @@
             .catch(() => {});
     }
 
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  {},
+  ...(getColumnVisibility(1) ? [{ prop: "id" }] : []),
+  ...(getColumnVisibility(2) ? [{ prop: "taskName" }] : []),
+  ...(getColumnVisibility(3) ? [{ prop: "taskType" }] : []),
+  ...(getColumnVisibility(4) ? [{ prop: "status" }] : []),
+  ...(getColumnVisibility(5) ? [{ prop: "startTime" }] : []),
+  ...(getColumnVisibility(6) ? [{ prop: "endTime" }] : []),
+  ...(getColumnVisibility(7) ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility(8) ? [{ prop: "createTime" }] : []),
+  ...(getColumnVisibility(9) ? [{}] : [])
+]);
+
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns2 = computed(() => [
+  { prop: "id" },
+  { prop: "step" },
+  { prop: "createTime" }
+]);
 </script>
 
 <style scoped>

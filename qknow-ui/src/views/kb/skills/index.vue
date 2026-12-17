@@ -32,20 +32,18 @@
 <template>
   <div ref="app-container" class="app-container">
     <qt-wrap
-      v-model:show-search="showSearch"
       :columns="columns"
       :table-ref="tableRef"
       :config="listLayoutConfig"
     >
       <template #search>
         <qt-search-bar
-            v-bind="searchStore"
-          :visible-count="4"
-            :params="queryParams"
-            :config="{ form: { class: 'btn-style' } }"
-            @query="handleQuery"
-            @reset="resetQuery"
-          />
+          v-bind="searchStore"
+          :params="queryParams"
+          :config="{ form: { class: 'btn-style' } }"
+          @query="handleQuery"
+          @reset="resetQuery"
+        />
       </template>
       <template #actions-data>
         <el-button
@@ -82,7 +80,8 @@
       <qt-table
         ref="tableRef"
         v-bind="tableStore"
-      >
+       :columns="tableSortColumns"
+>
         <template #columns>
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column
@@ -352,6 +351,8 @@
 </template>
 
 <script setup name="Skills">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
 let previewVersion = 0;
 
 const saving = ref(false);
@@ -392,9 +393,6 @@ const { sys_normal_disable } = proxy.useDict(
 );
 const listLayoutConfig = {
   fullContent: false,
-  searchClass: "pagecont-top",
-  contentClass: "pagecont-bottom",
-  actionsClass: "justify-between mb15",
 };
 // 列显隐信息
 const columns = ref([
@@ -416,7 +414,6 @@ const getColumnVisibility = (key) => {
 
 const open = ref(false);
 const openDetail = ref(false);
-const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
@@ -521,7 +518,7 @@ const tableStore = reactive({
     listSkills(params).then((response) => ({
       data: { rows: response.data.rows, total: response.data.total },
     })),
-  params: queryParams,
+  params: useQtTableParams(() => queryParams, true),
   events: {
     onPageCurrentChange: syncTableParams,
     onPageSizeChange: syncTableParams,
@@ -805,6 +802,17 @@ function submitBatchImport() {
   });
 }
 
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  {},
+  ...(getColumnVisibility('id') ? [{ prop: "id" }] : []),
+  ...(getColumnVisibility('name') ? [{ prop: "name" }] : []),
+  ...(getColumnVisibility('description') ? [{ prop: "description" }] : []),
+  ...(getColumnVisibility('status') ? [{ prop: "status" }] : []),
+  ...(getColumnVisibility('createBy') ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility('createTime') ? [{ prop: "createTime" }] : []),
+  ...(getColumnVisibility(6) ? [{}] : [])
+]);
 </script>
 
 <style lang="scss" scoped>

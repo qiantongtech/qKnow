@@ -39,8 +39,6 @@
       append-to-body
     >
         <qt-wrap
-          :columns="tableStore.columns"
-          :table-ref="tableRef"
           :config="{
             fullContent: false,
             searchShadow: false,
@@ -69,6 +67,8 @@
 </template>
 
 <script setup name="SelectUser">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { authUserSelectAll, unallocatedUserList } from '@/api/system/system/role.js';
 
     const props = defineProps({
@@ -130,7 +130,7 @@
             }
         ],
         func: requestUserList,
-        params: queryParams,
+        params: useQtTableParams(() => queryParams),
         events: {
             onPageCurrentChange: syncPaginationParams,
             onPageSizeChange: syncPaginationParams

@@ -32,12 +32,8 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
-          :columns="tableStore.columns"
-          :table-ref="tableRef"
           :config="{
             fullContent: false,
-            searchClass: 'pagecont-top',
-            contentClass: 'pagecont-bottom',
             actions: { show: false }
           }"
         >
@@ -163,6 +159,8 @@
 </template>
 
 <script setup name="Online">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { forceLogout, list as initData } from '@/api/system/monitor/online.js';
 
     const { proxy } = getCurrentInstance();
@@ -196,7 +194,7 @@
                 total: response.total ?? response.data?.total ?? 0
             }
         })),
-        params: queryParams,
+        params: useQtTableParams(() => queryParams),
         events: {
             onPageCurrentChange: syncPagination,
             onPageSizeChange: syncPagination

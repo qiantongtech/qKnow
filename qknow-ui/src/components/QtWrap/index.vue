@@ -23,48 +23,35 @@
 -->
 
 <!--
-  @file src/components/QtWrap/index.vue
-  @description Provides the shared QtWrap component.
-  @author gpz
-  @created 2026-12-09
+  @description 列表页布局容器，组织搜索区、操作区、页签和表格内容。
+  @prop config 布局及工具栏配置；columns 列显隐配置；tableRef 表格实例。
+  @emits 无；插槽：search、tabs、actions-data、default。
 -->
 
-<!--
-  QtWrap shared component.
-  @description Composes search, action, and table sections for a standard list page.
-  @prop {Object} config Component behavior and presentation configuration.
-  @prop {Array} columns Column definitions rendered by the table.
-  @prop {Object} tableRef table ref component property.
-  @emits update:showSearch The search visibility changes.
--->
 <template>
   <div class="qt-wrap">
     <div
       v-if="$slots.search"
-      v-show="showSearch"
-      :class="searchClasses"
+      v-show="store.search"
+      :class="[config.search ? '' : 'qt-wrap--search', config.searchShadow ? '' : 'no-shadow', config.searchPadding ? '' : 'no-padding']"
     >
       <slot name="search"></slot>
     </div>
-    <div :class="contentClasses">
+    <div :class="['qt-wrap--content', config.fullContent ? 'full' : '']">
       <div v-if="$slots.tabs" class="qt-wrap--tabs">
         <slot name="tabs"></slot>
       </div>
-      <div v-if="config.actions.show" :class="actionsClasses">
+      <div v-if="config.actions.show" class="qt-wrap--actions">
         <div class="data-actions qt-actions-sm">
           <slot name="actions-data"></slot>
         </div>
         <div v-if="config.actions.table.show" class="table-actions">
-          <el-tooltip
-            effect="dark"
-            :content="showSearch ? '隐藏搜索' : '显示搜索'"
-            placement="top"
-          >
+          <el-tooltip effect="dark" :content="store.search ? '隐藏搜索' : '显示搜索'" placement="top">
             <el-button
               v-show="config.actions.table.search"
+              :aria-label="store.search ? '隐藏搜索' : '显示搜索'"
               circle
-              :aria-label="showSearch ? '隐藏搜索' : '显示搜索'"
-              @click="showSearch = !showSearch"
+              @click="store.search = !store.search"
             >
               <i class="iconfont icon-a-chaxunxianxing"></i>
             </el-button>
@@ -73,9 +60,8 @@
           <el-tooltip effect="dark" content="刷新" placement="top">
             <el-button
               v-show="config.actions.table.refresh"
-              circle
-              title="刷新"
               aria-label="刷新"
+              circle
               @click="handleRefreshClick"
             >
               <i class="iconfont icon-a-shuaxinxianxing"></i>
@@ -117,9 +103,9 @@
 </template>
 
 <script setup name="QtWrap">
-import { computed } from "vue";
+import { computed, reactive } from 'vue';
 
-import { merge } from "lodash-es";
+import { merge } from 'lodash-es';
 
 const DEFAULT_CONFIG = {
   fullContent: true, // 是否撑满全屏高度
@@ -131,59 +117,40 @@ const DEFAULT_CONFIG = {
       show: true,
       search: true,
       refresh: true,
-      columns: true,
-    },
-  },
+      columns: true
+    }
+  }
 };
 
 const props = defineProps({
   config: {
     type: Object,
-    default: () => {
-      return {};
-    },
+    default: () => ({})
   },
   columns: {
     type: Array,
-    default: () => {
-      return [];
-    },
+    default: () => []
   },
   tableRef: {
     type: Object,
-    default: () => {
-      return {};
-    },
-  },
+    default: () => ({})
+  }
 });
-
-const showSearch = defineModel("showSearch", { type: Boolean, default: true });
 
 const config = computed(() => {
   return merge({}, DEFAULT_CONFIG, props.config);
 });
 
-const searchClasses = computed(() => [
-  config.value.search ? '' : 'qt-wrap--search',
-  config.value.searchClass,
-  {
-    'no-shadow': !config.value.searchShadow,
-    'no-padding': !config.value.searchPadding,
-  },
-]);
-const contentClasses = computed(() => [
-  'qt-wrap--content',
-  config.value.fullContent ? 'full' : '',
-  config.value.contentClass,
-]);
-const actionsClasses = computed(() => ['qt-wrap--actions', config.value.actionsClass]);
+const store = reactive({
+  search: true
+});
 
-// Refresh
+/** 刷新当前表格，保留表格自身的分页状态。 */
 function handleRefreshClick() {
-  props.tableRef?.getList?.();
+  props.tableRef.getList();
 }
 
-// 更新列显隐配置。
+/** 修改共享列配置，由表格同步更新列显隐。 */
 function handleCheckboxChange(checked, item) {
   item.hide = !checked;
 }
@@ -192,29 +159,27 @@ function handleCheckboxChange(checked, item) {
 <style lang="scss" scoped>
 .qt-wrap {
   width: 100%;
-  // height: 100%;
 }
+
 .qt-wrap--search {
   padding: 15px 15px 1px;
-  background-color: var(--qt-surface-background);
   border-radius: var(--qt-radius-small);
-  box-shadow: 0 5px 8px #8091a51a;
   margin-bottom: 15px;
-
+  background-color: var(--qt-surface-background);
+  box-shadow: 0 5px 8px #8091a51a;
   &.no-shadow {
-    box-shadow: none;
     margin-bottom: 0px;
+    box-shadow: none;
   }
-
   &.no-padding {
     padding: 0;
     height: 35px;
-   }
+  }
 }
 
 .qt-wrap--content {
-  background-color: var(--qt-surface-background);
   border-radius: var(--qt-radius-small);
+  background-color: var(--qt-surface-background);
 }
 
 .qt-wrap--tabs {
@@ -222,7 +187,8 @@ function handleCheckboxChange(checked, item) {
   margin-bottom: var(--qt-space-1);
 }
 
-// 内容区撑满时顶部有 13px 内边距, 抵消掉使页签与搜索卡片的间距保持 15px (搜索卡片自带 margin-bottom 15px)
+/* 内容区撑满时顶部有 13px 内边距, 抵消掉使页签与搜索卡片的间距保持 15px (搜索卡片自带 margin-bottom 15px) */
+
 .qt-wrap--content.full .qt-wrap--tabs {
   margin-top: -13px;
 }
@@ -241,18 +207,19 @@ function handleCheckboxChange(checked, item) {
   margin-bottom: 15px;
 }
 
-// 小按钮尺寸走全局公共类 qt-actions-sm, 这里只保留布局
-.data-actions,
-.table-actions {
+/* 小按钮尺寸走全局公共类 qt-actions-sm, 这里只保留布局 */
+
+.data-actions, .table-actions {
   display: flex;
   align-items: center;
   gap: var(--qt-space-3);
-  ::v-deep(.el-button + .el-button) {
+  :deep(.el-button + .el-button) {
     margin-left: 0;
   }
 }
 
-// 左侧操作区撑满工具栏行, 靠右的筛选/搜索控件才能贴到右侧图标组旁
+/* 左侧操作区撑满工具栏行, 靠右的筛选/搜索控件才能贴到右侧图标组旁 */
+
 .data-actions {
   flex: 1;
 }
@@ -261,8 +228,8 @@ function handleCheckboxChange(checked, item) {
 <style lang="scss">
 .columns-popper {
   .el-dropdown-menu__item {
-    line-height: 30px;
     padding: 0px 17px;
+    line-height: 30px;
   }
 }
 </style>

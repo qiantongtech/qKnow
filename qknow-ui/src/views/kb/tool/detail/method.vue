@@ -31,12 +31,13 @@
 
 <template>
     <qt-wrap :columns="columns" :table-ref="tableRef" :config="{ fullContent: false, searchShadow: false }">
-      <template #search><qt-search-bar :items="searchItems" :params="queryParams" :visible-count="4" @query="handleQuery" @reset="resetQuery" /></template>
+      <template #search><qt-search-bar :items="searchItems" :params="queryParams" @query="handleQuery" @reset="resetQuery" /></template>
       <template #actions-data>
         <el-button type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
         <el-button type="danger" plain icon="Delete" :disabled="multiple || deleting" @click="handleDelete()">批量删除</el-button>
       </template>
-    <qt-table ref="tableRef"
+    <qt-table
+      ref="tableRef"
       stripe
       :data="methodList"
       :loading="loading"

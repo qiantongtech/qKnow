@@ -35,7 +35,7 @@
         <qt-wrap
           :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{ fullContent: false, search: true, contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15' }"
+          :config="{ fullContent: false, search: true, }"
         >
         <template #search>
         <div v-show="showSearch" class="pagecont-top">
@@ -72,7 +72,8 @@
             <qt-table
               ref="tableRef"
               v-bind="tableStore"
-            >
+             :columns="tableSortColumns"
+>
                 <template #columns>
                 <el-table-column type="selection" :selectable="selectable" width="55" />
                 <el-table-column
@@ -391,6 +392,8 @@
 </template>
 
 <script setup name="Schema">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { onMounted } from 'vue';
 
 import { useRoute, useRouter } from 'vue-router';
@@ -521,7 +524,7 @@ import { listRelation } from '@/api/ext/extSchemaRelation/relation.js';
         func: (params) => listSchema(params).then((response) => ({
             data: { rows: response.data.rows, total: response.data.total }
         })),
-        params: queryParams,
+        params: useQtTableParams(() => queryParams, true),
         events: {
             formatData: (rows) => addFakeCountFields(rows),
             onPageCurrentChange: syncPaginationParams,
@@ -775,6 +778,20 @@ import { listRelation } from '@/api/ext/extSchemaRelation/relation.js';
         queryParams.value.pageNum = Number(pageNum);
     }
 
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  {},
+  ...(getColumnVisibility(4) ? [{ prop: "id" }] : []),
+  ...(getColumnVisibility(2) ? [{ prop: "name" }] : []),
+  ...(getColumnVisibility(3) ? [{ prop: "description" }] : []),
+  ...(getColumnVisibility(1) ? [{ prop: "color" }] : []),
+  ...(getColumnVisibility(1) ? [{ prop: "structTaskCount" }] : []),
+  ...(getColumnVisibility(1) ? [{ prop: "unstructTaskCount" }] : []),
+  ...(getColumnVisibility(1) ? [{ prop: "attributeCount" }] : []),
+  ...(getColumnVisibility(6) ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility(8) ? [{ prop: "createTime" }] : []),
+  ...(getColumnVisibility(9) ? [{}] : [])
+]);
 </script>
 
 <style scoped>

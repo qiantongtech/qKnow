@@ -42,8 +42,6 @@
       @close="handleClose"
     >
         <qt-wrap
-          :columns="tableStore.columns"
-          :table-ref="tableRef"
           :config="{ fullContent: false, search: true, actions: { show: false } }"
         >
             <template #search>
@@ -70,6 +68,8 @@
 </template>
 
 <script setup>
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
 import { nextTick } from 'vue';
 
 import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
@@ -121,7 +121,7 @@ import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
                 return { data: allDataList.value };
             });
         },
-        params: queryParams,
+        params: useQtTableParams(() => queryParams),
         events: {
             formatData: (rows, params) => rows.filter((item) =>
                 !params.tableName || item.tableName.includes(params.tableName)

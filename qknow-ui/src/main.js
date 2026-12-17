@@ -108,6 +108,7 @@ const setupAll = async () => {
   app.config.globalProperties.useDict = useDict;
   app.config.globalProperties.download = download;
   app.config.globalProperties.parseTime = parseTime;
+  app.config.globalProperties.getFormatValue = value => value == null || value === 'null' ? '-' : value;
   app.config.globalProperties.resetForm = resetForm;
   app.config.globalProperties.handleTree = handleTree;
   app.config.globalProperties.addDateRange = addDateRange;

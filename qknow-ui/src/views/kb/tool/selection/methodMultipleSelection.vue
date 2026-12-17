@@ -46,7 +46,7 @@
     >
       <template #search>
         <qt-search-bar
-          v-bind="searchStore" :visible-count="4"
+          v-bind="searchStore"
           :params="queryParams"
           @query="handleQuery"
           @reset="resetQuery"
@@ -78,6 +78,8 @@
 </template>
 
 <script setup name="MethodMultiple">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
 import '@/views/kb/components/standard.scss';
 
 import {listTool} from '@/api/kb/tool/tool';
@@ -140,7 +142,7 @@ const tableStore = reactive({
     { label: "创建时间", prop: "createTime", width: 180, minWidth: 180, sortable: "custom", date: "{y}-{m}-{d} {h}:{i}" }
   ],
   func: requestToolList,
-  params: queryParams.value,
+  params: useQtTableParams(() => queryParams.value, true),
   events: {
     onDataLoaded: restorePageSelection,
     onPageCurrentChange: syncPaginationParams,

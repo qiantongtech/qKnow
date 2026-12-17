@@ -40,8 +40,6 @@
       @close="cancel"
     >
         <qt-wrap
-          :columns="tableStore.columns"
-          :table-ref="tableRef"
           :config="{ fullContent: false, search: true, searchShadow: false, actions: { show: false } }"
         >
             <template #search>
@@ -68,6 +66,8 @@
 </template>
 
 <script setup name="ParameterSingle">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { getGraphPage } from '@/api/app/graph';
     const { proxy } = getCurrentInstance();
 
@@ -127,7 +127,7 @@
             { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180, date: '{y}-{m}-{d}' }
         ],
         func: requestGraphPage,
-        params: queryParams.value,
+        params: useQtTableParams(() => queryParams.value),
         events: {
             onDataLoaded: restoreCurrentRow,
             onPageCurrentChange: syncPaginationParams,

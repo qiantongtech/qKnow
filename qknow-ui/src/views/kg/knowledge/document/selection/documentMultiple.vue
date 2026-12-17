@@ -40,8 +40,6 @@
       @close="handleClose"
     >
         <qt-wrap
-          :columns="tableStore.columns"
-          :table-ref="tableRef"
           :config="{ fullContent: false, searchShadow: false, actions: { show: false } }"
         >
             <template #search>
@@ -65,6 +63,8 @@
 </template>
 
 <script setup name="DocumentMultiple">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { listDocument } from '@/api/kg/knowledge/document';
     const { proxy } = getCurrentInstance();
 
@@ -136,7 +136,7 @@
             { label: '备注', prop: 'remark' }
         ],
         func: requestDocumentList,
-        params: queryParams.value,
+        params: useQtTableParams(() => queryParams.value),
         events: {
             onDataLoaded: restorePageSelection,
             onPageCurrentChange: syncPaginationParams,

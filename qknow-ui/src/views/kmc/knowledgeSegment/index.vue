@@ -34,7 +34,7 @@
         <qt-wrap
           :columns="columns"
           :table-ref="tableRef"
-          :config="{ fullContent: true, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom' }"
+          :config="{ fullContent: true }"
         >
             <template #search>
                 <qt-search-bar
@@ -129,7 +129,8 @@
               v-if="model === 'text_model' || model === 'qa_model'"
               ref="tableRef"
               v-bind="tableStore"
-            >
+             :columns="tableSortColumns"
+>
                 <template #columns>
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column
@@ -261,7 +262,8 @@
               v-if="model === 'hierarchical_model'"
               ref="tableRef"
               v-bind="tableStore"
-            >
+             :columns="tableSortColumns2"
+>
                 <template #columns>
                 <el-table-column
                   v-if="getColumnVisibility(1)"
@@ -550,6 +552,8 @@
 </template>
 
 <script setup name="KnowledgeSegment">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import {
         listKnowledgeSegment,
         listKnowledgeSegmentTree,
@@ -710,7 +714,7 @@ import SegmentExportDialog from '@/views/kmc/knowledgeSegment/selection/segmentE
                 }));
             return request.then((data) => ({ data }));
         },
-        params: queryParams,
+        params: useQtTableParams(() => queryParams, true),
         events: {
             onPageCurrentChange: syncTableParams,
             onPageSizeChange: syncTableParams,
@@ -982,6 +986,29 @@ import SegmentExportDialog from '@/views/kmc/knowledgeSegment/selection/segmentE
     }
 
     allLevelNodes();
+
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  {},
+  ...(getColumnVisibility(1) && model.value !== 'qa_model' ? [{ prop: "id" }] : []),
+  ...(getColumnVisibility(2) && model.value !== 'qa_model' ? [{ prop: "content" }] : []),
+  ...(getColumnVisibility(3) && model.value === 'qa_model' ? [{ prop: "content" }] : []),
+  ...(getColumnVisibility(4) && model.value === 'qa_model' ? [{ prop: "answer" }] : []),
+  ...(getColumnVisibility(5) ? [{ prop: "remark" }] : []),
+  ...(getColumnVisibility(6) ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility(7) ? [{ prop: "createTime" }] : []),
+  {}
+]);
+
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns2 = computed(() => [
+  ...(getColumnVisibility(1) ? [{ prop: "id" }] : []),
+  ...(getColumnVisibility(2) && model.value !== 'qa_model' ? [{ prop: "content" }] : []),
+  ...(getColumnVisibility(5) ? [{ prop: "remark" }] : []),
+  ...(getColumnVisibility(6) ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility(7) ? [{ prop: "createTime" }] : []),
+  {}
+]);
 </script>
 
 <style scoped lang="scss">

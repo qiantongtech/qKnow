@@ -32,14 +32,9 @@
 <template>
   <div ref="app-container" class="app-container">
     <qt-wrap
-      v-model:show-search="showSearch"
-      :columns="tableStore.columns"
       :table-ref="tableRef"
       :config="{
         fullContent: false,
-        searchClass: 'pagecont-top',
-        contentClass: 'pagecont-bottom',
-        actionsClass: 'justify-between mb15',
         actions: { table: { columns: false } }
       }"
     >
@@ -119,7 +114,7 @@
         >
           删除</el-button>
       </template>
-      <qt-table v-bind="tableStore" ref="tableRef">
+      <qt-table v-bind="tableStore" ref="tableRef" :columns="tableSortColumns">
         <template #columns>
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column
@@ -273,6 +268,8 @@
 </template>
 
 <script setup name="Notice">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
 import {
   listNotice,
   getNotice,
@@ -288,7 +285,6 @@ const { sys_notice_status, sys_notice_type } = proxy.useDict(
 );
 
 const open = ref(false);
-const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
@@ -344,7 +340,7 @@ const tableStore = reactive({
     { label: "操作" },
   ],
   func: requestNoticeList,
-  params: queryParams,
+  params: useQtTableParams(() => queryParams, true),
   events: {
     onPageCurrentChange: syncPaginationParams,
     onPageSizeChange: syncPaginationParams,
@@ -467,4 +463,15 @@ function handleView(row) {
   });
 }
 
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  {},
+  { prop: "noticeId" },
+  { prop: "noticeTitle" },
+  { prop: "noticeType" },
+  { prop: "status" },
+  { prop: "createBy" },
+  { prop: "createTime" },
+  {}
+]);
 </script>

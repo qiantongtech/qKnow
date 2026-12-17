@@ -34,11 +34,7 @@
         <qt-wrap
           :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{
-            fullContent: false,
-            searchClass: 'pagecont-top',
-            contentClass: 'pagecont-bottom'
-          }"
+          :config="{ fullContent: false }"
         >
             <template #search>
                 <qt-search-bar
@@ -90,6 +86,8 @@
 </template>
 
 <script setup name="Logininfor">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import {
         list,
         delLogininfor,
@@ -187,7 +185,7 @@
             }
         ],
         func: requestLogininfor,
-        params: queryParams.value,
+        params: useQtTableParams(() => queryParams.value, true),
         events: {
             onPageCurrentChange: syncPaginationParams,
             onPageSizeChange: syncPaginationParams

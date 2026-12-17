@@ -32,20 +32,18 @@
 <template>
   <div ref="app-container" class="app-container">
     <qt-wrap
-      v-model:show-search="showSearch"
       :columns="columns"
       :table-ref="tableRef"
       :config="listLayoutConfig"
     >
       <template #search>
         <qt-search-bar
-            v-bind="searchStore"
-            :visible-count="4"
-            :params="queryParams"
-            :config="{ form: { class: 'btn-style' } }"
-            @query="handleQuery"
-            @reset="resetQuery"
-          />
+          v-bind="searchStore"
+          :params="queryParams"
+          :config="{ form: { class: 'btn-style' } }"
+          @query="handleQuery"
+          @reset="resetQuery"
+        />
       </template>
       <template #actions-data>
         <el-button
@@ -72,7 +70,8 @@
       <qt-table
         ref="tableRef"
         v-bind="tableStore"
-      >
+       :columns="tableSortColumns"
+>
         <template #columns>
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column
@@ -319,6 +318,8 @@
 </template>
 
 <script setup name="McpConfig">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
 const saving = ref(false);
 
 import '@/views/kb/components/standard.scss';
@@ -377,7 +378,6 @@ const getColumnVisibility = (key) => {
 
 const open = ref(false);
 const openDetail = ref(false);
-const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
@@ -444,7 +444,7 @@ const tableStore = reactive({
     listMcpConfig(params).then((response) => ({
       data: { rows: response.data.rows, total: response.data.total },
     })),
-  params: queryParams,
+  params: useQtTableParams(() => queryParams, true),
   events: {
     onPageCurrentChange: syncTableParams,
     onPageSizeChange: syncTableParams,
@@ -683,6 +683,19 @@ function list2mapStr(form) {
   }
 }
 
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  {},
+  ...(getColumnVisibility('id') ? [{ prop: "id" }] : []),
+  ...(getColumnVisibility('name') ? [{ prop: "name" }] : []),
+  ...(getColumnVisibility('description') ? [{ prop: "description" }] : []),
+  ...(getColumnVisibility('type') ? [{ prop: "type" }] : []),
+  ...(getColumnVisibility('toolNum') ? [{ prop: "toolNum" }] : []),
+  ...(getColumnVisibility('status') ? [{ prop: "status" }] : []),
+  ...(getColumnVisibility('createBy') ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility('createTime') ? [{ prop: "createTime" }] : []),
+  ...(getColumnVisibility(8) ? [{}] : [])
+]);
 </script>
 
 <style lang="scss" scoped>

@@ -34,7 +34,7 @@
         <qt-wrap
           :columns="columns"
           :table-ref="tableRef"
-          :config="{ fullContent: false, search: true, contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15' }"
+          :config="{ fullContent: false, search: true, }"
         >
         <template #search>
         <div v-show="showSearch" class="pagecont-top">
@@ -592,6 +592,8 @@
 </template>
 
 <script setup name="Attribute">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { useRoute, useRouter } from 'vue-router';
 import moment from 'moment';
 
@@ -745,7 +747,7 @@ import { getToken } from '@/utils/auth.js';
         func: (params) => listAttribute({ ...params, schemaId: receptionId }).then((response) => ({
             data: { rows: response.data.rows, total: response.data.total }
         })),
-        params: queryParams,
+        params: useQtTableParams(() => queryParams, true),
         events: {
             onPageCurrentChange: syncTableParams,
             onPageSizeChange: syncTableParams,

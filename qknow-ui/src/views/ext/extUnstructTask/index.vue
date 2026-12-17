@@ -33,10 +33,9 @@
   <div ref="app-container" class="app-container">
     <qt-guide-tip tip-id="kg/ext/unstructTask.list" />
     <qt-wrap
-      v-model:show-search="showSearch"
       :columns="columns"
       :table-ref="tableRef"
-      :config="{ fullContent: false, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15' }"
+      :config="{ fullContent: false }"
     >
       <template #search>
         <qt-search-bar
@@ -150,7 +149,8 @@
       <qt-table
         ref="tableRef"
         v-bind="tableStore"
-      >
+       :columns="tableSortColumns"
+>
         <template #columns>
         <el-table-column type="selection" :selectable="selectable" width="55" />
         <el-table-column
@@ -517,6 +517,8 @@
 </template>
 
 <script setup name="UnstructTask">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
 import { ref } from "vue";
 
 import moment from "moment";
@@ -572,7 +574,6 @@ const getColumnVisibility = (key) => {
 const open = ref(false);
 const openDetail = ref(false);
 const loading = ref(true);
-const showSearch = ref(true);
 const ids = ref([]);
 const selectedRows = ref([]);
 const single = ref(true);
@@ -799,7 +800,7 @@ const tableStore = reactive({
     listUnstructTask(formatTaskParams(params)).then((response) => ({
       data: { rows: response.data.rows, total: response.data.total },
     })),
-  params: queryParams,
+  params: useQtTableParams(() => queryParams, true),
   events: {
     formatData: (rows) => rows.map((item) => ({
       ...item,
@@ -1175,6 +1176,21 @@ function showLogDialog(row) {
   // 1,代表非结构化抽取
   logDialog.value.show(row.id, 1);
 }
+
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  {},
+  ...(getColumnVisibility(1) ? [{ prop: "id" }] : []),
+  ...(getColumnVisibility(2) ? [{ prop: "name" }] : []),
+  ...(getColumnVisibility(16) ? [{ prop: "description" }] : []),
+  ...(getColumnVisibility(3) ? [{ prop: "status" }] : []),
+  ...(getColumnVisibility(4) ? [{ prop: "publishStatus" }] : []),
+  ...(getColumnVisibility(7) ? [{ prop: "publishBy" }] : []),
+  ...(getColumnVisibility(5) ? [{ prop: "publishTime" }] : []),
+  ...(getColumnVisibility(10) ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility(12) ? [{ prop: "createTime" }] : []),
+  ...(getColumnVisibility(17) ? [{}] : [])
+]);
 </script>
 
 <style lang="scss" scoped>

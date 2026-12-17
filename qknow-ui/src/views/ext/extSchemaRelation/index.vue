@@ -35,7 +35,7 @@
         <qt-wrap
           :columns="columns"
           :table-ref="tableRef"
-          :config="{ fullContent: false, search: true, contentClass: 'pagecont-bottom', actionsClass: 'justify-between mb15' }"
+          :config="{ fullContent: false, search: true, }"
         >
         <template #search>
         <div v-show="showSearch" class="pagecont-top">
@@ -126,7 +126,8 @@
             <qt-table
               ref="tableRef"
               v-bind="tableStore"
-            >
+             :columns="tableSortColumns"
+>
                 <template #columns>
                 <!--        <el-table-column type="selection" width="55" align="center" />-->
                 <el-table-column type="selection" :selectable="selectable" width="55" />
@@ -514,6 +515,8 @@
 </template>
 
 <script setup name="Relation">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import moment from 'moment';
 
 import {
@@ -626,7 +629,7 @@ import { getToken } from '@/utils/auth.js';
         func: (params) => listRelation(params).then((response) => ({
             data: { rows: response.data.rows, total: response.data.total }
         })),
-        params: queryParams,
+        params: useQtTableParams(() => queryParams, true),
         events: {
             onPageCurrentChange: syncTableParams,
             onPageSizeChange: syncTableParams,
@@ -882,6 +885,21 @@ import { getToken } from '@/utils/auth.js';
     }
 
     getAllList();
+
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  {},
+  ...(getColumnVisibility(0) ? [{ prop: "id" }] : []),
+  ...(getColumnVisibility(2) ? [{ prop: "startSchemaId" }] : []),
+  ...(getColumnVisibility(3) ? [{ prop: "relation" }] : []),
+  ...(getColumnVisibility(4) ? [{ prop: "endSchemaId" }] : []),
+  ...(getColumnVisibility(8) ? [{ prop: "description" }] : []),
+  ...(getColumnVisibility(5) ? [{ prop: "inverseFlag" }] : []),
+  ...(getColumnVisibility(6) ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility(7) ? [{ prop: "createTime" }] : []),
+  ...(getColumnVisibility(14) ? [{ prop: "remark" }] : []),
+  ...(getColumnVisibility(15) ? [{}] : [])
+]);
 </script>
 
 <style scoped>

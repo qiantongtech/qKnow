@@ -32,14 +32,9 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
-          v-model:show-search="showSearch"
-          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
             fullContent: false,
-            searchClass: 'pagecont-top',
-            contentClass: 'pagecont-bottom',
-            actionsClass: 'justify-between mb15',
             actions: { table: { columns: false } }
           }"
         >
@@ -259,13 +254,14 @@
 </template>
 
 <script setup name="Post">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { listPost, addPost, delPost, getPost, updatePost } from '@/api/system/system/post.js';
 
     const { proxy } = getCurrentInstance();
     const { sys_normal_disable } = proxy.useDict('sys_normal_disable');
 
     const open = ref(false);
-    const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
@@ -299,9 +295,8 @@
                 onSelectionChange: handleSelectionChange
             }
         },
-        columns: [],
         func: requestPostList,
-        params: queryParams,
+        params: useQtTableParams(() => queryParams),
         events: {
             onPageCurrentChange: syncPaginationParams,
             onPageSizeChange: syncPaginationParams

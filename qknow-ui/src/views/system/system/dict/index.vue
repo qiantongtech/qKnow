@@ -32,14 +32,9 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
-          v-model:show-search="showSearch"
-          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
             fullContent: false,
-            searchClass: 'pagecont-top',
-            contentClass: 'pagecont-bottom',
-            actionsClass: 'justify-between mb15',
             actions: { table: { columns: false } }
           }"
         >
@@ -282,6 +277,8 @@
 </template>
 
 <script setup name="Dict">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import useDictStore from '@/store/system/dict.js';
 import {
         listType,
@@ -297,7 +294,6 @@ import { genCode } from '@/api/system/tool/gen.js';
     const { sys_normal_disable } = proxy.useDict('sys_normal_disable');
 
     const open = ref(false);
-    const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
@@ -332,9 +328,8 @@ import { genCode } from '@/api/system/tool/gen.js';
                 onSelectionChange: handleSelectionChange
             }
         },
-        columns: [],
         func: requestDictTypeList,
-        params: queryParams,
+        params: useQtTableParams(() => queryParams),
         events: {
             onPageCurrentChange: syncPaginationParams,
             onPageSizeChange: syncPaginationParams

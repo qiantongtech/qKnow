@@ -40,8 +40,6 @@
       @close="cancel"
     >
         <qt-wrap
-          :columns="tableStore.columns"
-          :table-ref="tableRef"
           :config="{ fullContent: false, search: true, searchShadow: false, actions: { show: false } }"
         >
             <template #search>
@@ -77,6 +75,8 @@
 </template>
 
 <script setup name="RelationMultiple">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { listRelation } from '@/api/ext/extSchemaRelation/relation';
 import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
     const { proxy } = getCurrentInstance();
@@ -137,7 +137,7 @@ import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
             { label: '是否可逆', prop: 'inverseFlag', slot: 'inverseFlag' }
         ],
         func: requestRelationList,
-        params: queryParams.value,
+        params: useQtTableParams(() => queryParams.value),
         events: {
             onDataLoaded: restorePageSelection,
             onPageCurrentChange: syncPaginationParams,

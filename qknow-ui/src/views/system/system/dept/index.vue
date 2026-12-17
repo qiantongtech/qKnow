@@ -32,14 +32,9 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
-          v-model:show-search="showSearch"
-          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
             fullContent: false,
-            searchClass: 'pagecont-top',
-            contentClass: 'pagecont-bottom',
-            actionsClass: 'justify-between mb15',
             actions: { table: { columns: false } }
           }"
         >
@@ -263,6 +258,8 @@
 </template>
 
 <script setup name="Dept">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import {
         listDept,
         getDept,
@@ -276,7 +273,6 @@
     const { sys_normal_disable } = proxy.useDict('sys_normal_disable');
 
     const open = ref(false);
-    const showSearch = ref(true);
     const tableRef = ref(null);
     const title = ref('');
     const deptOptions = ref([]);
@@ -326,7 +322,7 @@
         func: (params) => listDept(params).then((response) => ({
             data: { rows: proxy.handleTree(response.data, 'deptId') }
         })),
-        params: queryParams
+        params: useQtTableParams(() => queryParams)
     });
 
     /** 取消按钮 */

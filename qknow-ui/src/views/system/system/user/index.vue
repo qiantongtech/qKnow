@@ -46,15 +46,9 @@
             <el-main>
                 <!--用户数据-->
                 <qt-wrap
-                  v-model:show-search="showSearch"
                   :columns="columns"
                   :table-ref="tableRef"
-                  :config="{
-                    fullContent: false,
-                    searchClass: 'pagecont-top',
-                    contentClass: 'pagecont-bottom',
-                    actionsClass: 'justify-between mb15'
-                  }"
+                  :config="{ fullContent: false }"
                 >
                     <template #search>
                         <qt-search-bar
@@ -537,6 +531,8 @@
 </template>
 
 <script setup name="User">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import Cookies from 'js-cookie';
 
 import { getToken } from '@/utils/auth.js';
@@ -561,7 +557,6 @@ import {
 
     const deptTreeRef = ref(null);
     const open = ref(false);
-    const showSearch = ref(true);
     const ids = ref([]);
     const single = ref(true);
     const multiple = ref(true);
@@ -683,9 +678,8 @@ import {
                 onSelectionChange: handleSelectionChange
             }
         },
-        columns: [],
         func: requestUserList,
-        params: queryParams,
+        params: useQtTableParams(() => queryParams),
         events: {
             onPageCurrentChange: syncPaginationParams,
             onPageSizeChange: syncPaginationParams

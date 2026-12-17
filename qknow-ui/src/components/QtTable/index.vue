@@ -23,59 +23,36 @@
 -->
 
 <!--
-  @file src/components/QtTable/index.vue
-  @description Provides the shared QtTable component.
-  @author gpz
-  @created 2026-12-09
+  @description 通用表格，支持接口加载及受控数据两种模式，统一分页、排序和列插槽。
+  @prop config、columns、func、params、events 配置接口模式；data、loading、total、refresh、page、limit 配置受控模式。
+  @emits update:page、update:limit、pagination；暴露 getList、resetQuery、reload、updateRow、updateRows、elTableRef。
 -->
 
-<!--
-    qt-table component
-    Description: An Element Plus table wrapper with pagination, sorting, dictionaries, icons, links, and other features.
-    Note: Do not modify this component without authorization. Contact wy first if there are any issues.
--->
-<!--
-  QtTable shared component.
-  @description Loads and renders tabular data with column slots, sorting, and pagination.
-  @prop {Object} config Component behavior and presentation configuration.
-  @prop {Array} columns Column definitions rendered by the table.
-  @prop {Function} func Request function that returns the table data.
-  @prop {Array} data Rows or records displayed by the component.
-  @prop {Boolean} loading Whether the component is loading data.
-  @prop {Number} total Total number of records in the result set.
-  @prop {Function} refresh Request callback used by controlled table data.
-  @prop {Boolean} hideEmptyPagination Whether pagination is hidden when the result set is empty.
-  @prop {Object} params Reactive parameters shared by the search form and table request.
-  @prop {Object} events Callbacks for table actions and data formatting.
-  @emits update:page The update page event occurs.
-  @emits update:limit The update limit event occurs.
-  @emits pagination The current page or page size changes.
--->
 <template>
   <div v-loading="controlled ? loading : store.loading" class="qt-table">
     <div :class="['qt-table--main', config.table?.class, { 'is-empty': tableData?.length === 0 }]">
       <el-table
+        v-if="store.showTable"
         ref="elTableRef"
         :data="tableData"
         v-bind="controlled ? $attrs : config.table"
         :default-sort="controlled ? $attrs['default-sort'] ?? $attrs.defaultSort : defaultTableSort"
         @sort-change="handleSortChange"
-        v-if="store.showTable"
       >
         <slot name="columns">
           <template v-for="(column, index) in props.columns" :key="index">
             <el-table-column
-              v-bind="getElColumnData(column)"
               v-if="!column.hide"
+              v-bind="getElColumnData(column)"
               :align="column.align || 'center'"
             >
               <template
-                #header
                 v-if="
-                    column.tip ||
+                  column.tip ||
                     (column.headerTooltip && column.showHeaderTooltip) ||
                     column.required
-                  "
+                "
+                #header
               >
                 <div class="tip-wrap">
                   <div class="tip-label" :class="{ 'is-required': column.required }">
@@ -87,7 +64,7 @@
                     :effect="column.tip.effect || 'light'"
                     :placement="column.tip.placement || 'top'"
                   >
-                    <template #content v-if="column.tip.custom">
+                    <template v-if="column.tip.custom" #content>
                       <div v-html="column.tip.content" class="tip-content"></div>
                     </template>
                     <slot :name="column.tip.slot || 'tip'">
@@ -107,6 +84,19 @@
                 </div>
               </template>
               <template #default="scope">
+                <!-- Empty data processing -->
+                <template
+                  v-if="
+                    column.prop &&
+                      !column.slot &&
+                      !column.info &&
+                      !column.list &&
+                      [undefined, null, ''].includes(getPropValue(column.prop, scope.row))
+                  "
+                >
+                  {{ getFormatValue(getPropValue(column.prop, scope.row)) }}
+                </template>
+
                 <!-- dictionary -->
                 <qt-dict-tag
                   v-if="column.dict"
@@ -115,39 +105,38 @@
                 />
 
                 <!-- label -->
-                <el-tag
+                <qt-dict-tag
                   v-if="column.tag && getPropValue(column.prop, scope.row)"
                   v-bind="typeof column.tag === 'object' ? column.tag : {}"
                   :type="
                     (typeof column.tag === 'object' ? column.tag.type : '') ||
-                    'primary'
+                      'primary'
                   "
-                  :size="typeof column.tag === 'object' ? column.tag.size : undefined"
+                  :title="getPropValue(column.prop, scope.row)"
                   :class="[
                     'qt-table-tag-ellipsis',
                     typeof column.tag === 'object' ? column.tag.class : '',
                   ]"
-                  :title="getPropValue(column.prop, scope.row)"
                 >
                   {{ getPropValue(column.prop, scope.row) }}
-                </el-tag>
+                </qt-dict-tag>
 
                 <!-- link -->
                 <el-link
+                  v-if="column.link"
                   v-bind="column.link"
                   :underline="column.link?.underline || 'never'"
                   :type="column.link?.type || 'primary'"
-                  v-if="column.link"
-                  :class="{ 'qt-table-link-ellipsis': column.showOverflowTooltip }"
                   @click="handleLinkClick(column, scope.row)"
+                  :class="{ 'qt-table-link-ellipsis': column.showOverflowTooltip }"
                 >
                   {{ getPropValue(column.prop, scope.row) }}
                 </el-link>
 
                 <!-- icon -->
                 <qt-svg-icon
-                  v-bind="column.svg"
                   v-if="column.svg"
+                  v-bind="column.svg"
                   :icon-class="getPropValue(column.prop, scope.row)"
                 />
 
@@ -155,17 +144,17 @@
                 <template v-if="column.date">
                   {{
                     parseTime(
-                        getPropValue(column.prop, scope.row),
-                        column.date === true ? "{y}-{m}-{d} {h}:{i}" : column.date
-                    ) || "-"
+                      getPropValue(column.prop, scope.row),
+                      column.date === true ? "{y}-{m}-{d} {h}:{i}" : column.date
+                    )
                   }}
                 </template>
 
                 <!-- Multi-field display -->
                 <div
                   v-if="column.list"
-                  :class="[['flex-column', 'flex-column-gap', column.listClass || 'fz14'], 'qt-table-list--' + (column.align || 'center')]"
-                  
+                  :class="['flex-column', 'flex-column-gap', column.listClass || 'fz14']"
+                  :style="{ alignItems: column.align || 'center' }"
                 >
                   <template v-for="(item, i) in column.list" :key="i">
                     <div
@@ -208,7 +197,7 @@
                         :title="getPropValue(column.info.title, scope.row)"
                         @click="
                           column.info.click &&
-                          column.info.click(scope.row, scope.$index)
+                            column.info.click(scope.row, scope.$index)
                         "
                         class="info-title text-ellipsis"
                       >
@@ -223,7 +212,7 @@
                       </span>
                     </template>
                     <template v-if="column.info.tagGroup">
-                      <QtTagGroup
+                      <qt-tag-group
                         v-bind="column.info.tagGroup"
                         :items="getPropValue(column.info.tagGroup.items, scope.row)"
                       />
@@ -253,9 +242,9 @@
                     <el-tag
                       v-else-if="
                         column.info.tag &&
-                        (typeof column.info.tag === 'function'
-                          ? column.info.tag(scope.row)
-                          : scope.row[column.info.tag])
+                          (typeof column.info.tag === 'function'
+                            ? column.info.tag(scope.row)
+                            : scope.row[column.info.tag])
                       "
                       type="primary"
                       size="small"
@@ -263,8 +252,8 @@
                     >
                       {{
                         typeof column.info.tag === "function"
-                            ? column.info.tag(scope.row)
-                            : scope.row[column.info.tag]
+                          ? column.info.tag(scope.row)
+                          : scope.row[column.info.tag]
                       }}
                     </el-tag>
                   </div>
@@ -284,21 +273,6 @@
                   v-bind="scope"
                   :column_data="column"
                 />
-                <span
-                  v-if="
-                    column.prop &&
-                    !column.slot &&
-                    !column.info &&
-                    !column.list &&
-                    !column.dict &&
-                    !column.tag &&
-                    !column.link &&
-                    !column.svg &&
-                    !column.date
-                  "
-                >
-                  {{ getDisplayValue(getPropValue(column.prop, scope.row)) }}
-                </span>
               </template>
             </el-table-column>
           </template>
@@ -307,11 +281,8 @@
         <template #empty>
           <slot name="empty">
             <div class="empty-bg">
-              <img
-                src="@/assets/common/images/empty-state/no-data.png"
-                alt=""
-              />
-              <p>暂无数据</p>
+              <span aria-hidden="true" class="empty-bg-image"></span>
+              <p>{{ td("common.noData") }}</p>
             </div>
           </slot>
         </template>
@@ -319,7 +290,7 @@
     </div>
     <qt-pagination
       v-if="controlled && total !== undefined"
-      v-show="hideEmptyPagination === false || config.pagination?.showWhenEmpty || total > 0"
+      v-show="!hideEmptyPagination || total > 0"
       v-model:page="page"
       v-model:limit="limit"
       :total="total"
@@ -328,132 +299,108 @@
     />
     <div
       v-if="!controlled && !config.notPagination"
-      v-show="config.pagination?.showWhenEmpty || store.total > 0"
       :class="['qt-table--pagination', config.pagination?.class]"
     >
       <!-- 分页区上方独立提示行: 悬浮定位, 不占分页布局空间 -->
       <div v-if="$slots['pagination-tip']" class="qt-table--tip">
         <slot name="pagination-tip" />
       </div>
-      <qt-pagination
+      <el-pagination
+        layout="total, sizes, prev, pager, next, jumper"
         :total="store.total"
-        v-model:page="store.params.pageNum"
-        v-model:limit="store.params.pageSize"
-        :page-sizes="config.pagination?.pageSizes"
-        :layout="config.pagination?.layout"
-        :background="config.pagination?.background !== false"
+        v-model:current-page="store.params.pageNum"
+        v-model:page-size="store.params.pageSize"
+        v-bind="config.pagination"
+        :background="config.pagination?.background || true"
         :pager-count="config.pagination?.pagerCount || store.pagerCount"
-        :auto-scroll="false"
-        @pagination="handlePagination"
-      />
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+      >
+      </el-pagination>
     </div>
   </div>
 </template>
 
 <script setup name="QtTable">
-import { reactive, computed, nextTick, toRaw } from "vue";
+import {
+  reactive, computed, nextTick, toRaw, ref, getCurrentInstance
+} from 'vue';
 
-import { useRouter } from "vue-router";
+import { useRouter } from 'vue-router';
 
-import QtSvgIcon from "@/components/QtSvgIcon/index.vue";
-import QtTagGroup from "@/components/QtTagGroup/index.vue";
-import { scrollTo } from "@/utils/scroll-to";
+import QtSvgIcon from '@/components/QtSvgIcon/index.vue';
+import QtTagGroup from '@/components/QtTagGroup/index.vue';
+import { scrollTo } from '@/utils/scroll-to';
+import useDefaultLang from '@/composables/useDefaultLang';
 
 defineOptions({
-  inheritAttrs: false,
+  inheritAttrs: false
 });
 
-/**
- * props
- * @param {columns} table items
- * @param {Function} Method to obtain table data Parameters: params Need to return a Promise
- * @param {Object} config.table table configuration, please see el-table for details
- * @param {Object} config.pagination paging configuration. Please see el-pagination for details.
- * @param {Bollean} config.pagination.notAutoScroll The function specified after turning off paging
- * @param {Bollean} config.initResquest whether to initialize the request
- * @param {Boolean} config.notPagination does not use paging
- * @param {Boolean} config.notPaginationParams does not use the default pagination parameters
- * @param {Boolean} config.autoPagination front-end paging
- * @param {Object|Boolean} config.sort The key required for backend sorting. If true, use the default value.
- * @param {Object|Boolean} config.sort.prop The key of the sort field defaults to: orderByColumn
- * @param {Object|Boolean} config.sort.order The key of the sorting method defaults to: isAsc
- * @param {Array} column.dict dictionary data
- * @param {Object} column.svg svg icon data
- * @param {String} column.svg.color icon color
- * @param {String} column.svg.className icon class name
- * @param {Object} column.link jump parameter The specific parameters integrate el-link+router.push
- * @param {Object} column.slot Custom slot
- * @param {Object} column.date time parameter will automatically format the time and also supports custom formatting
- * @param {events} event callback
- * @param {Function} events.onLinkClick triggered when link is clicked
- * @param {Function} events.onPageSizeChange Pagination - number of items per page
- * @param {Function} events.onPageCurrentChange Pagination - current page
- * @param {Function} events.onSortChange triggered when sorting
- * @param {Function} events.formatParams The last params processed before the request must have a return value
- * @param {Function} events.formatData processing data must have a return value
- */
+/** 表格扩展字段通过 columns 和 events 配置；Element Plus 属性放在 config.table 中。 */
 const props = defineProps({
   config: {
     type: Object,
-    default: () => {
-      return {};
-    },
+    default: () => ({})
   },
   columns: {
     type: Array,
-    default: () => [],
+    default: () => []
   },
   func: {
     type: Function,
-    default: undefined,
+    default: undefined
   },
-  // Controlled lists retain their page-specific request and sorting logic.
+  // 受控列表继续由调用方管理请求和排序。
   data: {
     type: Array,
-    default: undefined,
+    default: undefined
   },
   loading: {
     type: Boolean,
-    default: false,
+    default: false
   },
   total: {
     type: Number,
-    default: undefined,
+    default: undefined
   },
   refresh: {
     type: Function,
-    default: undefined,
+    default: undefined
   },
   hideEmptyPagination: {
     type: Boolean,
-    default: true,
+    default: true
   },
   params: {
     type: Object,
-    default: () => {
-      return {};
-    },
+    default: () => ({})
   },
   events: {
     type: Object,
-    default: () => {
-      return {};
-    },
-  },
+    default: () => ({})
+  }
 });
 
+const { td } = useDefaultLang();
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 
-const page = defineModel("page", { type: Number, default: 1 });
-const limit = defineModel("limit", { type: Number, default: 10 });
-const emit = defineEmits(["pagination"]);
+const page = defineModel('page', {
+  type: Number,
+  default: 1
+});
+const limit = defineModel('limit', {
+  type: Number,
+  default: 10
+});
+const emit = defineEmits(['pagination']);
 const elTableRef = ref(null);
-const controlled = computed(() => typeof props.refresh === "function");
+const controlled = computed(() => typeof props.refresh === 'function');
 
 const DEFAULT_PAGE_PARAMS = {
   pageNum: 1,
-  pageSize: 10,
+  pageSize: 10
 };
 
 const store = reactive({
@@ -464,26 +411,22 @@ const store = reactive({
   rows: [],
   defaultSort: {},
   sort: {
-    prop: "orderByColumn",
-    order: "isAsc",
+    prop: 'orderByColumn',
+    order: 'isAsc'
   },
   dict: {},
   showTable: true,
-  pagerCount: document.body.clientWidth < 1300 ? 4 : 7,
+  pagerCount: document.body.clientWidth < 1300 ? 4 : 7
 });
-let previousPageSize = 10;
 
-const config = computed(() => {
-  // Reserved for subsequent collection and merging of default configuration items...
-  return props.config || {};
-});
+const config = computed(() => props.config || {});
 
 const defaultTableSort = computed(() => {
   const { table } = config.value;
   return table?.defaultSort || store.defaultSort;
 });
 
-// tabular data
+// 按分页模式生成当前显示的数据。
 const tableData = computed(() => {
   if (controlled.value) return props.data ?? [];
   const { notPagination, autoPagination } = config.value;
@@ -495,42 +438,42 @@ const tableData = computed(() => {
   return store.data;
 });
 
-// Get data
+// 加载表格数据；受控模式交给调用方刷新。
 function getList() {
   if (controlled.value) return props.refresh?.();
   if (!props.func) return;
   store.loading = true;
   const { formatParams, formatData } = props.events;
   const { notPagination, autoPagination } = config.value;
-  let params = Object.assign({}, props.params, store.params);
+  let params = Object.assign({}, store.params, props.params);
   params = formatParams ? formatParams(params) : params;
   props
-      .func(params)
-      .then((res) => {
-        let data = Array.isArray(res.data) ? res.data : res.data.rows;
-        if (!notPagination) {
-          store.total = res.data.total;
-        }
-        if (autoPagination) {
-          store.total = data.length;
-        }
-        store.total = store.total || 0;
-        data = formatData ? formatData(data, params) : data;
-        store.data = data;
-        store.loading = false;
-        // 列表加载完成后通知业务页面，用于恢复依赖当前行数据的状态同步任务。
-        props.events?.onDataLoaded?.(store.data);
-      })
-      .catch(() => {
-        store.loading = false;
-        store.data = [];
-        store.total = 0;
-      });
+    .func(params)
+    .then((res) => {
+      let data = Array.isArray(res.data) ? res.data : res.data.rows;
+      if (!notPagination) {
+        store.total = res.data.total;
+      }
+      if (autoPagination) {
+        store.total = data.length;
+      }
+      store.total = store.total || 0;
+      data = formatData ? formatData(data, params) : data;
+      store.data = data;
+      store.loading = false;
+      // 列表加载完成后通知业务页面，用于恢复依赖当前行数据的状态同步任务。
+      props.events?.onDataLoaded?.(store.data);
+    })
+    .catch(() => {
+      store.loading = false;
+      store.data = [];
+      store.total = 0;
+    });
 }
 
 // 按表格 rowKey 更新当前数据行，避免列表刷新后轮询仍只修改旧行对象。
 function updateRow(rowKey, patch) {
-  const key = props.config?.table?.rowKey || "id";
+  const key = props.config?.table?.rowKey || 'id';
   const target = store.data.find((item) => String(item?.[key]) === String(rowKey));
   if (target) Object.assign(target, patch);
   return target;
@@ -539,7 +482,7 @@ function updateRow(rowKey, patch) {
 // 对多行建立一次索引，避免整库同步批量更新时逐行扫描表格。
 function updateRows(rows = []) {
   if (!rows.length) return;
-  const key = props.config?.table?.rowKey || "id";
+  const key = props.config?.table?.rowKey || 'id';
   const index = new Map();
   for (const row of toRaw(store.data)) {
     if (!row) continue;
@@ -552,60 +495,69 @@ function updateRows(rows = []) {
   }
 }
 
-// Reset data
+// 重置页码并刷新列表。
 function resetQuery() {
   if (controlled.value) {
     page.value = 1;
     return getList();
   }
   setupDefaultPageParams();
-  previousPageSize = store.params.pageSize;
   getList();
 }
 
-// Pagination change-number of pages
-function handlePagination({ page, limit }) {
-  store.params.pageNum = page;
-  store.params.pageSize = limit;
-  const pageSizeChanged = limit !== previousPageSize;
-  previousPageSize = limit;
-  const handler = pageSizeChanged
-    ? props.events.onPageSizeChange
-    : props.events.onPageCurrentChange;
-  handler?.({ ...store.params });
+// 每页条数变化后刷新列表。
+function handleSizeChange(pageSize) {
+  const { onPageSizeChange } = props.events;
+  const { pageNum } = store.params;
+  if (pageNum * pageSize > store.total) {
+    store.params.pageNum = 1;
+  }
+  const { pagination } = config.value;
+  onPageSizeChange && onPageSizeChange({ ...store.params });
   getList();
-  if (config.value.pagination?.notAutoScroll) return;
+  if (pagination?.notAutoScroll) return;
   scrollTo(0, 800);
 }
 
-// Sort change
-function handleSortChange({ order, prop }) {
+// 当前页变化后刷新列表。
+function handleCurrentChange() {
+  const { onPageCurrentChange } = props.events;
+  const { pagination } = config.value;
+  onPageCurrentChange && onPageCurrentChange({ ...store.params });
+  getList();
+  if (pagination?.notAutoScroll) return;
+  scrollTo(0, 800);
+}
+
+// 同步排序字段并刷新列表。
+function handleSortChange({ column, order, prop }) {
   if (controlled.value) return;
   const { onSortChange } = props.events;
-  const data = props.columns.find((item) => item.prop === prop);
-  if (!data) return;
+  const index = column.getColumnIndex();
+  const data = props.columns[index];
   const sort = store.sort;
   store.params[sort.prop] = data.sortableKey || prop;
   store.params[sort.order] = order;
   onSortChange &&
-  onSortChange({ ...store.params, ...props.params }, { ...sort });
+  onSortChange({
+    ...store.params,
+    ...props.params
+  }, { ...sort });
   getList();
 }
 
-// Filter Column data
+// 剔除内部配置，生成 Element Plus 列属性。
 function getElColumnData(column) {
   const otherData = { ...column };
-  delete otherData.hide;
-  delete otherData.dict;
-  delete otherData.link;
-  delete otherData.headerTooltip;
-  delete otherData.showHeaderTooltip;
+  for (const key of ['hide', 'dict', 'link', 'headerTooltip', 'showHeaderTooltip']) {
+    delete otherData[key];
+  }
+  // 必填标识仅用于表头渲染, 不透传给 el-table-column
+  delete otherData.required;
   if (otherData.width && !otherData.minWidth) {
     otherData.minWidth = otherData.width;
     delete otherData.width;
   }
-  // 必填标识仅用于表头渲染, 不透传给 el-table-column
-  delete otherData.required;
   // 标签列缩略悬浮提示由 dict-tag 原生 title 实现, 剔除 el-table 气泡避免双重提示
   if (otherData.tag) {
     delete otherData.showOverflowTooltip;
@@ -614,12 +566,12 @@ function getElColumnData(column) {
     otherData.showOverflowTooltip === undefined
   ) {
     // 数据列默认开启超出省略 + 悬浮展示全部, 页面显式配 false 可关闭
-    otherData.showOverflowTooltip = { effect: "light" };
+    otherData.showOverflowTooltip = { effect: 'light' };
   }
   return otherData;
 }
 
-// link click event
+// 处理链接回调及路由跳转。
 function handleLinkClick(column, row) {
   const { onLinkClick } = props.events;
   const { path, name, external, params: getParams, query: getQuery } = column.link;
@@ -631,30 +583,24 @@ function handleLinkClick(column, row) {
     name,
     path,
     params,
-    query,
+    query
   });
 }
 
-// Get dictionary data
+// 缓存并读取列使用的字典数据。
 function getDictOptions(key) {
   if (store.dict[key]) return store.dict[key];
   const value = proxy.useDict(key)[key];
   store.dict[key] = value;
-  return store.dict[key];
+  return value;
 }
 
 // 获取列字段值, 支持函数
 function getPropValue(prop, row) {
-  return typeof prop === "function" ? prop(row) : row[prop];
+  return typeof prop === 'function' ? prop(row) : row[prop];
 }
 
-function getDisplayValue(value) {
-  return value === undefined || value === null || value === "" || value === "null"
-    ? "-"
-    : value;
-}
-
-// reload
+// 重新挂载表格以应用新的列配置。
 function reload() {
   store.showTable = false;
   nextTick(() => {
@@ -662,16 +608,16 @@ function reload() {
   });
 }
 
-// Set paging parameters
+// 根据配置初始化分页参数。
 function setupDefaultPageParams() {
   const { notPagination, pagination } = config.value;
   if (pagination?.params) {
     const { notPaginationParams } = config.value;
     const defaultParams = notPaginationParams ? { ...DEFAULT_PAGE_PARAMS } : {};
     const params = Object.assign(
-        {},
-        defaultParams,
-        config.value.pagination.params
+      {},
+      defaultParams,
+      config.value.pagination.params
     );
     for (let key in params) {
       store.params[key] = params[key];
@@ -686,20 +632,22 @@ function setupDefaultPageParams() {
   }
 }
 
-// Initialize sorting parameters
+// 初始化分页或排序参数。
 setupDefaultPageParams();
-previousPageSize = store.params.pageSize;
 
 // Initialize sorting parameters
 if (config.value.sort) {
   let sort = config.value.sort;
-  if (typeof sort == "boolean") {
+  if (typeof sort == 'boolean') {
     sort = { ...store.sort };
   }
   store.sort = { ...sort };
   let defaultSort = defaultTableSort.value;
   if (!Object.keys(defaultSort).length) {
-    defaultSort = { prop: "createTime", order: "descending" };
+    defaultSort = {
+      prop: 'createTime',
+      order: 'descending'
+    };
     store.defaultSort = { ...defaultSort };
   }
   store.params[sort.prop] = defaultSort.prop;
@@ -716,18 +664,7 @@ defineExpose({
   updateRows,
   resetQuery,
   reload,
-  elTableRef,
+  elTableRef
 });
 </script>
 
-<style scoped>
-.qt-table-list--left {
-  align-items: flex-start;
-}
-.qt-table-list--right {
-  align-items: flex-end;
-}
-.qt-table-list--center {
-  align-items: center;
-}
-</style>

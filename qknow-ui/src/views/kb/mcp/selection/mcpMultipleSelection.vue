@@ -46,7 +46,7 @@
     >
       <template #search>
         <qt-search-bar
-          v-bind="searchStore" :visible-count="4"
+          v-bind="searchStore"
           :params="queryParams"
           @query="handleQuery"
           @reset="resetQuery"
@@ -70,6 +70,8 @@
 </template>
 
 <script setup name="McpMultiple">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
 import '@/views/kb/components/standard.scss';
 
 import {listMcpConfig} from "@/api/kb/mcp/mcpConfig";
@@ -131,7 +133,7 @@ const tableStore = reactive({
     { label: "状态", prop: "status", dict: "bot_mcp_status" }
   ],
   func: requestMcpList,
-  params: queryParams.value,
+  params: useQtTableParams(() => queryParams.value, true),
   events: {
     onDataLoaded: restorePageSelection,
     onPageCurrentChange: syncPaginationParams,

@@ -22,56 +22,20 @@
   Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
 -->
 
-<!--
-  @file src/components/QtTagGroup/index.vue
-  @description Provides the shared QtTagGroup component.
-  @author gpz
-  @created 2026-12-09
--->
+<!-- Copyright © 2025-present Jiangsu Qiantong Technology Co., Ltd. -->
 
 <!--
-  Copyright © 2025-present Jiangsu Qiantong Technology Co., Ltd.
-
-  QtTagGroup Component Notes:
-  This component is used to display tag groups. It supports automatic
-  collapsing and shows the full content in a tooltip.
-  It is commonly used for data source lists, tag lists, and similar cases.
-
-  Usage Examples:
-  1. Basic usage (string array):
-     <QtTagGroup :items="['tag1', 'tag2', 'tag3']" />
-
-  2. Object array (auto-mapped fields):
-     Field mapping: label/DATASOURCE_NAME/name, datasourceType/DATASOURCE_TYPE/type
-     <QtTagGroup :items="[{ name: 'MySQL', type: 'MYSQL' }, { name: 'Oracle', type: 'ORACLE' }]" />
-
-  3. Custom maximum display count:
-     <QtTagGroup :items="items" :max-count="3" />
-
-  4. Force data source style:
-     <QtTagGroup :items="['MySQL', 'Oracle']" is-datasource />
-
-  5. Horizontal alignment (left / center / right, default left):
-     <QtTagGroup :items="['MySQL', 'Oracle']" align="center" />
+  @description 标签组展示，支持按数量或行数折叠，并通过提示框查看全部标签。
+  @prop items 标签数据；type 折叠模式；maxCount 数量限制；size 尺寸；align 对齐方式；isDatasource 数据源样式。
+  @emits 无。
 -->
 
-<!--
-  QtTagGroup shared component.
-  @description Arranges and truncates multiple tags in a table cell.
-  @prop {Array} items Items rendered by the component.
-  @prop {Number} maxCount Maximum number of items shown before truncation.
-  @prop {String} type Display type or behavior variant.
-  @prop {Boolean} isDatasource Whether datasource-specific tag formatting is enabled.
-  @prop {String} size Component size variant.
-  @prop {String} align Horizontal alignment of rendered content.
-  @emits None This component emits no events.
--->
 <template>
   <div
     v-if="items && items.length"
-    class="qt-tag-group tag-group-display"
+    class="qt-tag-group"
     :class="[{ 'is-block': type !== 'none' }]"
-    
+    :style="rootStyle"
   >
     <el-tooltip
       v-if="overflow > 0"
@@ -91,9 +55,9 @@
       </template>
       <div
         ref="containerRef"
-        class="tag-container tag-container-layout"
+        class="tag-container"
         :class="[size, { 'is-clamped': type !== 'none' }]"
-        
+        :style="[containerStyle, alignStyle]"
       >
         <qt-dict-tag
           v-for="(item, idx) in displayItems"
@@ -116,9 +80,9 @@
     <div
       v-else
       ref="containerRef"
-      class="tag-container tag-container-alignment"
+      class="tag-container"
       :class="[size]"
-      
+      :style="alignStyle"
     >
       <qt-dict-tag
         v-for="(item, idx) in displayItems"
@@ -140,27 +104,45 @@ import {
   onMounted,
   onBeforeUnmount,
   watch,
-  nextTick,
-} from "vue";
+  nextTick
+} from 'vue';
 
 const props = defineProps({
   /** Tag data array (can be a string array or object array) */
-  items: { type: Array, default: () => [] },
+  items: {
+    type: Array,
+    default: () => []
+  },
   /** Maximum display quantity (only takes effect when type is 'none') */
-  maxCount: { type: Number, default: 2 },
+  maxCount: {
+    type: Number,
+    default: 2
+  },
   /**
    * Display type:
    * - 'none': use maxCount logic
    * - 'single': automatically display one line
    * - 'double': automatically display two lines
    */
-  type: { type: String, default: "single" },
+  type: {
+    type: String,
+    default: 'single'
+  },
   /** Whether to force data source mode */
-  isDatasource: { type: Boolean, default: false },
+  isDatasource: {
+    type: Boolean,
+    default: false
+  },
   /** Tag size: large / default / small */
-  size: { type: String, default: "default" },
+  size: {
+    type: String,
+    default: 'default'
+  },
   /** Tag alignment: left / center / right */
-  align: { type: String, default: "left" },
+  align: {
+    type: String,
+    default: 'left'
+  }
 });
 
 const containerRef = ref(null);
@@ -172,14 +154,14 @@ const isDatasourceGroup = computed(() => {
   // If any item in items contains a data source-specific field, it is considered a data source group
   return props.items.some(
     (item) =>
-      typeof item === "object" && (item.datasourceType || item.DATASOURCE_TYPE)
+      typeof item === 'object' && (item.datasourceType || item.DATASOURCE_TYPE)
   );
 });
 
 // Calculate the actual displayed items
 const displayItems = computed(() => {
   const items =
-    props.type === "none"
+    props.type === 'none'
       ? props.items.slice(0, props.maxCount)
       : props.items.slice(0, visibleCount.value);
 
@@ -188,7 +170,7 @@ const displayItems = computed(() => {
 
 // Count the number of items not shown
 const overflow = computed(() => {
-  if (props.type === "none") {
+  if (props.type === 'none') {
     return Math.max(0, props.items.length - props.maxCount);
   }
   return Math.max(0, props.items.length - visibleCount.value);
@@ -196,37 +178,40 @@ const overflow = computed(() => {
 
 // Container style, used to control the number of rows
 const containerStyle = computed(() => {
-  if (props.type === "none") return {};
+  if (props.type === 'none') return {};
   // Increase estimated row height to ensure small pixel differences don't cause clipping
-  const rowHeight = props.size === "small" ? 32 : 44;
-  const maxRows = props.type === "double" ? 2 : 1;
+  const rowHeight = props.size === 'small' ? 32 : 44;
+  const maxRows = props.type === 'double' ? 2 : 1;
   return {
     maxHeight: `${rowHeight * maxRows}px`,
-    overflow: "hidden",
+    overflow: 'hidden'
   };
 });
 
 // Horizontal alignment of tags inside the container
 const alignStyle = computed(() => {
   const justifyContent =
-    props.align === "center"
-      ? "center"
-      : props.align === "right"
-        ? "flex-end"
-        : "flex-start";
+    props.align === 'center'
+      ? 'center'
+      : props.align === 'right'
+        ? 'flex-end'
+        : 'flex-start';
   return { justifyContent };
 });
 
 // Fill the cell width when alignment is not left (e.g. type="none" keeps inline-block)
 const rootStyle = computed(() =>
-  props.align === "left" ? {} : { display: "block", width: "100%" }
+  props.align === 'left' ? {} : {
+    display: 'block',
+    width: '100%'
+  }
 );
 
 /**
  * Calculate visible quantity under auto-collapse
  */
 const calculateVisibleCount = () => {
-  if (props.type === "none" || !containerRef.value) return;
+  if (props.type === 'none' || !containerRef.value) return;
 
   // 1. Display all items first for measurement (measure offsetTop in hidden state)
   visibleCount.value = props.items.length;
@@ -234,11 +219,11 @@ const calculateVisibleCount = () => {
   nextTick(() => {
     if (!containerRef.value) return;
     const container = containerRef.value;
-    const tags = container.querySelectorAll(".qt-tag-item");
+    const tags = container.querySelectorAll('.qt-tag-item');
     if (tags.length === 0 || tags[0].offsetHeight === 0) return;
 
     const firstTop = tags[0].offsetTop;
-    const maxRows = props.type === "double" ? 2 : 1;
+    const maxRows = props.type === 'double' ? 2 : 1;
 
     // Dynamically obtain the height of the first label as the row height base
     const itemHeight = tags[0].offsetHeight;
@@ -270,7 +255,7 @@ const calculateVisibleCount = () => {
 let resizeObserver = null;
 
 onMounted(() => {
-  if (props.type !== "none") {
+  if (props.type !== 'none') {
     calculateVisibleCount();
     resizeObserver = new ResizeObserver(() => {
       calculateVisibleCount();
@@ -298,7 +283,7 @@ watch(
 watch(
   () => props.type,
   (newVal) => {
-    if (newVal !== "none") {
+    if (newVal !== 'none') {
       calculateVisibleCount();
       if (!resizeObserver && containerRef.value) {
         resizeObserver = new ResizeObserver(() => {
@@ -318,10 +303,14 @@ watch(
  * Supports multiple field formats: DATASOURCE_NAME, label, name, DATASOURCE_TYPE, datasourceType, type, etc.
  */
 const getItemProps = (item) => {
-  if (typeof item === "string") {
-    return { label: item, value: item, elTagType: "primary" };
+  if (typeof item === 'string') {
+    return {
+      label: item,
+      value: item,
+      elTagType: 'primary'
+    };
   }
-  const label = item.label || item.DATASOURCE_NAME || item.name || "";
+  const label = item.label || item.DATASOURCE_NAME || item.name || '';
   return {
     ...item,
     label,
@@ -333,15 +322,15 @@ const getItemProps = (item) => {
       item.tag_type ||
       item.type ||
       (props.isDatasource || !!(item.DATASOURCE_TYPE || item.datasourceType)
-        ? "primary"
-        : ""),
-    elTagClass: item.elTagClass || item.tagClass || item.class || "",
+        ? 'primary'
+        : ''),
+    elTagClass: item.elTagClass || item.tagClass || item.class || '',
     datasourceType:
       item.datasourceType ||
       item.DATASOURCE_TYPE ||
       item.type ||
       item.dbType ||
-      "",
+      ''
   };
 };
 </script>
@@ -369,24 +358,22 @@ const getItemProps = (item) => {
 }
 
 .more {
-  cursor: pointer;
   margin-left: 2px;
+  cursor: pointer;
 }
 
 /* Truncate with ellipsis when the label is wider than the container */
+
 .qt-tag-item {
   max-width: 100%;
   min-width: 0;
-
   :deep(.el-tag) {
     max-width: 100%;
     min-width: 0;
   }
-
   :deep(.el-tag__content) {
     min-width: 0;
   }
-
   :deep(.el-tag__content > span) {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -397,42 +384,19 @@ const getItemProps = (item) => {
 
 <style lang="scss">
 .qt-tag-group-popper {
-  background-color: var(--qt-surface-background) !important;
   padding: var(--qt-space-2) !important;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1) !important;
   border: 1px solid var(--qt-element-fixed-table-border) !important;
-
+  background-color: var(--qt-surface-background) !important;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1) !important;
   .el-popper__arrow::before {
-    background-color: var(--qt-surface-background) !important;
     border: 1px solid var(--qt-element-fixed-table-border) !important;
+    background-color: var(--qt-surface-background) !important;
   }
-
   .tooltip-content {
     display: flex;
     flex-wrap: wrap;
     gap: var(--qt-space-2);
     max-width: 400px;
   }
-}
-</style>
-
-<style scoped>
-.tag-group-display {
-  display: v-bind("rootStyle.display || 'inline-block'");
-  width: v-bind("rootStyle.width || 'auto'");
-}
-</style>
-
-<style scoped>
-.tag-container-layout {
-  max-height: v-bind("containerStyle.maxHeight || 'none'");
-  overflow: v-bind("containerStyle.overflow || 'visible'");
-  justify-content: v-bind("alignStyle.justifyContent");
-}
-</style>
-
-<style scoped>
-.tag-container-alignment {
-  justify-content: v-bind("alignStyle.justifyContent");
 }
 </style>

@@ -32,14 +32,9 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
-          v-model:show-search="showSearch"
-          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
             fullContent: false,
-            searchClass: 'pagecont-top',
-            contentClass: 'pagecont-bottom',
-            actionsClass: 'justify-between mb15',
             actions: { table: { columns: false } }
           }"
         >
@@ -152,7 +147,7 @@
                 >
                     <i class="iconfont-mini icon-daochu"></i> 导出</el-button>
             </template>
-            <qt-table v-bind="tableStore" ref="tableRef">
+            <qt-table v-bind="tableStore" ref="tableRef" :columns="tableSortColumns">
                 <template #columns>
                 <el-table-column type="selection" width="50" align="center" />
                 <el-table-column label="日志编号" align="center" prop="operId" />
@@ -328,6 +323,8 @@
 </template>
 
 <script setup name="Operlog">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { list, delOperlog, cleanOperlog } from '@/api/system/monitor/operlog.js';
 
     const { proxy } = getCurrentInstance();
@@ -337,7 +334,6 @@
     );
 
     const open = ref(false);
-    const showSearch = ref(true);
     const ids = ref([]);
     const multiple = ref(true);
     const dateRange = ref([]);
@@ -385,7 +381,7 @@
             { label: '操作' }
         ],
         func: requestOperlogList,
-        params: queryParams,
+        params: useQtTableParams(() => queryParams, true),
         events: {
             onPageCurrentChange: syncPaginationParams,
             onPageSizeChange: syncPaginationParams
@@ -477,6 +473,19 @@
         );
     }
 
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  {},
+  { prop: "operId" },
+  { prop: "title" },
+  { prop: "businessType" },
+  { prop: "operName" },
+  { prop: "operIp" },
+  { prop: "status" },
+  { prop: "operTime" },
+  { prop: "costTime" },
+  {}
+]);
 </script>
 
 <style scoped lang="scss">

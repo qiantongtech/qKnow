@@ -40,8 +40,6 @@
       @close="cancel"
     >
         <qt-wrap
-          :columns="tableStore.columns"
-          :table-ref="tableRef"
           :config="{ fullContent: false, searchShadow: false, actions: { show: false } }"
         >
             <template #search>
@@ -65,6 +63,8 @@
 </template>
 
 <script setup name="KnowledgeBaseMultiple">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { listKnowledgeBase } from '@/api/kmc/knowledgeBase/knowledgeBase';
     const { proxy } = getCurrentInstance();
 
@@ -137,7 +137,7 @@
             { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180, date: '{y}-{m}-{d}' }
         ],
         func: requestKnowledgeBase,
-        params: queryParams.value,
+        params: useQtTableParams(() => queryParams.value),
         events: {
             onDataLoaded: restorePageSelection,
             onPageCurrentChange: syncPaginationParams,

@@ -32,7 +32,6 @@
 <template>
   <div ref="app-container" class="app-container">
     <qt-wrap
-      v-model:show-search="showSearch"
       :columns="columns"
       :table-ref="tableRef"
       :config="listLayoutConfig"
@@ -40,7 +39,6 @@
       <template #search>
         <qt-search-bar
           v-bind="searchStore"
-          :visible-count="4"
           :params="queryParams"
           :config="{ form: { class: 'btn-style' } }"
           @query="handleQuery"
@@ -82,7 +80,8 @@
         ref="tableRef"
         v-bind="tableStore"
         :hide-empty-pagination="false"
-      >
+       :columns="tableSortColumns"
+>
         <template #columns>
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column
@@ -316,6 +315,8 @@
 </template>
 
 <script setup name="Bot">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
 const saving = ref(false);
 
 import '@/views/kb/components/standard.scss';
@@ -373,14 +374,10 @@ const getColumnVisibility = (key) => {
 };
 const listLayoutConfig = {
   fullContent: false,
-  searchClass: "pagecont-top",
-  contentClass: "pagecont-bottom",
-  actionsClass: "justify-between mb15",
 };
 
 const open = ref(false);
 const openDetail = ref(false);
-const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
@@ -474,7 +471,7 @@ const tableStore = reactive({
     listBot({ ...params, type: botType.value }).then((response) => ({
       data: { rows: response.data.rows, total: response.data.total },
     })),
-  params: queryParams,
+  params: useQtTableParams(() => queryParams, true),
   events: {
     onPageCurrentChange: syncPaginationParams,
     onPageSizeChange: syncPaginationParams,
@@ -639,6 +636,22 @@ async function handleDelete(row) {
   } finally { deleting.value = false; }
 }
 
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  {},
+  ...(getColumnVisibility('id') ? [{ prop: "id" }] : []),
+  ...(getColumnVisibility('name') ? [{ prop: "name" }] : []),
+  ...(getColumnVisibility('description') ? [{ prop: "description" }] : []),
+  ...(getColumnVisibility('type') ? [{ prop: "type" }] : []),
+  ...(getColumnVisibility('builtinFlag') ? [{ prop: "type" }] : []),
+  ...(getColumnVisibility('nodeNum') && (botType.value === 1 || botType.value === 0) ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility('nodeNum') && botType.value === 2 ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility('apiKeyNum') ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility('createBy') ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility('createTime') ? [{ prop: "createTime" }] : []),
+  ...(getColumnVisibility('updateTime') ? [{ prop: "updateTime" }] : []),
+  ...(getColumnVisibility(8) ? [{}] : [])
+]);
 </script>
 
 <style lang="scss" scoped>

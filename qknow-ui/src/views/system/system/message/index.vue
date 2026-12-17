@@ -32,14 +32,9 @@
 <template>
     <div class="app-container">
         <qt-wrap
-          v-model:show-search="showSearch"
-          :columns="tableStore.columns"
           :table-ref="tableRef"
           :config="{
             fullContent: false,
-            searchClass: 'pagecont-top',
-            contentClass: 'pagecont-bottom',
-            actionsClass: 'justify-between mb15',
             actions: { table: { columns: false } }
           }"
         >
@@ -214,6 +209,8 @@
 </template>
 
 <script setup name="Message">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { getCurrentInstance, ref } from 'vue';
 
 import useUserStore from '@/store/system/user';
@@ -233,7 +230,6 @@ import {
         pageSize: 10,
         receiverId: userStore.userId
     });
-    const showSearch = ref(true);
     const msgList = ref([]);
     const tableRef = ref(null);
     const { proxy } = getCurrentInstance();
@@ -263,7 +259,7 @@ import {
             }
             return listMessage(requestParams).then((response) => ({ data: response.data }));
         },
-        params: queryParams.value,
+        params: useQtTableParams(() => queryParams.value),
         events: {
             onDataLoaded: (rows) => {
                 msgList.value = rows;

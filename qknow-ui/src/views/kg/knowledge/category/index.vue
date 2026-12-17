@@ -35,7 +35,7 @@
         <qt-wrap
           :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{ fullContent: true, searchClass: 'pagecont-top', contentClass: 'pagecont-bottom' }"
+          :config="{ fullContent: true }"
         >
             <template #search>
                 <qt-search-bar
@@ -180,6 +180,8 @@
 </template>
 
 <script setup name="Category">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { ref } from 'vue';
 
 import {
@@ -256,7 +258,7 @@ import { listDocument } from '@/api/kg/knowledge/document.js';
             { label: '操作', slot: 'operation', align: 'center', fixed: 'right', width: 240, minWidth: 240 }
         ],
         func: getAllList,
-        params: queryParams.value,
+        params: useQtTableParams(() => queryParams.value),
         events: {
             formatData: (rows) => proxy.handleTree(rows, 'id')
         }

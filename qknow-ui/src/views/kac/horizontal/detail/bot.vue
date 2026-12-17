@@ -38,14 +38,13 @@
     <!--    </div>-->
     <!--  </div>-->
     <qt-wrap
-      :columns="columns"
-      :table-ref="associationTableRef"
       :config="{ fullContent: false, actions: { show: false } }"
     >
     <qt-table
       ref="associationTableRef"
       v-bind="tableStore"
-    >
+     :columns="tableSortColumns"
+>
         <template #columns>
         <el-table-column
           v-if="getColumnVisibility(1)"
@@ -176,8 +175,6 @@
             </span>
         </template>
         <qt-wrap
-          :columns="botPickerColumns"
-          :table-ref="botTableRef"
           :config="{ fullContent: false, actions: { show: false } }"
         >
         <template #search>
@@ -318,6 +315,8 @@
 </template>
 
 <script setup name="Method">
+import { useQtTableParams } from '@/composables/useQtTableParams';
+
     import { Loading, CircleCheck, CircleClose } from '@element-plus/icons-vue';
 
 import { listKacBot, getKacBot, updateKacBot, addKacBot } from '@/api/kac/applyBot/applyBot.js';
@@ -447,7 +446,7 @@ import { listBot } from '@/api/kb/bot/bot.js';
         func: (params) => listKacBot({ ...params, applyId: props.applyId }).then((response) => ({
             data: { rows: response.data.rows, total: response.data.total }
         })),
-        params: queryParams,
+        params: useQtTableParams(() => queryParams, true),
         events: {
             onPageCurrentChange: syncAssociationParams,
             onPageSizeChange: syncAssociationParams,
@@ -471,7 +470,7 @@ import { listBot } from '@/api/kb/bot/bot.js';
         func: (params) => listBot(params).then((response) => ({
             data: { rows: response.data.rows, total: response.data.total }
         })),
-        params: queryParamsBot,
+        params: useQtTableParams(() => queryParamsBot),
         events: {
             onPageCurrentChange: syncBotPickerParams,
             onPageSizeChange: syncBotPickerParams,
@@ -706,6 +705,18 @@ import { listBot } from '@/api/kb/bot/bot.js';
         return '';
     }
 
+// 排序列顺序与实际显示的自定义列一致。
+const tableSortColumns = computed(() => [
+  ...(getColumnVisibility(1) ? [{}] : []),
+  ...(getColumnVisibility(2) ? [{ prop: "botId" }] : []),
+  ...(getColumnVisibility(3) ? [{ prop: "description" }] : []),
+  ...(getColumnVisibility(5) ? [{ prop: "botId" }] : []),
+  ...(getColumnVisibility(6) ? [{ prop: "botId" }] : []),
+  ...(getColumnVisibility(7) ? [{ prop: "createBy" }] : []),
+  ...(getColumnVisibility(8) ? [{ prop: "createTime" }] : []),
+  ...(getColumnVisibility(8) ? [{ prop: "updateTime" }] : []),
+  ...(props.source === 'myApp' ? [{}] : [])
+]);
 </script>
 
 <style scoped>
