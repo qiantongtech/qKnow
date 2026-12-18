@@ -42,7 +42,6 @@
     >
         <qt-wrap
           :config="{
-            fullContent: false,
             searchShadow: false,
             searchPadding: false,
             actions: { show: false }

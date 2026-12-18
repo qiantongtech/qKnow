@@ -34,7 +34,6 @@
         <qt-wrap
           :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{ fullContent: false }"
         >
             <template #search>
                 <qt-search-bar

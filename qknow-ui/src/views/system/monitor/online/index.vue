@@ -33,7 +33,6 @@
     <div ref="app-container" class="app-container">
         <qt-wrap
           :config="{
-            fullContent: false,
             actions: { show: false }
           }"
         >

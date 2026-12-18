@@ -34,7 +34,6 @@
         <qt-wrap
           :table-ref="tableRef"
           :config="{
-            fullContent: false,
             actions: { table: { columns: false } }
           }"
         >
