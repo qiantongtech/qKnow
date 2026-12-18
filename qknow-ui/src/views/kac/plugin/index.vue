@@ -31,14 +31,9 @@
 
 <template>
     <div ref="app-container" class="app-container">
-        <qt-wrap
-          :columns="columns"
-          :table-ref="tableRef"
-          :config="{ fullContent: false }"
-        >
+        <qt-wrap :columns="columns" :table-ref="tableRef">
             <template #search>
                 <qt-search-bar
-                  ref="queryRef"
                   v-model:params="queryParams"
                   :items="searchItems"
                   :config="{ form: { class: 'btn-style' } }"
@@ -48,7 +43,7 @@
             </template>
             <template #actions-data>
                 <el-button
-                  v-hasPermi="['kac:plugin:plugin:add']"
+                  v-if="checkPermi(['kac:plugin:plugin:add'])"
                   type="primary"
                   plain
                   @click="handleAdd"
@@ -57,278 +52,138 @@
                     <i class="iconfont-mini icon-xinzeng mr5"></i>新增
                 </el-button>
                 <el-button
-                  v-hasPermi="['kac:plugin:plugin:remove']"
+                  v-if="checkPermi(['kac:plugin:plugin:remove'])"
                   type="danger"
                   plain
-                  :disabled="multiple"
-                  @click="handleDelete"
+                  :disabled="deleting || selectedRows.length === 0"
+                  :loading="deleting"
+                  @click="handleBatchDelete()"
                   @mousedown="(e) => e.preventDefault()"
                 >
-                    <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
+                    <i class="iconfont-mini icon-shanchu-huise mr5"></i>批量删除
                 </el-button>
                 <div class="search-desc">
-                    <qt-svg-icon iconClass="remind" class="desc-icon" />
+                    <qt-svg-icon icon-class="remind" class="desc-icon" />
                     上传插件后，插件自启动，系统会短暂加载，期间无法正常使用，请谨慎操作！
                 </div>
             </template>
-            <qt-table
-              ref="tableRef"
-              v-bind="tableStore"
-             :columns="tableSortColumns"
->
+            <qt-table ref="tableRef" v-bind="tableStore">
                 <template #columns>
-                <el-table-column type="selection" width="55" align="center" />
-                <el-table-column
-                  v-if="getColumnVisibility(1)"
-                  label="编号"
-                  align="center"
-                  width="80"
-                  prop="id"
-                  sortable="custom"
-                >
-                    <template #default="scope">
-                        {{ scope.row.id || '-' }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(2)"
-                  label="名称"
-                  align="left"
-                  prop="name"
-                  width="200px"
-                  :show-overflow-tooltip="{ effect: 'light' }"
-                >
-                    <template #default="scope">
-                        {{ scope.row.name || '-' }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(3)"
-                  label="描述"
-                  align="left"
-                  prop="description"
-                  width="280px"
-                  :show-overflow-tooltip="{ effect: 'light' }"
-                >
-                    <template #default="scope">
-                        {{ scope.row.description || '-' }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(2)"
-                  label="作者"
-                  align="left"
-                  prop="name"
-                  width="60px"
-                  :show-overflow-tooltip="{ effect: 'light' }"
-                >
-                    <template #default="scope"> 小桐 </template>
-                </el-table-column>
-                <el-table-column
-                  label="文件名称"
-                  align="center"
-                  prop="path"
-                  width="250"
-                >
-                    <template #default="scope">
-                        {{ scope.row.path.replaceAll('/', '') || '-' }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  label="文件大小"
-                  align="center"
-                  prop="fileSize"
-                  width="100"
-                >
-                    <template #default="scope"> {{ getFileSize(scope.row) }} </template>
-                </el-table-column>
-                <el-table-column
-                  label="图标"
-                  align="center"
-                  prop="coverImage"
-                  width="80"
-                >
-                    <template #default="scope">
-                        <img
-                          :src="getImage(scope.row)"
-                          alt="应用图标"
-                          :width="50"
-                          :height="50"
-                        />
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(4)"
-                  label="状态"
-                  align="center"
-                  prop="status"
-                  width="80"
-                >
-                    <template #default="scope">
-                        <el-switch
-                          v-model="scope.row.status"
-                          :active-value="1"
-                          :inactive-value="0"
-                          @change="handleStatusChange(scope.row)"
-                        ></el-switch>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(5)"
-                  label="创建人"
-                  align="center"
-                  prop="createBy"
-                >
-                    <template #default="scope">
-                        {{ scope.row.createBy || '-' }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(6)"
-                  label="创建时间"
-                  align="center"
-                  prop="createTime"
-                  sortable="custom"
-                  width="180"
-                  :sort-orders="['descending', 'ascending']"
-                >
-                    <template #default="scope">
-                        <span>{{
-                            parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}')
-                        }}</span>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  label="操作"
-                  align="center"
-                  class-name="small-padding fixed-width"
-                  fixed="right"
-                  width="`40"
-                >
-                    <template #default="scope">
-                        <!--            <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"-->
-                        <!--                       v-hasPermi="['kac:plugin:plugin:edit']">修改</el-button>-->
-                        <el-button
-                          v-hasPermi="['kac:plugin:plugin:remove']"
-                          link
-                          type="danger"
-                          icon="Delete"
-                          @click="handleDelete(scope.row)"
-                        >删除</el-button>
-                    </template>
-                </el-table-column>
-
-                </template>
-                <template #empty>
-                    <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
-                        <p>暂无记录</p>
-                    </div>
+                    <el-table-column
+                      v-for="column in tableColumns"
+                      :key="column.prop"
+                      v-bind="column"
+                      :show-overflow-tooltip="column.showOverflowTooltip ?? { effect: 'light' }"
+                    >
+                        <template v-if="column.slot" #default="{ row }">
+                            <div v-if="column.slot === 'pluginInfo'" class="qt-table-info">
+                                <div class="qt-table-info__main">
+                                    <img :src="getImage(row)" alt="插件图标" class="plugin-icon" />
+                                    <el-link
+                                      v-if="canView()"
+                                      type="primary"
+                                      :underline="false"
+                                      :title="displayValue(row.name)"
+                                      class="info-title text-ellipsis"
+                                      @click="handleDetail(row)"
+                                    >
+                                        {{ displayValue(row.name) }}
+                                    </el-link>
+                                    <span v-else class="info-title text-ellipsis">
+                                        {{ displayValue(row.name) }}
+                                    </span>
+                                </div>
+                                <div :title="displayValue(row.description)" class="info-desc">
+                                    {{ displayValue(row.description) }}
+                                </div>
+                            </div>
+                            <template v-else-if="column.slot === 'author'">
+                                {{ pluginAuthor }}
+                            </template>
+                            <template v-else-if="column.slot === 'fileName'">
+                                {{ getFileName(row) }}
+                            </template>
+                            <template v-else-if="column.slot === 'fileSize'">
+                                {{ getFileSize(row) }}
+                            </template>
+                            <el-switch
+                              v-else-if="column.slot === 'status'"
+                              :model-value="row.status"
+                              :active-value="1"
+                              :inactive-value="0"
+                              :loading="changingIds.has(row.id)"
+                              :disabled="!canView() || ![0, 1].includes(row.status)"
+                              @change="(value) => handleStatusChange(row, value)"
+                            />
+                            <template v-else-if="column.slot === 'creator'">
+                                {{ displayValue(row.createBy) }}
+                            </template>
+                            <qt-row-actions
+                              v-else-if="column.slot === 'handle'"
+                              :actions="rowActions(row)"
+                            />
+                        </template>
+                    </el-table-column>
                 </template>
             </qt-table>
         </qt-wrap>
 
-        <!-- 添加或修改插件管理对话框 -->
+        <qt-record-detail
+          ref="detailRef"
+          title="插件详情"
+          top="6vh"
+          permission="kac:plugin:plugin:list"
+          :fields="detailFields"
+        />
+
+        <!-- 新增插件对话框 -->
         <el-dialog
-          :title="title"
           v-model="open"
+          title="新增插件"
           width="800px"
+          top="6vh"
           :append-to="$refs['app-container']"
+          :close-on-click-modal="!saving"
+          :close-on-press-escape="!saving"
+          :before-close="handleFormClose"
           draggable
+          destroy-on-close
         >
-            <template #header="{ close, titleId, titleClass }">
-                <span role="heading" aria-level="2" class="el-dialog__title">
-                    {{ title }}
-                </span>
-            </template>
             <el-form
               ref="pluginRef"
               :model="form"
               :rules="rules"
+              :disabled="saving"
               label-width="87px"
               @submit.prevent
             >
-                <el-row :gutter="20">
-                    <el-col :span="24">
-                        <el-form-item label="插件路径" prop="path">
-                            <qt-file-upload-plugin
-                              v-model="form.path"
-                              :fileName="form.fileName"
-                              :fileSize="10"
-                              :limit="1"
-                              :fileType="['jar']"
-                              :platForm="platForm"
-                              @update:fileName="updateFormFileName"
-                            ></qt-file-upload-plugin>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-                <el-row :gutter="20">
-                    <el-col :span="24">
-                        <el-form-item label="图标" prop="coverImage" class="image-form-item">
-                            <qt-image-upload
-                              v-model="form.coverImage"
-                              :limit="1"
-                              :fileSize="300"
-                              :isShowTip="true"
-                              :platForm="platImageForm"
-                            />
-                        </el-form-item>
-                    </el-col>
-                </el-row>
+                <el-form-item label="插件路径" prop="path">
+                    <qt-file-upload-plugin
+                      v-model="form.path"
+                      :fileName="form.fileName || ''"
+                      :fileSize="10"
+                      :limit="1"
+                      :fileType="['jar']"
+                      :platForm="platForm"
+                      @update:fileName="updateFormFileName"
+                    />
+                </el-form-item>
+                <el-form-item label="图标" prop="coverImage" class="image-form-item">
+                    <qt-image-upload
+                      v-model="form.coverImage"
+                      :limit="1"
+                      :fileSize="300"
+                      :isShowTip="true"
+                      :platForm="platImageForm"
+                    />
+                </el-form-item>
             </el-form>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button size="mini" @click="cancel">取 消</el-button>
-                    <el-button type="primary" size="mini" @click="submitForm">确 定</el-button>
-                </div>
-            </template>
-        </el-dialog>
-
-        <!-- 用户导入对话框 -->
-        <el-dialog
-          :title="upload.title"
-          v-model="upload.open"
-          width="800px"
-          :append-to="$refs['app-container']"
-          draggable
-          destroy-on-close
-        >
-            <el-upload
-              ref="uploadRef"
-              :limit="1"
-              accept=".xlsx, .xls"
-              :headers="upload.headers"
-              :action="upload.url + '?updateSupport=' + upload.updateSupport"
-              :disabled="upload.isUploading"
-              :on-progress="handleFileUploadProgress"
-              :on-success="handleFileSuccess"
-              :auto-upload="false"
-              drag
-            >
-                <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-                <div class="el-upload__tip">将文件拖到此处，或<em>点击上传</em></div>
-                <template #tip>
-                    <div class="el-upload__tip text-center">
-                        <div class="el-upload__tip">
-                            <el-checkbox
-                              v-model="upload.updateSupport"
-                            />是否更新已经存在的插件管理数据
-                        </div>
-                        <span>仅允许导入xls、xlsx格式文件。</span>
-                        <el-link
-                          type="primary"
-                          :underline="false"
-                          @click="importTemplate"
-                          class="link-text"
-                        >下载模板</el-link>
-                    </div>
-                </template>
-            </el-upload>
-            <template #footer>
-                <div class="dialog-footer">
-                    <el-button @click="upload.open = false">取 消</el-button>
-                    <el-button type="primary" @click="submitFileForm">确 定</el-button>
+                    <el-button :disabled="saving" @click="cancel">取 消</el-button>
+                    <el-button type="primary" :loading="saving" @click="submitForm">
+                        确 定
+                    </el-button>
                 </div>
             </template>
         </el-dialog>
@@ -336,20 +191,15 @@
 </template>
 
 <script setup name="Plugin">
-import { useQtTableParams } from '@/composables/useQtTableParams';
-
-    // import {
-    //   listPlugin,
-    //   getPlugin,
-    //   delPlugin,
-    //   addPlugin,
-    //   updatePlugin,
-    // } from "@/api/kac/plugin/plugin";
-    import { WarningFilled } from '@element-plus/icons-vue';
-
-import { getToken } from '@/utils/auth.js';
-import QtFileUploadPlugin from '@/components/QtFileUploadPlugin/index.vue';
-import GraphCover from '@/assets/modules/app/images/wzbx.png'; // 修正导入
+    import { useQtTableParams } from '@/composables/useQtTableParams';
+    import { useRecordDelete } from '@/composables/useRecordDelete';
+    import { checkPermi } from '@/utils/permission';
+    import { parseTime } from '@/utils/anivia';
+    import { delPlugin } from '@/api/kac/plugin/plugin';
+    import QtRowActions from '@/components/QtRowActions/index.vue';
+    import QtRecordDetail from '@/components/QtRecordDetail/index.vue';
+    import QtFileUploadPlugin from '@/components/QtFileUploadPlugin/index.vue';
+    import GraphCover from '@/assets/modules/app/images/wzbx.png';
 
     const { proxy } = getCurrentInstance();
     const platForm = ref('aliyun-oss-qt');
@@ -820,32 +670,144 @@ import GraphCover from '@/assets/modules/app/images/wzbx.png'; // 修正导入
         }
     ]);
     const tableRef = ref(null);
-    const queryRef = ref(null);
+    const detailRef = ref(null);
+    const selectedRows = ref([]);
+    const open = ref(false);
+    const saving = ref(false);
+    const changingIds = ref(new Set());
+    // 沿用原页面的演示作者与禁止删除限制，不根据其他模块的状态推断删除资格。
+    const pluginAuthor = '小桐';
+    const canView = () => checkPermi(['kac:plugin:plugin:list']);
+    const canDelete = () => false;
+    const displayValue = (value) => (value == null || value === '' ? '-' : value);
+    const statusOptions = [
+        { label: '启用', value: 1, elTagType: 'success' },
+        { label: '停用', value: 0, elTagType: 'info' }
+    ];
     const searchItems = [
         {
             label: '名称',
             prop: 'name',
             component: { is: 'input', class: 'el-form-input-width' }
+        },
+        {
+            label: '状态',
+            prop: 'status',
+            component: { is: 'select', options: statusOptions }
         }
     ];
 
-    // 列显隐信息
+    // 同一份列配置驱动显隐；表格只接收可见列，保持排序索引与实际列一致。
     const columns = ref([
-        { prop: 1, label: '编号', hide: false },
-        { prop: 2, label: '名称', hide: false },
-        { prop: 3, label: '描述', hide: false },
-        { prop: 4, label: '状态', hide: false },
-        { prop: 5, label: '创建人', hide: false },
-        { prop: 6, label: '创建时间', hide: false }
+        {
+            type: 'selection',
+            prop: 'selection',
+            width: 55,
+            minWidth: 55,
+            align: 'center',
+            showOverflowTooltip: false
+        },
+        {
+            label: '编号',
+            prop: 'id',
+            width: 60,
+            minWidth: 60,
+            align: 'center',
+            sortable: 'custom',
+            formatter: (row) => displayValue(row.id)
+        },
+        {
+            label: '名称',
+            prop: 'name',
+            slot: 'pluginInfo',
+            minWidth: 250,
+            align: 'left',
+            showOverflowTooltip: false
+        },
+        {
+            label: '作者',
+            prop: 'author',
+            slot: 'author',
+            width: 80,
+            minWidth: 80,
+            align: 'center'
+        },
+        {
+            label: '文件名称',
+            prop: 'fileName',
+            slot: 'fileName',
+            minWidth: 180,
+            align: 'left'
+        },
+        {
+            label: '文件大小',
+            prop: 'fileSize',
+            slot: 'fileSize',
+            width: 90,
+            minWidth: 90,
+            align: 'center'
+        },
+        {
+            label: '状态',
+            prop: 'status',
+            slot: 'status',
+            width: 80,
+            minWidth: 80,
+            align: 'center',
+            showOverflowTooltip: false
+        },
+        {
+            label: '创建人',
+            prop: 'createBy',
+            slot: 'creator',
+            width: 80,
+            minWidth: 80,
+            align: 'center'
+        },
+        {
+            label: '创建时间',
+            prop: 'createTime',
+            minWidth: 150,
+            align: 'center',
+            sortable: 'custom',
+            sortOrders: ['descending', 'ascending'],
+            formatter: (row) =>
+                row.createTime == null || row.createTime === ''
+                    ? '-'
+                    : parseTime(row.createTime, '{y}-{m}-{d} {h}:{i}')
+        },
+        {
+            label: '操作',
+            prop: 'handle',
+            slot: 'handle',
+            width: 160,
+            minWidth: 160,
+            align: 'center',
+            fixed: 'right',
+            showOverflowTooltip: false
+        }
     ]);
-
-    const getColumnVisibility = (key) => {
-        const column = columns.value.find((col) => col.prop === key);
-        // 如果没有找到对应列配置，默认显示
-        if (!column) return true;
-        return !column.hide;
-    };
-
+    const tableColumns = computed(() => columns.value.filter((column) => !column.hide));
+    const detailFields = [
+        { key: 'id', label: '编号' },
+        { key: 'name', label: '名称' },
+        { key: 'description', label: '描述', multiline: true },
+        { key: 'pluginKey', label: '插件标识' },
+        { key: 'version', label: '版本' },
+        { key: 'author', label: '作者', format: () => pluginAuthor },
+        {
+            key: 'fileName',
+            label: '文件名称',
+            format: (_value, row) => getFileName(row)
+        },
+        { key: 'path', label: '插件路径', multiline: true },
+        {
+            key: 'fileSize',
+            label: '文件大小',
+            format: (_value, row) => getFileSize(row)
+        },
+        { key: 'status', label: '状态', options: statusOptions }
+    ];
     const mockFileSizeMap = {
         4: '5.6MB',
         5: '7.2MB',
@@ -864,39 +826,6 @@ import GraphCover from '@/assets/modules/app/images/wzbx.png'; // 修正导入
         18: '6.4MB',
         19: '8.1MB'
     };
-
-    function getFileSize(row) {
-        return row.fileSize || mockFileSizeMap[row.id] || '-';
-    }
-
-    const open = ref(false);
-    const openDetail = ref(false);
-    const ids = ref([]);
-    const single = ref(true);
-    const multiple = ref(true);
-    const title = ref('');
-    const router = useRouter();
-
-    const updateFormFileName = (newValue) => {
-        form.value.fileName = newValue;
-    };
-
-    /*** 用户导入参数 */
-    const upload = reactive({
-        // 是否显示弹出层（用户导入）
-        open: false,
-        // 弹出层标题（用户导入）
-        title: '',
-        // 是否禁用上传
-        isUploading: false,
-        // 是否更新已经存在的用户数据
-        updateSupport: 0,
-        // 设置上传的请求头部
-        headers: { Authorization: 'Bearer ' + getToken() },
-        // 上传的地址
-        url: import.meta.env.VITE_APP_BASE_API + '/kac/plugin/importData'
-    });
-
     const data = reactive({
         form: {},
         queryParams: {
@@ -915,63 +844,98 @@ import GraphCover from '@/assets/modules/app/images/wzbx.png'; // 修正导入
             isAsc: null
         },
         rules: {
-            name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
-            pluginKey: [{ required: true, message: '插件标识不能为空', trigger: 'blur' }],
-            version: [{ required: true, message: '版本不能为空', trigger: 'blur' }],
-            status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
-            path: [{ required: true, message: '插件路径不能为空', trigger: 'blur' }]
-            // coverImage: [{ required: true, message: "图标不能为空", trigger: "blur" }],
+            path: [{ required: true, message: '插件路径不能为空', trigger: 'change' }]
         }
     });
-
     const { queryParams, form, rules } = toRefs(data);
-
     const tableStore = reactive({
         config: {
-            sort: { prop: 'orderByColumn', order: 'isAsc' },
+            sort: true,
             table: {
                 stripe: true,
-                height: '65vh',
+                rowKey: 'id',
                 defaultSort: { prop: 'createTime', order: 'descending' },
                 onSelectionChange: handleSelectionChange
             }
         },
-        columns,
+        columns: tableColumns,
         func: (params) => {
             const keyword = params.name?.trim().toLowerCase();
+            const hasStatus = params.status != null && params.status !== '';
             let list = mockPluginList.value.filter((item) => {
-            if (!keyword) return true;
-            return [item.name, item.description, item.pluginKey, item.fileName]
-                .filter(Boolean)
-                .some((value) => String(value).toLowerCase().includes(keyword));
+                if (hasStatus && item.status !== Number(params.status)) return false;
+                if (!keyword) return true;
+                return [item.name, item.description, item.pluginKey, item.fileName]
+                    .filter(Boolean)
+                    .some((value) => String(value).toLowerCase().includes(keyword));
             });
-
             if (params.orderByColumn) {
-            const orderByColumn = params.orderByColumn;
-            const isAsc = params.isAsc;
-            list = [...list].sort((a, b) => {
-                const aValue = a[orderByColumn] ?? '';
-                const bValue = b[orderByColumn] ?? '';
-                const result = String(aValue).localeCompare(String(bValue), 'zh-CN', {
-                    numeric: true
+                list = [...list].sort((a, b) => {
+                    const aValue = a[params.orderByColumn] ?? '';
+                    const bValue = b[params.orderByColumn] ?? '';
+                    const result = String(aValue).localeCompare(String(bValue), 'zh-CN', {
+                        numeric: true
+                    });
+                    return ['ascending', 'asc'].includes(params.isAsc) ? result : -result;
                 });
-                return isAsc === 'ascending' || isAsc === 'asc' ? result : -result;
-            });
             }
-
             const total = list.length;
             const pageNum = Number(params.pageNum) || 1;
             const pageSize = Number(params.pageSize) || 10;
             const start = (pageNum - 1) * pageSize;
-            return Promise.resolve({ data: { rows: list.slice(start, start + pageSize), total } });
+            return Promise.resolve({
+                data: {
+                    rows: list.slice(start, start + pageSize).map((row) => ({ ...row })),
+                    total
+                }
+            });
         },
         params: useQtTableParams(() => queryParams, true),
         events: {
             onPageCurrentChange: syncTableParams,
             onPageSizeChange: syncTableParams,
-            onSortChange: syncTableParams
+            onSortChange: syncTableParams,
+            onDataLoaded: () => handleSelectionChange([])
         }
     });
+    const { deleting, removeRows } = useRecordDelete({
+        proxy,
+        permission: 'kac:plugin:plugin:remove',
+        noun: '插件',
+        canDelete,
+        loadRecords: async () => mockPluginList.value,
+        remove: (ids) => delPlugin(ids.join(',')),
+        refresh: handleQuery
+    });
+    let formVersion = 0;
+    watch(
+        open,
+        (value) => {
+            if (!value) formVersion++;
+        },
+        { flush: 'sync' }
+    );
+
+    function rowActions(row) {
+        return [
+            {
+                key: 'detail',
+                label: '详情',
+                icon: 'View',
+                permission: 'kac:plugin:plugin:list',
+                run: () => handleDetail(row)
+            },
+            {
+                key: 'remove',
+                label: '删除',
+                icon: 'Delete',
+                permission: 'kac:plugin:plugin:remove',
+                disabled: !canDelete(row) || deleting.value,
+                reason: '演示数据，不可删除',
+                run: () => handleDelete(row)
+            }
+        ];
+    }
 
     function syncTableParams(params) {
         queryParams.value.pageNum = params.pageNum;
@@ -980,15 +944,32 @@ import GraphCover from '@/assets/modules/app/images/wzbx.png'; // 修正导入
         queryParams.value.isAsc = params.isAsc;
     }
 
-    // 取消按钮
-    function cancel() {
-        open.value = false;
-        openDetail.value = false;
-        reset();
+    /** 搜索和重置均回到第一页，由页面统一发起一次查询。 */
+    async function handleQuery() {
+        queryParams.value.pageNum = 1;
+        tableStore.config.pagination = {
+            params: { pageNum: 1, pageSize: queryParams.value.pageSize || 10 }
+        };
+        handleSelectionChange([]);
+        tableRef.value?.elTableRef?.clearSelection();
+        // 等待筛选参数传入表格，避免重置时仍使用上一次的条件。
+        await nextTick();
+        tableRef.value?.resetQuery();
     }
 
-    // 表单重置
+    function resetQuery() {
+        queryParams.value.name = null;
+        queryParams.value.status = null;
+        handleQuery();
+    }
+
+    function handleSelectionChange(selection) {
+        selectedRows.value = [...selection];
+    }
+
+    /** 新增使用独立草稿，关闭后使旧的校验结果失效。 */
     function reset() {
+        formVersion++;
         form.value = {
             id: null,
             workspaceId: null,
@@ -1012,249 +993,159 @@ import GraphCover from '@/assets/modules/app/images/wzbx.png'; // 修正导入
         proxy.resetForm('pluginRef');
     }
 
-    /** 搜索按钮操作 */
-    function handleQuery() {
-        tableRef.value?.resetQuery();
-    }
-
-    /** 重置按钮操作 */
-    function resetQuery() {
-        queryRef.value?.resetFields();
-        handleQuery();
-    }
-
-    // 多选框选中数据
-    function handleSelectionChange(selection) {
-        ids.value = selection.map((item) => item.id);
-        single.value = selection.length != 1;
-        multiple.value = !selection.length;
-    }
-
-    /** 新增按钮操作 */
     function handleAdd() {
+        if (saving.value || !checkPermi(['kac:plugin:plugin:add'])) return;
         reset();
         open.value = true;
-        title.value = '新增插件';
     }
 
-    /** 修改按钮操作 */
-    function handleUpdate(row) {
-        reset();
-        const _id = row.id || ids.value;
-        const current = mockPluginList.value.find((item) => item.id === _id);
-        if (current) {
-            form.value = { ...current };
-        }
-        open.value = true;
-        title.value = '修改插件管理';
-        // getPlugin(_id).then((response) => {
-        //     form.value = response.data;
-        //     open.value = true;
-        //     title.value = '修改插件管理';
-        // });
+    function cancel() {
+        if (saving.value) return;
+        open.value = false;
     }
 
-    /** 详情按钮操作 */
+    function handleFormClose(done) {
+        if (!saving.value) done();
+    }
+
+    function updateFormFileName(value) {
+        form.value.fileName = value;
+    }
+
     function handleDetail(row) {
-        reset();
-        const _id = row.id || ids.value;
-        const current = mockPluginList.value.find((item) => item.id === _id);
-        if (current) {
-            form.value = { ...current };
-        }
-        openDetail.value = true;
-        title.value = '插件管理详情';
-        // getPlugin(_id).then((response) => {
-        //     form.value = response.data;
-        //     openDetail.value = true;
-        //     title.value = '插件管理详情';
-        // });
+        if (!canView()) return;
+        detailRef.value?.show(row);
     }
 
-    /** 提交按钮 */
-    function submitForm() {
-        proxy.$refs['pluginRef'].validate((valid) => {
-            if (valid) {
-                if (form.value.id != null) {
-                    const index = mockPluginList.value.findIndex(
-                        (item) => item.id === form.value.id
-                    );
-                    if (index > -1) {
-                        mockPluginList.value[index] = {
-                            ...mockPluginList.value[index],
-                            ...form.value,
-                            updateTime: parseTime(new Date(), '{y}-{m}-{d} {h}:{i}:{s}')
-                        };
-                    }
-                    proxy.$modal.msgSuccess('修改成功');
-                    open.value = false;
-                    tableRef.value?.getList();
-                    // updatePlugin(form.value).then(() => {
-                    //     proxy.$modal.msgSuccess('修改成功');
-                    //     open.value = false;
-                    //     getList();
-                    // });
-                } else {
-                    if (!form.value.path) {
-                        proxy.$modal.msgWarning('请先上传 jar 文件');
-                        return;
-                    }
-                    // 默认启用
-                    form.value.status = 1;
-                    // 默认横向应用
-                    form.value.category = 0;
-                    mockPluginList.value.unshift({
-                        ...form.value,
-                        id: Math.max(...mockPluginList.value.map((item) => item.id), 0) + 1,
-                        workspaceId: 1001,
-                        validFlag: true,
-                        delFlag: false,
-                        createBy: '吴同',
-                        creatorId: 2,
-                        createTime: parseTime(new Date(), '{y}-{m}-{d} {h}:{i}:{s}'),
-                        updateBy: '吴同',
-                        updaterId: null,
-                        updateTime: parseTime(new Date(), '{y}-{m}-{d} {h}:{i}:{s}'),
-                        remark: null
-                    });
-                    proxy.$modal.msgSuccess('新增成功');
-                    open.value = false;
-                    tableRef.value?.getList();
-                    // addPlugin(form.value).then(() => {
-                    //     proxy.$modal.msgSuccess('新增成功');
-                    //     open.value = false;
-                    //     getList();
-                    // });
-                }
-            }
-        });
+    /** 保留当前演示数据的新增流程，提交锁覆盖异步校验。 */
+    async function submitForm() {
+        if (saving.value || !open.value || !checkPermi(['kac:plugin:plugin:add'])) {
+            return;
+        }
+        const current = formVersion;
+        saving.value = true;
+        try {
+            const valid = await proxy.$refs.pluginRef.validate().catch(() => false);
+            if (
+                !valid || current !== formVersion || !open.value ||
+                !checkPermi(['kac:plugin:plugin:add'])
+            ) return;
+            const draft = { ...form.value };
+            const now = parseTime(new Date(), '{y}-{m}-{d} {h}:{i}:{s}');
+            mockPluginList.value.unshift({
+                ...draft,
+                id: Math.max(...mockPluginList.value.map((item) => item.id), 0) + 1,
+                workspaceId: 1001,
+                status: 1,
+                category: 0,
+                validFlag: true,
+                delFlag: false,
+                createBy: '吴同',
+                creatorId: 2,
+                createTime: now,
+                updateBy: '吴同',
+                updaterId: null,
+                updateTime: now,
+                remark: null
+            });
+            proxy.$modal.msgSuccess('新增成功');
+            open.value = false;
+            handleQuery();
+        } finally {
+            saving.value = false;
+        }
+    }
+
+    function getFileName(row) {
+        return row.fileName || row.path?.split(/[\\/]/).pop() || '-';
+    }
+
+    function getFileSize(row) {
+        return row.fileSize ?? mockFileSizeMap[row.id] ?? '-';
     }
 
     function getImage(row) {
-        if (!row.coverImage) {
-            return GraphCover;
-        }
-        if (/^(data:image|https?:\/\/)/.test(row.coverImage)) {
-            return row.coverImage;
-        }
-        return `${import.meta.env.VITE_APP_BASE_API}/profile${row.coverImage}`;
+        if (!row.coverImage) return GraphCover;
+        if (/^(data:image|https?:\/\/)/.test(row.coverImage)) return row.coverImage;
+        return import.meta.env.VITE_APP_BASE_API + '/profile' + row.coverImage;
     }
 
-    /** 状态修改  */
-    function handleStatusChange(row) {
-        let text = row.status === 0 ? '停用' : '启用';
-        proxy.$modal
-            .confirm('确认要"' + text + '""' + row.name + '"插件吗?')
-            .then(function () {
-                const item = mockPluginList.value.find((plugin) => plugin.id === row.id);
-                if (item) {
-                    item.status = row.status;
-                }
-                // return updatePlugin(row);
-            })
-            .then(() => {
-                proxy.$modal.msgSuccess(text + '成功');
-                handleQuery();
-            })
-            .catch(function () {
-                row.status = row.status === 0 ? 1 : 0;
-            });
+    /** 确认之前只显示加载状态，不提前修改演示列表。 */
+    async function handleStatusChange(row, status) {
+        if (!canView() || changingIds.value.has(row.id) || ![0, 1].includes(status)) {
+            return;
+        }
+        const current = mockPluginList.value.find((item) => item.id === row.id);
+        if (!current || current.status === status) return;
+        const previousStatus = current.status;
+        const text = status === 0 ? '停用' : '启用';
+        changingIds.value.add(row.id);
+        try {
+            await proxy.$modal.confirm(
+                '确认要' + text + '「' + displayValue(row.name) + '」插件吗？'
+            );
+            const latest = mockPluginList.value.find((item) => item.id === row.id);
+            if (!canView() || !latest || latest.status !== previousStatus) return;
+            latest.status = status;
+            proxy.$modal.msgSuccess(text + '成功');
+            handleQuery();
+        } catch {
+            // 取消或关闭确认框时，保留原状态。
+        } finally {
+            changingIds.value.delete(row.id);
+        }
     }
 
-    /** 删除按钮操作 */
     function handleDelete(row) {
-        proxy.$modal.msgWarning('演示数据，不可删除！');
+        return removeRows([row]);
     }
 
-    /** 导出按钮操作 */
-    function handleExport() {
-        proxy.download(
-            'kac/plugin/export',
-            {
-                ...queryParams.value
-            },
-            `plugin_${new Date().getTime()}.xlsx`
-        );
+    function handleBatchDelete() {
+        return removeRows(selectedRows.value);
     }
-
-    /** ---------------- 导入相关操作 -----------------**/
-    /** 导入按钮操作 */
-    function handleImport() {
-        upload.title = '插件管理导入';
-        upload.open = true;
-    }
-
-    /** 下载模板操作 */
-    function importTemplate() {
-        proxy.download(
-            'system/user/importTemplate',
-            {},
-            `plugin_template_${new Date().getTime()}.xlsx`
-        );
-    }
-
-    /** 提交上传文件 */
-    function submitFileForm() {
-        proxy.$refs['uploadRef'].submit();
-    }
-
-    /**文件上传中处理 */
-    const handleFileUploadProgress = (event, file, fileList) => {
-        upload.isUploading = true;
-    };
-
-    /** 文件上传成功处理 */
-    const handleFileSuccess = (response, file, fileList) => {
-        upload.open = false;
-        upload.isUploading = false;
-        proxy.$refs['uploadRef'].handleRemove(file);
-        proxy.$alert(
-            "<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" +
-                response.msg +
-                '</div>',
-            '导入结果',
-            { dangerouslyUseHTMLString: true }
-        );
-        tableRef.value?.getList();
-    };
-
-// 排序列顺序与实际显示的自定义列一致。
-const tableSortColumns = computed(() => [
-  {},
-  ...(getColumnVisibility(1) ? [{ prop: "id" }] : []),
-  ...(getColumnVisibility(2) ? [{ prop: "name" }] : []),
-  ...(getColumnVisibility(3) ? [{ prop: "description" }] : []),
-  ...(getColumnVisibility(2) ? [{ prop: "name" }] : []),
-  { prop: "path" },
-  { prop: "fileSize" },
-  { prop: "coverImage" },
-  ...(getColumnVisibility(4) ? [{ prop: "status" }] : []),
-  ...(getColumnVisibility(5) ? [{ prop: "createBy" }] : []),
-  ...(getColumnVisibility(6) ? [{ prop: "createTime" }] : []),
-  {}
-]);
 </script>
 
 <style scoped lang="scss">
-    // 检索方式描述（复用提示文本样式）
+    .app-container {
+        :deep(.el-dialog) {
+            display: flex;
+            flex-direction: column;
+            max-width: calc(100vw - 32px);
+            max-height: 88vh;
+        }
+
+        :deep(.el-dialog__header),
+        :deep(.el-dialog__footer) {
+            flex-shrink: 0;
+        }
+
+        :deep(.el-dialog__body) {
+            min-height: 0;
+            overflow-y: auto;
+        }
+    }
+
     .search-desc {
         display: flex;
         align-items: center;
+        flex: 1;
+        min-width: 0;
         font-size: var(--qt-font-size-base);
         line-height: 22px;
         font-family: Microsoft YaHei-Regular;
         color: var(--qt-status-warning);
 
         .desc-icon {
+            flex-shrink: 0;
             margin-right: 3px;
         }
-        margin-top: 3px;
     }
-</style>
 
-<style scoped>
-.link-text {
-  font-size: 12px;
-  vertical-align: baseline;
-}
+    .plugin-icon {
+        flex-shrink: 0;
+        width: 32px;
+        height: 32px;
+        border-radius: var(--qt-radius-small);
+        object-fit: cover;
+    }
 </style>
