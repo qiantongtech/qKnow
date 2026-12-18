@@ -36,21 +36,21 @@
       <div class="left-container">
         <div class="border-item module-1">
           <div class="border-item-head">
-            <span class="head-title">召回测试 </span>
+            <span class="head-title">召回测试</span>
             <div class="hint-style">
               <el-icon class="icon">
                 <info-filled />
               </el-icon>
-              <span
-                class="text"
-              >当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
-                Key）来开启使用。</span>
+              <span class="text">
+                当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
+                Key）来开启使用。
+              </span>
             </div>
           </div>
           <div class="border-item-body">
             <div class="title">
               <span>源文本</span>
-              <el-button @click="drawer = true" class="button-spacing">
+              <el-button @click="openSettings" :disabled="baseLoading" class="button-spacing">
                 {{ getSearchName() }}
                 <el-icon class="el-icon--right">
                   <operation />
@@ -67,22 +67,21 @@
                 class="input-text"
               ></el-input>
               <el-button
-                :disabled="knowledgeBase.query === ''"
+                :disabled="baseLoading || !knowledgeBase.query?.trim()"
                 type="primary"
                 :loading="loading"
                 @click="getRecall"
                 class="input-btn"
-              >测试
+              >
+                测试
               </el-button>
             </div>
           </div>
         </div>
         <div class="border-item module-2">
           <div class="border-item-head">
-            <span class="head-title">记录 </span>
-            <el-link type="primary" :underline="false" @click="goRecallLog">
-              查看更多
-            </el-link>
+            <span class="head-title">记录</span>
+            <el-link type="primary" :underline="false" @click="goRecallLog">查看更多</el-link>
           </div>
           <div class="border-item-body">
             <el-table
@@ -92,33 +91,25 @@
               :default-sort="defaultSort"
               @sort-change="handleSortChange"
             >
-              <el-table-column
-                label="编号"
-                align="center"
-                prop="id"
-                sortable="custom"
-                width="80"
-              />
+              <el-table-column label="编号" align="center" prop="id" sortable="custom" width="60" />
               <el-table-column
                 label="文本"
                 align="left"
                 prop="query"
-                width="300"
+                min-width="300"
                 :show-overflow-tooltip="{ effect: 'light' }"
               />
-              <el-table-column label="创建人" align="center" prop="createBy" />
+              <el-table-column width="80" label="创建人" align="center" prop="createBy" />
               <el-table-column
                 label="创建时间"
                 align="center"
                 prop="createTime"
-                width="180"
+                min-width="150"
                 sortable="custom"
                 :sort-orders="['descending', 'ascending']"
               >
                 <template #default="scope">
-                  <span>{{
-                    parseTime(scope.row.createTime, "{y}-{m}-{d} {h}:{i}")
-                  }}</span>
+                  <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d} {h}:{i}") }}</span>
                 </template>
               </el-table-column>
             </el-table>
@@ -128,7 +119,7 @@
       <div class="right-container">
         <div class="border-item">
           <div class="border-item-head">
-            <span class="head-title">召回段落 </span>
+            <span class="head-title">召回段落</span>
           </div>
           <div class="border-item-body div-appearance">
             <el-card v-for="item in recallList" :key="item.id" class="card-spacing">
@@ -157,17 +148,9 @@
       </div>
 
       <!-- 检索设置弹窗：完全对齐原页面样式 -->
-      <el-dialog
-        v-model="drawer"
-        width="55%"
-        :before-close="handleClose"
-        draggable
-        class="search-setting-dialog"
-      >
-        <template #header="{ close, titleId, titleClass }">
-          <span role="heading" aria-level="2" class="el-dialog__title">
-            检索设置
-          </span>
+      <el-dialog v-model="drawer" width="1100px" :style="{ maxWidth: 'calc(100vw - 32px)' }" :before-close="handleClose" draggable>
+        <template #header>
+          <span role="heading" aria-level="2" class="el-dialog__title">检索设置</span>
         </template>
         <!-- <div class="app-container">
           <div class="pagecont-top" v-if="!loading"> -->
@@ -204,10 +187,7 @@
                     <span>向量检索</span>
                   </div>
                 </div>
-                <div
-                  v-show="knowledgeBase.indexingTechnique !== 'economy'"
-                  class="search-desc"
-                >
+                <div v-show="knowledgeBase.indexingTechnique !== 'economy'" class="search-desc">
                   <el-icon class="desc-icon">
                     <warning-filled />
                   </el-icon>
@@ -256,10 +236,7 @@
                     </div>
                   </div>
                 </div>
-                <div
-                  v-show="knowledgeBase.indexingTechnique !== 'economy'"
-                  class="search-desc"
-                >
+                <div v-show="knowledgeBase.indexingTechnique !== 'economy'" class="search-desc">
                   <el-icon class="desc-icon">
                     <warning-filled />
                   </el-icon>
@@ -284,10 +261,7 @@
               }"
             >
               <!-- 向量检索规则 -->
-              <div
-                v-show="knowledgeBase.searchMethod === 'semantic_search'"
-                class="query-rule"
-              >
+              <div v-show="knowledgeBase.searchMethod === 'semantic_search'" class="query-rule">
                 <el-form-item class="form-item-inline">
                   <div class="option-label">Rerank模型启用状态:</div>
                   <el-switch v-model="vectorData.rerankingEnable" />
@@ -339,10 +313,7 @@
                   </div>
                 </el-form-item>
 
-                <el-form-item
-                  prop="topK"
-                  class="form-item-inline topk-rule-position"
-                >
+                <el-form-item prop="topK" class="form-item-inline topk-rule-position">
                   <div class="label-input-icon div-spacing">
                     <div class="label-input">
                       <div class="option-label">Top K:</div>
@@ -366,18 +337,12 @@
 
                 <el-form-item class="form-item-inline">
                   <div class="option-label">Score阈值启用状态:</div>
-                  <el-switch
-                    v-model="vectorData.scoreThresholdEnabled"
-                    class="switch-margin"
-                  />
+                  <el-switch v-model="vectorData.scoreThresholdEnabled" class="switch-margin" />
                 </el-form-item>
               </div>
 
               <!-- 全文检索规则 -->
-              <div
-                v-show="knowledgeBase.searchMethod === 'full_text_search'"
-                class="query-rule"
-              >
+              <div v-show="knowledgeBase.searchMethod === 'full_text_search'" class="query-rule">
                 <el-form-item class="form-item-inline">
                   <div class="option-label">Rerank模型启用状态:</div>
                   <el-switch v-model="fullTextData.rerankingEnable" />
@@ -428,10 +393,7 @@
                     </div>
                   </div>
                 </el-form-item>
-                <el-form-item
-                  prop="topK"
-                  class="form-item-inline topk-rule-position"
-                >
+                <el-form-item prop="topK" class="form-item-inline topk-rule-position">
                   <div class="label-input-icon div-spacing">
                     <div class="label-input">
                       <div class="option-label">Top K:</div>
@@ -454,10 +416,7 @@
 
                 <el-form-item class="form-item-inline">
                   <div class="option-label">Score阈值启用状态:</div>
-                  <el-switch
-                    v-model="fullTextData.scoreThresholdEnabled"
-                    class="switch-margin"
-                  />
+                  <el-switch v-model="fullTextData.scoreThresholdEnabled" class="switch-margin" />
                 </el-form-item>
               </div>
 
@@ -490,9 +449,7 @@
                       <div class="query-rule-mix">
                         <el-form-item
                           :prop="
-                            mixData.rerankingMode === 'weighted_score'
-                              ? 'weightAllocation'
-                              : ''
+                            mixData.rerankingMode === 'weighted_score' ? 'weightAllocation' : ''
                           "
                           class="form-item-inline"
                         >
@@ -504,9 +461,7 @@
                             :step="0.1"
                             placeholder="请输入0-1的小数"
                             type="number"
-                            :disabled="
-                              mixData.rerankingMode === 'reranking_model'
-                            "
+                            :disabled="mixData.rerankingMode === 'reranking_model'"
                             class="select-short"
                           ></el-input>
                         </el-form-item>
@@ -515,19 +470,13 @@
                           <div class="option-label">Score阈值启用状态:</div>
                           <el-switch
                             v-model="mixData.weightedScoreThresholdEnabled"
-                            :disabled="
-                              mixData.rerankingMode === 'reranking_model'
-                            "
+                            :disabled="mixData.rerankingMode === 'reranking_model'"
                             class="switch-margin"
                           />
                         </el-form-item>
 
                         <el-form-item
-                          :prop="
-                            mixData.rerankingMode === 'weighted_score'
-                              ? 'topK'
-                              : ''
-                          "
+                          :prop="mixData.rerankingMode === 'weighted_score' ? 'topK' : ''"
                           class="form-item-inline topk-margin-r"
                         >
                           <div class="option-label">Top K:</div>
@@ -536,9 +485,7 @@
                             :min="1"
                             :max="10"
                             controls-position="right"
-                            :disabled="
-                              mixData.rerankingMode === 'reranking_model'
-                            "
+                            :disabled="mixData.rerankingMode === 'reranking_model'"
                             class="select-short"
                           />
                           <div class="icon-text top-k-hint">
@@ -550,16 +497,10 @@
                         </el-form-item>
 
                         <el-form-item
-                          :prop="
-                            mixData.rerankingMode === 'weighted_score'
-                              ? 'scoreThreshold'
-                              : ''
-                          "
+                          :prop="mixData.rerankingMode === 'weighted_score' ? 'scoreThreshold' : ''"
                           class="form-item-inline score-rule-posi-mix form-item-spacing"
                         >
-                          <div class="option-label score-margin">
-                            Score阈值:
-                          </div>
+                          <div class="option-label score-margin">Score阈值:</div>
                           <el-input
                             v-model="mixData.weightedScoreThreshold"
                             :min="0"
@@ -613,8 +554,7 @@
                             v-model="mixData.rerankingModelName"
                             placeholder="请选择模型"
                             :disabled="
-                              mixData.rerankingMode === 'weighted_score' ||
-                              !mixData.rerankingEnable
+                              mixData.rerankingMode === 'weighted_score' || !mixData.rerankingEnable
                             "
                             class="select-short"
                           >
@@ -637,18 +577,12 @@
                           <div class="option-label">Score阈值启用状态:</div>
                           <el-switch
                             v-model="mixData.rerankScoreThresholdEnabled"
-                            :disabled="
-                              mixData.rerankingMode === 'weighted_score'
-                            "
+                            :disabled="mixData.rerankingMode === 'weighted_score'"
                             class="switch-margin"
                           />
                         </el-form-item>
                         <el-form-item
-                          :prop="
-                            mixData.rerankingMode === 'reranking_model'
-                              ? 'topK'
-                              : ''
-                          "
+                          :prop="mixData.rerankingMode === 'reranking_model' ? 'topK' : ''"
                           class="form-item-inline topk-margin"
                         >
                           <div class="option-label">Top K:</div>
@@ -657,9 +591,7 @@
                             :min="1"
                             :max="10"
                             controls-position="right"
-                            :disabled="
-                              mixData.rerankingMode === 'weighted_score'
-                            "
+                            :disabled="mixData.rerankingMode === 'weighted_score'"
                             class="select-short"
                           />
                           <div class="icon-text top-k-hint">
@@ -672,15 +604,11 @@
 
                         <el-form-item
                           :prop="
-                            mixData.rerankingMode === 'reranking_model'
-                              ? 'scoreThreshold'
-                              : ''
+                            mixData.rerankingMode === 'reranking_model' ? 'scoreThreshold' : ''
                           "
                           class="form-item-inline score-rule-posi-mix form-item-spacing"
                         >
-                          <div class="option-label score-margin">
-                            Score阈值:
-                          </div>
+                          <div class="option-label score-margin">Score阈值:</div>
                           <el-input
                             v-model="mixData.rerankScoreThreshold"
                             :min="0"
@@ -712,12 +640,8 @@
         </el-form>
         <template #footer>
           <div class="dialog-footer">
-            <el-button size="mini" @click="cancel">取 消</el-button>
-            <el-button
-              type="primary"
-              size="mini"
-              @click="submitForm"
-            >确 定</el-button>
+            <el-button @click="cancel">取 消</el-button>
+            <el-button type="primary" @click="submitForm">确 定</el-button>
           </div>
         </template>
         <!-- </div>
@@ -728,7 +652,7 @@
 </template>
 
 <script setup>
-import { watchEffect } from "vue";
+import { nextTick } from "vue";
 
 import MarkdownIt from "markdown-it";
 import hljs from "highlight.js";
@@ -742,12 +666,7 @@ import ppt from "@/assets/modules/ai/images/office/powerpoint-document.png";
 import tet from "@/assets/modules/ai/images/office/text-document.png";
 // 新增导入WarningFilled
 
-import {
-  getKnowledgeBase,
-  getRerank,
-  getTextEmbedding,
-  recallTest,
-} from "@/api/kmc/knowledgeBase/knowledgeBase.js";
+import { getKnowledgeBase, getRerank, recallTest } from "@/api/kmc/knowledgeBase/knowledgeBase.js";
 import { getFileFormat } from "@/utils/app/chat/chat.js";
 import { listLog } from "@/api/kmc/knowledgeBase/log.js";
 
@@ -760,6 +679,11 @@ const userStore = useUserStore();
 const defaultSort = ref({ prop: "createTime", order: "descending" });
 
 const drawer = ref(false);
+const baseLoading = ref(false);
+let baseVersion = 0;
+let recallVersion = 0;
+let logVersion = 0;
+let settingsSnapshot = null;
 const loading = ref(false);
 const knowledgeBase = ref({
   indexingTechnique: "high_quality", // 默认值
@@ -836,11 +760,7 @@ const rules = ref({
 
         // 2. 优先校验空值（针对实际业务有效值 currentTopK）
         // 覆盖 null/undefined/空字符串 等空值场景
-        if (
-          currentTopK === null ||
-          currentTopK === undefined ||
-          currentTopK === ""
-        ) {
+        if (currentTopK === null || currentTopK === undefined || currentTopK === "") {
           callback(new Error("Top K不能为空"));
           return; // 空值校验失败，直接返回，不执行后续范围校验
         }
@@ -914,9 +834,7 @@ const rules = ref({
         if (currentScoreThreshold < 0 || currentScoreThreshold > 1) {
           callback(new Error("Score阈值必须在 0 到 1 之间"));
         } else {
-          const decimalLen = (
-            currentScoreThreshold.toString().split(".")[1] || ""
-          ).length;
+          const decimalLen = (currentScoreThreshold.toString().split(".")[1] || "").length;
           if (decimalLen > 1) {
             callback(new Error("Score阈值最多保留 1 位小数"));
           } else {
@@ -938,10 +856,7 @@ const rules = ref({
           knowledgeBase.value.searchMethod === "hybrid_search" &&
           mixData.value.rerankingMode === "weighted_score"
         ) {
-          if (
-            !mixData.value.keywordWeight &&
-            mixData.value.keywordWeight !== 0
-          ) {
+          if (!mixData.value.keywordWeight && mixData.value.keywordWeight !== 0) {
             callback(new Error("权重分配不能为空"));
           } else {
             callback();
@@ -964,8 +879,7 @@ const rules = ref({
           callback(new Error("权重分配必须在 0 到 1 之间"));
         } else {
           // 校验最多1位小数
-          const decimalLen = (currentWeight.toString().split(".")[1] || "")
-            .length;
+          const decimalLen = (currentWeight.toString().split(".")[1] || "").length;
           if (decimalLen > 1) {
             callback(new Error("权重分配最多保留 1 位小数"));
           } else {
@@ -1008,7 +922,9 @@ const md = new MarkdownIt({
         return `<pre style="position: relative;">${copyHtml}<code class="hljs">${
           hljs.highlight(lang, str, true).value
         }</code></pre>`;
-      } catch (__) {}
+      } catch {
+        return "";
+      }
     }
     return ``;
   },
@@ -1020,69 +936,99 @@ const renderedMarkdown = (content) => {
 };
 
 function getBase(id) {
+  const current = ++baseVersion;
+  recallVersion++;
+  loading.value = false;
+  recallList.value = [];
+  recallLogList.value = [];
+  settingsSnapshot = null;
+  drawer.value = false;
   if (id) {
-    getKnowledgeBase(id).then((res) => {
-      knowledgeBase.value = res.data;
-      if (knowledgeBase.value.searchMethod == "semantic_search") {
-        Object.assign(vectorData.value, {
-          rerankingEnable: knowledgeBase.value.rerankingEnable,
-          rerankingModelName: knowledgeBase.value.rerankingModelName,
-          topK: knowledgeBase.value.topK,
-          scoreThresholdEnabled: knowledgeBase.value.scoreThresholdEnabled,
-          scoreThreshold: knowledgeBase.value.scoreThreshold,
-        });
-      } else if (knowledgeBase.value.searchMethod == "full_text_search") {
-        Object.assign(fullTextData.value, {
-          rerankingEnable: knowledgeBase.value.rerankingEnable,
-          rerankingModelName: knowledgeBase.value.rerankingModelName,
-          topK: knowledgeBase.value.topK,
-          scoreThresholdEnabled: knowledgeBase.value.scoreThresholdEnabled,
-          scoreThreshold: knowledgeBase.value.scoreThreshold,
-        });
-      } else if (knowledgeBase.value.searchMethod == "hybrid_search") {
-        Object.assign(mixData.value, {
-          rerankingEnable: knowledgeBase.value.rerankingEnable,
-          rerankingModelName: knowledgeBase.value.rerankingModelName,
-          keywordWeight: knowledgeBase.value.keywordWeight || 0.5,
-          vectorWeight: knowledgeBase.value.vectorWeight || 0.5,
-          rerankingMode: knowledgeBase.value.rerankingMode || "weighted_score",
-          weightedTopK:
-            knowledgeBase.value.rerankingMode === "weighted_score"
-              ? knowledgeBase.value.topK
-              : 1,
-          weightedScoreThreshold:
-            knowledgeBase.value.rerankingMode === "weighted_score"
-              ? knowledgeBase.value.scoreThreshold
-              : 0,
-          weightedScoreThresholdEnabled:
-            knowledgeBase.value.rerankingMode === "weighted_score"
-              ? knowledgeBase.value.scoreThresholdEnabled
-              : false,
-          rerankTopK:
-            knowledgeBase.value.rerankingMode === "reranking_model"
-              ? knowledgeBase.value.topK
-              : 1,
-          rerankScoreThreshold:
-            knowledgeBase.value.rerankingMode === "reranking_model"
-              ? knowledgeBase.value.scoreThreshold
-              : 0,
-          rerankScoreThresholdEnabled:
-            knowledgeBase.value.rerankingMode === "reranking_model"
-              ? knowledgeBase.value.scoreThresholdEnabled
-              : false,
-          topK: knowledgeBase.value.topK,
-          scoreThreshold: knowledgeBase.value.scoreThreshold,
-          scoreThresholdEnabled: knowledgeBase.value.scoreThresholdEnabled,
-        });
-      }
-      dataList.value = res.data;
-      knowledgeBase.value.query = "";
-    });
+    baseLoading.value = true;
+    getKnowledgeBase(id)
+      .then((res) => {
+        if (current !== baseVersion || String(id) !== String(route.params.kbId)) return;
+        knowledgeBase.value = { ...res.data };
+        if (knowledgeBase.value.searchMethod == "semantic_search") {
+          Object.assign(vectorData.value, {
+            rerankingEnable: knowledgeBase.value.rerankingEnable,
+            rerankingModelName: knowledgeBase.value.rerankingModelName,
+            topK: knowledgeBase.value.topK,
+            scoreThresholdEnabled: knowledgeBase.value.scoreThresholdEnabled,
+            scoreThreshold: knowledgeBase.value.scoreThreshold,
+          });
+        } else if (knowledgeBase.value.searchMethod == "full_text_search") {
+          Object.assign(fullTextData.value, {
+            rerankingEnable: knowledgeBase.value.rerankingEnable,
+            rerankingModelName: knowledgeBase.value.rerankingModelName,
+            topK: knowledgeBase.value.topK,
+            scoreThresholdEnabled: knowledgeBase.value.scoreThresholdEnabled,
+            scoreThreshold: knowledgeBase.value.scoreThreshold,
+          });
+        } else if (knowledgeBase.value.searchMethod == "hybrid_search") {
+          Object.assign(mixData.value, {
+            rerankingEnable: knowledgeBase.value.rerankingEnable,
+            rerankingModelName: knowledgeBase.value.rerankingModelName,
+            keywordWeight: knowledgeBase.value.keywordWeight ?? 0.5,
+            vectorWeight: knowledgeBase.value.vectorWeight ?? 0.5,
+            rerankingMode: knowledgeBase.value.rerankingMode || "weighted_score",
+            weightedTopK:
+              knowledgeBase.value.rerankingMode === "weighted_score" ? knowledgeBase.value.topK : 1,
+            weightedScoreThreshold:
+              knowledgeBase.value.rerankingMode === "weighted_score"
+                ? knowledgeBase.value.scoreThreshold
+                : 0,
+            weightedScoreThresholdEnabled:
+              knowledgeBase.value.rerankingMode === "weighted_score"
+                ? knowledgeBase.value.scoreThresholdEnabled
+                : false,
+            rerankTopK:
+              knowledgeBase.value.rerankingMode === "reranking_model"
+                ? knowledgeBase.value.topK
+                : 1,
+            rerankScoreThreshold:
+              knowledgeBase.value.rerankingMode === "reranking_model"
+                ? knowledgeBase.value.scoreThreshold
+                : 0,
+            rerankScoreThresholdEnabled:
+              knowledgeBase.value.rerankingMode === "reranking_model"
+                ? knowledgeBase.value.scoreThresholdEnabled
+                : false,
+            topK: knowledgeBase.value.topK,
+            scoreThreshold: knowledgeBase.value.scoreThreshold,
+            scoreThresholdEnabled: knowledgeBase.value.scoreThresholdEnabled,
+          });
+        }
+        dataList.value = JSON.parse(JSON.stringify(knowledgeBase.value));
+        knowledgeBase.value.query = "";
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (current === baseVersion) baseLoading.value = false;
+      });
   }
 }
 
+function openSettings() {
+  settingsSnapshot = JSON.parse(
+    JSON.stringify({
+      base: knowledgeBase.value,
+      vector: vectorData.value,
+      fullText: fullTextData.value,
+      mix: mixData.value,
+    })
+  );
+  drawer.value = true;
+  nextTick(() => proxy.$refs.knowledgeBaseRef?.clearValidate());
+}
 const cancel = () => {
-  knowledgeBase.value = { ...dataList.value };
+  if (settingsSnapshot) {
+    knowledgeBase.value = settingsSnapshot.base;
+    vectorData.value = settingsSnapshot.vector;
+    fullTextData.value = settingsSnapshot.fullText;
+    mixData.value = settingsSnapshot.mix;
+    settingsSnapshot = null;
+  }
   drawer.value = false;
 };
 
@@ -1091,43 +1037,32 @@ const submitForm = () => {
     if (valid) {
       if (knowledgeBase.value.indexingTechnique !== "economy") {
         if (knowledgeBase.value.searchMethod === "semantic_search") {
-          knowledgeBase.value.rerankingEnable =
-            vectorData.value.rerankingEnable;
-          knowledgeBase.value.rerankingModelName =
-            vectorData.value.rerankingModelName;
+          knowledgeBase.value.rerankingEnable = vectorData.value.rerankingEnable;
+          knowledgeBase.value.rerankingModelName = vectorData.value.rerankingModelName;
           knowledgeBase.value.topK = vectorData.value.topK;
-          knowledgeBase.value.scoreThresholdEnabled =
-            vectorData.value.scoreThresholdEnabled;
+          knowledgeBase.value.scoreThresholdEnabled = vectorData.value.scoreThresholdEnabled;
           knowledgeBase.value.scoreThreshold = vectorData.value.scoreThreshold;
         } else if (knowledgeBase.value.searchMethod === "full_text_search") {
-          knowledgeBase.value.rerankingEnable =
-            fullTextData.value.rerankingEnable;
-          knowledgeBase.value.rerankingModelName =
-            fullTextData.value.rerankingModelName;
+          knowledgeBase.value.rerankingEnable = fullTextData.value.rerankingEnable;
+          knowledgeBase.value.rerankingModelName = fullTextData.value.rerankingModelName;
           knowledgeBase.value.topK = fullTextData.value.topK;
-          knowledgeBase.value.scoreThresholdEnabled =
-            fullTextData.value.scoreThresholdEnabled;
-          knowledgeBase.value.scoreThreshold =
-            fullTextData.value.scoreThreshold;
+          knowledgeBase.value.scoreThresholdEnabled = fullTextData.value.scoreThresholdEnabled;
+          knowledgeBase.value.scoreThreshold = fullTextData.value.scoreThreshold;
         } else if (knowledgeBase.value.searchMethod === "hybrid_search") {
           if (mixData.value.rerankingMode === "weighted_score") {
             mixData.value.topK = mixData.value.weightedTopK;
             mixData.value.scoreThreshold = mixData.value.weightedScoreThreshold;
-            mixData.value.scoreThresholdEnabled =
-              mixData.value.weightedScoreThresholdEnabled;
+            mixData.value.scoreThresholdEnabled = mixData.value.weightedScoreThresholdEnabled;
           } else {
             mixData.value.topK = mixData.value.rerankTopK;
             mixData.value.scoreThreshold = mixData.value.rerankScoreThreshold;
-            mixData.value.scoreThresholdEnabled =
-              mixData.value.rerankScoreThresholdEnabled;
+            mixData.value.scoreThresholdEnabled = mixData.value.rerankScoreThresholdEnabled;
           }
 
           knowledgeBase.value.rerankingEnable = mixData.value.rerankingEnable;
-          knowledgeBase.value.rerankingModelName =
-            mixData.value.rerankingModelName;
+          knowledgeBase.value.rerankingModelName = mixData.value.rerankingModelName;
           knowledgeBase.value.topK = mixData.value.topK;
-          knowledgeBase.value.scoreThresholdEnabled =
-            mixData.value.scoreThresholdEnabled;
+          knowledgeBase.value.scoreThresholdEnabled = mixData.value.scoreThresholdEnabled;
           knowledgeBase.value.scoreThreshold = mixData.value.scoreThreshold;
           knowledgeBase.value.keywordWeight = mixData.value.keywordWeight;
           knowledgeBase.value.vectorWeight = mixData.value.vectorWeight;
@@ -1135,15 +1070,10 @@ const submitForm = () => {
         }
       }
 
-      if (
-        knowledgeBase.value.rerankingModelName &&
-        knowledgeBase.value.rerankingModelName !== ""
-      ) {
+      if (knowledgeBase.value.rerankingModelName && knowledgeBase.value.rerankingModelName !== "") {
         const selectedModel = knowledgeBase.value.rerankingModelName;
         for (const group of rerankingModel.value) {
-          const found = group.models.find(
-            (item) => item.model === selectedModel
-          );
+          const found = group.models.find((item) => item.model === selectedModel);
           if (found) {
             knowledgeBase.value.rerankingProviderName = group.provider;
             break;
@@ -1151,27 +1081,33 @@ const submitForm = () => {
         }
       }
 
+      settingsSnapshot = null;
+      dataList.value = JSON.parse(JSON.stringify(knowledgeBase.value));
       drawer.value = false;
-      proxy.$modal.msgSuccess("设置保存成功");
+      proxy.$modal.msgSuccess("设置已应用到当前测试");
     }
   });
 };
 
-function getRecall() {
+async function getRecall() {
+  if (loading.value || baseLoading.value || !knowledgeBase.value.query?.trim()) return;
+  const current = ++recallVersion;
   loading.value = true;
-  recallTest(knowledgeBase.value)
-    .then((res) => {
-      loading.value = false;
-      recallList.value = res.data;
-      getLogList();
-    })
-    .catch((err) => {
-      loading.value = false;
-    });
+  const payload = JSON.parse(JSON.stringify(knowledgeBase.value));
+  try {
+    const response = await recallTest(payload);
+    if (current !== recallVersion) return;
+    recallList.value = response.data || [];
+    getLogList();
+  } catch {
+    // 请求层统一提示异常。
+  } finally {
+    if (current === recallVersion) loading.value = false;
+  }
 }
 
 /** 排序触发事件 */
-function handleSortChange(column, prop, order) {
+function handleSortChange(column) {
   const queryParams = {
     orderByColumn: column.prop,
     isAsc: column.order,
@@ -1179,20 +1115,29 @@ function handleSortChange(column, prop, order) {
   getLogList(queryParams);
 }
 
-function getLogList(queryParams) {
-  listLog({
-    knowledgeId: route.params.kbId,
-    creatorId: userStore.id,
-    pageNum: 1,
-    pageSize: 4,
-    orderByColumn: queryParams ? queryParams.orderByColumn : "createTime",
-    isAsc: queryParams ? queryParams.isAsc : "desc",
-  }).then((res) => {
-    recallLogList.value = res.data.list;
-  });
+async function getLogList(params) {
+  const current = ++logVersion;
+  const knowledgeId = route.params.kbId;
+  if (!knowledgeId) return;
+  try {
+    const response = await listLog({
+      knowledgeId,
+      creatorId: userStore.id,
+      pageNum: 1,
+      pageSize: 4,
+      orderByColumn: params?.orderByColumn || "createTime",
+      isAsc: params?.isAsc || "descending",
+    });
+    if (current === logVersion && String(knowledgeId) === String(route.params.kbId)) {
+      recallLogList.value = response.data.rows || [];
+    }
+  } catch {
+    if (current === logVersion) recallLogList.value = [];
+  }
 }
 
 const handleClose = (done) => {
+  cancel();
   done();
 };
 
@@ -1245,7 +1190,6 @@ function init() {
         mixData.value.rerankingEnable = true;
       }
     }
-    loading.value = false; // 新增：模型数据加载完成，关闭加载
   });
 }
 
@@ -1546,7 +1490,7 @@ init();
       @media (min-width: 2560px) {
         width: 400px;
       }
-      :deep(){
+      :deep() {
         .el-select__wrapper {
           width: 100% !important;
           height: 100% !important;
@@ -1564,11 +1508,6 @@ init();
 }
 
 // 按钮区
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  margin: 10px 10px 10px 0px;
-}
 
 .radio-label-hidden {
   :deep(.el-radio__label) {
@@ -1585,7 +1524,9 @@ init();
 
 // 原有页面样式保留
 .container {
-  font-family: PingFangSC, PingFang SC;
+  font-family:
+    PingFangSC,
+    PingFang SC;
   display: flex;
   gap: 15px;
   overflow: hidden;
@@ -1736,12 +1677,6 @@ init();
 }
 
 //// 弹窗样式优化
-:deep(.search-setting-dialog .el-dialog__body) {
-  padding: 0px !important;
-  //padding: 0px;
-  //width: 80%;
-  //overflow-y: auto;
-}
 
 :deep(.el-divider--horizontal) {
   margin: 15px 0px 15px 0px;
@@ -1761,12 +1696,6 @@ init();
 
 :deep(.score-rule-posi-mix .el-form-item__error) {
   margin-left: 28px !important; // 距离输入框底部的距离
-}
-:deep(.el-dialog__body) {
-  overflow: visible !important;
-  // height: 550px;
-  padding: var(--qt-space-5) 40px !important;
-  // border: 1px solid red;
 }
 
 .hint-style {

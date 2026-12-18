@@ -33,31 +33,35 @@
     <div class="app-container">
         <div class="pagecont-bottom">
             <div class="infotop-title mb15">
-                <div class="title-left"><span class="title-icon"></span> {{ title }}</div>
+                <div class="title-left">
+                    <span class="title-icon"></span>
+                    {{ title }}
+                </div>
             </div>
             <el-form
-              ref="documentRef"
-              :model="form"
-              :rules="rules"
-              label-width="96px"
-              @submit.prevent
+                ref="documentRef"
+                v-loading="formLoading"
+                :disabled="submitting || formLoading"
+                :model="form"
+                :rules="rules"
+                label-width="96px"
+                @submit.prevent
             >
                 <el-row :gutter="20">
                     <el-col :span="24">
                         <el-form-item label="所属知识库" prop="knowledgeBaseId">
                             <el-select
-                              disabled
-                              v-model="form.knowledgeBaseId"
-                              placeholder="请选择知识库"
-                              class="select-size"
+                                disabled
+                                v-model="form.knowledgeBaseId"
+                                placeholder="请选择知识库"
+                                class="select-size"
                             >
                                 <el-option
-                                  v-for="item in knowledgeBaseList"
-                                  :key="item.id"
-                                  :label="item.name"
-                                  :value="item.id"
-                                >
-                                </el-option>
+                                    v-for="item in knowledgeBaseList"
+                                    :key="item.id"
+                                    :label="item.name"
+                                    :value="item.id"
+                                ></el-option>
                             </el-select>
                         </el-form-item>
                     </el-col>
@@ -67,14 +71,14 @@
                     <el-col :span="24">
                         <el-form-item label="所属分类" prop="categoryId">
                             <el-tree-select
-                              v-model="form.categoryId"
-                              :data="KcOptions"
-                              :props="{ value: 'id', label: 'label', children: 'children' }"
-                              value-key="id"
-                              placeholder="请选择所属分类"
-                              check-strictly
-                              @change="handleTypeChange"
-                              class="select-size"
+                                v-model="form.categoryId"
+                                :data="KcOptions"
+                                :props="{ value: 'id', label: 'label', children: 'children' }"
+                                value-key="id"
+                                placeholder="请选择所属分类"
+                                check-strictly
+                                @change="handleTypeChange"
+                                class="select-size"
                             />
                         </el-form-item>
                     </el-col>
@@ -84,29 +88,32 @@
                     <el-col :span="24">
                         <el-form-item label="文件描述" prop="description">
                             <el-input
-                              v-model="form.description"
-                              placeholder="请输入文件描述"
-                              class="select-size"
+                                v-model="form.description"
+                                type="textarea"
+                                :rows="4"
+                                maxlength="256"
+                                show-word-limit
+                                placeholder="请输入文件描述"
+                                class="select-size"
                             />
                         </el-form-item>
                     </el-col>
                 </el-row>
                 <el-row :gutter="20">
                     <el-col :span="24">
-                      <el-form-item label="文件类型" prop="fileType">
-                        <div>
-                          <el-radio-group v-model="form.fileType">
-                            <el-radio
-                              v-for="item in kmc_file_type"
-                              :key="item.value"
-                              :value="item.value"
-                            >
-                              {{ item.label }}
-                            </el-radio>
-                          </el-radio-group>
-                        </div>
-
-                      </el-form-item>
+                        <el-form-item label="文件类型" prop="fileType">
+                            <div>
+                                <el-radio-group v-model="form.fileType">
+                                    <el-radio
+                                        v-for="item in kmc_file_type"
+                                        :key="item.value"
+                                        :value="item.value"
+                                    >
+                                        {{ item.label }}
+                                    </el-radio>
+                                </el-radio-group>
+                            </div>
+                        </el-form-item>
                     </el-col>
                 </el-row>
                 <el-row v-if="form.fileType === 'json'" :gutter="20">
@@ -114,21 +121,23 @@
                         <el-form-item label="数据风格" prop="jsonStyle">
                             <div class="json-style-wrap">
                                 <el-select
-                                  v-model="form.jsonStyle"
-                                  clearable
-                                  placeholder="请选择数据风格"
-                                  class="select-size"
+                                    v-model="form.jsonStyle"
+                                    clearable
+                                    placeholder="请选择数据风格"
+                                    class="select-size"
                                 >
                                     <el-option
-                                      v-for="item in jsonStyleDict"
-                                      :key="item.value"
-                                      :label="item.label"
-                                      :value="item.value"
+                                        v-for="item in jsonStyleDict"
+                                        :key="item.value"
+                                        :label="item.label"
+                                        :value="item.value"
                                     />
                                 </el-select>
                                 <div class="json-style-tip">
                                     <el-icon><info-filled /></el-icon>
-                                    <span>所选择数据风格应和上传文件中数据风格保持一致，否则文件会解析失败。</span>
+                                    <span>
+                                        所选择数据风格应和上传文件中数据风格保持一致，否则文件会解析失败。
+                                    </span>
                                 </div>
                             </div>
                         </el-form-item>
@@ -139,9 +148,9 @@
                         <el-form-item label="文件路径" prop="path">
                             <div class="select-size">
                                 <big-file-import
-                                  ref="bigFileImportRef"
-                                  v-model="form.path"
-                                  v-model:fileName="form.name"
+                                    ref="bigFileImportRef"
+                                    v-model="form.path"
+                                    v-model:fileName="form.name"
                                 />
                             </div>
                         </el-form-item>
@@ -152,11 +161,11 @@
                         <el-form-item label="文件路径" prop="path">
                             <div class="select-size">
                                 <qt-file-drag-upload
-                                  v-model="form.path"
-                                  :fileName="form.name"
-                                  :fileSize="15"
-                                  :platForm="platForm"
-                                  :fileType="[
+                                    v-model="form.path"
+                                    :fileName="form.name"
+                                    :fileSize="15"
+                                    :platForm="platForm"
+                                    :fileType="[
                                         'txt',
                                         'pdf',
                                         'html',
@@ -169,8 +178,8 @@
                                         'htm',
                                         'markdown'
                                     ]"
-                                  @update:fileName="updateFormFileName"
-                                  @delete:index="handleDeleteFile"
+                                    @update:fileName="updateFormFileName"
+                                    @delete:index="handleDeleteFile"
                                 ></qt-file-drag-upload>
                             </div>
                         </el-form-item>
@@ -178,106 +187,117 @@
                 </el-row>
             </el-form>
             <div v-if="form.fileType !== 'json'">
-            <div class="underline"></div>
-            <div
-              v-if="settingBase == null || settingBase.mode === 'custom'"
-              @click="handleMode('custom')"
-              :class="form.mode == 'custom' ? 'segmentation act' : 'segmentation'"
-            >
-                <div :class="form.mode == 'custom' ? 'title-box xz' : 'title-box'">
-                    <div class="segmentation-title">
-                        <img src="../../../../assets/modules/ai/images/universal.png" alt="" />
-                        <div>
-                            <div :class="form.mode == 'custom' ? 'hbt txz' : 'hbt'">通用</div>
-                            <div class="text">通用文本分块模式，检索和召回的块相同的</div>
-                        </div>
-                    </div>
-                </div>
-                <div v-if="form.mode == 'custom'" class="item-box">
-                    <div class="itema-two div-appearance">
-                        <div class="two-item">
-                            <div class="icontitle">
-                                <span>分段标识符</span>
-                                <el-tooltip
-                                  content="分隔符是用于分隔文本的字符。\n\n和 \n 是常用于分隔段落和行的分隔符。用逗号连接分隔符(\n\n,\n)，当段落超过最大块长度时，会按行进行分割。你也可以使用自定义的特殊分隔符(例如 ***)。"
-                                >
-                                    <!-- <QuestionFilled -->
-                                    <img
-                                      src="@/assets/modules/kmc/images/question-filled.png"
-                                      alt=""
-                                      class="imgicon"
-                                    />
-                                </el-tooltip>
-                            </div>
+                <div class="underline"></div>
+                <div
+                    v-if="settingBase == null || settingBase.mode === 'custom'"
+                    @click="handleMode('custom')"
+                    :class="form.mode == 'custom' ? 'segmentation act' : 'segmentation'"
+                >
+                    <div :class="form.mode == 'custom' ? 'title-box xz' : 'title-box'">
+                        <div class="segmentation-title">
+                            <img src="../../../../assets/modules/ai/images/universal.png" alt="" />
                             <div>
-                                <el-input
-                                  v-model="form.separator"
-                                  placeholder="请输入内容"
-                                  class="input-size"
-                                ></el-input>
-                            </div>
-                        </div>
-                        <div class="two-item">
-                            <div class="icontitle">
-                                <span>分段最大长度</span>
-                            </div>
-                            <div>
-                                <el-input-number
-                                  v-model="form.maxTokens"
-                                  controls-position="right"
-                                  class="input-size"
-                                ></el-input-number>
-                            </div>
-                        </div>
-                        <div class="two-item">
-                            <div class="icontitle">
-                                <span>分段重叠长度</span>
-                                <el-tooltip
-                                  content="设置分段之间的重叠长度可以保留分段之间的语义关系，提升召回效果。建议设置为最大分段长度的10%-25%"
-                                >
-                                    <!-- <QuestionFilled -->
-                                    <img
-                                      src="@/assets/modules/kmc/images/question-filled.png"
-                                      alt=""
-                                      class="imgicon"
-                                    />
-                                </el-tooltip>
-                            </div>
-                            <div>
-                                <el-input-number
-                                  v-model="form.chunkOverlap"
-                                  controls-position="right"
-                                  @change="handleChange"
-                                  class="input-size"
-                                ></el-input-number>
+                                <div :class="form.mode == 'custom' ? 'hbt txz' : 'hbt'">通用</div>
+                                <div class="text">通用文本分块模式，检索和召回的块相同的</div>
                             </div>
                         </div>
                     </div>
-                    <div class="item-a">
-                        <img src="../../../../assets/modules/ai/images/kmcDocumentAdd/icontitle.png" alt="" />
-                        <span>文本预处理规则</span>
-                    </div>
-                    <el-checkbox
-                      v-model="form.removeExtraSpaces"
-                    >替换掉连续的空格、换行符和制表符</el-checkbox>
-                    <el-checkbox
-                      v-model="form.removeUrlsEmails"
-                    >删除所有 URL 和电子邮件地址</el-checkbox>
-                    <div class="bottom-check">
-                        <el-checkbox
-                          v-model="checkedyy"
-                          @change="checkboxChange"
-                        >
-                            <span>使用 Q&A 分段</span>
+                    <div v-if="form.mode == 'custom'" class="item-box">
+                        <div class="itema-two div-appearance">
+                            <div class="two-item">
+                                <div class="icontitle">
+                                    <span>分段标识符</span>
+                                    <el-tooltip
+                                        content="分隔符是用于分隔文本的字符。\n\n和 \n 是常用于分隔段落和行的分隔符。用逗号连接分隔符(\n\n,\n)，当段落超过最大块长度时，会按行进行分割。你也可以使用自定义的特殊分隔符(例如 ***)。"
+                                    >
+                                        <!-- <QuestionFilled -->
+                                        <img
+                                            src="@/assets/modules/kmc/images/question-filled.png"
+                                            alt=""
+                                            class="imgicon"
+                                        />
+                                    </el-tooltip>
+                                </div>
+                                <div>
+                                    <el-input
+                                        v-model="form.separator"
+                                        placeholder="请输入内容"
+                                        class="input-size"
+                                    ></el-input>
+                                </div>
+                            </div>
+                            <div class="two-item">
+                                <div class="icontitle">
+                                    <span>分段最大长度</span>
+                                </div>
+                                <div>
+                                    <el-input-number
+                                        v-model="form.maxTokens"
+                                        controls-position="right"
+                                        class="input-size"
+                                    ></el-input-number>
+                                </div>
+                            </div>
+                            <div class="two-item">
+                                <div class="icontitle">
+                                    <span>分段重叠长度</span>
+                                    <el-tooltip
+                                        content="设置分段之间的重叠长度可以保留分段之间的语义关系，提升召回效果。建议设置为最大分段长度的10%-25%"
+                                    >
+                                        <!-- <QuestionFilled -->
+                                        <img
+                                            src="@/assets/modules/kmc/images/question-filled.png"
+                                            alt=""
+                                            class="imgicon"
+                                        />
+                                    </el-tooltip>
+                                </div>
+                                <div>
+                                    <el-input-number
+                                        v-model="form.chunkOverlap"
+                                        controls-position="right"
+                                        @change="handleChange"
+                                        class="input-size"
+                                    ></el-input-number>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="item-a">
+                            <img
+                                src="../../../../assets/modules/ai/images/kmcDocumentAdd/icontitle.png"
+                                alt=""
+                            />
+                            <span>文本预处理规则</span>
+                        </div>
+                        <el-checkbox v-model="form.removeExtraSpaces">
+                            替换掉连续的空格、换行符和制表符
                         </el-checkbox>
+                        <el-checkbox v-model="form.removeUrlsEmails">
+                            删除所有 URL 和电子邮件地址
+                        </el-checkbox>
+                        <div class="bottom-check">
+                            <el-checkbox v-model="checkedyy" @change="checkboxChange">
+                                <span>使用 Q&A 分段</span>
+                            </el-checkbox>
+                        </div>
                     </div>
                 </div>
-            </div>
-            </div>
-            <div class="underline3"></div>
-            <div class="btn-box">
-                <el-button @click="cancel">取消</el-button>
-                <el-button type="primary" @click="submitForm">确定</el-button>
+                <div class="btn-box">
+                    <el-button @click="cancel" :disabled="submitting">取消</el-button>
+                    <el-button
+                        type="primary"
+                        @click="submitForm"
+                        :loading="submitting"
+                        :disabled="formLoading"
+                        v-hasPermi="[
+                            form.id != null
+                                ? 'kmcDocument:kmcDocument:document:edit'
+                                : 'kmcDocument:kmcDocument:document:add'
+                        ]"
+                    >
+                        确定
+                    </el-button>
+                </div>
             </div>
         </div>
     </div>
@@ -285,22 +305,21 @@
 
 <script setup>
     import moment from 'moment/moment.js';
+    import { checkPermi } from '@/utils/permission';
 
-import QtFileDragUpload from '@/components/QtFileDragUpload/index.vue';
-import { kmcCategoryTree } from '@/api/kmc/kmcCategory/kmcCategory.js';
-import { getKmcKnowledgeBaseList } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
-import {
-        addDocument,
-        updateDocument,
-        getDocument,
-        getOne
-    } from '@/api/kmc/kmcDocument/kmcDocument.js';
-import { getChatModelDict } from '@/api/ai/myModel/myModel.js';
-import BigFileImport from '@/views/kmc/kmcDocument/selection/bigFileImport.vue';
+    import QtFileDragUpload from '@/components/QtFileDragUpload/index.vue';
+    import { kmcCategoryTree } from '@/api/kmc/kmcCategory/kmcCategory.js';
+    import { getKmcKnowledgeBaseList } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
+    import { addDocument, updateDocument, getDocument } from '@/api/kmc/kmcDocument/kmcDocument.js';
+    import { getChatModelDict } from '@/api/ai/myModel/myModel.js';
+    import BigFileImport from '@/views/kmc/kmcDocument/selection/bigFileImport.vue';
     const platForm = ref('aliyun-oss-qt');
     const { proxy } = getCurrentInstance();
     const title = ref('新增知识文件');
-    const { kmc_language_type } = proxy.useDict('kmc_language_type');
+    const submitting = ref(false);
+    const formLoading = ref(false);
+    let formVersion = 0;
+
     const data = reactive({
         form: {},
         rules: {
@@ -327,8 +346,7 @@ import BigFileImport from '@/views/kmc/kmcDocument/selection/bigFileImport.vue';
     const checkedyy = ref(false);
     const knowledgeBaseList = ref([]);
     const KcOptions = ref(undefined);
-    const checkList = ref(['a', 'b']);
-    const settingBase = ref(null);
+
     const route = useRoute();
     const { form, rules } = toRefs(data);
     const chatModel = ref([]);
@@ -348,14 +366,14 @@ import BigFileImport from '@/views/kmc/kmcDocument/selection/bigFileImport.vue';
         }
     }
 
-    function getKmcCategoryTree() {
-        kmcCategoryTree({ knowledgeBaseId: form.value.knowledgeBaseId }).then((response) => {
-            KcOptions.value = response.data;
-            if (!proxy.$route.query.id) {
-                handleTypeChange(form.value.categoryId);
-            }
-        });
+    async function getKmcCategoryTree() {
+        const current = formVersion;
+        const response = await kmcCategoryTree({ knowledgeBaseId: form.value.knowledgeBaseId });
+        if (current !== formVersion) return;
+        KcOptions.value = response.data || [];
+        handleTypeChange(form.value.categoryId);
     }
+
     /** 处理选择变化的方法 */
     const handleTypeChange = (value) => {
         const selectedNode = findNodeById(KcOptions.value, value);
@@ -364,7 +382,7 @@ import BigFileImport from '@/views/kmc/kmcDocument/selection/bigFileImport.vue';
         }
     };
     const checkboxChange = () => {
-        if (checkedyy) {
+        if (checkedyy.value) {
             form.value.docForm = 'qa_model';
         } else {
             form.value.docForm = 'text_model';
@@ -390,67 +408,50 @@ import BigFileImport from '@/views/kmc/kmcDocument/selection/bigFileImport.vue';
         proxy.$tab.closeOpenPage(obj);
     };
 
-    function submitForm() {
-        if (form.value.fileType === 'json') {
-            form.value.docForm = 'qa_model';
-            const uploadStatus = bigFileImportRef.value.uploadStatus();
-            if (uploadStatus === 'update') {
-                proxy.$modal.msgError('请等待文件上传完成');
-                return;
-            }
-        } else {
-            form.value.docForm = checkedyy.value ? 'qa_model' : 'text_model';
+    async function submitForm() {
+        if (route.query.id && String(form.value.id) !== String(route.query.id)) return;
+        const permission = form.value.id != null ? 'edit' : 'add';
+        if (
+            submitting.value ||
+            formLoading.value ||
+            !checkPermi(['kmcDocument:kmcDocument:document:' + permission])
+        )
+            return;
+        if (form.value.fileType === 'json' && bigFileImportRef.value?.uploadStatus() === 'update') {
+            proxy.$modal.msgWarning('请等待文件上传完成');
+            return;
         }
-        proxy.$refs['documentRef'].validate((valid) => {
-            if (valid) {
-                proxy.$modal.loading('正在保存，请稍候...');
-                if (form.value.createTime != null) {
-                    form.value.createTime = moment(form.value.createTime).format(
-                        'YYYY-MM-DD HH:mm:ss'
-                    );
-                }
-                if (form.value.updateTime != null) {
-                    form.value.updateTime = moment(form.value.updateTime).format(
-                        'YYYY-MM-DD HH:mm:ss'
-                    );
-                }
-                form.value.separator = form.value.separator.replace(/\\n/g, '\n');
-                form.value.subchunkSeparator = form.value.subchunkSeparator.replace(/\\n/g, '\n');
-                if (form.value.id != null) {
-                    updateDocument(form.value)
-                        .then((response) => {
-                            proxy.$modal.closeLoading();
-                            proxy.$modal.msgSuccess('修改成功');
-                            cancel();
-                        })
-                        .catch((error) => {
-                            proxy.$modal.closeLoading();
-                        });
-                } else {
-                    //将form.value.name由数组转为字符串用逗号分割
-                    if (Array.isArray(form.value.name)) {
-                        form.value.name = form.value.name.join(',');
-                    }
-                    addDocument(form.value)
-                        .then((response) => {
-                            proxy.$modal.closeLoading();
-                            proxy.$modal.msgSuccess('新增成功');
-                            cancel();
-                        })
-                        .catch((error) => {
-                            proxy.$modal.closeLoading();
-                        });
-                }
+        submitting.value = true;
+        const current = formVersion;
+        try {
+            const valid = await proxy.$refs.documentRef.validate().catch(() => false);
+            if (!valid || current !== formVersion) return;
+            const payload = { ...form.value };
+            payload.docForm =
+                payload.fileType === 'json' || checkedyy.value
+                    ? 'qa_model'
+                    : payload.mode === 'hierarchical'
+                      ? 'hierarchical_model'
+                      : 'text_model';
+            payload.separator = (payload.separator || '').replace(/\\n/g, '\n');
+            payload.subchunkSeparator = (payload.subchunkSeparator || '').replace(/\\n/g, '\n');
+            if (Array.isArray(payload.name)) payload.name = payload.name.join(',');
+            for (const key of ['createTime', 'updateTime']) {
+                if (payload[key] != null)
+                    payload[key] = moment(payload[key]).format('YYYY-MM-DD HH:mm:ss');
             }
-        });
+            const update = payload.id != null;
+            await (update ? updateDocument(payload) : addDocument(payload));
+            if (current !== formVersion) return;
+            proxy.$modal.msgSuccess(update ? '修改成功' : '新增成功');
+            cancel();
+        } catch {
+            // 保存失败保留文件、描述及分段配置，便于重试。
+        } finally {
+            submitting.value = false;
+        }
     }
 
-    function getKnowledge() {
-        getKmcKnowledgeBaseList().then((res) => {
-            knowledgeBaseList.value = res.data;
-            getKmcCategoryTree();
-        });
-    }
     function reset() {
         form.value = {
             id: null,
@@ -500,20 +501,7 @@ import BigFileImport from '@/views/kmc/kmcDocument/selection/bigFileImport.vue';
 
         proxy.resetForm('documentRef');
     }
-    function handleUpdate(id) {
-        getDocument(id).then((response) => {
-            form.value = response.data;
-            checkedyy.value = response.data.docForm === 'qa_model';
-            if (form.value.separator) {
-                form.value.separator = form.value.separator.replace(/\n/g, '\\n');
-            }
-            // getFirstConfig(response.data.knowledgeBaseId);
-            if (response.data.knowledgeBaseId !== Number(proxy.$route.params.kbId)) {
-                proxy.$modal.msgSuccess('文档与知识库不匹配，当前页面进行关闭。');
-                cancel();
-            }
-        });
-    }
+
     const updateFormFileName = (newValue) => {
         if (Array.isArray(form.value.name)) {
             form.value.name.push(newValue);
@@ -529,43 +517,45 @@ import BigFileImport from '@/views/kmc/kmcDocument/selection/bigFileImport.vue';
     };
 
     // 获取文件下的第一个配置
-    function getFirstConfig(id) {
-        getOne(id).then((res) => {
-            settingBase.value = res.data;
-            checkedyy.value = res.data.docForm === 'qa_model';
-            form.value.mode = res.data.mode;
-            form.value.docForm = res.data.docForm;
-        });
-    }
-    onMounted(async () => {
-        getKnowledge();
-    });
 
     watch(
-        () => proxy.$route.query.id,
-        (newId) => {
-            title.value = '新增知识文件';
-            if (newId) {
-                title.value = '修改知识文件';
-                handleUpdate(newId);
+        () => [route.params.kbId, route.query.id, route.query.categoryId],
+        async ([kbId, id]) => {
+            const current = ++formVersion;
+            checkedyy.value = false;
+            reset();
+            title.value = id ? '修改知识文件' : '新增知识文件';
+            formLoading.value = true;
+            try {
+                const bases = await getKmcKnowledgeBaseList();
+                if (current !== formVersion) return;
+                knowledgeBaseList.value = bases.data;
+                if (id) {
+                    const response = await getDocument(id);
+                    if (current !== formVersion) return;
+                    if (String(response.data?.knowledgeBaseId) !== String(kbId)) {
+                        proxy.$modal.msgWarning('文档与当前知识库不匹配');
+                        cancel();
+                        return;
+                    }
+                    form.value = { ...form.value, ...response.data };
+                    checkedyy.value = response.data.docForm === 'qa_model';
+                    form.value.separator = (form.value.separator || '').replace(/\n/g, '\\n');
+                    form.value.subchunkSeparator = (form.value.subchunkSeparator || '').replace(
+                        /\n/g,
+                        '\\n'
+                    );
+                }
+                await getKmcCategoryTree();
+                if (current === formVersion)
+                    nextTick(() => proxy.$refs.documentRef?.clearValidate());
+            } catch {
+                // 请求层统一提示异常。
+            } finally {
+                if (current === formVersion) formLoading.value = false;
             }
         },
-        { deep: true, immediate: true }
-    );
-
-    watch(
-        () => [proxy.$route.params.kbId, proxy.$route.query.categoryId],
-        () => {
-            if (!proxy.$route.query.id) {
-                reset();
-            }
-            if (proxy.$route.params.kbId) {
-                form.value.knowledgeBaseId = Number(proxy.$route.params.kbId);
-                getKmcCategoryTree();
-                // getFirstConfig(proxy.$route.params.kbId);
-            }
-        },
-        { deep: true, immediate: true }
+        { immediate: true }
     );
     // 模型联动逻辑
     watchEffect(() => {
@@ -612,9 +602,6 @@ import BigFileImport from '@/views/kmc/kmcDocument/selection/bigFileImport.vue';
         }
     }
     .pagecont-bottom {
-        height: calc(100vh - 125px);
-        width: 98.3%;
-        position: absolute;
         margin-top: 0;
         .form-flex {
             display: flex;
@@ -635,21 +622,14 @@ import BigFileImport from '@/views/kmc/kmcDocument/selection/bigFileImport.vue';
             border-bottom: 2px solid #f4f4f4;
             margin: -10px 0 22px 0;
         }
-        .underline2 {
-            border-bottom: 2px solid #f4f4f4;
-            margin: 5px 0 22px 0;
-        }
-        .underline3 {
-            border-bottom: 2px solid #f4f4f4;
-            margin: 158px 0px 15px 0px;
-        }
         .btn-box {
-            position: absolute;
-            right: 15px;
-            bottom: 15px;
+            margin-top: 15px;
+            display: flex;
+            justify-content: flex-end;
         }
         .segmentation {
             width: 852px;
+            max-width: 100%;
 
             border: 1px solid #d9d9d9;
             border-radius: var(--qt-radius-small);
@@ -839,15 +819,15 @@ import BigFileImport from '@/views/kmc/kmcDocument/selection/bigFileImport.vue';
 </style>
 
 <style scoped>
-.select-size {
-  width: 755px;
-}
+    .select-size {
+        width: 755px;
+    }
 
-.div-appearance {
-  border: 0;
-}
+    .div-appearance {
+        border: 0;
+    }
 
-.input-size {
-  width: 250px;
-}
+    .input-size {
+        width: 250px;
+    }
 </style>

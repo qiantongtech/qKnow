@@ -61,10 +61,7 @@
     <div class="page-content">
       <div class="content-main">
         <div v-show="activeStep === 0" class="connection-panel">
-          <qt-storage-connection-step
-            ref="connectionStepRef"
-            @change="handleConnectionChange"
-          />
+          <qt-storage-connection-step ref="connectionStepRef" @change="handleConnectionChange" />
         </div>
 
         <qt-storage-file-select-step
@@ -105,18 +102,10 @@
         >
           测试连接
         </el-button>
-        <el-button
-          v-if="activeStep === 0"
-          :disabled="!connectionTestPassed"
-          @click="goNext"
-        >
+        <el-button v-if="activeStep === 0" :disabled="!connectionTestPassed" @click="goNext">
           下一步
         </el-button>
-        <el-button
-          v-if="activeStep === 1"
-          :loading="resolvingCandidates"
-          @click="goNext"
-        >
+        <el-button v-if="activeStep === 1" :loading="resolvingCandidates" @click="goNext">
           下一步
         </el-button>
         <el-button
@@ -136,7 +125,6 @@
 import { nextTick, ref } from "vue";
 
 import { ElMessage } from "element-plus";
-import { InfoFilled } from "@element-plus/icons-vue";
 
 import QtStorageConnectionStep from "@/components/QtStorageConnectionStep/index.vue";
 import QtStorageFileSelectStep from "@/components/QtStorageFileSelectStep/index.vue";
@@ -219,8 +207,7 @@ async function goNext() {
   const currentConnection = connectionStepRef.value?.getFormData() || {};
   if (
     !connectionTestPassed.value ||
-    testedConnectionFingerprint.value !==
-      getConnectionFingerprint(currentConnection)
+    testedConnectionFingerprint.value !== getConnectionFingerprint(currentConnection)
   ) {
     ElMessage.warning("请先完成连接测试");
     return;
@@ -240,6 +227,7 @@ async function goNext() {
 }
 
 async function goToDocumentStep() {
+  if (resolvingCandidates.value) return;
   try {
     await fileStepRef.value?.validate();
   } catch {
@@ -311,6 +299,7 @@ async function handleTestConnection() {
 }
 
 async function handleConfirm() {
+  if (importingDocuments.value) return;
   try {
     await documentStepRef.value?.validate();
   } catch {
@@ -330,9 +319,7 @@ async function handleConfirm() {
       })),
       ...documentData,
     });
-    ElMessage.success(
-      response?.msg || `成功导入 ${candidateFiles.value.length} 个文件`
-    );
+    ElMessage.success(response?.msg || `成功导入 ${candidateFiles.value.length} 个文件`);
     await closeAndReturnToList();
   } catch {
     // 请求层统一展示错误。
@@ -394,25 +381,13 @@ async function handleConfirm() {
 
         &:first-child {
           z-index: 2;
-          clip-path: polygon(
-            0 0,
-            calc(100% - 20px) 0,
-            100% 50%,
-            calc(100% - 20px) 100%,
-            0 100%
-          );
+          clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%);
         }
 
         &:not(:first-child):not(:last-child) {
           z-index: 1;
           margin-left: -10px;
-          clip-path: polygon(
-            0 0,
-            calc(100% - 20px) 0,
-            100% 50%,
-            calc(100% - 20px) 100%,
-            0 100%
-          );
+          clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%);
 
           &::before {
             position: absolute;

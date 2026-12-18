@@ -55,8 +55,8 @@
         </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
-                <el-button size="mini" @click="cancel">取 消</el-button>
-                <el-button type="primary" size="mini" @click="confirm"> 确 定 </el-button>
+                <el-button @click="cancel">取 消</el-button>
+                <el-button type="primary" @click="confirm"> 确 定 </el-button>
             </div>
         </template>
     </el-dialog>

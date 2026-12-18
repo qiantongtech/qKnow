@@ -30,18 +30,8 @@
 -->
 
 <template>
-  <el-dialog
-    :title="title"
-    v-model="openExport"
-    width="800px"
-    draggable
-  >
-    <el-form
-      ref="exportFormRef"
-      :model="form"
-      :rules="rules"
-      label-width="80px"
-    >
+  <el-dialog :title="title" v-model="openExport" width="800px" draggable>
+    <el-form ref="exportFormRef" :model="form" :rules="rules" label-width="80px">
       <el-row :gutter="20">
         <el-col :span="24">
           <el-form-item label="文件格式" prop="fileType">
@@ -98,8 +88,8 @@
     </el-form>
     <template #footer>
       <div class="dialog-footer">
-        <el-button size="mini" @click="cancel">关 闭</el-button>
-        <el-button type="primary" size="mini" @click="handleDownload">开始导出</el-button>
+        <el-button @click="cancel" :disabled="exporting">关 闭</el-button>
+        <el-button type="primary" @click="handleDownload" :loading="exporting">开始导出</el-button>
       </div>
     </template>
   </el-dialog>
@@ -110,6 +100,8 @@ import { genJsonFile } from '@/api/kmc/knowledgeSegment/knowledgeSegment';
 
 const { proxy } = getCurrentInstance();
 const openExport = ref(false);
+const exporting = ref(false);
+const exportIds = ref([]);
 const title = ref('导出分段');
 const form = ref({ fileType: '', jsonStyle: '', exampleData: '' });
 const rules = ref({
@@ -186,7 +178,9 @@ const exampleDemo = {
 };
 
 function open() {
+  if (exporting.value) return;
   reset();
+  exportIds.value = [...props.documentIdList];
   openExport.value = true;
 }
 
@@ -199,28 +193,34 @@ function reset() {
   proxy.resetForm('exportFormRef');
 }
 
-function handleDownload() {
-  proxy.$refs.exportFormRef.validate((valid) => {
-    if (valid) {
-      const originForm = form.value ?? {};
-      const data = {
-        fileType: originForm.fileType,
-        jsonStyle: originForm.jsonStyle,
-        documentIds: props.documentIdList.join(','),
-        idType: props.idType
-      };
-      genJsonFile(data).then((res) => {
-        const url = `${import.meta.env.VITE_APP_BASE_API}/docs/kmcDocument/streamDownload?fileId=${encodeURIComponent(res.data)}`;
-        const a = document.createElement('a');
-        a.href = url;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      });
-      cancel();
-      proxy.$modal.msgWarning('文件已下载，请注意浏览器下载进度');
-    }
-  });
+async function handleDownload() {
+  if (exporting.value || !exportIds.value.length) return;
+  exporting.value = true;
+  try {
+    const valid = await proxy.$refs.exportFormRef.validate().catch(() => false);
+    if (!valid) return;
+    const response = await genJsonFile({
+      fileType: form.value.fileType,
+      jsonStyle: form.value.jsonStyle,
+      documentIds: exportIds.value.join(','),
+      idType: props.idType
+    });
+    const url =
+      import.meta.env.VITE_APP_BASE_API +
+      '/docs/kmcDocument/streamDownload?fileId=' +
+      encodeURIComponent(response.data);
+    const link = document.createElement('a');
+    link.href = url;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    cancel();
+    proxy.$modal.msgWarning('已开始下载，请查看浏览器下载进度');
+  } catch {
+    // 请求失败保留导出配置。
+  } finally {
+    exporting.value = false;
+  }
 }
 
 function handleChange() {

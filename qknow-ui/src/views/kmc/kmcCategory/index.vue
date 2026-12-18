@@ -32,722 +32,509 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-guide-tip tip-id="kmc/kmcCategory.list" />
-        <qt-wrap
-          :columns="tableStore.columns"
-          :table-ref="tableRef"
-          :config="{ fullContent: true }"
-        >
+        <qt-wrap :columns="tableStore.columns" :table-ref="tableRef">
             <template #search>
                 <qt-search-bar
-                  :items="searchStore.items"
-                  :params="queryParams"
-                  :config="{ form: { class: 'btn-style' } }"
-                  @query="handleQuery"
-                  @reset="resetQuery"
+                    :items="searchItems"
+                    :params="queryParams"
+                    :visible-count="4"
+                    @query="handleQuery"
+                    @reset="resetQuery"
                 />
             </template>
-
             <template #actions-data>
                 <el-button
-                  v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
-                  type="primary"
-                  plain
-                  @click="handleAdd"
-                  @mousedown="(e) => e.preventDefault()"
+                    v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
+                    type="primary"
+                    plain
+                    @click="handleAdd()"
                 >
-                    <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+                    <i class="iconfont-mini icon-xinzeng mr5"></i>
+                    新增
                 </el-button>
-                <el-button
-                  type="primary"
-                  plain
-                  @click="toggleExpandAll"
-                  class="toggle-expand-all"
-                >
-                    <qt-svg-icon v-if="isExpandAll" icon-class="toggle" />
-                    <qt-svg-icon v-else icon-class="expand" />
-                    <span>{{ isExpandAll ? '折叠' : '展开' }}</span>
+                <el-button type="primary" plain @click="toggleExpandAll">
+                    <qt-svg-icon :icon-class="isExpandAll ? 'toggle' : 'expand'" />
+                    {{ isExpandAll ? '折叠' : '展开' }}
                 </el-button>
             </template>
-            <qt-table v-bind="tableStore" ref="tableRef">
-                <template #operation="{ row }">
+            <qt-table
+                v-bind="tableStore"
+                ref="tableRef"
+                :data="rows"
+                :loading="loading"
+                :refresh="refreshCategory"
+                stripe
+                row-key="id"
+                :default-expand-all="isExpandAll"
+                :tree-props="{ children: 'children' }"
+            >
+                <template #name="{ row }">
                     <el-button
-                      v-hasPermi="['kmc:kmcCategory:kmcCategory:add']"
-                      link
-                      type="primary"
-                      icon="Plus"
-                      @click="handleAdd(row)"
-                    >新增</el-button>
-                    <el-button
-                      v-hasPermi="['kmc:kmcCategory:kmcCategory:edit']"
-                      link
-                      type="primary"
-                      icon="Edit"
-                      @click="handleUpdate(row)"
-                    >修改</el-button>
-                    <el-button
-                      v-hasPermi="['kmc:kmcCategory:kmcCategory:remove']"
-                      link
-                      type="danger"
-                      icon="Delete"
-                      @click="handleDelete(row)"
-                    >删除</el-button>
+                        v-if="checkPermi(['kmc:kmcCategory:kmcCategory:query'])"
+                        link
+                        type="primary"
+                        @click="handleDetail(row)"
+                    >
+                        {{ row.name || '-' }}
+                    </el-button>
+                    <span v-else>{{ row.name || '-' }}</span>
                 </template>
-                <template #empty>
-                    <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
-                        <p>暂无记录</p>
-                    </div>
+                <template #operation="{ row }">
+                    <qt-row-actions :actions="rowActions(row)" />
                 </template>
             </qt-table>
         </qt-wrap>
-
-        <!-- 添加或修改知识分类对话框 -->
         <el-dialog
-          :title="title"
-          v-model="open"
-          width="800px"
-          :append-to="$refs['app-container']"
-          draggable
+            v-model="open"
+            :title="title"
+            width="800px"
+            draggable
+            :close-on-click-modal="!submitting"
+            :close-on-press-escape="!submitting"
+            :show-close="!submitting"
+            @close="closeForm"
         >
-            <template #header="{ close, titleId, titleClass }">
-                <span role="heading" aria-level="2" class="el-dialog__title">
-                    {{ title }}
-                </span>
-            </template>
             <el-form
-              ref="kmcCategoryRef"
-              :model="form"
-              :rules="rules"
-              label-width="80px"
-              @submit.prevent
+                ref="kmcCategoryRef"
+                v-loading="formLoading"
+                :model="form"
+                :rules="rules"
+                :disabled="submitting"
+                label-width="90px"
+                @submit.prevent
             >
-                <el-row :gutter="20">
-                    <el-col :span="24">
-                        <el-form-item label="知识库" prop="knowledgeBaseId">
-                            <el-select
-                              v-model="form.knowledgeBaseId"
-                              :filterable="true"
-                              disabled
-                              @change="handleQueryAdd"
-                              class="select-size"
-                            >
-                                <el-option
-                                  v-for="dict in knowledgeBaseList"
-                                  :key="dict.id"
-                                  :label="dict.name"
-                                  :value="dict.id"
-                                />
-                            </el-select>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-                <el-row v-if="result" :gutter="20">
-                    <el-col :span="24">
-                        <el-form-item label="上级类型" prop="parentId">
-                            <el-tree-select
-                              v-model="form.parentId"
-                              :data="categoryOptions"
-                              :props="{ value: 'id', label: 'name', children: 'children' }"
-                              value-key="id"
-                              placeholder="选择上级类型"
-                              check-strictly
-                              clearable
-                            />
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-                <el-row :gutter="20">
-                    <el-col :span="24">
-                        <el-form-item label="分类名称" prop="name">
-                            <el-input v-model="form.name" placeholder="请输入分类名称" />
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-                <el-row :gutter="20">
-                    <el-col :span="24">
-                        <el-form-item label="显示顺序" prop="orderNum">
-                            <el-input-number
-                              v-model="form.orderNum"
-                              placeholder="请输入显示顺序"
-                              controls-position="right"
-                              :min="0"
-                              class="select-size"
-                            />
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-                <el-row :gutter="20">
-                    <el-col :span="24">
-                        <el-form-item label="备注" prop="remark">
-                            <el-input
-                              v-model="form.remark"
-                              type="textarea"
-                              placeholder="请输入备注"
-                              maxlength="256"
-                              show-word-limit
-                            />
-                        </el-form-item>
-                    </el-col>
-                </el-row>
+                <el-form-item label="知识库" prop="knowledgeBaseId">
+                    <el-select v-model="form.knowledgeBaseId" disabled>
+                        <el-option
+                            v-for="item in knowledgeBaseList"
+                            :key="item.id"
+                            :label="item.name"
+                            :value="item.id"
+                        />
+                    </el-select>
+                </el-form-item>
+                <el-form-item v-if="allowParent" label="上级分类" prop="parentId">
+                    <el-tree-select
+                        v-model="form.parentId"
+                        :data="categoryOptions"
+                        :props="{ value: 'id', label: 'name', children: 'children' }"
+                        value-key="id"
+                        placeholder="请选择上级分类"
+                        check-strictly
+                        clearable
+                    />
+                </el-form-item>
+                <el-form-item label="分类名称" prop="name">
+                    <el-input v-model="form.name" maxlength="256" placeholder="请输入分类名称" />
+                </el-form-item>
+                <el-form-item label="显示顺序" prop="orderNum">
+                    <el-input-number v-model="form.orderNum" :min="0" controls-position="right" />
+                </el-form-item>
+                <el-form-item label="备注" prop="remark">
+                    <el-input
+                        v-model="form.remark"
+                        type="textarea"
+                        :rows="4"
+                        maxlength="256"
+                        show-word-limit
+                        placeholder="请输入备注"
+                    />
+                </el-form-item>
             </el-form>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button size="mini" @click="cancel">取 消</el-button>
-                    <el-button type="primary" size="mini" @click="submitForm">确 定</el-button>
+                    <el-button :disabled="submitting" @click="open = false">取消</el-button>
+                    <el-button
+                        type="primary"
+                        :loading="submitting"
+                        :disabled="formLoading"
+                        @click="submitForm"
+                    >
+                        确定
+                    </el-button>
                 </div>
             </template>
         </el-dialog>
-
-        <!-- 知识分类详情对话框 -->
-        <el-dialog
-          :title="title"
-          v-model="openDetail"
-          width="800px"
-          :append-to="$refs['app-container']"
-          draggable
-        >
-            <template #header="{ close, titleId, titleClass }">
-                <span role="heading" aria-level="2" class="el-dialog__title">
-                    {{ title }}
-                </span>
-            </template>
-            <el-form ref="kmcCategoryRef" :model="form" label-width="80px">
-                <el-row :gutter="20">
-                    <el-col :span="12">
-                        <el-form-item label="工作区id" prop="workspaceId">
-                            <div>
-                                {{ form.workspaceId }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="12">
-                        <el-form-item label="父级id" prop="parentId">
-                            <div>
-                                {{ form.parentId }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-                <el-row :gutter="20">
-                    <el-col :span="12">
-                        <el-form-item label="分类名称" prop="name">
-                            <div>
-                                {{ form.name }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="12">
-                        <el-form-item label="显示顺序" prop="orderNum">
-                            <div>
-                                {{ form.orderNum }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-                <el-row :gutter="20">
-                    <el-col :span="12">
-                        <el-form-item label="更新人id" prop="updaterId">
-                            <div>
-                                {{ form.updaterId }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="24">
-                        <el-form-item label="备注" prop="remark">
-                            <div>
-                                {{ form.remark }}
-                            </div>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-            </el-form>
-            <template #footer>
-                <div class="dialog-footer">
-                    <el-button size="mini" @click="cancel">关 闭</el-button>
-                </div>
-            </template>
-        </el-dialog>
-
-        <!-- 用户导入对话框 -->
-        <el-dialog
-          :title="upload.title"
-          v-model="upload.open"
-          width="800px"
-          :append-to="$refs['app-container']"
-          draggable
-          destroy-on-close
-        >
-            <el-upload
-              ref="uploadRef"
-              :limit="1"
-              accept=".xlsx, .xls"
-              :headers="upload.headers"
-              :action="upload.url + '?updateSupport=' + upload.updateSupport"
-              :disabled="upload.isUploading"
-              :on-progress="handleFileUploadProgress"
-              :on-success="handleFileSuccess"
-              :auto-upload="false"
-              drag
-            >
-                <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-                <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
-                <template #tip>
-                    <div class="el-upload__tip text-center">
-                        <div class="el-upload__tip">
-                            <el-checkbox
-                              v-model="upload.updateSupport"
-                            />是否更新已经存在的知识分类数据
-                        </div>
-                        <span>仅允许导入xls、xlsx格式文件。</span>
-                        <el-link
-                          type="primary"
-                          :underline="false"
-                          @click="importTemplate"
-                          class="link-text"
-                        >下载模板</el-link>
-                    </div>
-                </template>
-            </el-upload>
-            <template #footer>
-                <div class="dialog-footer">
-                    <el-button @click="upload.open = false">取 消</el-button>
-                    <el-button type="primary" @click="submitFileForm">确 定</el-button>
-                </div>
-            </template>
-        </el-dialog>
+        <qt-record-detail
+            :key="route.params.kbId"
+            ref="detailRef"
+            title="知识分类详情"
+            permission="kmc:kmcCategory:kmcCategory:query"
+            :fields="detailFields"
+        />
     </div>
 </template>
 
-<script setup name="kmcCategory">
-import { useQtTableParams } from '@/composables/useQtTableParams';
-
-    import { ref } from 'vue';
-
-import moment from 'moment/moment.js';
-
-import {
-        listKmcCategory,
+<script setup name="KmcCategory">
+    import { computed, getCurrentInstance, nextTick, reactive, ref, watch } from 'vue';
+    import { useRoute } from 'vue-router';
+    import QtRowActions from '@/components/QtRowActions/index.vue';
+    import QtRecordDetail from '@/components/QtRecordDetail/index.vue';
+    import { useRecordDelete } from '@/composables/useRecordDelete';
+    import { checkPermi } from '@/utils/permission';
+    import {
+        getAllList,
         getKmcCategory,
-        delKmcCategory,
         addKmcCategory,
         updateKmcCategory,
-        getAllList
+        delKmcCategory
     } from '@/api/kmc/kmcCategory/kmcCategory';
-import { getToken } from '@/utils/auth.js';
-import { listDocument } from '@/api/kmc/kmcDocument/kmcDocument.js';
-import { getKmcKnowledgeBaseList } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
+    import { listDocument, getFileTypes } from '@/api/kmc/kmcDocument/kmcDocument';
+    import { getKmcKnowledgeBaseList } from '@/api/kmc/knowledgeBase/knowledgeBase';
 
     const { proxy } = getCurrentInstance();
-
-    const tableRef = ref(null);
-    const searchStore = reactive({
-        items: [
-            {
-                label: '分类名称',
-                prop: 'name',
-                component: { is: 'input', placeholder: '请输入分类名称', class: 'el-form-input-width' }
-            }
-        ]
-    });
-
-    const open = ref(false);
-    const openDetail = ref(false);
-    const ids = ref([]);
-    const single = ref(true);
-    const multiple = ref(true);
-    const title = ref('');
-    const router = useRouter();
     const route = useRoute();
-    const categoryOptions = ref([]);
-    const isExpandAll = ref(true);
-    const result = ref(true);
+    const tableRef = ref(null);
+    const detailRef = ref(null);
+    const rows = ref([]);
+    const allCategories = ref([]);
+    const fileCategoryIds = ref(new Set());
     const knowledgeBaseList = ref([]);
-
-    /*** 用户导入参数 */
-    const upload = reactive({
-        // 是否显示弹出层（用户导入）
-        open: false,
-        // 弹出层标题（用户导入）
-        title: '',
-        // 是否禁用上传
-        isUploading: false,
-        // 是否更新已经存在的用户数据
-        updateSupport: 0,
-        // 设置上传的请求头部
-        headers: { Authorization: 'Bearer ' + getToken() },
-        // 上传的地址
-        url: import.meta.env.VITE_APP_BASE_API + '/kmc/kmcCategory/importData'
-    });
-
-    const data = reactive({
-        form: {},
-        queryParams: {
-            pageNum: 1,
-            pageSize: 10,
-            workspaceId: null,
-            parentId: null,
-            name: null,
-            orderNum: null,
-            ancestors: null,
-            createTime: null,
-            updaterId: null,
-            validFlag: undefined
+    const loading = ref(false);
+    const open = ref(false);
+    const formLoading = ref(false);
+    const submitting = ref(false);
+    const title = ref('');
+    const allowParent = ref(true);
+    const form = ref({});
+    const isExpandAll = ref(true);
+    let listVersion = 0;
+    let optionsVersion = 0;
+    let formVersion = 0;
+    const queryParams = reactive({ name: null, parentId: null });
+    const rules = {
+        knowledgeBaseId: [{ required: true, message: '知识库不能为空', trigger: 'change' }],
+        name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }]
+    };
+    const searchItems = computed(() => [
+        {
+            label: '分类名称',
+            prop: 'name',
+            component: { is: 'input', placeholder: '请输入分类名称', class: 'el-form-input-width' }
         },
-        rules: {
-            workspaceId: [{ required: true, message: '工作区id不能为空', trigger: 'blur' }],
-            // parentId: [{ required: true, message: "父级id不能为空", trigger: "blur" }],
-            name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
-            validFlag: [{ required: true, message: '是否有效不能为空', trigger: 'blur' }],
-            delFlag: [{ required: true, message: '删除标志不能为空', trigger: 'blur' }],
-            createTime: [{ required: true, message: '创建时间不能为空', trigger: 'blur' }],
-            updateTime: [{ required: true, message: '更新时间不能为空', trigger: 'blur' }]
+        {
+            label: '上级分类',
+            prop: 'parentId',
+            component: {
+                is: 'select',
+                options: allCategories.value.map((item) => ({ label: item.name, value: item.id })),
+                filterable: true,
+                placeholder: '请选择上级分类',
+                class: 'el-form-input-width'
+            }
         }
+    ]);
+    const categoryOptions = computed(() => {
+        const excluded = new Set();
+        if (form.value.id != null) {
+            excluded.add(String(form.value.id));
+            let changed = true;
+            while (changed) {
+                changed = false;
+                for (const item of allCategories.value) {
+                    if (excluded.has(String(item.parentId)) && !excluded.has(String(item.id))) {
+                        excluded.add(String(item.id));
+                        changed = true;
+                    }
+                }
+            }
+        }
+        return proxy.handleTree(
+            allCategories.value
+                .filter((item) => !excluded.has(String(item.id)))
+                .map((item) => ({ ...item })),
+            'id'
+        );
     });
-
-    const { queryParams, form, rules } = toRefs(data);
-
     const tableStore = reactive({
         config: {
-            notPagination: true,
-            initResquest: false,
             sort: false,
+            notPagination: true,
             table: {
+                stripe: true,
                 rowKey: 'id',
-                treeProps: { children: 'children', hasChildren: 'hasChildren' },
-                defaultExpandAll: isExpandAll.value
+                defaultExpandAll: true,
+                treeProps: { children: 'children' }
             }
         },
         columns: [
-            { label: '分类名称', prop: 'name', align: 'left', width: 250, minWidth: 250, showOverflowTooltip: true },
-            { label: '显示顺序', prop: 'orderNum', width: 100, minWidth: 100 },
-            { label: '备注', prop: 'remark', align: 'left', width: 300, minWidth: 300, showOverflowTooltip: { effect: 'light' } },
-            { label: '创建人', prop: 'createBy' },
-            { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180, date: '{y}-{m}-{d} {h}:{i}' },
-            { label: '操作', slot: 'operation', align: 'center', fixed: 'right', width: 240, minWidth: 240 }
-        ],
-        func: getAllList,
-        params: useQtTableParams(() => queryParams.value),
-        events: {
-            formatData: (rows) => proxy.handleTree(rows, 'id')
-        }
+            { label: '分类名称', prop: 'name', slot: 'name', minWidth: 300, align: 'left' },
+            {
+                label: '备注',
+                prop: 'remark',
+                minWidth: 300,
+                align: 'left',
+                showOverflowTooltip: true
+            },
+            { label: '显示顺序', prop: 'orderNum', width: 100, minWidth: 100, align: 'center' },
+            { label: '创建人', prop: 'createBy', width: 80, minWidth: 80, align: 'center' },
+            {
+                label: '创建时间',
+                prop: 'createTime',
+                minWidth: 150,
+                align: 'center',
+                date: '{y}-{m}-{d} {h}:{i}'
+            },
+            {
+                label: '操作',
+                slot: 'operation',
+                width: 240,
+                minWidth: 240,
+                fixed: 'right',
+                align: 'center'
+            }
+        ]
+    });
+    const detailFields = [
+        { key: 'id', label: '编号' },
+        { key: 'name', label: '分类名称' },
+        {
+            key: 'knowledgeBaseId',
+            label: '知识库',
+            format: (id) =>
+                knowledgeBaseList.value.find((item) => String(item.id) === String(id))?.name || id
+        },
+        {
+            key: 'parentId',
+            label: '上级分类',
+            format: (id) =>
+                id == null || String(id) === '0'
+                    ? '无'
+                    : allCategories.value.find((item) => String(item.id) === String(id))?.name || id
+        },
+        { key: 'orderNum', label: '显示顺序' },
+        { key: 'remark', label: '备注', multiline: true }
+    ];
+    const { deleting, removeRows } = useRecordDelete({
+        proxy,
+        permission: 'kmc:kmcCategory:kmcCategory:remove',
+        noun: '知识分类',
+        remove: (ids) => delKmcCategory(ids.join(',')),
+        loadRecord: async (row) => {
+            const kbId = route.params.kbId;
+            const response = await getAllList({ id: row.id, knowledgeBaseId: kbId });
+            return response.data?.[0];
+        },
+        canDelete: async (row) => {
+            if (String(row.knowledgeBaseId) !== String(route.params.kbId)) return false;
+            const [files, children] = await Promise.all([
+                listDocument({
+                    knowledgeBaseId: row.knowledgeBaseId,
+                    categoryId: row.id,
+                    pageNum: 1,
+                    pageSize: 1
+                }),
+                getAllList({ knowledgeBaseId: row.knowledgeBaseId, parentId: row.id })
+            ]);
+            return (
+                String(row.knowledgeBaseId) === String(route.params.kbId) &&
+                Number(files.data.total) === 0 &&
+                children.data.length === 0
+            );
+        },
+        refresh: refreshCategory
     });
 
-    watch(
-        () => route.params.kbId,
-        (newKbId) => {
-            if (newKbId) {
-                getKnowledge(); // 调用 getKnowledge 方法
+    function rowActions(row) {
+        const hasFiles = fileCategoryIds.value.has(String(row.id));
+        const hasChildren = allCategories.value.some(
+            (item) => String(item.parentId) === String(row.id)
+        );
+        return [
+            {
+                key: 'detail',
+                label: '详情',
+                icon: 'View',
+                permission: 'kmc:kmcCategory:kmcCategory:query',
+                run: () => handleDetail(row)
+            },
+            {
+                key: 'edit',
+                label: '修改',
+                icon: 'Edit',
+                permission: 'kmc:kmcCategory:kmcCategory:edit',
+                run: () => handleUpdate(row)
+            },
+            {
+                key: 'addChild',
+                label: '新增下级',
+                icon: 'Plus',
+                permission: 'kmc:kmcCategory:kmcCategory:add',
+                run: () => handleAdd(row)
+            },
+            {
+                key: 'remove',
+                label: '删除',
+                icon: 'Delete',
+                permission: 'kmc:kmcCategory:kmcCategory:remove',
+                disabled: deleting.value || hasChildren || hasFiles,
+                reason: hasChildren ? '存在子分类，不可删除' : hasFiles ? '存在文件，不可删除' : '',
+                run: () => handleDelete(row)
             }
-        },
-        { immediate: true } // 确保初始值也会触发
-    );
-    /** 查询知识分类列表 */
-    function getList() {
-        tableRef.value?.getList();
+        ];
     }
-    function getKnowledge() {
-        getKmcKnowledgeBaseList().then((res) => {
-            knowledgeBaseList.value = res.data;
-            if (res.data.length > 0) {
-                // 默认第一个
-                nextTick(() => {
-                    const kbId = route.params.kbId || '';
-                    if (kbId) {
-                        const matchedItem = res.data.find((item) => item.id == kbId);
-                        if (matchedItem) {
-                            console.log(matchedItem);
-
-                            queryParams.value.knowledgeBaseId = matchedItem.id;
-                            form.value.knowledgeBaseId = matchedItem.id;
-                        } else {
-                            console.warn(`kbId ${kbId} 未匹配到知识库列表中的任何项`);
-                            queryParams.value.knowledgeBaseId = res.data[0].id;
-                            form.value.knowledgeBaseId = res.data[0].id;
-                        }
-                    } else {
-                        queryParams.value.knowledgeBaseId = res.data[0].id;
-                        form.value.knowledgeBaseId = res.data[0].id;
-                    }
-                    getList();
-                });
-            }
-        });
-    }
-    // 判断是不是一级分类
-    const isValidData = (ancestors) => {
-        if (ancestors && ancestors.includes(',')) {
-            return true;
+    async function getList() {
+        const current = ++listVersion;
+        const kbId = route.params.kbId;
+        if (!kbId) {
+            rows.value = [];
+            return;
         }
-        return false;
-    };
-
-    // 取消按钮
-    function cancel() {
-        open.value = false;
-        openDetail.value = false;
-        reset();
+        loading.value = true;
+        try {
+            const response = await getAllList({ ...queryParams, knowledgeBaseId: kbId });
+            if (current === listVersion) {
+                rows.value = proxy.handleTree(
+                    response.data.map((item) => ({ ...item })),
+                    'id'
+                );
+            }
+        } catch {
+            if (current === listVersion) rows.value = [];
+        } finally {
+            if (current === listVersion) loading.value = false;
+        }
     }
 
-    // 表单重置
-    function reset() {
-        form.value = {
-            id: null,
-            workspaceId: null,
-            parentId: null,
-            name: null,
-            orderNum: 0,
-            ancestors: null,
-            validFlag: '0',
-            delFlag: null,
-            createBy: null,
-            creatorId: null,
-            createTime: null,
-            updateBy: null,
-            updaterId: null,
-            updateTime: null,
-            remark: null
-        };
-        proxy.resetForm('kmcCategoryRef');
+    async function refreshCategory() {
+        await Promise.all([getList(), loadOptions(route.params.kbId)]);
+    }
+    async function loadOptions(kbId) {
+        const current = ++optionsVersion;
+        const [categories, bases, stats] = await Promise.all([
+            getAllList({ knowledgeBaseId: kbId }),
+            getKmcKnowledgeBaseList(),
+            getFileTypes(kbId)
+        ]);
+        if (current !== optionsVersion || String(kbId) !== String(route.params.kbId)) return;
+        allCategories.value = categories.data;
+        knowledgeBaseList.value = bases.data;
+        const fileCategories = new Set();
+        const collect = (nodes) =>
+            nodes.forEach((node) => {
+                if (Number(node.count) > 0) fileCategories.add(String(node.id));
+                if (node.children) collect(node.children);
+            });
+        collect(stats.data || []);
+        fileCategoryIds.value = fileCategories;
     }
 
-    /** 搜索按钮操作 */
     function handleQuery() {
-        queryParams.value.pageNum = 1;
-        tableRef.value?.resetQuery();
+        getList();
     }
-
-    /** 搜索按钮操作 */
-    function handleQueryAdd() {
-        let param = {
-            knowledgeBaseId: form.value.knowledgeBaseId,
-            pageSize: 10,
-            pageNum: 1
-        };
-        getAllList(param).then((response) => {
-            categoryOptions.value = proxy.handleTree(response.data, 'id');
-        });
-        // 清空已选的上级信息
-        form.value.parentId = null;
-    }
-    /** 重置按钮操作 */
     function resetQuery() {
-        const preservedKnowledgeBaseId = queryParams.value.knowledgeBaseId;
-        queryParams.value.name = null;
-        queryParams.value.knowledgeBaseId = preservedKnowledgeBaseId;
+        queryParams.name = null;
+        queryParams.parentId = null;
         handleQuery();
     }
 
-    // 多选框选中数据
-    function handleSelectionChange(selection) {
-        ids.value = selection.map((item) => item.id);
-        single.value = selection.length != 1;
-        multiple.value = !selection.length;
-    }
-
-    /** 新增按钮操作 */
-    function handleAdd(row) {
-        reset();
-        form.value.knowledgeBaseId = queryParams.value.knowledgeBaseId;
-        getAllList(queryParams.value).then((response) => {
-            categoryOptions.value = proxy.handleTree(response.data, 'id');
-        });
-        if (row != undefined) {
-            form.value.parentId = row.id;
-        }
-
-        open.value = true;
-        title.value = '新增知识分类';
-    }
-
-    /** 修改按钮操作 */
-    function handleUpdate(row) {
-        reset();
-        getAllList(queryParams.value).then((response) => {
-            categoryOptions.value = proxy.handleTree(response.data, 'id');
-        });
-        const _id = row.id || ids.value;
-        getKmcCategory(_id).then((response) => {
-            form.value = response.data;
-            result.value = form.value.ancestors.includes(',') ? true : false;
-            open.value = true;
-            title.value = '修改知识分类';
-        });
-    }
-
-    /** 详情按钮操作 */
-    function handleDetail(row) {
-        reset();
-        const _id = row.id || ids.value;
-        getKmcCategory(_id).then((response) => {
-            form.value = response.data;
-            openDetail.value = true;
-            title.value = '知识分类详情';
-        });
-    }
-
-    /** 提交按钮 */
-    function submitForm() {
-        proxy.$refs['kmcCategoryRef'].validate((valid) => {
-            if (valid) {
-                if (form.value.createTime != null) {
-                    form.value.createTime = moment(form.value.createTime).format(
-                        'YYYY-MM-DD HH:mm:ss'
-                    );
-                }
-                if (form.value.updateTime != null) {
-                    form.value.updateTime = moment(form.value.updateTime).format(
-                        'YYYY-MM-DD HH:mm:ss'
-                    );
-                }
-                if (form.value.parentId == null) {
-                    form.value.parentId = 0;
-                }
-                if (form.value.id != null) {
-                    updateKmcCategory(form.value)
-                        .then((response) => {
-                            proxy.$modal.msgSuccess('修改成功');
-                            open.value = false;
-                            getList();
-                        })
-                        .catch((error) => {});
-                } else {
-                    console.log(form.value);
-                    addKmcCategory(form.value)
-                        .then((response) => {
-                            proxy.$modal.msgSuccess('新增成功');
-                            open.value = false;
-                            getList();
-                        })
-                        .catch((error) => {});
-                }
-            }
-        });
-    }
-
-    /** 删除按钮操作 */
-    function handleDelete(row) {
-        const _ids = row.id || ids.value;
-        const name = row.name;
-
-        // 获取该分类下的文档列表
-        listDocument({ categoryId: row.id }).then((res) => {
-            console.log(res.data.total);
-
-            // 判断该分类下是否存在文件
-            if (res.data.total !== 0) {
-                proxy.$modal.msgWarning('该分类下存有文件，不可删除');
-                return;
-            } else {
-                // 获取该分类下的子分类
-                getAllList({ parentId: row.id }).then((res) => {
-                    if (res.data.length !== 0) {
-                        proxy.$modal.msgWarning('该分类下存有子分类，不可删除');
-                        return;
-                    } else {
-                        // 提示确认删除
-                        proxy.$modal
-                            .confirm('是否确认删除知识分类名称为"' + name + '"的数据项？')
-                            .then(function () {
-                                return delKmcCategory(_ids);
-                            })
-                            .then(() => {
-                                getList();
-                                proxy.$modal.msgSuccess('删除成功');
-                            })
-                            .catch(() => {});
-                    }
-                });
-            }
-        });
-    }
-
-    /** 导出按钮操作 */
-    function handleExport() {
-        proxy.download(
-            'kmc/kmcCategory/export',
-            {
-                ...queryParams.value
-            },
-            `kmcCategory_${new Date().getTime()}.xlsx`
-        );
-    }
-
-    /** ---------------- 导入相关操作 -----------------**/
-    /** 导入按钮操作 */
-    function handleImport() {
-        upload.title = '知识分类导入';
-        upload.open = true;
-    }
-
-    /** 下载模板操作 */
-    function importTemplate() {
-        proxy.download(
-            'system/user/importTemplate',
-            {},
-            `kmcCategory_template_${new Date().getTime()}.xlsx`
-        );
-    }
-
-    /** 提交上传文件 */
-    function submitFileForm() {
-        proxy.$refs['uploadRef'].submit();
-    }
-
-    /**文件上传中处理 */
-    const handleFileUploadProgress = (event, file, fileList) => {
-        upload.isUploading = true;
-    };
-
-    /** 文件上传成功处理 */
-    const handleFileSuccess = (response, file, fileList) => {
-        upload.open = false;
-        upload.isUploading = false;
-        proxy.$refs['uploadRef'].handleRemove(file);
-        proxy.$alert(
-            "<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" +
-                response.msg +
-                '</div>',
-            '导入结果',
-            { dangerouslyUseHTMLString: true }
-        );
-        getList();
-    };
-    /** ---------------------------------**/
-
-    function routeTo(link, row) {
-        if (link !== '' && link.indexOf('http') !== -1) {
-            window.location.href = link;
-            return;
-        }
-        if (link !== '') {
-            if (link === router.currentRoute.value.path) {
-                window.location.reload();
-            } else {
-                router.push({
-                    path: link,
-                    query: {
-                        id: row.id
-                    }
-                });
-            }
-        }
-    }
-
-    /** 展开/折叠操作 */
     function toggleExpandAll() {
         isExpandAll.value = !isExpandAll.value;
-        tableStore.config.table.defaultExpandAll = isExpandAll.value;
-        tableRef.value?.reload();
+        const visit = (rows) =>
+            rows.forEach((row) => {
+                tableRef.value?.elTableRef?.toggleRowExpansion(row, isExpandAll.value);
+                if (row.children) visit(row.children);
+            });
+        visit(rows.value);
     }
+
+    function closeForm() {
+        formVersion++;
+        formLoading.value = false;
+    }
+    function handleAdd(row) {
+        allowParent.value = true;
+        if (submitting.value || !checkPermi(['kmc:kmcCategory:kmcCategory:add'])) return;
+        formVersion++;
+        formLoading.value = false;
+        form.value = {
+            knowledgeBaseId:
+                knowledgeBaseList.value.find(
+                    (item) => String(item.id) === String(route.params.kbId)
+                )?.id || route.params.kbId,
+            parentId: row?.id ?? null,
+            name: '',
+            orderNum: 0,
+            remark: ''
+        };
+        title.value = '新增知识分类';
+        open.value = true;
+        nextTick(() => proxy.$refs.kmcCategoryRef?.clearValidate());
+    }
+    async function handleUpdate(row) {
+        if (submitting.value || !checkPermi(['kmc:kmcCategory:kmcCategory:edit'])) return;
+        const current = ++formVersion;
+        form.value = {};
+        title.value = '修改知识分类';
+        open.value = true;
+        formLoading.value = true;
+        try {
+            const response = await getKmcCategory(row.id);
+            if (current !== formVersion || !open.value) return;
+            if (String(response.data?.knowledgeBaseId) !== String(route.params.kbId)) {
+                open.value = false;
+                return;
+            }
+            allowParent.value = String(response.data.ancestors || '').includes(',');
+            form.value = {
+                ...response.data,
+                parentId: String(response.data.parentId) === '0' ? null : response.data.parentId
+            };
+            nextTick(() => proxy.$refs.kmcCategoryRef?.clearValidate());
+        } catch {
+            if (current === formVersion) open.value = false;
+        } finally {
+            if (current === formVersion) formLoading.value = false;
+        }
+    }
+    function handleDetail(row) {
+        if (String(row.knowledgeBaseId) !== String(route.params.kbId)) return;
+        detailRef.value?.show(row, getKmcCategory);
+    }
+    async function submitForm() {
+        const permission = form.value.id != null ? 'edit' : 'add';
+        if (
+            submitting.value ||
+            formLoading.value ||
+            !checkPermi(['kmc:kmcCategory:kmcCategory:' + permission])
+        )
+            return;
+        submitting.value = true;
+        const current = formVersion;
+        try {
+            const valid = await proxy.$refs.kmcCategoryRef.validate().catch(() => false);
+            if (!valid || current !== formVersion || !open.value) return;
+            const payload = {
+                ...form.value,
+                parentId: form.value.parentId ?? 0
+            };
+            const update = payload.id != null;
+            await (update ? updateKmcCategory(payload) : addKmcCategory(payload));
+            if (current !== formVersion) return;
+            proxy.$modal.msgSuccess(update ? '修改成功' : '新增成功');
+            open.value = false;
+            await Promise.all([getList(), loadOptions(route.params.kbId)]);
+        } catch {
+            // 接口异常由请求层提示，保留草稿供重试。
+        } finally {
+            submitting.value = false;
+        }
+    }
+    function handleDelete(row) {
+        return removeRows([row]);
+    }
+    watch(
+        () => route.params.kbId,
+        async (kbId) => {
+            open.value = false;
+            closeForm();
+            rows.value = [];
+            allCategories.value = [];
+            fileCategoryIds.value = new Set();
+            queryParams.name = null;
+            queryParams.parentId = null;
+            await Promise.allSettled([getList(), kbId ? loadOptions(kbId) : Promise.resolve()]);
+        },
+        { immediate: true }
+    );
 </script>
-
-<style scoped>
-.select-size {
-  width: 100%;
-}
-
-.link-text {
-  font-size: 12px;
-  vertical-align: baseline;
-}
-</style>

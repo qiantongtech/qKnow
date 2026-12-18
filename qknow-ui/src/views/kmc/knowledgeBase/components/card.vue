@@ -31,12 +31,7 @@
 
 <template>
     <div class="card-container">
-        <div
-          v-for="item in data"
-          :key="item.id"
-          @click="handleDetail(item)"
-          class="card"
-        >
+        <div v-for="item in data" :key="item.id" @click="handleDetail(item)" class="card">
             <!-- 标题栏：图标 + 名称 + 启用标签 -->
             <div class="card-top">
                 <div class="card-title">
@@ -62,30 +57,30 @@
                         <div class="card-bottom-text-group">
                             <div class="card-bottom-text">
                                 <el-tooltip
-                                  effect="dark"
-                                  content="文件总数"
-                                  placement="top"
-                                  class="item"
+                                    effect="dark"
+                                    content="文件总数"
+                                    placement="top"
+                                    class="item"
                                 >
                                     <img
-                                      src="@/assets/modules/kmc/icons/file-num.svg"
-                                      alt="文件数"
-                                      class="stat-icon"
+                                        src="@/assets/modules/kmc/icons/file-num.svg"
+                                        alt="文件数"
+                                        class="stat-icon"
                                     />
                                 </el-tooltip>
                                 <span class="card-bottom-text-name">{{ item.fileCount }} 个</span>
                             </div>
                             <div class="card-bottom-text">
                                 <el-tooltip
-                                  effect="dark"
-                                  content="索引方式"
-                                  placement="top"
-                                  class="item"
+                                    effect="dark"
+                                    content="索引方式"
+                                    placement="top"
+                                    class="item"
                                 >
                                     <img
-                                      src="@/assets/modules/kmc/icons/index-way.svg"
-                                      alt="索引方式"
-                                      class="stat-icon"
+                                        src="@/assets/modules/kmc/icons/index-way.svg"
+                                        alt="索引方式"
+                                        class="stat-icon"
                                     />
                                 </el-tooltip>
                                 <span class="card-bottom-text-name">
@@ -94,32 +89,32 @@
                             </div>
                             <div class="card-bottom-text">
                                 <el-tooltip
-                                  effect="dark"
-                                  content="创建时间"
-                                  placement="top"
-                                  class="item"
+                                    effect="dark"
+                                    content="创建时间"
+                                    placement="top"
+                                    class="item"
                                 >
                                     <img
-                                      src="@/assets/modules/kmc/icons/create-time.svg"
-                                      alt="时间"
-                                      class="stat-icon"
+                                        src="@/assets/modules/kmc/icons/create-time.svg"
+                                        alt="时间"
+                                        class="stat-icon"
                                     />
                                 </el-tooltip>
-                                <span class="card-bottom-text-name">{{
-                                    parseTime(item.createTime, '{y}-{m}-{d}')
-                                }}</span>
+                                <span class="card-bottom-text-name">
+                                    {{ parseTime(item.createTime, '{y}-{m}-{d}') }}
+                                </span>
                             </div>
                             <div class="card-bottom-text">
                                 <el-tooltip
-                                  effect="dark"
-                                  content="创建人"
-                                  placement="top"
-                                  class="item"
+                                    effect="dark"
+                                    content="创建人"
+                                    placement="top"
+                                    class="item"
                                 >
                                     <img
-                                      src="@/assets/modules/kmc/icons/create-by.svg"
-                                      alt="创建人"
-                                      class="stat-icon"
+                                        src="@/assets/modules/kmc/icons/create-by.svg"
+                                        alt="创建人"
+                                        class="stat-icon"
                                     />
                                 </el-tooltip>
                                 <span class="card-bottom-text-name">{{ item.createBy }}</span>
@@ -127,10 +122,10 @@
                         </div>
                         <div class="card-title-tags">
                             <el-tag
-                              v-for="(tag, index) in parseTags(item.tags)"
-                              :key="index"
-                              size="medium"
-                              class="card-tag"
+                                v-for="(tag, index) in parseTags(item.tags)"
+                                :key="index"
+                                size="medium"
+                                class="card-tag"
                             >
                                 {{ tag.name }}
                             </el-tag>
@@ -178,7 +173,8 @@
     // 解析标签
     const parseTags = (tagsStr) => {
         try {
-            return JSON.parse(tagsStr);
+            const tags = JSON.parse(tagsStr);
+            return Array.isArray(tags) ? tags : [];
         } catch {
             return [];
         }
@@ -202,7 +198,7 @@
 <style scoped lang="scss">
     .card-container {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(555px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
         gap: var(--qt-space-5);
         padding: var(--qt-space-4) 0px;
         box-sizing: border-box;
@@ -210,19 +206,19 @@
         // 平滑过渡效果
         transition: all var(--qt-motion-duration) ease;
         @media (min-width: 555px) {
-            grid-template-columns: repeat(1, minmax(555px, 1fr));
+            grid-template-columns: repeat(1, minmax(0, 1fr));
         }
         @media (min-width: 1160px) {
-            grid-template-columns: repeat(2, minmax(555px, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
         @media (min-width: 1735px) {
-            grid-template-columns: repeat(3, minmax(555px, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
         }
 
         .card {
             background-color: var(--qt-surface-background);
             width: 100%;
-            min-width: 555px;
+            min-width: 0;
             min-height: 240px;
             display: flex;
             flex-direction: column;
@@ -418,8 +414,8 @@
 </style>
 
 <style scoped>
-.divider-appearance {
-  margin: 7px 0px;
-  width: 100%;
-}
+    .divider-appearance {
+        margin: 7px 0px;
+        width: 100%;
+    }
 </style>

@@ -47,143 +47,136 @@
  -->
 
 <template>
-    <div ref="app-container" class="app-container">
-        <div v-show="showSearch" class="pagecont-top div-spacing">
-            <div class="infotop">
-                <div class="infotop-title mb15">
-                    {{ knowledgeSegmentDetail.id }}
-                </div>
-                <el-row :gutter="20">
-                    <el-col :span="8">
-                        <div class="infotop-row border-top">
-                            <div class="infotop-row-lable">ID</div>
-                            <div class="infotop-row-value">{{ knowledgeSegmentDetail.id }}</div>
-                        </div>
-                    </el-col>
-                    <el-col :span="8">
-                        <div class="infotop-row border-top">
-                            <div class="infotop-row-lable">分段内容文本</div>
-                            <div class="infotop-row-value">
-                                {{ knowledgeSegmentDetail.content || '-' }}
-                            </div>
-                        </div>
-                    </el-col>
-                    <el-col :span="8">
-                        <div class="infotop-row border-top">
-                            <div class="infotop-row-lable">答案内容(如果有)</div>
-                            <div class="infotop-row-value">
-                                {{ knowledgeSegmentDetail.answer || '-' }}
-                            </div>
-                        </div>
-                    </el-col>
-                    <el-col :span="8">
-                        <div class="infotop-row border-top">
-                            <div class="infotop-row-lable">内容长度</div>
-                            <div class="infotop-row-value">
-                                {{ knowledgeSegmentDetail.wordCount || '-' }}
-                            </div>
-                        </div>
-                    </el-col>
-                    <el-col :span="8">
-                        <div class="infotop-row border-top">
-                            <div class="infotop-row-lable">关键词</div>
-                            <div class="infotop-row-value">
-                                {{ knowledgeSegmentDetail.keywords || '-' }}
-                            </div>
-                        </div>
-                    </el-col>
-                    <el-col :span="8">
-                        <div class="infotop-row border-top">
-                            <div class="infotop-row-lable">访问次数</div>
-                            <div class="infotop-row-value">
-                                {{ knowledgeSegmentDetail.hitCount || '-' }}
-                            </div>
-                        </div>
-                    </el-col>
-                    <el-col :span="8">
-                        <div class="infotop-row border-top">
-                            <div class="infotop-row-lable">分段添加dify状态</div>
-                            <div class="infotop-row-value">
-                                <qt-dict-tag
-                                  :options="sync_status"
-                                  :value="knowledgeSegmentDetail.syncStatus"
-                                />
-                            </div>
-                        </div>
-                    </el-col>
-                    <el-col :span="8">
-                        <div class="infotop-row border-top">
-                            <div class="infotop-row-lable">创建时间</div>
-                            <div class="infotop-row-value">
-                                {{ parseTime(knowledgeSegmentDetail.createTime, '{y}-{m}-{d}') }}
-                            </div>
-                        </div>
-                    </el-col>
-                </el-row>
-            </div>
-        </div>
-
+    <div v-loading="loading" class="app-container complex-detail-page">
+        <qt-detail-info
+            :data="record"
+            :header="{
+                idKey: 'id',
+                nameKey: 'documentName',
+                statusKey: 'syncStatus',
+                statusOptions: sync_status,
+                routerBack: false
+            }"
+            :items="detailItems"
+            mode="free"
+            @back="back"
+        />
         <div class="pagecont-bottom">
-            <el-tabs v-model="activeName" @tab-click="handleClick" class="demo-tabs">
-                <el-tab-pane label="组件一" name="1">
-                    <component-one></component-one>
+            <el-tabs v-model="activeTab">
+                <el-tab-pane label="分段内容" name="content">
+                    <div class="segment-text">{{ record.content ?? '-' }}</div>
                 </el-tab-pane>
-                <el-tab-pane label="组件二" name="2">
-                    <component-two></component-two>
+                <el-tab-pane
+                    v-if="record.answer != null && record.answer !== ''"
+                    label="答案"
+                    name="answer"
+                >
+                    <div class="segment-text">{{ record.answer }}</div>
+                </el-tab-pane>
+                <el-tab-pane label="检索信息" name="retrieval">
+                    <el-descriptions :column="1" border>
+                        <el-descriptions-item label="关键词">
+                            {{ keywordText }}
+                        </el-descriptions-item>
+                        <el-descriptions-item label="访问次数">
+                            {{ record.hitCount ?? '-' }}
+                        </el-descriptions-item>
+                        <el-descriptions-item label="备注">
+                            {{ record.remark ?? '-' }}
+                        </el-descriptions-item>
+                    </el-descriptions>
                 </el-tab-pane>
             </el-tabs>
         </div>
     </div>
 </template>
 
-<script setup name="KnowledgeSegment">
+<script setup name="KnowledgeSegmentDetail">
+    import { computed, getCurrentInstance, ref, watch } from 'vue';
     import { useRoute } from 'vue-router';
-
-import { getKnowledgeSegment } from '@/api/kmc/knowledgeSegment/knowledgeSegment';
-import ComponentOne from '@/views/kmc/knowledgeSegment/detail/componentOne.vue';
-import ComponentTwo from '@/views/kmc/knowledgeSegment/detail/componentTwo.vue';
+    import { getKnowledgeSegment } from '@/api/kmc/knowledgeSegment/knowledgeSegment';
+    import { selectList } from '@/api/kmc/kmcDocument/kmcDocument';
 
     const { proxy } = getCurrentInstance();
-    const { sync_status, segment_type } = proxy.useDict('sync_status', 'segment_type');
-
-    const activeName = ref('1');
-
-    const handleClick = (tab, event) => {
-        console.log(tab, event);
-    };
-
-    const showSearch = ref(true);
     const route = useRoute();
-    let id = route.query.id || 1;
-    // 监听 id 变化
-    watch(
-        () => route.query.id,
-        (newId) => {
-            id = newId || 1; // 如果 id 为空，使用默认值 1
-            getKnowledgeSegmentDetailById();
-        },
-        { immediate: true } // `immediate` 为 true 表示页面加载时也会立即执行一次 watch
-    );
-    const data = reactive({
-        knowledgeSegmentDetail: {},
-        form: {}
+    const { sync_status } = proxy.useDict('sync_status');
+    const record = ref({});
+    const document = ref({});
+    const loading = ref(false);
+    const activeTab = ref('content');
+    let version = 0;
+    const detailItems = [
+        { label: '所属文件', key: 'documentName' },
+        { label: '内容长度', key: 'wordCount' },
+        { label: '访问次数', key: 'hitCount' },
+        { label: '分段内容', key: 'content', span: 24, className: 'mt2 mb2' },
+        { label: '创建人', key: 'createBy', span: 6 },
+        { label: '创建时间', key: 'createTime', type: 'time', span: 6 },
+        { label: '更新人', key: 'updateBy', span: 6 },
+        { label: '更新时间', key: 'updateTime', type: 'time', span: 6 }
+    ];
+    const keywordText = computed(() => {
+        const value = record.value.keywords;
+        if (!value) return '-';
+        try {
+            const keywords = JSON.parse(value);
+            return Array.isArray(keywords) ? keywords.join('、') || '-' : value;
+        } catch {
+            return value;
+        }
     });
-
-    const { knowledgeSegmentDetail, rules } = toRefs(data);
-
-    /** 复杂详情页面上方表单查询 */
-    function getKnowledgeSegmentDetailById() {
-        const _id = id;
-        getKnowledgeSegment(_id).then((response) => {
-            knowledgeSegmentDetail.value = response.data;
+    function back() {
+        const documentId = document.value.id || route.query.documentId;
+        proxy.$tab.closeOpenPage({
+            path:
+                '/kmc/' +
+                route.params.kbId +
+                (documentId ? '/knowledgeSegment/index' : '/kmcDocument'),
+            query: documentId
+                ? { id: documentId, mode: document.value.docForm || route.query.mode }
+                : {}
         });
     }
-
-    getKnowledgeSegmentDetailById();
+    watch(
+        () => [route.params.kbId, route.query.id],
+        async ([kbId, id]) => {
+            const current = ++version;
+            record.value = {};
+            document.value = {};
+            activeTab.value = 'content';
+            loading.value = false;
+            if (!kbId || !id) return;
+            loading.value = true;
+            try {
+                const response = await getKnowledgeSegment(id);
+                if (current !== version) return;
+                const documents = await selectList();
+                if (current !== version) return;
+                const matched = documents.data.find(
+                    (item) =>
+                        String(item.id) === String(response.data?.documentId) &&
+                        String(item.knowledgeBaseId) === String(kbId)
+                );
+                if (!matched) {
+                    proxy.$modal.msgWarning('分段不属于当前知识库或已不存在');
+                    return;
+                }
+                document.value = { ...matched };
+                record.value = { ...response.data };
+            } catch {
+                // 请求层统一提示异常。
+            } finally {
+                if (current === version) loading.value = false;
+            }
+        },
+        { immediate: true }
+    );
 </script>
 
 <style scoped>
-.pagecont-top.div-spacing {
-  padding-bottom: 15px;
-}
+    .segment-text {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        line-height: 1.8;
+    }
 </style>

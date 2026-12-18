@@ -32,7 +32,6 @@
 <template>
     <div class="app-container">
         <div class="pagecont-top">
-            <!-- 基础设置标题区 -->
             <div class="pagecont-top-title">
                 <div class="header-text">
                     <div class="header-left">
@@ -40,25 +39,26 @@
                         {{ title }}
                     </div>
                 </div>
-                <!--        <el-button type="primary" size="small" plain @click="back">-->
-                <!--          <img class="current-image" src="@/assets/modules/kg/icons/back.svg" alt="">-->
-                <!--          <img class="act" src="@/assets/modules/kg/icons/back-act.svg" alt="">返回-->
-                <!--        </el-button>-->
             </div>
 
-            <!-- 基础设置表单区 -->
             <div class="form-div">
                 <el-form
-                  ref="knowledgeBaseRef"
-                  :model="form"
-                  :rules="rules"
-                  label-width="auto"
-                  @submit.prevent
+                    ref="knowledgeBaseRef"
+                    v-loading="formLoading || submitting"
+                    :disabled="submitting || formLoading"
+                    :model="form"
+                    :rules="rules"
+                    label-width="auto"
+                    @submit.prevent
                 >
                     <el-row :gutter="20">
-                        <el-col :span="13">
+                        <el-col :span="24">
                             <el-form-item label="名称" prop="name" class="name-form-item">
-                                <el-input v-model="form.name" placeholder="请输入名称" />
+                                <el-input
+                                    maxlength="256"
+                                    v-model="form.name"
+                                    placeholder="请输入名称"
+                                />
                             </el-form-item>
                         </el-col>
                     </el-row>
@@ -67,44 +67,38 @@
                         <el-col :span="24">
                             <el-form-item label="封面图" prop="coverImage" class="image-form-item">
                                 <qt-image-upload
-                                  v-model="form.coverImage"
-                                  :limit="1"
-                                  :fileSize="10"
-                                  :isShowTip="true"
-                                  :platForm="platForm"
+                                    v-model="form.coverImage"
+                                    :limit="1"
+                                    :fileSize="10"
+                                    :isShowTip="true"
+                                    :platForm="platForm"
                                 />
                             </el-form-item>
                         </el-col>
                     </el-row>
 
                     <el-row :gutter="20">
-                        <el-col :span="18">
+                        <el-col :span="24">
                             <el-form-item label="标签" prop="tags" class="tag-form-item">
                                 <div class="flex gap-2">
                                     <el-tag
-                                      v-for="(tag, index) in form.items.row"
-                                      :key="index"
-                                      closable
-                                      :disable-transitions="false"
-                                      @close="handleClose(tag)"
+                                        v-for="(tag, index) in form.items.row"
+                                        :key="index"
+                                        closable
+                                        :disable-transitions="false"
+                                        @close="handleClose(tag)"
                                     >
                                         {{ tag.name }}
                                     </el-tag>
                                     <el-input
-                                      v-if="inputVisible"
-                                      ref="InputRef"
-                                      v-model="inputValue"
-                                      size="small"
-                                      @keyup.enter="handleInputConfirm"
-                                      @blur="handleInputConfirm"
-                                      class="w-20"
+                                        v-if="inputVisible"
+                                        ref="InputRef"
+                                        v-model="inputValue"
+                                        @keyup.enter="handleInputConfirm"
+                                        @blur="handleInputConfirm"
+                                        class="w-20"
                                     />
-                                    <el-button
-                                      v-else
-                                      size="small"
-                                      @click="showInput"
-                                      class="button-new-tag"
-                                    >
+                                    <el-button v-else @click="showInput" class="button-new-tag">
                                         + 添加标签
                                     </el-button>
                                 </div>
@@ -115,15 +109,15 @@
                     <el-row :gutter="20">
                         <el-col :span="24">
                             <el-form-item
-                              label="状态"
-                              prop="validFlag"
-                              class="status-form-item form-item-layout"
+                                label="状态"
+                                prop="validFlag"
+                                class="status-form-item form-item-layout"
                             >
                                 <el-radio-group v-model="form.validFlag">
                                     <el-radio
-                                      v-for="item in kmc_know_valid"
-                                      :key="item.value"
-                                      :label="item.value === 'true'"
+                                        v-for="item in kmc_know_valid"
+                                        :key="item.value"
+                                        :label="item.value === 'true'"
                                     >
                                         {{ item.label }}
                                     </el-radio>
@@ -136,30 +130,27 @@
                         <el-col :span="24">
                             <el-form-item label="描述" prop="description" class="desc-form-item">
                                 <el-input
-                                  type="textarea"
-                                  v-model="form.description"
-                                  placeholder="请输入描述"
-                                  maxlength="256"
-                                  show-word-limit
+                                    type="textarea"
+                                    v-model="form.description"
+                                    placeholder="请输入描述"
+                                    maxlength="256"
+                                    show-word-limit
                                 />
                             </el-form-item>
                         </el-col>
                     </el-row>
 
-                    <!--          <div class="underline"></div>-->
-
-                    <!-- 索引模式 -->
                     <el-row :gutter="20">
                         <el-col :span="24">
                             <el-form-item
-                              label="索引方式"
-                              prop="indexingTechnique"
-                              class="index-form-item"
+                                label="索引方式"
+                                prop="indexingTechnique"
+                                class="index-form-item"
                             >
                                 <div class="indexing-container">
                                     <div
-                                      @click="form.indexingTechnique = 'high_quality'"
-                                      :class="[
+                                        @click="form.indexingTechnique = 'high_quality'"
+                                        :class="[
                                             'indexing-item',
                                             form.indexingTechnique === 'high_quality' ? 'act' : ''
                                         ]"
@@ -167,30 +158,28 @@
                                         <div class="indexing-title">
                                             <el-icon class="icon"><trophy /></el-icon>
                                             <span>高质量</span>
-                                            <el-tag
-                                              size="small"
-                                              type="primary"
-                                              class="recommend-tag"
-                                            >推荐</el-tag>
+                                            <el-tag type="primary" class="recommend-tag">
+                                                推荐
+                                            </el-tag>
                                         </div>
                                         <p class="indexing-desc">
                                             调用高级模型来处理文本以实现更精确的检索，可以相对大语言模型生成高质量的回答。
                                         </p>
                                     </div>
                                     <el-tooltip
-                                      effect="dark"
-                                      content="无法从高质量降级为经济"
-                                      placement="top"
-                                      :disabled="!isDisabled"
-                                      class="item"
+                                        effect="dark"
+                                        content="无法从高质量降级为经济"
+                                        placement="top"
+                                        :disabled="!isDisabled"
+                                        class="item"
                                     >
                                         <div
-                                          @click="
+                                            @click="
                                                 isDisabled
                                                     ? null
                                                     : (form.indexingTechnique = 'economy')
                                             "
-                                          :class="[
+                                            :class="[
                                                 'indexing-item',
                                                 form.indexingTechnique === 'economy' ? 'act' : '',
                                                 isDisabled ? 'disabled' : ''
@@ -199,14 +188,14 @@
                                             <div class="indexing-title">
                                                 <el-icon class="icon">
                                                     <img
-                                                      v-if="form.indexingTechnique !== 'economy'"
-                                                      src="@/assets/modules/kmc/images/money-icon.png"
-                                                      alt=""
+                                                        v-if="form.indexingTechnique !== 'economy'"
+                                                        src="@/assets/modules/kmc/images/money-icon.png"
+                                                        alt=""
                                                     />
                                                     <img
-                                                      v-if="form.indexingTechnique == 'economy'"
-                                                      src="@/assets/modules/kmc/images/money-2-icon.png"
-                                                      alt=""
+                                                        v-if="form.indexingTechnique == 'economy'"
+                                                        src="@/assets/modules/kmc/images/money-2-icon.png"
+                                                        alt=""
                                                     />
                                                 </el-icon>
                                                 <span>经济</span>
@@ -222,28 +211,27 @@
                         </el-col>
                     </el-row>
 
-                    <!-- Embedding 模型 -->
                     <el-row :gutter="20">
-                        <el-col :span="13">
+                        <el-col :span="24">
                             <el-form-item
-                              label="Embedding模型"
-                              prop="embeddingModel"
-                              class="emdedding-form-item"
+                                label="Embedding模型"
+                                prop="embeddingModel"
+                                class="emdedding-form-item"
                             >
                                 <el-select
-                                  v-model="form.embeddingModel"
-                                  placeholder="请选择Embedding模型"
+                                    v-model="form.embeddingModel"
+                                    placeholder="请选择Embedding模型"
                                 >
                                     <el-option-group
-                                      v-for="group in embeddingModel"
-                                      :key="group.label.zh_Hans"
-                                      :label="group.label.zh_Hans"
+                                        v-for="group in embeddingModel"
+                                        :key="group.label.zh_Hans"
+                                        :label="group.label.zh_Hans"
                                     >
                                         <el-option
-                                          v-for="item in group.models"
-                                          :key="item.model"
-                                          :label="item.model"
-                                          :value="item.model"
+                                            v-for="item in group.models"
+                                            :key="item.model"
+                                            :label="item.model"
+                                            :value="item.model"
                                         />
                                     </el-option-group>
                                 </el-select>
@@ -252,500 +240,52 @@
                     </el-row>
 
                     <div
-                      :class="['underline-base', isAdd ? 'underline-add' : 'underline-edit']"
+                        :class="['underline-base', isAdd ? 'underline-add' : 'underline-edit']"
                     ></div>
-
-                    <!-- 检索设置 -->
-                    <!--          <el-row :gutter="20">-->
-                    <!--            <el-col :span="24">-->
-                    <!--              <div class="header-text">-->
-                    <!--                <div class="header-left">-->
-                    <!--                  <div class="blue-bar"></div>-->
-                    <!--                  检索设置-->
-                    <!--                </div>-->
-                    <!--              </div>-->
-                    <!--              <el-form-item prop="searchMethod">-->
-                    <!--                <div class="search-container">-->
-                    <!--                  &lt;!&ndash; 向量检索 &ndash;&gt;-->
-                    <!--                  <div-->
-                    <!--                      class="search-item"-->
-                    <!--                      :class="{ act: form.searchMethod === 'semantic_search' }"-->
-                    <!--                      @click="form.searchMethod = 'semantic_search'"-->
-                    <!--                      v-if="form.indexingTechnique !== 'economy'"-->
-                    <!--                  >-->
-                    <!--                    <div class="search-title">-->
-                    <!--                      <el-icon class="icon">-->
-                    <!--                        <img src="@/assets/kmc/Search.png" alt="" v-if="form.searchMethod !== 'semantic_search'"/>-->
-                    <!--                        <img src="@/assets/kmc/Search2.png" alt="" v-if="form.searchMethod == 'semantic_search'"/>-->
-                    <!--                      </el-icon>-->
-                    <!--                      <span>向量检索</span>-->
-                    <!--                    </div>-->
-                    <!--                    <div class="search-desc">-->
-                    <!--                      通过生成查询嵌入并查询与其向量表示最相似的文本分段-->
-                    <!--                    </div>-->
-                    <!--                    <div class="search-options">-->
-                    <!--                      <el-form-item class="form-item-inline" prop="rerankingEnable">-->
-                    <!--                        <div class="option-label">Rerank 模型</div>-->
-                    <!--                        <el-switch v-model="vectorData.rerankingEnable"/>-->
-                    <!--                      </el-form-item>-->
-                    <!--                      <el-form-item class="form-item-full" prop="rerankingModelName">-->
-                    <!--                        <el-select-->
-                    <!--                            v-model="vectorData.rerankingModelName"-->
-                    <!--                            placeholder="请选择模型"-->
-                    <!--                            :disabled="!vectorData.rerankingEnable"-->
-                    <!--                        >-->
-                    <!--                          <el-option-group-->
-                    <!--                              v-for="group in rerankingModel"-->
-                    <!--                              :key="group.label.zh_Hans"-->
-                    <!--                              :label="group.label.zh_Hans"-->
-                    <!--                          >-->
-                    <!--                            <el-option-->
-                    <!--                                v-for="item in group.models"-->
-                    <!--                                :key="item.model"-->
-                    <!--                                :label="item.model"-->
-                    <!--                                :value="item.model"-->
-                    <!--                            />-->
-                    <!--                          </el-option-group>-->
-                    <!--                        </el-select>-->
-                    <!--                      </el-form-item>-->
-                    <!--                      <div class="search-config">-->
-                    <!--                        <div class="config-item">-->
-                    <!--                          <div class="config-label">-->
-                    <!--                            <span>Top K</span>-->
-                    <!--                            <el-tooltip content="选择返回的相似文本数量">-->
-                    <!--                              <img class="icon-question" src="@/assets/kmc/question-filled.png" alt="" />-->
-                    <!--                            </el-tooltip>-->
-                    <!--                          </div>-->
-                    <!--                          <div class="config-content">-->
-                    <!--                            <el-input-number-->
-                    <!--                                v-model="vectorData.topK"-->
-                    <!--                                :min="1"-->
-                    <!--                                :max="10"-->
-                    <!--                                controls-position="right"-->
-                    <!--                                class="input-number"-->
-                    <!--                            />-->
-                    <!--                            <el-slider-->
-                    <!--                                v-model="vectorData.topK"-->
-                    <!--                                :min="1"-->
-                    <!--                                :max="10"-->
-                    <!--                                class="slider"-->
-                    <!--                                :disabled="form.searchMethod !== 'semantic_search'"-->
-                    <!--                            />-->
-                    <!--                          </div>-->
-                    <!--                        </div>-->
-                    <!--                        <div class="config-item">-->
-                    <!--                          <div class="config-label">-->
-                    <!--                            <span>Score 阈值</span>-->
-                    <!--                            <el-tooltip content="设置相似度分数的最小阈值">-->
-                    <!--                              <img class="icon-question" src="@/assets/kmc/question-filled.png" alt="" />-->
-                    <!--                            </el-tooltip>-->
-                    <!--                            <el-switch v-model="vectorData.scoreThresholdEnabled" class="switch-right"/>-->
-                    <!--                          </div>-->
-                    <!--                          <div class="config-content">-->
-                    <!--                            <el-input-number-->
-                    <!--                                v-model="vectorData.scoreThreshold"-->
-                    <!--                                :min="0"-->
-                    <!--                                :max="1"-->
-                    <!--                                :step="0.1"-->
-                    <!--                                controls-position="right"-->
-                    <!--                                class="input-number"-->
-                    <!--                                :disabled="!vectorData.scoreThresholdEnabled"-->
-                    <!--                            />-->
-                    <!--                            <el-slider-->
-                    <!--                                v-model="vectorData.scoreThreshold"-->
-                    <!--                                :min="0"-->
-                    <!--                                :max="1"-->
-                    <!--                                :step="0.1"-->
-                    <!--                                class="slider"-->
-                    <!--                                :disabled="!vectorData.scoreThresholdEnabled"-->
-                    <!--                            />-->
-                    <!--                          </div>-->
-                    <!--                        </div>-->
-                    <!--                      </div>-->
-                    <!--                    </div>-->
-                    <!--                  </div>-->
-
-                    <!--                  &lt;!&ndash; 全文检索 &ndash;&gt;-->
-                    <!--                  <div-->
-                    <!--                      class="search-item"-->
-                    <!--                      :class="{ act: form.searchMethod === 'full_text_search' }"-->
-                    <!--                      @click="form.searchMethod = 'full_text_search'"-->
-                    <!--                      v-if="form.indexingTechnique !== 'economy'"-->
-                    <!--                  >-->
-                    <!--                    <div class="search-title">-->
-                    <!--                      <el-icon class="icon">-->
-                    <!--                        <img src="@/assets/kmc/Document.png" alt="" v-if="form.searchMethod !== 'full_text_search'"/>-->
-                    <!--                        <img src="@/assets/kmc/Document2.png" alt="" v-if="form.searchMethod == 'full_text_search'"/>-->
-                    <!--                      </el-icon>-->
-                    <!--                      <span>全文检索</span>-->
-                    <!--                    </div>-->
-                    <!--                    <div class="search-desc">-->
-                    <!--                      通过生成查询嵌入并查询与其向量表示最相似的文本分段-->
-                    <!--                    </div>-->
-                    <!--                    <div class="search-options">-->
-                    <!--                      <el-form-item class="form-item-inline" prop="rerankingEnable">-->
-                    <!--                        <div class="option-label">Rerank 模型</div>-->
-                    <!--                        <el-switch v-model="fullTextData.rerankingEnable"/>-->
-                    <!--                      </el-form-item>-->
-                    <!--                      <el-form-item class="form-item-full" prop="rerankingModelName">-->
-                    <!--                        <el-select-->
-                    <!--                            v-model="fullTextData.rerankingModelName"-->
-                    <!--                            placeholder="请选择模型"-->
-                    <!--                            :disabled="!fullTextData.rerankingEnable"-->
-                    <!--                        >-->
-                    <!--                          <el-option-group-->
-                    <!--                              v-for="group in rerankingModel"-->
-                    <!--                              :key="group.label.zh_Hans"-->
-                    <!--                              :label="group.label.zh_Hans"-->
-                    <!--                          >-->
-                    <!--                            <el-option-->
-                    <!--                                v-for="item in group.models"-->
-                    <!--                                :key="item.model"-->
-                    <!--                                :label="item.model"-->
-                    <!--                                :value="item.model"-->
-                    <!--                            />-->
-                    <!--                          </el-option-group>-->
-                    <!--                        </el-select>-->
-                    <!--                      </el-form-item>-->
-                    <!--                      <div class="search-config">-->
-                    <!--                        <div class="config-item">-->
-                    <!--                          <div class="config-label">-->
-                    <!--                            <span>Top K</span>-->
-                    <!--                            <el-tooltip content="选择返回的相似文本数量">-->
-                    <!--                              <img class="icon-question" src="@/assets/kmc/question-filled.png" alt="" />-->
-                    <!--                            </el-tooltip>-->
-                    <!--                          </div>-->
-                    <!--                          <div class="config-content">-->
-                    <!--                            <el-input-number-->
-                    <!--                                v-model="fullTextData.topK"-->
-                    <!--                                :min="1"-->
-                    <!--                                :max="10"-->
-                    <!--                                controls-position="right"-->
-                    <!--                                class="input-number"-->
-                    <!--                            />-->
-                    <!--                            <el-slider-->
-                    <!--                                v-model="fullTextData.topK"-->
-                    <!--                                :min="1"-->
-                    <!--                                :max="10"-->
-                    <!--                                class="slider"-->
-                    <!--                                :disabled="form.searchMethod !== 'full_text_search'"-->
-                    <!--                            />-->
-                    <!--                          </div>-->
-                    <!--                        </div>-->
-                    <!--                        <div class="config-item">-->
-                    <!--                          <div class="config-label">-->
-                    <!--                            <span>Score 阈值</span>-->
-                    <!--                            <el-tooltip content="设置相似度分数的最小阈值">-->
-                    <!--                              <img class="icon-question" src="@/assets/kmc/question-filled.png" alt="" />-->
-                    <!--                            </el-tooltip>-->
-                    <!--                            <el-switch v-model="fullTextData.scoreThresholdEnabled" class="switch-right"/>-->
-                    <!--                          </div>-->
-                    <!--                          <div class="config-content">-->
-                    <!--                            <el-input-number-->
-                    <!--                                v-model="fullTextData.scoreThreshold"-->
-                    <!--                                :min="0"-->
-                    <!--                                :max="1"-->
-                    <!--                                :step="0.1"-->
-                    <!--                                controls-position="right"-->
-                    <!--                                class="input-number"-->
-                    <!--                                :disabled="!fullTextData.scoreThresholdEnabled"-->
-                    <!--                            />-->
-                    <!--                            <el-slider-->
-                    <!--                                v-model="fullTextData.scoreThreshold"-->
-                    <!--                                :min="0"-->
-                    <!--                                :max="1"-->
-                    <!--                                :step="0.1"-->
-                    <!--                                class="slider"-->
-                    <!--                                :disabled="!fullTextData.scoreThresholdEnabled"-->
-                    <!--                            />-->
-                    <!--                          </div>-->
-                    <!--                        </div>-->
-                    <!--                      </div>-->
-                    <!--                    </div>-->
-                    <!--                  </div>-->
-
-                    <!--                  &lt;!&ndash; 混合检索 &ndash;&gt;-->
-                    <!--                  <div-->
-                    <!--                      class="search-item"-->
-                    <!--                      :class="{ act: form.searchMethod === 'hybrid_search' }"-->
-                    <!--                      @click="form.searchMethod = 'hybrid_search'"-->
-                    <!--                      v-if="form.indexingTechnique !== 'economy'"-->
-                    <!--                  >-->
-                    <!--                    <div class="search-title">-->
-                    <!--                      <div class="search-recommend">-->
-                    <!--                        <el-icon class="icon">-->
-                    <!--                          <img src="@/assets/kmc/Files.png" alt="" v-if="form.searchMethod !== 'hybrid_search'"/>-->
-                    <!--                          <img src="@/assets/kmc/Files2.png" alt="" v-if="form.searchMethod == 'hybrid_search'"/>-->
-                    <!--                        </el-icon>-->
-                    <!--                        <span>混合检索</span>-->
-                    <!--                        <el-tag size="small" type="primary" class="recommend-tag">推荐</el-tag>-->
-                    <!--                      </div>-->
-                    <!--                    </div>-->
-                    <!--                    <div class="search-desc">-->
-                    <!--                      通过生成查询嵌入并查询与其向量表示最相似的文本分段-->
-                    <!--                    </div>-->
-                    <!--                    <div class="search-options">-->
-                    <!--                      <el-form-item class="form-item-full" prop="rerankingMode">-->
-                    <!--                        <div class="mode-selector">-->
-                    <!--                          <div-->
-                    <!--                              class="mode-item"-->
-                    <!--                              :class="{ act: mixData.rerankingMode === 'weighted_score' }"-->
-                    <!--                              @click="mixData.rerankingMode = 'weighted_score'"-->
-                    <!--                          >-->
-
-                    <!--                            <div class="img-title-radio">-->
-                    <!--                            <img src="@/assets/kmc/weight.png" alt="" class="mode-icon" />-->
-                    <!--                              <div class="text-radio">-->
-                    <!--                            <div class="mode-text">-->
-                    <!--                              <div class="mode-title">权重设置</div>-->
-                    <!--                            </div>-->
-                    <!--                            <el-radio-->
-                    <!--                                v-model="mixData.rerankingMode"-->
-                    <!--                                label="weighted_score"-->
-                    <!--                            ></el-radio>-->
-                    <!--                              </div>-->
-                    <!--                            </div>-->
-                    <!--                            <div class="mode-desc">-->
-                    <!--                              通过调整分配的权重，重新排序策略确定是优先进行语义匹配还是关键字匹配。-->
-                    <!--                            </div>-->
-                    <!--                          </div>-->
-                    <!--                          <div-->
-                    <!--                              class="mode-item"-->
-                    <!--                              :class="{ act: mixData.rerankingMode === 'reranking_model' }"-->
-                    <!--                              @click="mixData.rerankingMode = 'reranking_model'"-->
-                    <!--                          >-->
-                    <!--                            <div class="img-title-radio">-->
-                    <!--                            <img src="@/assets/kmc/share.png" alt="" class="mode-icon" />-->
-                    <!--                            <div class="mode-text">-->
-                    <!--                              <div class="mode-title">Rerank模型</div>-->
-                    <!--                            </div>-->
-                    <!--                            <el-radio-->
-                    <!--                                v-model="mixData.rerankingMode"-->
-                    <!--                                label="reranking_model"-->
-                    <!--                            ></el-radio>-->
-                    <!--                            </div>-->
-                    <!--                            <div class="mode-desc">-->
-                    <!--                              重排序模型将根据候选文档列表与用户问题语义匹配度进行重新排序。-->
-                    <!--                            </div>-->
-                    <!--                          </div>-->
-                    <!--                        </div>-->
-                    <!--                      </el-form-item>-->
-                    <!--                      <el-form-item-->
-                    <!--                          class="form-item-full"-->
-                    <!--                          prop="rerankingModelName"-->
-                    <!--                          v-if="mixData.rerankingMode === 'reranking_model'"-->
-                    <!--                      >-->
-                    <!--                        <div class="option-label">Rerank 模型</div>-->
-                    <!--                        <el-select-->
-                    <!--                            v-model="mixData.rerankingModelName"-->
-                    <!--                            placeholder="请选择模型"-->
-                    <!--                            :disabled="!mixData.rerankingEnable"-->
-                    <!--                        >-->
-                    <!--                          <el-option-group-->
-                    <!--                              v-for="group in rerankingModel"-->
-                    <!--                              :key="group.label.zh_Hans"-->
-                    <!--                              :label="group.label.zh_Hans"-->
-                    <!--                          >-->
-                    <!--                            <el-option-->
-                    <!--                                v-for="item in group.models"-->
-                    <!--                                :key="item.model"-->
-                    <!--                                :label="item.model"-->
-                    <!--                                :value="item.model"-->
-                    <!--                            />-->
-                    <!--                          </el-option-group>-->
-                    <!--                        </el-select>-->
-                    <!--                      </el-form-item>-->
-                    <!--                      <el-form-item-->
-                    <!--                          class="form-item-full"-->
-                    <!--                          prop="keywordWeight"-->
-                    <!--                          v-if="mixData.rerankingMode !== 'reranking_model'"-->
-                    <!--                      >-->
-                    <!--                        <div class="option-label">权重分配</div>-->
-                    <!--                        <div class="weight-config">-->
-                    <!--                          <el-slider-->
-                    <!--                              v-model="mixData.keywordWeight"-->
-                    <!--                              :min="0"-->
-                    <!--                              :max="1.0"-->
-                    <!--                              :step="0.1"-->
-                    <!--                              class="weight-slider"-->
-                    <!--                          ></el-slider>-->
-                    <!--                          <div class="weight-desc">-->
-                    <!--                            <div>语义 {{ mixData.keywordWeight }}</div>-->
-                    <!--                            <div class="keyword-weight">关键词 {{ mixData.vectorWeight }}</div>-->
-                    <!--                          </div>-->
-                    <!--                        </div>-->
-                    <!--                      </el-form-item>-->
-                    <!--                      <div class="search-config">-->
-                    <!--                        <div class="config-item">-->
-                    <!--                          <div class="config-label">-->
-                    <!--                            <span>Top K</span>-->
-                    <!--                            <el-tooltip content="选择返回的相似文本数量">-->
-                    <!--                              <img class="icon-question" src="@/assets/kmc/question-filled.png" alt="" />-->
-                    <!--                            </el-tooltip>-->
-                    <!--                          </div>-->
-                    <!--                          <div class="config-content">-->
-                    <!--                            <el-input-number-->
-                    <!--                                v-model="mixData.topK"-->
-                    <!--                                :min="1"-->
-                    <!--                                :max="10"-->
-                    <!--                                controls-position="right"-->
-                    <!--                                class="input-number"-->
-                    <!--                            />-->
-                    <!--                            <el-slider-->
-                    <!--                                v-model="mixData.topK"-->
-                    <!--                                :min="1"-->
-                    <!--                                :max="10"-->
-                    <!--                                class="slider"-->
-                    <!--                                :disabled="form.searchMethod !== 'hybrid_search'"-->
-                    <!--                            />-->
-                    <!--                          </div>-->
-                    <!--                        </div>-->
-                    <!--                        <div class="config-item">-->
-                    <!--                          <div class="config-label">-->
-                    <!--                            <span>Score 阈值</span>-->
-                    <!--                            <el-tooltip content="设置相似度分数的最小阈值">-->
-                    <!--                              <img class="icon-question" src="@/assets/kmc/question-filled.png" alt="" />-->
-                    <!--                            </el-tooltip>-->
-                    <!--                            <el-switch v-model="mixData.scoreThresholdEnabled" class="switch-right"/>-->
-                    <!--                          </div>-->
-                    <!--                          <div class="config-content">-->
-                    <!--                            <el-input-number-->
-                    <!--                                v-model="mixData.scoreThreshold"-->
-                    <!--                                :min="0"-->
-                    <!--                                :max="1"-->
-                    <!--                                :step="0.1"-->
-                    <!--                                controls-position="right"-->
-                    <!--                                class="input-number"-->
-                    <!--                                :disabled="!mixData.scoreThresholdEnabled"-->
-                    <!--                            />-->
-                    <!--                            <el-slider-->
-                    <!--                                v-model="mixData.scoreThreshold"-->
-                    <!--                                :min="0"-->
-                    <!--                                :max="1"-->
-                    <!--                                :step="0.1"-->
-                    <!--                                class="slider"-->
-                    <!--                                :disabled="!mixData.scoreThresholdEnabled"-->
-                    <!--                            />-->
-                    <!--                          </div>-->
-                    <!--                        </div>-->
-                    <!--                      </div>-->
-                    <!--                    </div>-->
-                    <!--                  </div>-->
-
-                    <!--                  &lt;!&ndash; 经济模式下的倒排索引 &ndash;&gt;-->
-                    <!--                  <div-->
-                    <!--                      class="search-item"-->
-                    <!--                      :class="{ act: form.searchMethod === 'semantic_search' }"-->
-                    <!--                      @click="form.searchMethod = 'semantic_search'"-->
-                    <!--                      v-if="form.indexingTechnique == 'economy'"-->
-                    <!--                  >-->
-                    <!--                    <div class="search-title">-->
-                    <!--                      <el-icon class="icon">-->
-                    <!--                        <img src="@/assets/kmc/Search.png" alt="" v-if="form.searchMethod !== 'semantic_search'"/>-->
-                    <!--                        <img src="@/assets/kmc/Search2.png" alt="" v-if="form.searchMethod == 'semantic_search'"/>-->
-                    <!--                      </el-icon>-->
-                    <!--                      <span>倒排索引</span>-->
-                    <!--                    </div>-->
-                    <!--                    <div class="search-options">-->
-                    <!--                      <div class="search-config">-->
-                    <!--                        <div class="config-item">-->
-                    <!--                          <div class="config-label">-->
-                    <!--                            <span>Top K</span>-->
-                    <!--                            <el-tooltip content="选择返回的相似文本数量">-->
-                    <!--                              <img class="icon-question" src="@/assets/kmc/question-filled.png" alt="" />-->
-                    <!--                            </el-tooltip>-->
-                    <!--                          </div>-->
-                    <!--                          <div class="config-content">-->
-                    <!--                            <el-input-number-->
-                    <!--                                v-model="form.topK"-->
-                    <!--                                :min="1"-->
-                    <!--                                :max="10"-->
-                    <!--                                controls-position="right"-->
-                    <!--                                class="input-number"-->
-                    <!--                            />-->
-                    <!--                            <el-slider-->
-                    <!--                                v-model="form.topK"-->
-                    <!--                                :min="1"-->
-                    <!--                                :max="10"-->
-                    <!--                                class="slider"-->
-                    <!--                            />-->
-                    <!--                          </div>-->
-                    <!--                        </div>-->
-                    <!--                      </div>-->
-                    <!--                    </div>-->
-                    <!--                  </div>-->
-                    <!--                </div>-->
-                    <!--              </el-form-item>-->
-                    <!--            </el-col>-->
-                    <!--          </el-row>-->
                 </el-form>
             </div>
 
-            <!-- 权限设置区域 -->
-            <!--      <div class="clearfix header-text">-->
-            <!--        <div class="header-left">-->
-            <!--          <div class="blue-bar"></div>-->
-            <!--          权限设置-->
-            <!--        </div>-->
-            <!--      </div>-->
-            <!--      <div class="table-role">-->
-            <!--        <el-table-->
-            <!--            stripe-->
-            <!--            ref="roleTableRef"-->
-            <!--            v-loading="roleLoading"-->
-            <!--            :data="roleList"-->
-            <!--            @selection-change="handleSelectionChange"-->
-            <!--        >-->
-            <!--          <el-table-column type="selection" width="55" align="center" />-->
-            <!--          <el-table-column label="角色编号" prop="roleId" align="center" />-->
-            <!--          <el-table-column-->
-            <!--              label="角色名称"-->
-            <!--              prop="roleName"-->
-            <!--              align="center"-->
-            <!--              :show-overflow-tooltip="true"-->
-            <!--          />-->
-            <!--          <el-table-column-->
-            <!--              label="权限字符"-->
-            <!--              prop="roleKey"-->
-            <!--              align="center"-->
-            <!--              :show-overflow-tooltip="true"-->
-            <!--          />-->
-            <!--          <el-table-column label="显示顺序" prop="roleSort" align="center" />-->
-            <!--          <el-table-column label="创建时间" align="center" prop="createTime" width="160">-->
-            <!--          </el-table-column>-->
-            <!--        </el-table>-->
-            <!--      </div>-->
-
-            <!-- 底部操作按钮 -->
             <div class="dialog-footer">
+                <el-button type="default" plain @click="back" :disabled="submitting">
+                    取消
+                </el-button>
                 <el-button
-                  type="default"
-                  size="small"
-                  plain
-                  @click="back"
-                > 取消 </el-button>
-                <el-button type="primary" @click="submitForm"> 保存 </el-button>
+                    type="primary"
+                    @click="submitForm"
+                    :loading="submitting"
+                    :disabled="
+                        formLoading ||
+                        (route.params.kbId && String(form.id) !== String(route.params.kbId))
+                    "
+                    v-hasPermi="[
+                        form.id != null
+                            ? 'kmc:knowledgeBase:knowledgebase:edit'
+                            : 'kmc:knowledgeBase:knowledgebase:add'
+                    ]"
+                >
+                    保存
+                </el-button>
             </div>
         </div>
     </div>
 </template>
 
 <script setup>
+    import { checkPermi } from '@/utils/permission';
     import { Trophy } from '@element-plus/icons-vue';
 
-import {
+    import {
         addKnowledgeBase,
         getRerank,
         getTextEmbedding,
         updateKnowledgeBase,
-        delKnowledgeBase,
-        getKnowledgeBase,
-        getRole,
-        updateKnowledgeBaseRole,
-        changeKnowledgeValid
+        getKnowledgeBase
     } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
 
     const { proxy } = getCurrentInstance();
+    const submitting = ref(false);
+    const formLoading = ref(false);
+    let formVersion = 0;
     const { kmc_know_valid } = proxy.useDict('kmc_know_valid');
 
     const data = reactive({
@@ -822,26 +362,17 @@ import {
     const rerankingModel = ref([]);
     const platForm = ref('local');
     const route = useRoute();
-    const open = ref(false);
-    const roleLoading = ref(false);
-    const roleList = ref([]);
-    const roleIds = ref();
-    const roleTableRef = ref(null);
-    const router = useRouter();
+
     const inputValue = ref('');
     const inputVisible = ref(false);
     const InputRef = ref(null);
-    let kbid;
-    const buttonShow = ref(false); // 控制删除按钮显示
+
     const isAdd = ref(!route.params.kbId); // 无kbId=新增，有=修改
     // 监听路由参数变化
     watch(
         () => route.params.kbId,
         (newKbId) => {
-            kbid = newKbId;
             handleUpdate(newKbId);
-            const dataScopeKbId = newKbId == undefined ? 0 : newKbId;
-            handleDataScope(dataScopeKbId);
         },
         { deep: true, immediate: true }
     );
@@ -865,7 +396,6 @@ import {
         if (!selectedModel) return;
         for (const group of rerankingModel.value) {
             const found = group.models.find((item) => item.model === selectedModel);
-            console.log('found', found);
             if (found) {
                 form.value.rerankingProviderName = group.provider;
                 return;
@@ -921,18 +451,23 @@ import {
     }
 
     // 加载数据
-    function handleUpdate(_id) {
+    async function handleUpdate(_id) {
+        const current = ++formVersion;
+        formLoading.value = true;
+        isDisabled.value = false;
         reset();
         title.value = _id ? '基础设置' : '新增知识库';
         isAdd.value = !_id; // 核心：无ID=新增(true)，有ID=修改(false)
         if (_id) {
-            buttonShow.value = true;
-            getKnowledgeBase(_id).then((response) => {
-                form.value = response.data;
+            try {
+                const response = await getKnowledgeBase(_id);
+                if (current !== formVersion) return;
+                form.value = { ...response.data };
                 // 处理标签数据
-                if (form.value.tags) {
-                    form.value.items = { row: JSON.parse(form.value.tags) };
-                } else {
+                try {
+                    const tags = JSON.parse(form.value.tags || '[]');
+                    form.value.items = { row: Array.isArray(tags) ? tags : [] };
+                } catch {
                     form.value.items = { row: [] };
                 }
                 // 初始化检索参数
@@ -967,113 +502,51 @@ import {
                 if (form.value.indexingTechnique === 'high_quality') {
                     isDisabled.value = true;
                 }
-            });
+            } catch {
+                // 请求层统一提示加载失败。
+            } finally {
+                if (current === formVersion) formLoading.value = false;
+            }
+        } else {
+            formLoading.value = false;
         }
     }
 
     // 提交表单
-    function submitForm() {
-        // 同步检索参数到表单
-        if (form.value.searchMethod === 'semantic_search') {
-            form.value.rerankingEnable = vectorData.value.rerankingEnable;
-            form.value.rerankingModelName = vectorData.value.rerankingModelName;
-            form.value.topK = vectorData.value.topK;
-            form.value.scoreThresholdEnabled = vectorData.value.scoreThresholdEnabled;
-            form.value.scoreThreshold = vectorData.value.scoreThreshold;
-        } else if (form.value.searchMethod === 'full_text_search') {
-            form.value.rerankingEnable = fullTextData.value.rerankingEnable;
-            form.value.rerankingModelName = fullTextData.value.rerankingModelName;
-            form.value.topK = fullTextData.value.topK;
-            form.value.scoreThresholdEnabled = fullTextData.value.scoreThresholdEnabled;
-            form.value.scoreThreshold = fullTextData.value.scoreThreshold;
-        } else if (form.value.searchMethod === 'hybrid_search') {
-            form.value.rerankingEnable = mixData.value.rerankingEnable;
-            form.value.rerankingModelName = mixData.value.rerankingModelName;
-            form.value.topK = mixData.value.topK;
-            form.value.scoreThresholdEnabled = mixData.value.scoreThresholdEnabled;
-            form.value.scoreThreshold = mixData.value.scoreThreshold;
-            form.value.keywordWeight = mixData.value.keywordWeight;
-            form.value.vectorWeight = mixData.value.vectorWeight;
-            form.value.rerankingMode = mixData.value.rerankingMode;
-        }
-        const matchedItem = embeddingModel.value.find((item) =>
-            item.models.some((modelObj) => modelObj.model === form.value.embeddingModel)
-        );
-        form.value.rerankingProviderName = matchedItem ? matchedItem.provider : null;
-        // 表单验证与提交
-        proxy.$refs['knowledgeBaseRef'].validate((valid) => {
-            if (valid) {
-                // 区分修改和新增场景
-                if (form.value.id) {
-                    // 修改场景：已有ID，先更新基础信息，再更新权限
-                    updateKnowledgeBase(form.value).then(() => {
-                        updateKnowledgeBaseRole({
-                            knowledgeId: form.value.id,
-                            roleIds: roleIds.value
-                        }).then(() => {
-                            proxy.$modal.msgSuccess('保存成功');
-                        });
-                    });
-                } else {
-                    // 新增场景：先新增知识库，获取ID后再绑定权限
-                    addKnowledgeBase(form.value).then((response) => {
-                        const newKnowledgeId = response.data;
-                        if (newKnowledgeId) {
-                            updateKnowledgeBaseRole({
-                                knowledgeId: newKnowledgeId,
-                                roleIds: roleIds.value
-                            }).then(() => {
-                                proxy.$modal.msgSuccess('新增成功');
-                                const obj = { path: '/kmc/knowledgeBase' };
-                                proxy.$tab.closeOpenPage(obj).then(() => {
-                                    proxy.$tab.refreshPage();
-                                });
-                            });
-                        } else {
-                            proxy.$modal.msgError('新增失败，未获取到知识库ID');
-                        }
-                    });
+    async function submitForm() {
+        if (route.params.kbId && String(form.value.id) !== String(route.params.kbId)) return;
+        const permission = form.value.id != null ? 'edit' : 'add';
+        if (
+            submitting.value ||
+            formLoading.value ||
+            !checkPermi(['kmc:knowledgeBase:knowledgebase:' + permission])
+        )
+            return;
+        submitting.value = true;
+        const current = formVersion;
+        try {
+            const valid = await proxy.$refs.knowledgeBaseRef.validate().catch(() => false);
+            if (!valid || current !== formVersion) return;
+            const payload = { ...form.value };
+            if (payload.id != null) {
+                await updateKnowledgeBase(payload);
+            } else {
+                const response = await addKnowledgeBase(payload);
+                if (response.data == null || response.data === '') {
+                    proxy.$modal.msgError('新增失败，未获取到知识库编号');
+                    return;
                 }
+                // 创建成功后立即记住 ID；后续只会更新该条记录。
+                if (current === formVersion) form.value.id = response.data;
             }
-        });
-    }
-
-    // 权限相关
-    function handleDataScope(id) {
-        roleLoading.value = true;
-        getRole(id).then((response) => {
-            roleLoading.value = false;
-            roleList.value = response.data.roleList;
-            const selectedRoleIds =
-                id === 0 ? [] : response.data.knowledgeRoleList.map((item) => item.roleId);
-            roleIds.value = selectedRoleIds.join(',');
-            nextTick(() => {
-                roleList.value.forEach((item) => {
-                    if (selectedRoleIds.includes(item.roleId)) {
-                        // roleTableRef.value.toggleRowSelection(item, true);
-                    } else {
-                        // roleTableRef.value.toggleRowSelection(item, false);
-                    }
-                });
-            });
-        });
-    }
-
-    function handleSelectionChange(selection) {
-        roleIds.value = selection.map((item) => item.roleId).join(',');
-    }
-
-    // 删除操作
-    function handleDelete() {
-        const _ids = kbid;
-        proxy.$modal
-            .confirm(`是否确认删除知识库编号为"${_ids}"的数据项？`)
-            .then(() => delKnowledgeBase(_ids))
-            .then(() => {
-                proxy.$modal.msgSuccess('删除成功');
-                router.push({ path: '/kmc/knowledgeBase' });
-            })
-            .catch(() => {});
+            if (current !== formVersion) return;
+            proxy.$modal.msgSuccess(payload.id != null ? '保存成功' : '新增成功');
+            if (payload.id == null) back();
+        } catch {
+            // 请求层提示异常，保留输入。
+        } finally {
+            submitting.value = false;
+        }
     }
 
     // 返回
@@ -1215,21 +688,6 @@ import {
     }
 
     // 底部按钮样式（与目标页面一致）
-    .dialog-footer {
-        display: flex;
-        justify-content: flex-end;
-
-        .el-button {
-            img {
-                margin-right: 6px;
-                width: 11px;
-                height: 11px;
-            }
-            height: 28px;
-            width: 80px;
-            font-size: 12px !important;
-        }
-    }
 
     .flex {
         display: flex;
@@ -1244,13 +702,13 @@ import {
     // 新增场景样式
     .underline-add {
         border-bottom: 2px solid #f4f4f4;
-        margin-top: 210px; // 新增的上间距
+        margin-top: 24px; // 新增的上间距
     }
 
     // 修改场景样式
     .underline-edit {
         border-bottom: 2px solid #f4f4f4;
-        margin-top: 166px; // 修改的上间距
+        margin-top: 24px; // 修改的上间距
     }
 
     // 索引方式样式（对齐目标页面风格）
@@ -1652,8 +1110,8 @@ import {
 </style>
 
 <style scoped>
-.form-item-layout {
-  display: flex;
-  align-items: center;
-}
+    .form-item-layout {
+        display: flex;
+        align-items: center;
+    }
 </style>

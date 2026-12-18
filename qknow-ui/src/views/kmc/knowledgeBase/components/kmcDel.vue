@@ -438,7 +438,7 @@ import { delKnowledgeBase, getKnowledgeBase } from '@/api/kmc/knowledgeBase/know
         min-height: calc(100vh - 84px);
 
         .pagecont-top {
-            padding: 24px;
+            padding: 13px 15px;
             width: 100%;
             margin: 0 auto;
         }

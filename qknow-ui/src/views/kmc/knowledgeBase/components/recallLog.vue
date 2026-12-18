@@ -30,117 +30,172 @@
 -->
 
 <template>
-    <div ref="app-container" class="app-container">
-        <qt-wrap
-          :columns="tableStore.columns"
-          :table-ref="tableRef"
-          :config="{ fullContent: true }"
-        >
+    <div class="app-container">
+        <qt-wrap :columns="columns" :table-ref="tableRef">
             <template #search>
                 <qt-search-bar
-                  :items="searchStore.items"
-                  :params="queryParams"
-                  :config="{ form: { class: 'btn-style' } }"
-                  @query="handleQuery"
-                  @reset="resetQuery"
+                    :items="searchItems"
+                    :params="queryParams"
+                    :visible-count="4"
+                    @query="handleQuery"
+                    @reset="resetQuery"
                 />
             </template>
-            <qt-table v-bind="tableStore" ref="tableRef">
-                <template #updateBy="{ row }">{{ row.createBy || '-' }}</template>
-                <template #updateTime="{ row }">
-                    <span>{{ parseTime(row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
+            <template #actions-data>
+                <el-button @click="back">返回</el-button>
+            </template>
+            <qt-table
+                ref="tableRef"
+                :columns="columns"
+                :data="rows"
+                :loading="loading"
+                :total="total"
+                :refresh="getList"
+                v-model:page="queryParams.pageNum"
+                v-model:limit="queryParams.pageSize"
+                stripe
+                row-key="id"
+                :default-sort="{ prop: 'createTime', order: 'descending' }"
+                @pagination="getList"
+                @sort-change="handleSortChange"
+            >
+                <template #query="{ row }">
+                    <el-button link type="primary" @click="detailRef.show(row)">
+                        {{ row.query || '-' }}
+                    </el-button>
                 </template>
-                <template #empty>
-                    <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
-                        <p>暂无记录</p>
-                    </div>
+                <template #operation="{ row }">
+                    <el-button link type="primary" icon="View" @click="detailRef.show(row)">
+                        详情
+                    </el-button>
                 </template>
             </qt-table>
         </qt-wrap>
+        <qt-record-detail
+            :key="route.params.kbId"
+            ref="detailRef"
+            title="召回记录详情"
+            :fields="detailFields"
+        />
     </div>
 </template>
 
-<script setup name="Log">
-import { useQtTableParams } from '@/composables/useQtTableParams';
+<script setup name="RecallLog">
+    import { getCurrentInstance, reactive, ref, watch } from 'vue';
+    import { useRoute } from 'vue-router';
+    import { listLog } from '@/api/kmc/knowledgeBase/log';
+    import QtRecordDetail from '@/components/QtRecordDetail/index.vue';
 
-    import { ref } from 'vue';
-
-import { listLog } from '@/api/kmc/knowledgeBase/log';
-
+    const { proxy } = getCurrentInstance();
     const route = useRoute();
-
     const tableRef = ref(null);
-    const searchStore = reactive({
-        items: [
-            {
-                label: '问题',
-                prop: 'query',
-                component: { is: 'input', placeholder: '请输入问题', class: 'el-form-input-width' }
-            }
-        ]
+    const detailRef = ref(null);
+    const rows = ref([]);
+    const loading = ref(false);
+    const total = ref(0);
+    let version = 0;
+    const queryParams = reactive({
+        pageNum: 1,
+        pageSize: 10,
+        query: null,
+        createTime: null,
+        orderByColumn: 'createTime',
+        isAsc: 'descending'
     });
-
-    const data = reactive({
-        queryParams: {
-            pageNum: 1,
-            pageSize: 10,
-            knowledgeId: null,
-            query: null,
-            createTime: null,
-            orderByColumn: 'createTime',
-            isAsc: 'desc'
-        }
-    });
-
-    const { queryParams } = toRefs(data);
-
-    const tableStore = reactive({
-        config: {
-            sort: true,
-            table: {
-                stripe: true,
-                defaultSort: { prop: 'createTime', order: 'descending' }
-            }
+    const searchItems = [
+        {
+            label: '问题',
+            prop: 'query',
+            component: { is: 'input', placeholder: '请输入问题', class: 'el-form-input-width' }
         },
-        columns: [
-            { label: '编号', prop: 'id', width: 80, minWidth: 80, sortable: 'custom' },
-            { label: '问题', prop: 'query', width: 300, minWidth: 300, align: 'left', showOverflowTooltip: { effect: 'light' } },
-            { label: '创建人', prop: 'createBy' },
-            { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180, sortable: 'custom', date: '{y}-{m}-{d} {h}:{i}' },
-            { label: '更新人', prop: 'upadteBy', slot: 'updateBy' },
-            { label: '更新时间', prop: 'updateTime', width: 180, minWidth: 180, sortable: 'custom', slot: 'updateTime' }
-        ],
-        func: listLog,
-        params: useQtTableParams(() => queryParams.value, true),
-        events: {
-            onSortChange: (params) => {
-                queryParams.value.orderByColumn = params.orderByColumn;
-                queryParams.value.isAsc = params.isAsc;
+        {
+            label: '创建时间',
+            prop: 'createTime',
+            component: {
+                is: 'date-picker',
+                type: 'datetime',
+                format: 'YYYY-MM-DD HH:mm:ss',
+                valueFormat: 'YYYY-MM-DD HH:mm:ss',
+                placeholder: '请选择创建时间（精确匹配）',
+                class: 'el-form-input-width'
             }
         }
-    });
-
-    watch(
-        () => route.params.kbId,
-        (newKbId) => {
-            if (newKbId) {
-                queryParams.value.knowledgeId = Number(newKbId);
-                tableRef.value?.resetQuery();
-            }
+    ];
+    const columns = ref([
+        { label: '编号', prop: 'id', width: 60, minWidth: 60, align: 'center', sortable: 'custom' },
+        {
+            label: '问题',
+            prop: 'query',
+            slot: 'query',
+            minWidth: 300,
+            align: 'left',
+            showOverflowTooltip: true
         },
-        { deep: true, immediate: true }
-    );
-
-    /** 搜索按钮操作 */
-    function handleQuery() {
-        queryParams.value.pageNum = 1;
-        tableRef.value?.resetQuery();
+        { label: '创建人', prop: 'createBy', width: 80, minWidth: 80, align: 'center' },
+        {
+            label: '创建时间',
+            prop: 'createTime',
+            minWidth: 150,
+            align: 'center',
+            date: '{y}-{m}-{d} {h}:{i}',
+            sortable: 'custom'
+        },
+        {
+            label: '操作',
+            slot: 'operation',
+            width: 90,
+            minWidth: 90,
+            align: 'center',
+            fixed: 'right'
+        }
+    ]);
+    const detailFields = [
+        { key: 'id', label: '编号' },
+        { key: 'query', label: '问题', multiline: true }
+    ];
+    async function getList() {
+        const current = ++version;
+        const knowledgeId = route.params.kbId;
+        if (!knowledgeId) return;
+        loading.value = true;
+        try {
+            const response = await listLog({ ...queryParams, knowledgeId });
+            if (current !== version) return;
+            rows.value = response.data.rows;
+            total.value = response.data.total;
+        } catch {
+            if (current === version) {
+                rows.value = [];
+                total.value = 0;
+            }
+        } finally {
+            if (current === version) loading.value = false;
+        }
     }
-
-    /** 重置按钮操作 */
+    function handleQuery() {
+        queryParams.pageNum = 1;
+        getList();
+    }
     function resetQuery() {
+        queryParams.query = null;
+        queryParams.createTime = null;
         handleQuery();
     }
-
+    function handleSortChange({ prop, order }) {
+        queryParams.orderByColumn = order ? prop : 'createTime';
+        queryParams.isAsc = order || 'descending';
+        handleQuery();
+    }
+    function back() {
+        proxy.$tab.closeOpenPage({ path: '/kmc/' + route.params.kbId + '/recall' });
+    }
+    watch(
+        () => route.params.kbId,
+        () => {
+            rows.value = [];
+            total.value = 0;
+            resetQuery();
+        },
+        { immediate: true }
+    );
 </script>

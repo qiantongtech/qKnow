@@ -32,14 +32,15 @@
 <template>
     <div class="app-container">
         <el-form
-          v-if="!loading"
-          ref="knowledgeBaseRef"
-          :model="form"
-          :rules="rules"
-          label-width="auto"
-          @submit.prevent
+            v-if="!loading"
+            ref="knowledgeBaseRef"
+            v-loading="formLoading || submitting"
+            :disabled="submitting || formLoading"
+            :model="form"
+            :rules="rules"
+            label-width="auto"
+            @submit.prevent
         >
-            <!-- 1. 检索方式区块 -->
             <div class="section-block">
                 <div class="header-text">
                     <div class="header-left">
@@ -48,17 +49,16 @@
                     </div>
                 </div>
                 <div class="search-method-group">
-                    <!-- 向量检索 -->
                     <div v-if="form.indexingTechnique !== 'economy'" class="search-method-row">
                         <div
-                          v-show="form.indexingTechnique !== 'economy'"
-                          @click="form.searchMethod = 'semantic_search'"
-                          class="search-method-item div-layout"
+                            v-show="form.indexingTechnique !== 'economy'"
+                            @click="form.searchMethod = 'semantic_search'"
+                            class="search-method-item div-layout"
                         >
                             <el-radio
-                              v-model="form.searchMethod"
-                              label="semantic_search"
-                              class="radio-label-hidden"
+                                v-model="form.searchMethod"
+                                label="semantic_search"
+                                class="radio-label-hidden"
                             />
                             <div class="search-title">
                                 <span>向量检索</span>
@@ -72,16 +72,15 @@
                         </div>
                     </div>
                     <div v-if="form.indexingTechnique !== 'economy'" class="search-method-row">
-                        <!-- 全文检索 -->
                         <div
-                          v-show="form.indexingTechnique !== 'economy'"
-                          @click="form.searchMethod = 'full_text_search'"
-                          class="search-method-item"
+                            v-show="form.indexingTechnique !== 'economy'"
+                            @click="form.searchMethod = 'full_text_search'"
+                            class="search-method-item"
                         >
                             <el-radio
-                              v-model="form.searchMethod"
-                              label="full_text_search"
-                              class="radio-label-hidden"
+                                v-model="form.searchMethod"
+                                label="full_text_search"
+                                class="radio-label-hidden"
                             />
                             <div class="search-title">
                                 <span>全文检索</span>
@@ -96,21 +95,19 @@
                     </div>
 
                     <div v-if="form.indexingTechnique !== 'economy'" class="search-method-row">
-                        <!-- 混合检索 -->
                         <div
-                          v-show="form.indexingTechnique !== 'economy'"
-                          @click="form.searchMethod = 'hybrid_search'"
-                          class="search-method-item"
+                            v-show="form.indexingTechnique !== 'economy'"
+                            @click="form.searchMethod = 'hybrid_search'"
+                            class="search-method-item"
                         >
                             <el-radio
-                              v-model="form.searchMethod"
-                              label="hybrid_search"
-                              class="radio-label-hidden"
+                                v-model="form.searchMethod"
+                                label="hybrid_search"
+                                class="radio-label-hidden"
                             />
                             <div class="search-title">
                                 <div class="search-recommend">
                                     <span>混合检索</span>
-                                    <!--                    <el-tag size="small" type="primary" class="recommend-tag">推荐</el-tag>-->
                                 </div>
                             </div>
                         </div>
@@ -123,16 +120,15 @@
                     </div>
 
                     <div class="search-method-row">
-                        <!-- 经济模式-倒排索引 -->
                         <div
-                          v-show="form.indexingTechnique == 'economy'"
-                          @click="form.searchMethod = 'full_text_search'"
-                          class="search-method-item"
+                            v-show="form.indexingTechnique == 'economy'"
+                            @click="form.searchMethod = 'full_text_search'"
+                            class="search-method-item"
                         >
                             <el-radio
-                              v-model="form.searchMethod"
-                              label="full_text_search"
-                              class="radio-label-hidden"
+                                v-model="form.searchMethod"
+                                label="full_text_search"
+                                class="radio-label-hidden"
                             />
                             <div class="search-title">
                                 <div class="search-recommend">
@@ -150,7 +146,6 @@
                 </div>
             </div>
 
-            <!-- 2. 检索规则区块 -->
             <div v-if="form.indexingTechnique !== 'economy'" class="section-block">
                 <div class="header-text">
                     <div class="header-left">
@@ -159,15 +154,14 @@
                     </div>
                 </div>
                 <div
-                  class="search-rule-card"
-                  :class="{
+                    class="search-rule-card"
+                    :class="{
                         'no-border': form.searchMethod === 'hybrid_search',
                         'hybrid-full':
                             form.searchMethod == 'semantic_search' ||
                             form.searchMethod === 'full_text_search'
                     }"
                 >
-                    <!-- 向量检索规则 -->
                     <div v-show="form.searchMethod === 'semantic_search'" class="query-rule">
                         <el-form-item class="form-item-inline">
                             <div class="option-label">Rerank模型启用状态:</div>
@@ -176,21 +170,21 @@
                         <el-form-item class="form-item-inline">
                             <div class="option-label">Rerank模型:</div>
                             <el-select
-                              v-model="vectorData.rerankingModelName"
-                              placeholder="请选择Rerank模型"
-                              :disabled="!vectorData.rerankingEnable"
-                              class="select-short"
+                                v-model="vectorData.rerankingModelName"
+                                placeholder="请选择Rerank模型"
+                                :disabled="!vectorData.rerankingEnable"
+                                class="select-short"
                             >
                                 <el-option-group
-                                  v-for="group in rerankingModel"
-                                  :key="group.label.zh_Hans"
-                                  :label="group.label.zh_Hans"
+                                    v-for="group in rerankingModel"
+                                    :key="group.label.zh_Hans"
+                                    :label="group.label.zh_Hans"
                                 >
                                     <el-option
-                                      v-for="item in group.models"
-                                      :key="item.model"
-                                      :label="item.model"
-                                      :value="item.model"
+                                        v-for="item in group.models"
+                                        :key="item.model"
+                                        :label="item.model"
+                                        :value="item.model"
                                     />
                                 </el-option-group>
                             </el-select>
@@ -200,8 +194,8 @@
                             <div class="score-tran">
                                 <div class="option-label">Score阈值启用状态:</div>
                                 <el-switch
-                                  v-model="vectorData.scoreThresholdEnabled"
-                                  class="switch-margin"
+                                    v-model="vectorData.scoreThresholdEnabled"
+                                    class="switch-margin"
                                 />
                             </div>
                         </el-form-item>
@@ -211,12 +205,12 @@
                                 <div class="label-input">
                                     <div class="option-label">Top K:</div>
                                     <el-input
-                                      v-model="vectorData.topK"
-                                      type="number"
-                                      :min="1"
-                                      :max="10"
-                                      placeholder="请输入1-10的数字"
-                                      class="select-short"
+                                        v-model="vectorData.topK"
+                                        type="number"
+                                        :min="1"
+                                        :max="10"
+                                        placeholder="请输入1-10的数字"
+                                        class="select-short"
                                     />
                                 </div>
                                 <div class="icon-text">
@@ -229,21 +223,21 @@
                         </el-form-item>
 
                         <el-form-item
-                          prop="scoreThreshold"
-                          class="form-item-inline score-rule-posi"
+                            prop="scoreThreshold"
+                            class="form-item-inline score-rule-posi"
                         >
                             <div class="label-input-icon">
                                 <div class="label-input">
                                     <div class="option-label score-offset">Score阈值:</div>
                                     <el-input
-                                      v-model="vectorData.scoreThreshold"
-                                      :min="0"
-                                      :max="1"
-                                      :step="0.1"
-                                      type="number"
-                                      placeholder="请输入0-1的小数"
-                                      :disabled="!vectorData.scoreThresholdEnabled"
-                                      class="select-short"
+                                        v-model="vectorData.scoreThreshold"
+                                        :min="0"
+                                        :max="1"
+                                        :step="0.1"
+                                        type="number"
+                                        placeholder="请输入0-1的小数"
+                                        :disabled="!vectorData.scoreThresholdEnabled"
+                                        class="select-short"
                                     />
                                 </div>
                                 <div class="icon-text icon-margin">
@@ -256,7 +250,6 @@
                         </el-form-item>
                     </div>
 
-                    <!-- 全文检索规则 -->
                     <div v-show="form.searchMethod === 'full_text_search'" class="query-rule">
                         <el-form-item class="form-item-inline">
                             <div class="option-label">Rerank模型启用状态:</div>
@@ -265,21 +258,21 @@
                         <el-form-item class="form-item-inline">
                             <div class="option-label">Rerank模型:</div>
                             <el-select
-                              v-model="fullTextData.rerankingModelName"
-                              placeholder="请选择Rerank模型"
-                              :disabled="!fullTextData.rerankingEnable"
-                              class="select-short"
+                                v-model="fullTextData.rerankingModelName"
+                                placeholder="请选择Rerank模型"
+                                :disabled="!fullTextData.rerankingEnable"
+                                class="select-short"
                             >
                                 <el-option-group
-                                  v-for="group in rerankingModel"
-                                  :key="group.label.zh_Hans"
-                                  :label="group.label.zh_Hans"
+                                    v-for="group in rerankingModel"
+                                    :key="group.label.zh_Hans"
+                                    :label="group.label.zh_Hans"
                                 >
                                     <el-option
-                                      v-for="item in group.models"
-                                      :key="item.model"
-                                      :label="item.model"
-                                      :value="item.model"
+                                        v-for="item in group.models"
+                                        :key="item.model"
+                                        :label="item.model"
+                                        :value="item.model"
                                     />
                                 </el-option-group>
                             </el-select>
@@ -288,8 +281,8 @@
                             <div class="score-tran">
                                 <div class="option-label">Score阈值启用状态:</div>
                                 <el-switch
-                                  v-model="fullTextData.scoreThresholdEnabled"
-                                  class="switch-margin"
+                                    v-model="fullTextData.scoreThresholdEnabled"
+                                    class="switch-margin"
                                 />
                             </div>
                         </el-form-item>
@@ -298,11 +291,11 @@
                                 <div class="label-input">
                                     <div class="option-label">Top K:</div>
                                     <el-input
-                                      v-model="fullTextData.topK"
-                                      :min="1"
-                                      :max="10"
-                                      placeholder="请输入1-10的数字"
-                                      class="select-short"
+                                        v-model="fullTextData.topK"
+                                        :min="1"
+                                        :max="10"
+                                        placeholder="请输入1-10的数字"
+                                        class="select-short"
                                     />
                                 </div>
                                 <div class="icon-text">
@@ -315,21 +308,21 @@
                         </el-form-item>
 
                         <el-form-item
-                          prop="scoreThreshold"
-                          class="form-item-inline score-rule-posi"
+                            prop="scoreThreshold"
+                            class="form-item-inline score-rule-posi"
                         >
                             <div class="label-input-icon">
                                 <div class="label-input">
                                     <div class="option-label score-offset">Score阈值:</div>
                                     <el-input
-                                      v-model="fullTextData.scoreThreshold"
-                                      :min="0"
-                                      :max="1"
-                                      :step="0.1"
-                                      placeholder="请输入0-1的小数"
-                                      type="number"
-                                      :disabled="!fullTextData.scoreThresholdEnabled"
-                                      class="select-short"
+                                        v-model="fullTextData.scoreThreshold"
+                                        :min="0"
+                                        :max="1"
+                                        :step="0.1"
+                                        placeholder="请输入0-1的小数"
+                                        type="number"
+                                        :disabled="!fullTextData.scoreThresholdEnabled"
+                                        class="select-short"
                                     />
                                 </div>
                                 <div class="icon-text icon-margin">
@@ -342,20 +335,19 @@
                         </el-form-item>
                     </div>
 
-                    <!-- 混合检索规则 -->
                     <div v-show="form.searchMethod === 'hybrid_search'">
                         <el-form-item class="form-item-inline">
                             <div class="quan-rerank">
                                 <div
-                                  @click="mixData.rerankingMode = 'weighted_score'"
-                                  class="label-input-query"
+                                    @click="mixData.rerankingMode = 'weighted_score'"
+                                    class="label-input-query"
                                 >
                                     <div class="search-method-row-mix">
                                         <div class="label-input">
                                             <el-radio
-                                              v-model="mixData.rerankingMode"
-                                              label="weighted_score"
-                                              class="radio-label-hidden"
+                                                v-model="mixData.rerankingMode"
+                                                label="weighted_score"
+                                                class="radio-label-hidden"
                                             ></el-radio>
                                             <div class="mode-title">权重设置</div>
                                         </div>
@@ -370,60 +362,59 @@
 
                                     <div class="query-rule-mix">
                                         <el-form-item
-                                          :prop="
+                                            :prop="
                                                 mixData.rerankingMode === 'weighted_score'
                                                     ? 'weightAllocation'
                                                     : ''
                                             "
-                                          class="form-item-inline"
+                                            class="form-item-inline"
                                         >
                                             <div class="option-label">权重分配:</div>
                                             <el-input
-                                              v-model="mixData.keywordWeight"
-                                              :min="0"
-                                              :max="1.0"
-                                              :step="0.1"
-                                              type="number"
-                                              :disabled="
+                                                v-model="mixData.keywordWeight"
+                                                :min="0"
+                                                :max="1.0"
+                                                :step="0.1"
+                                                type="number"
+                                                :disabled="
                                                     mixData.rerankingMode === 'reranking_model'
                                                 "
-                                              class="select-short"
+                                                class="select-short"
                                             ></el-input>
                                         </el-form-item>
 
                                         <el-form-item class="form-item-inline">
                                             <div class="option-label">Score阈值启用状态:</div>
                                             <el-switch
-                                              v-model="mixData.weightedScoreThresholdEnabled"
-                                              :disabled="
+                                                v-model="mixData.weightedScoreThresholdEnabled"
+                                                :disabled="
                                                     mixData.rerankingMode === 'reranking_model'
                                                 "
-                                              class="switch-margin"
+                                                class="switch-margin"
                                             />
                                         </el-form-item>
 
-                                        <!-- 权重设置专属Top K -->
                                         <el-form-item
-                                          :prop="
+                                            :prop="
                                                 mixData.rerankingMode === 'weighted_score'
                                                     ? 'topK'
                                                     : ''
                                             "
-                                          class="form-item-inline topk-margin-r"
+                                            class="form-item-inline topk-margin-r"
                                         >
                                             <div class="label-input-icon">
                                                 <div class="label-input">
                                                     <div class="option-label">Top K:</div>
                                                     <el-input
-                                                      v-model="mixData.weightedTopK"
-                                                      :min="1"
-                                                      :max="10"
-                                                      controls-position="right"
-                                                      :disabled="
+                                                        v-model="mixData.weightedTopK"
+                                                        :min="1"
+                                                        :max="10"
+                                                        controls-position="right"
+                                                        :disabled="
                                                             mixData.rerankingMode ===
                                                             'reranking_model'
                                                         "
-                                                      class="select-short"
+                                                        class="select-short"
                                                     />
                                                 </div>
 
@@ -437,12 +428,12 @@
                                         </el-form-item>
 
                                         <el-form-item
-                                          :prop="
+                                            :prop="
                                                 mixData.rerankingMode === 'weighted_score'
                                                     ? 'scoreThreshold'
                                                     : ''
                                             "
-                                          class="form-item-inline score-margin-wrap score-rule-posi-mix"
+                                            class="form-item-inline score-margin-wrap score-rule-posi-mix"
                                         >
                                             <div class="label-input-icon">
                                                 <div class="label-input">
@@ -450,19 +441,19 @@
                                                         Score阈值:
                                                     </div>
                                                     <el-input
-                                                      v-model="mixData.weightedScoreThreshold"
-                                                      :min="0"
-                                                      :max="1"
-                                                      :step="0.1"
-                                                      controls-position="right"
-                                                      placeholder="请输入0-1的小数"
-                                                      type="number"
-                                                      :disabled="
+                                                        v-model="mixData.weightedScoreThreshold"
+                                                        :min="0"
+                                                        :max="1"
+                                                        :step="0.1"
+                                                        controls-position="right"
+                                                        placeholder="请输入0-1的小数"
+                                                        type="number"
+                                                        :disabled="
                                                             !mixData.weightedScoreThresholdEnabled ||
                                                             mixData.rerankingMode ===
                                                                 'reranking_model'
                                                         "
-                                                      class="select-short"
+                                                        class="select-short"
                                                     />
                                                 </div>
 
@@ -478,15 +469,15 @@
                                 </div>
 
                                 <div
-                                  @click="mixData.rerankingMode = 'reranking_model'"
-                                  class="label-input-query"
+                                    @click="mixData.rerankingMode = 'reranking_model'"
+                                    class="label-input-query"
                                 >
                                     <div class="search-method-row-mix">
                                         <div class="label-input">
                                             <el-radio
-                                              v-model="mixData.rerankingMode"
-                                              label="reranking_model"
-                                              class="radio-label-hidden"
+                                                v-model="mixData.rerankingMode"
+                                                label="reranking_model"
+                                                class="radio-label-hidden"
                                             ></el-radio>
                                             <div class="mode-title">Rerank模型</div>
                                         </div>
@@ -503,24 +494,24 @@
                                         <el-form-item class="form-item-inline">
                                             <div class="option-label">Rerank模型:</div>
                                             <el-select
-                                              v-model="mixData.rerankingModelName"
-                                              placeholder="请选择模型"
-                                              :disabled="
+                                                v-model="mixData.rerankingModelName"
+                                                placeholder="请选择模型"
+                                                :disabled="
                                                     mixData.rerankingMode === 'weighted_score' ||
                                                     !mixData.rerankingEnable
                                                 "
-                                              class="select-short"
+                                                class="select-short"
                                             >
                                                 <el-option-group
-                                                  v-for="group in rerankingModel"
-                                                  :key="group.label.zh_Hans"
-                                                  :label="group.label.zh_Hans"
+                                                    v-for="group in rerankingModel"
+                                                    :key="group.label.zh_Hans"
+                                                    :label="group.label.zh_Hans"
                                                 >
                                                     <el-option
-                                                      v-for="item in group.models"
-                                                      :key="item.model"
-                                                      :label="item.model"
-                                                      :value="item.model"
+                                                        v-for="item in group.models"
+                                                        :key="item.model"
+                                                        :label="item.model"
+                                                        :value="item.model"
                                                     />
                                                 </el-option-group>
                                             </el-select>
@@ -529,34 +520,34 @@
                                         <el-form-item class="form-item-inline">
                                             <div class="option-label">Score阈值启用状态:</div>
                                             <el-switch
-                                              v-model="mixData.rerankScoreThresholdEnabled"
-                                              :disabled="
+                                                v-model="mixData.rerankScoreThresholdEnabled"
+                                                :disabled="
                                                     mixData.rerankingMode === 'weighted_score'
                                                 "
-                                              class="switch-margin"
+                                                class="switch-margin"
                                             />
                                         </el-form-item>
                                         <el-form-item
-                                          :prop="
+                                            :prop="
                                                 mixData.rerankingMode === 'reranking_model'
                                                     ? 'topK'
                                                     : ''
                                             "
-                                          class="form-item-inline topk-margin"
+                                            class="form-item-inline topk-margin"
                                         >
                                             <div class="label-input-icon">
                                                 <div class="label-input">
                                                     <div class="option-label">Top K:</div>
                                                     <el-input
-                                                      v-model="mixData.rerankTopK"
-                                                      :min="1"
-                                                      :max="10"
-                                                      controls-position="right"
-                                                      :disabled="
+                                                        v-model="mixData.rerankTopK"
+                                                        :min="1"
+                                                        :max="10"
+                                                        controls-position="right"
+                                                        :disabled="
                                                             mixData.rerankingMode ===
                                                             'weighted_score'
                                                         "
-                                                      class="select-short"
+                                                        class="select-short"
                                                     />
                                                 </div>
 
@@ -570,12 +561,12 @@
                                         </el-form-item>
 
                                         <el-form-item
-                                          :prop="
+                                            :prop="
                                                 mixData.rerankingMode === 'reranking_model'
                                                     ? 'scoreThreshold'
                                                     : ''
                                             "
-                                          class="form-item-inline score-margin-wrap score-rule-posi-mix"
+                                            class="form-item-inline score-margin-wrap score-rule-posi-mix"
                                         >
                                             <div class="label-input-icon">
                                                 <div class="label-input">
@@ -583,19 +574,19 @@
                                                         Score阈值:
                                                     </div>
                                                     <el-input
-                                                      v-model="mixData.rerankScoreThreshold"
-                                                      :min="0"
-                                                      :max="1"
-                                                      :step="0.1"
-                                                      controls-position="right"
-                                                      placeholder="请输入0-1的小数"
-                                                      type="number"
-                                                      :disabled="
+                                                        v-model="mixData.rerankScoreThreshold"
+                                                        :min="0"
+                                                        :max="1"
+                                                        :step="0.1"
+                                                        controls-position="right"
+                                                        placeholder="请输入0-1的小数"
+                                                        type="number"
+                                                        :disabled="
                                                             !mixData.rerankScoreThresholdEnabled ||
                                                             mixData.rerankingMode ===
                                                                 'weighted_score'
                                                         "
-                                                      class="select-short"
+                                                        class="select-short"
                                                     />
                                                 </div>
 
@@ -614,19 +605,30 @@
                     </div>
                 </div>
                 <div class="underline"></div>
-                <!-- 底部操作按钮 -->
+
                 <div class="dialog-footer">
+                    <el-button type="default" plain @click="back" :disabled="submitting">
+                        取消
+                    </el-button>
                     <el-button
-                      type="default"
-                      size="small"
-                      plain
-                      @click="back"
-                    > 取消 </el-button>
-                    <el-button type="primary" @click="submitForm"> 保存 </el-button>
+                        type="primary"
+                        @click="submitForm"
+                        :loading="submitting"
+                        :disabled="
+                            formLoading ||
+                            (route.params.kbId && String(form.id) !== String(route.params.kbId))
+                        "
+                        v-hasPermi="[
+                            form.id != null
+                                ? 'kmc:knowledgeBase:knowledgebase:edit'
+                                : 'kmc:knowledgeBase:knowledgebase:add'
+                        ]"
+                    >
+                        保存
+                    </el-button>
                 </div>
             </div>
 
-            <!-- 经济模式规则 -->
             <div v-if="form.indexingTechnique == 'economy'" class="section-block">
                 <div class="header-text">
                     <div class="header-left">
@@ -640,11 +642,11 @@
                             <div class="label-input">
                                 <div class="option-label">Top K:</div>
                                 <el-input
-                                  v-model="form.topK"
-                                  :min="1"
-                                  :max="10"
-                                  controls-position="right"
-                                  class="select-short"
+                                    v-model="form.topK"
+                                    :min="1"
+                                    :max="10"
+                                    controls-position="right"
+                                    class="select-short"
                                 />
                             </div>
                             <div class="icon-text">
@@ -657,15 +659,27 @@
                     </el-form-item>
                 </div>
                 <div class="underline"></div>
-                <!-- 底部操作按钮 -->
+
                 <div class="dialog-footer">
+                    <el-button type="default" plain @click="back" :disabled="submitting">
+                        取消
+                    </el-button>
                     <el-button
-                      type="default"
-                      size="small"
-                      plain
-                      @click="back"
-                    > 取消 </el-button>
-                    <el-button type="primary" @click="submitForm"> 保存 </el-button>
+                        type="primary"
+                        @click="submitForm"
+                        :loading="submitting"
+                        :disabled="
+                            formLoading ||
+                            (route.params.kbId && String(form.id) !== String(route.params.kbId))
+                        "
+                        v-hasPermi="[
+                            form.id != null
+                                ? 'kmc:knowledgeBase:knowledgebase:edit'
+                                : 'kmc:knowledgeBase:knowledgebase:add'
+                        ]"
+                    >
+                        保存
+                    </el-button>
                 </div>
             </div>
         </el-form>
@@ -673,26 +687,25 @@
 </template>
 
 <script setup>
+    import { checkPermi } from '@/utils/permission';
     // 修正导入
-    import { reactive, ref, watch, watchEffect, nextTick, getCurrentInstance } from 'vue';
+    import { reactive, ref, watch, watchEffect, getCurrentInstance } from 'vue';
 
-import { WarningFilled } from '@element-plus/icons-vue';
-import { useRoute, useRouter } from 'vue-router';
+    import { WarningFilled } from '@element-plus/icons-vue';
+    import { useRoute } from 'vue-router';
 
-import {
+    import {
         addKnowledgeBase,
         getRerank,
         getTextEmbedding,
         updateKnowledgeBase,
-        delKnowledgeBase,
-        getKnowledgeBase,
-        getRole,
-        updateKnowledgeBaseRole,
-        changeKnowledgeValid
+        getKnowledgeBase
     } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
 
     const { proxy } = getCurrentInstance();
-    const { kmc_know_valid } = proxy.useDict('kmc_know_valid');
+    const submitting = ref(false);
+    const formLoading = ref(false);
+    let formVersion = 0;
 
     const data = reactive({
         form: {
@@ -902,62 +915,23 @@ import {
     });
 
     // 标签操作
-    const handleClose = (tag) => {
-        const index = form.value.items.row.findIndex((t) => t.name === tag.name);
-        if (index !== -1) {
-            form.value.items.row.splice(index, 1);
-            form.value.tags = JSON.stringify(form.value.items.row);
-        }
-    };
-
-    const handleInputConfirm = () => {
-        const value = inputValue.value.trim();
-        if (value) {
-            form.value.items.row.push({ name: value });
-            form.value.tags = JSON.stringify(form.value.items.row);
-        }
-        inputVisible.value = false;
-        inputValue.value = '';
-    };
-
-    const showInput = () => {
-        inputVisible.value = true;
-        nextTick(() => {
-            if (InputRef.value && InputRef.value.input) {
-                InputRef.value.input.focus();
-            }
-        });
-    };
 
     // 响应式变量
     const isDisabled = ref(false);
     const { form, rules } = toRefs(data);
-    const title = ref('');
+
     const embeddingModel = ref([]);
     const rerankingModel = ref([]);
-    const platForm = ref('local');
+
     const route = useRoute();
-    const open = ref(false);
-    const roleLoading = ref(false);
+
     const loading = ref(true); // 初始为加载中
-    const roleList = ref([]);
-    const roleIds = ref();
-    const roleTableRef = ref(null);
-    const router = useRouter();
-    const inputValue = ref('');
-    const inputVisible = ref(false);
-    const InputRef = ref(null);
-    let kbid;
-    const buttonShow = ref(false); // 控制删除按钮显示
 
     // 监听路由参数变化
     watch(
         () => route.params.kbId,
         (newKbId) => {
-            kbid = newKbId;
             handleUpdate(newKbId);
-            const dataScopeKbId = newKbId == undefined ? 0 : newKbId;
-            handleDataScope(dataScopeKbId);
         },
         { deep: true, immediate: true }
     );
@@ -1036,17 +1010,21 @@ import {
     }
 
     // 加载数据
-    function handleUpdate(_id) {
+    async function handleUpdate(_id) {
+        const current = ++formVersion;
+        formLoading.value = true;
+        isDisabled.value = false;
         reset();
-        title.value = '添加知识库';
         if (_id) {
-            buttonShow.value = true;
-            getKnowledgeBase(_id).then((response) => {
-                form.value = response.data;
+            try {
+                const response = await getKnowledgeBase(_id);
+                if (current !== formVersion) return;
+                form.value = { ...response.data };
                 // 处理标签数据
-                if (form.value.tags) {
-                    form.value.items = { row: JSON.parse(form.value.tags) };
-                } else {
+                try {
+                    const tags = JSON.parse(form.value.tags || '[]');
+                    form.value.items = { row: Array.isArray(tags) ? tags : [] };
+                } catch {
                     form.value.items = { row: [] };
                 }
                 // 初始化检索参数
@@ -1101,131 +1079,97 @@ import {
                         scoreThresholdEnabled: form.value.scoreThresholdEnabled
                     });
                 }
-                title.value = '修改知识库';
+
                 if (form.value.indexingTechnique === 'high_quality') {
                     isDisabled.value = true;
                 }
-            });
+            } catch {
+                // 请求层统一提示加载失败。
+            } finally {
+                if (current === formVersion) formLoading.value = false;
+            }
+        } else {
+            formLoading.value = false;
         }
     }
 
     // 提交表单
-    function submitForm() {
-        if (form.value.indexingTechnique !== 'economy') {
-            // 同步检索参数到表单
-            if (form.value.searchMethod === 'semantic_search') {
-                form.value.rerankingEnable = vectorData.value.rerankingEnable;
-                form.value.rerankingModelName = vectorData.value.rerankingModelName;
-                form.value.topK = vectorData.value.topK;
-                form.value.scoreThresholdEnabled = vectorData.value.scoreThresholdEnabled;
-                form.value.scoreThreshold = vectorData.value.scoreThreshold;
-            } else if (form.value.searchMethod === 'full_text_search') {
-                form.value.rerankingEnable = fullTextData.value.rerankingEnable;
-                form.value.rerankingModelName = fullTextData.value.rerankingModelName;
-                form.value.topK = fullTextData.value.topK;
-                form.value.scoreThresholdEnabled = fullTextData.value.scoreThresholdEnabled;
-                form.value.scoreThreshold = fullTextData.value.scoreThreshold;
-            } else if (form.value.searchMethod === 'hybrid_search') {
-                //混合检索：根据模式赋值专属变量到公共变量
-                if (mixData.value.rerankingMode === 'weighted_score') {
-                    // 权重设置模式：取权重侧的变量
-                    mixData.value.topK = mixData.value.weightedTopK;
-                    mixData.value.scoreThreshold = mixData.value.weightedScoreThreshold;
-                    mixData.value.scoreThresholdEnabled =
-                        mixData.value.weightedScoreThresholdEnabled;
-                } else {
-                    // Rerank模型模式：取模型侧的变量
-                    mixData.value.topK = mixData.value.rerankTopK;
-                    mixData.value.scoreThreshold = mixData.value.rerankScoreThreshold;
-                    mixData.value.scoreThresholdEnabled = mixData.value.rerankScoreThresholdEnabled;
-                }
-
-                // 原有混合检索同步逻辑（现在取的是赋值后的公共变量）
-                form.value.rerankingEnable = mixData.value.rerankingEnable;
-                form.value.rerankingModelName = mixData.value.rerankingModelName;
-                form.value.topK = mixData.value.topK;
-                form.value.scoreThresholdEnabled = mixData.value.scoreThresholdEnabled;
-                form.value.scoreThreshold = mixData.value.scoreThreshold;
-                form.value.keywordWeight = mixData.value.keywordWeight;
-                form.value.vectorWeight = mixData.value.vectorWeight;
-                form.value.rerankingMode = mixData.value.rerankingMode;
-            }
-        }
-
-        // 表单验证与提交
-        proxy.$refs['knowledgeBaseRef'].validate((valid) => {
-            if (valid) {
-                // 区分修改和新增场景
-                if (form.value.id) {
-                    // 修改场景：已有ID，先更新基础信息，再更新权限
-                    updateKnowledgeBase(form.value).then(() => {
-                        updateKnowledgeBaseRole({
-                            knowledgeId: form.value.id,
-                            roleIds: roleIds.value
-                        }).then(() => {
-                            proxy.$modal.msgSuccess('保存成功');
-                        });
-                    });
-                } else {
-                    // 新增场景：先新增知识库，获取ID后再绑定权限
-                    addKnowledgeBase(form.value).then((response) => {
-                        const newKnowledgeId = response.data;
-                        if (newKnowledgeId) {
-                            updateKnowledgeBaseRole({
-                                knowledgeId: newKnowledgeId,
-                                roleIds: roleIds.value
-                            }).then(() => {
-                                proxy.$modal.msgSuccess('新增成功');
-                                const obj = { path: '/kmc/knowledgeBase' };
-                                proxy.$tab.closeOpenPage(obj).then(() => {
-                                    proxy.$tab.refreshPage();
-                                });
-                            });
-                        } else {
-                            proxy.$modal.msgError('新增失败，未获取到知识库ID');
-                        }
-                    });
-                }
-            }
-        });
-    }
-
-    // 权限相关
-    function handleDataScope(id) {
-        roleLoading.value = true;
-        getRole(id).then((response) => {
-            roleLoading.value = false;
-            roleList.value = response.data.roleList;
-            const selectedRoleIds =
-                id === 0 ? [] : response.data.knowledgeRoleList.map((item) => item.roleId);
-            roleIds.value = selectedRoleIds.join(',');
-            nextTick(() => {
-                roleList.value.forEach((item) => {
-                    if (selectedRoleIds.includes(item.roleId)) {
-                        // roleTableRef.value.toggleRowSelection(item, true);
+    async function submitForm() {
+        if (route.params.kbId && String(form.value.id) !== String(route.params.kbId)) return;
+        const permission = form.value.id != null ? 'edit' : 'add';
+        if (
+            submitting.value ||
+            formLoading.value ||
+            !checkPermi(['kmc:knowledgeBase:knowledgebase:' + permission])
+        )
+            return;
+        submitting.value = true;
+        const current = formVersion;
+        try {
+            if (form.value.indexingTechnique !== 'economy') {
+                // 同步检索参数到表单
+                if (form.value.searchMethod === 'semantic_search') {
+                    form.value.rerankingEnable = vectorData.value.rerankingEnable;
+                    form.value.rerankingModelName = vectorData.value.rerankingModelName;
+                    form.value.topK = vectorData.value.topK;
+                    form.value.scoreThresholdEnabled = vectorData.value.scoreThresholdEnabled;
+                    form.value.scoreThreshold = vectorData.value.scoreThreshold;
+                } else if (form.value.searchMethod === 'full_text_search') {
+                    form.value.rerankingEnable = fullTextData.value.rerankingEnable;
+                    form.value.rerankingModelName = fullTextData.value.rerankingModelName;
+                    form.value.topK = fullTextData.value.topK;
+                    form.value.scoreThresholdEnabled = fullTextData.value.scoreThresholdEnabled;
+                    form.value.scoreThreshold = fullTextData.value.scoreThreshold;
+                } else if (form.value.searchMethod === 'hybrid_search') {
+                    //混合检索：根据模式赋值专属变量到公共变量
+                    if (mixData.value.rerankingMode === 'weighted_score') {
+                        // 权重设置模式：取权重侧的变量
+                        mixData.value.topK = mixData.value.weightedTopK;
+                        mixData.value.scoreThreshold = mixData.value.weightedScoreThreshold;
+                        mixData.value.scoreThresholdEnabled =
+                            mixData.value.weightedScoreThresholdEnabled;
                     } else {
-                        // roleTableRef.value.toggleRowSelection(item, false);
+                        // Rerank模型模式：取模型侧的变量
+                        mixData.value.topK = mixData.value.rerankTopK;
+                        mixData.value.scoreThreshold = mixData.value.rerankScoreThreshold;
+                        mixData.value.scoreThresholdEnabled =
+                            mixData.value.rerankScoreThresholdEnabled;
                     }
-                });
-            });
-        });
-    }
 
-    function handleSelectionChange(selection) {
-        roleIds.value = selection.map((item) => item.roleId).join(',');
-    }
+                    // 原有混合检索同步逻辑（现在取的是赋值后的公共变量）
+                    form.value.rerankingEnable = mixData.value.rerankingEnable;
+                    form.value.rerankingModelName = mixData.value.rerankingModelName;
+                    form.value.topK = mixData.value.topK;
+                    form.value.scoreThresholdEnabled = mixData.value.scoreThresholdEnabled;
+                    form.value.scoreThreshold = mixData.value.scoreThreshold;
+                    form.value.keywordWeight = mixData.value.keywordWeight;
+                    form.value.vectorWeight = mixData.value.vectorWeight;
+                    form.value.rerankingMode = mixData.value.rerankingMode;
+                }
+            }
 
-    // 删除操作
-    function handleDelete() {
-        const _ids = kbid;
-        proxy.$modal
-            .confirm(`是否确认删除知识库编号为"${_ids}"的数据项？`)
-            .then(() => delKnowledgeBase(_ids))
-            .then(() => {
-                proxy.$modal.msgSuccess('删除成功');
-                router.push({ path: '/kmc/knowledgeBase' });
-            })
-            .catch(() => {});
+            const valid = await proxy.$refs.knowledgeBaseRef.validate().catch(() => false);
+            if (!valid || current !== formVersion) return;
+            const payload = { ...form.value };
+            if (payload.id != null) {
+                await updateKnowledgeBase(payload);
+            } else {
+                const response = await addKnowledgeBase(payload);
+                if (response.data == null || response.data === '') {
+                    proxy.$modal.msgError('新增失败，未获取到知识库编号');
+                    return;
+                }
+                // 创建成功后立即记住 ID；后续只会更新该条记录。
+                if (current === formVersion) form.value.id = response.data;
+            }
+            if (current !== formVersion) return;
+            proxy.$modal.msgSuccess(payload.id != null ? '保存成功' : '新增成功');
+            if (payload.id == null) back();
+        } catch {
+            // 请求层提示异常，保留输入。
+        } finally {
+            submitting.value = false;
+        }
     }
 
     // 返回
@@ -1275,7 +1219,6 @@ import {
 
 <style scoped lang="scss">
     // 基础通用样式
-    $primary-color: #2666fb;
     $tip-bg: #fffdf0;
     $tip-border: #ffe58f;
     $tip-icon-color: #efbd47;
@@ -1305,21 +1248,17 @@ import {
         .header-text {
             display: flex;
             align-items: center;
-            margin: 10px 0;
-            font-weight: var(--qt-font-weight-medium);
-            font-size: var(--qt-font-size-base);
-            color: $text-color-main;
+            font-size: 16px;
+            font-weight: 600;
+            color: #303133;
+            margin-bottom: var(--qt-space-4);
 
             .header-left {
                 display: flex;
                 align-items: center;
-                color: #666666;
-                font-size: 16px;
-                line-height: 24px;
-                font-family: PingFangSC-Medium;
 
                 .blue-bar {
-                    background-color: $primary-color;
+                    background-color: var(--qt-title-marker-color);
                     width: var(--qt-title-marker-width);
                     height: var(--qt-title-marker-height);
                     margin-right: 10px;
@@ -1598,19 +1537,6 @@ import {
     .dialog-footer {
         display: flex;
         justify-content: flex-end;
-
-        .el-button {
-            height: 28px;
-            width: 80px;
-            font-size: 12px !important;
-            margin-left: var(--qt-space-2);
-
-            img {
-                margin-right: 6px;
-                width: 11px;
-                height: 11px;
-            }
-        }
     }
 
     // 隐藏radio标签
@@ -1624,12 +1550,12 @@ import {
 
     // 向量/全文检索下划线间距
     .section-block:has(.search-rule-card.hybrid-full) .underline {
-        margin-top: 261px !important;
+        margin-top: 24px;
     }
 
     // 经济模式下划线间距
     .section-block:has(.search-rule-card.economy-card) .underline {
-        margin-top: 425px !important;
+        margin-top: 24px;
     }
 
     // 基础提示文本样式（复用核心）
@@ -1669,11 +1595,11 @@ import {
 </style>
 
 <style scoped>
-.div-layout {
-  display: inline-flex;
-}
+    .div-layout {
+        display: inline-flex;
+    }
 
-.div-spacing {
-  padding-top: 20px;
-}
+    .div-spacing {
+        padding-top: 20px;
+    }
 </style>

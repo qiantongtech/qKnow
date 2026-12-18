@@ -30,200 +30,226 @@
 -->
 
 <template>
-    <div ref="app-container" class="app-container">
-        <div class="pagecont-bottom">
-            <div class="justify-between mb15">
-                <div class="header-left">
-                    <div class="blue-bar"></div>
-                    权限设置
-                </div>
-                <div class="justify-end top-right-btn">
-                    <qt-right-toolbar
-                      v-model:showSearch="showSearch"
-                      :columns="columns"
-                      @queryTable="getList"
-                    ></qt-right-toolbar>
-                </div>
-            </div>
-            <!-- 表格数据 -->
-            <el-table
-              v-loading="loading"
-              stripe
-              :data="roleList"
-              :default-sort="defaultSort"
+    <div class="app-container">
+        <qt-wrap :columns="columns" :table-ref="tableRef">
+            <template #search>
+                <qt-search-bar
+                    :items="searchItems"
+                    :params="queryParams"
+                    :visible-count="4"
+                    @query="handleQuery"
+                    @reset="resetQuery"
+                />
+            </template>
+            <qt-table
+                ref="tableRef"
+                :columns="columns"
+                :data="pageRows"
+                :loading="loading"
+                :total="filteredRows.length"
+                :refresh="getList"
+                v-model:page="queryParams.pageNum"
+                v-model:limit="queryParams.pageSize"
+                stripe
+                row-key="roleId"
+                :default-sort="{ prop: 'createTime', order: 'descending' }"
+                @sort-change="handleSortChange"
             >
-                <!--        <el-table-column type="selection" width="55" align="center" />-->
-                <el-table-column
-                  v-if="getColumnVisibility(1)"
-                  label="编号"
-                  prop="roleId"
-                  align="center"
-                  sortable="custom"
-                  width="80"
-                />
-                <el-table-column
-                  v-if="getColumnVisibility(2)"
-                  label="角色名称"
-                  prop="roleName"
-                  align="left"
-                  width="200"
-                  :show-overflow-tooltip="{ effect: 'light' }"
-                />
-                <el-table-column
-                  v-if="getColumnVisibility(3)"
-                  label="权限字符"
-                  prop="roleKey"
-                  align="center"
-                  :show-overflow-tooltip="{ effect: 'light' }"
-                />
-                <el-table-column
-                  v-if="getColumnVisibility(4)"
-                  label="显示顺序"
-                  prop="roleSort"
-                  align="center"
-                  sortable="custom"
-                />
-                <el-table-column v-if="getColumnVisibility(5)" label="状态" align="center">
-                    <template #default="scope">
-                        <el-switch
-                          :model-value="selectedRoleIds.includes(scope.row.roleId) ? '0' : '1'"
-                          active-value="0"
-                          inactive-value="1"
-                          @update:model-value="handleSwitchUpdate(scope.row.roleId, $event)"
-                        ></el-switch>
-                    </template>
-                </el-table-column>
-
-                <el-table-column
-                  v-if="getColumnVisibility(6)"
-                  label="创建人"
-                  align="center"
-                  prop="createBy"
-                >
-                    <template #default="scope">
-                        {{ scope.row.createBy || '-' }}
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility(7)"
-                  label="创建时间"
-                  align="center"
-                  prop="createTime"
-                  width="160"
-                  sortable="custom"
-                  :sort-orders="['descending', 'ascending']"
-                >
-                    <template #default="scope">
-                        <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}</span>
-                    </template>
-                </el-table-column>
-            </el-table>
-        </div>
+                <template #roleName="{ row }">
+                    <el-button
+                        type="primary"
+                        link
+                        @click="detailRef.show({ ...row, id: row.roleId })"
+                    >
+                        {{ row.roleName || '-' }}
+                    </el-button>
+                </template>
+                <template #authorized="{ row }">
+                    <el-switch
+                        :model-value="selectedRoleIds.includes(String(row.roleId))"
+                        :loading="savingRoleId === String(row.roleId)"
+                        :disabled="saving || loading"
+                        @change="handleSwitchUpdate(row, $event)"
+                    />
+                </template>
+            </qt-table>
+        </qt-wrap>
+        <qt-record-detail
+            :key="route.params.kbId"
+            ref="detailRef"
+            title="角色详情"
+            :fields="detailFields"
+        />
     </div>
 </template>
 
 <script setup name="RoleTable">
-    import {
-        addKnowledgeBase,
-        getRerank,
-        getTextEmbedding,
-        updateKnowledgeBase,
-        delKnowledgeBase,
-        getKnowledgeBase,
-        getRole,
-        updateKnowledgeBaseRole,
-        changeKnowledgeValid
-    } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
+    import { computed, getCurrentInstance, reactive, ref, watch } from 'vue';
+    import { useRoute } from 'vue-router';
+    import { getRole, updateKnowledgeBaseRole } from '@/api/kmc/knowledgeBase/knowledgeBase';
+    import QtRecordDetail from '@/components/QtRecordDetail/index.vue';
+
     const route = useRoute();
-    const router = useRouter();
     const { proxy } = getCurrentInstance();
-    const { sys_normal_disable } = proxy.useDict('sys_normal_disable');
-
+    const tableRef = ref(null);
+    const detailRef = ref(null);
     const roleList = ref([]);
-    const loading = ref(true);
-    const total = ref(0);
-    const dateRange = ref([]);
-    const kmcId = route.params.kbId;
     const selectedRoleIds = ref([]);
-    const isInitializing = ref(true); // 新增：初始化标志位
-    const defaultSort = ref({ prop: 'createTime', order: 'descending' });
-
-    // 列显隐信息
+    const loading = ref(false);
+    const saving = ref(false);
+    const savingRoleId = ref('');
+    let version = 0;
+    const queryParams = reactive({ roleName: '', roleKey: '', pageNum: 1, pageSize: 10 });
+    const sort = reactive({ prop: 'createTime', order: 'descending' });
+    const searchItems = [
+        {
+            label: '角色名称',
+            prop: 'roleName',
+            component: { is: 'input', placeholder: '请输入角色名称', class: 'el-form-input-width' }
+        },
+        {
+            label: '权限字符',
+            prop: 'roleKey',
+            component: { is: 'input', placeholder: '请输入权限字符', class: 'el-form-input-width' }
+        }
+    ];
     const columns = ref([
-        { key: 1, label: '编号', visible: true },
-        { key: 2, label: '角色名称', visible: true },
-        { key: 3, label: '权限字符', visible: true },
-        { key: 4, label: '显示顺序', visible: true },
-        { key: 5, label: '状态', visible: true },
-        { key: 6, label: '创建人', visible: true },
-        { key: 7, label: '创建时间', visible: true }
+        {
+            label: '编号',
+            prop: 'roleId',
+            width: 60,
+            minWidth: 60,
+            align: 'center',
+            sortable: 'custom'
+        },
+        { label: '角色名称', prop: 'roleName', slot: 'roleName', minWidth: 300, align: 'left' },
+        {
+            label: '权限字符',
+            prop: 'roleKey',
+            minWidth: 180,
+            align: 'left',
+            showOverflowTooltip: true
+        },
+        { label: '显示顺序', prop: 'roleSort', width: 100, minWidth: 100, align: 'center' },
+        { label: '已授权', slot: 'authorized', width: 100, minWidth: 100, align: 'center' },
+        { label: '创建人', prop: 'createBy', width: 80, minWidth: 80, align: 'center' },
+        {
+            label: '创建时间',
+            prop: 'createTime',
+            minWidth: 150,
+            date: '{y}-{m}-{d} {h}:{i}',
+            align: 'center',
+            sortable: 'custom'
+        }
     ]);
-    const getColumnVisibility = (key) => {
-        const column = columns.value.find((col) => col.key === key);
-        // 如果没有找到对应列配置，默认显示
-        if (!column) return true;
-        // 如果找到对应列配置，根据visible属性来控制显示
-        return column.visible;
-    };
+    const detailFields = [
+        { key: 'roleId', label: '编号' },
+        { key: 'roleName', label: '角色名称' },
+        { key: 'roleKey', label: '权限字符' },
+        { key: 'roleSort', label: '显示顺序' }
+    ];
+    const filteredRows = computed(() => {
+        const name = String(queryParams.roleName || '')
+            .trim()
+            .toLowerCase();
+        const key = String(queryParams.roleKey || '')
+            .trim()
+            .toLowerCase();
+        const rows = roleList.value.filter(
+            (row) =>
+                String(row.roleName || '')
+                    .toLowerCase()
+                    .includes(name) &&
+                String(row.roleKey || '')
+                    .toLowerCase()
+                    .includes(key)
+        );
+        const direction = sort.order === 'ascending' ? 1 : -1;
+        return rows.sort((a, b) => {
+            if (sort.prop === 'createTime')
+                return (
+                    direction *
+                    (new Date(a.createTime || 0).getTime() - new Date(b.createTime || 0).getTime())
+                );
+            return direction * (Number(a[sort.prop] || 0) - Number(b[sort.prop] || 0));
+        });
+    });
+    const pageRows = computed(() =>
+        filteredRows.value.slice(
+            (queryParams.pageNum - 1) * queryParams.pageSize,
+            queryParams.pageNum * queryParams.pageSize
+        )
+    );
 
-    const handleSwitchUpdate = (roleId, value) => {
-        if (isInitializing.value) return;
-
-        console.log('switch 更新:', roleId, value);
-
-        if (value === '0') {
-            // 开启
-            if (!selectedRoleIds.value.includes(roleId)) {
-                selectedRoleIds.value.push(roleId);
-            }
-        } else {
-            // 关闭
-            selectedRoleIds.value = selectedRoleIds.value.filter((id) => id !== roleId);
-        }
-        handleStatusChange();
-    };
-
-    /** 查询图谱角色列表 */
-    function getList() {
+    async function getList() {
+        const current = ++version;
+        const kbId = route.params.kbId;
+        if (!kbId) return;
         loading.value = true;
-        getRole(kmcId).then((response) => {
-            loading.value = false;
-            roleList.value = response.data.roleList;
-            // 开始初始化
-            isInitializing.value = true;
-            // 直接初始化 selectedRoleIds
-            selectedRoleIds.value = response.data.knowledgeRoleList.map((item) => item.roleId);
-            nextTick(() => {
-                isInitializing.value = false;
-            });
-        });
-    }
-
-    /** 角色状态修改 */
-    function handleStatusChange() {
-        updateKnowledgeBaseRole({
-            knowledgeId: kmcId,
-            roleIds: selectedRoleIds.value.join(',')
-        });
-    }
-    getList();
-</script>
-
-<style scoped lang="scss">
-    .app-container {
-        .pagecont-bottom {
-            .header-left {
-                display: flex;
-                align-items: center;
-                .blue-bar {
-                    background-color: var(--qt-title-marker-color);
-                    width: var(--qt-title-marker-width);
-                    height: var(--qt-title-marker-height);
-                    margin-right: 10px;
-                    border-radius: var(--qt-title-marker-radius);
-                }
+        try {
+            const response = await getRole(kbId);
+            if (current !== version) return;
+            roleList.value = response.data.roleList || [];
+            selectedRoleIds.value = response.data.knowledgeRoleList.map((row) =>
+                String(row.roleId)
+            );
+            queryParams.pageNum = Math.min(
+                queryParams.pageNum,
+                Math.max(1, Math.ceil(filteredRows.value.length / queryParams.pageSize))
+            );
+        } catch {
+            if (current === version) {
+                roleList.value = [];
+                selectedRoleIds.value = [];
             }
-            height: 100%;
+        } finally {
+            if (current === version) loading.value = false;
         }
     }
-</style>
+    function handleQuery() {
+        queryParams.pageNum = 1;
+    }
+    function resetQuery() {
+        queryParams.roleName = '';
+        queryParams.roleKey = '';
+        handleQuery();
+    }
+    function handleSortChange({ prop, order }) {
+        sort.prop = order ? prop : 'createTime';
+        sort.order = order || 'descending';
+        handleQuery();
+    }
+    async function handleSwitchUpdate(row, enabled) {
+        if (saving.value || loading.value) return;
+        const current = version;
+        const knowledgeId = route.params.kbId;
+        const roleId = String(row.roleId);
+        const nextIds = enabled
+            ? [...new Set([...selectedRoleIds.value, roleId])]
+            : selectedRoleIds.value.filter((id) => id !== roleId);
+        saving.value = true;
+        savingRoleId.value = roleId;
+        try {
+            await updateKnowledgeBaseRole({ knowledgeId, roleIds: nextIds.join(',') });
+            if (current === version) {
+                selectedRoleIds.value = nextIds;
+                proxy.$modal.msgSuccess('权限设置已保存');
+            }
+        } catch {
+            // 保留原授权状态，错误由请求层提示。
+        } finally {
+            saving.value = false;
+            savingRoleId.value = '';
+        }
+    }
+    watch(
+        () => route.params.kbId,
+        () => {
+            roleList.value = [];
+            selectedRoleIds.value = [];
+            queryParams.pageNum = 1;
+            getList();
+        },
+        { immediate: true }
+    );
+</script>

@@ -41,7 +41,7 @@ export default [
                 path: 'knowledgeBase/add',
                 component: () => import('@/views/kmc/knowledgeBase/components/settings.vue'),
                 name: 'settingsAdd',
-                meta: { title: '添加知识库', tagsView: false, sidebar: false },
+                meta: { title: '新增知识库', tagsView: false, sidebar: false },
                 hidden: true
             }
         ]
@@ -68,7 +68,7 @@ export default [
                 path: 'knowledgeSegment/detail',
                 component: () => import('@/views/kmc/knowledgeSegment/detail/index.vue'),
                 name: 'segmentEdit',
-                meta: { title: '分段详情', activeMenu: '/kmc/:kbId/knowledgeSegment/detail' },
+                meta: { title: '分段详情', activeMenu: '/kmc/:kbId/kmcDocument' },
                 hidden: true
             },
             {
