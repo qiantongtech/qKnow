@@ -71,8 +71,8 @@ defineExpose({
 
 .svg-icon {
   position: relative;
-  width: 1em;
-  height: 1em;
+  width: 1.2em;
+  height: 1.2em;
   vertical-align: -2px;
   font-size: 16px;
   fill: currentColor;
