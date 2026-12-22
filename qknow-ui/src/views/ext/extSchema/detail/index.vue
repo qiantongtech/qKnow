@@ -40,294 +40,297 @@
             :default-span="8"
             @back="close"
         />
-        <el-tabs v-model="activeTab">
-            <el-tab-pane label="属性配置" name="attributes">
-                <qt-wrap
-                    :columns="columns"
-                    :table-ref="tableRef"
+        <div class="pagecont-bottom">
+            <el-tabs v-model="activeTab">
+                <el-tab-pane label="概念配置属性" name="attributes">
+                    <qt-wrap
+                        :columns="columns"
+                        :table-ref="tableRef"
                     :config="{ fullContent: false, searchShadow: false, search: true }"
-                >
-                    <template #search>
-                        <qt-search-bar
-                            v-bind="searchStore"
-                            v-model:params="queryParams"
-                            :config="{ form: { class: 'btn-style' } }"
-                            @query="handleQuery"
-                            @reset="resetQuery"
-                            :visible-count="4"
-                        />
-                    </template>
-                    <template #actions-data>
-                        <el-button
-                            type="primary"
-                            plain
-                            @click="handleAdd"
-                            @mousedown="(e) => e.preventDefault()"
-                        >
-                            <i class="iconfont-mini icon-xinzeng mr5"></i>
-                            新增
-                        </el-button>
-                        <el-button
-                            type="danger"
-                            plain
-                            @mousedown="(e) => e.preventDefault()"
-                            @click="handleBatchDelete"
-                            :disabled="!selectedRows.length || deleting"
-                            :loading="deleting"
-                        >
-                            <i class="iconfont-mini icon-shanchu-huise mr5"></i>
-                            批量删除
-                        </el-button>
+                    >
+                        <template #search>
+                            <qt-search-bar
+                                v-bind="searchStore"
+                                v-model:params="queryParams"
+                                :config="{ form: { class: 'btn-style' } }"
+                                @query="handleQuery"
+                                @reset="resetQuery"
+                                :visible-count="4"
+                            />
+                        </template>
+                        <template #actions-data>
+                            <el-button
+                                type="primary"
+                                plain
+                                @click="handleAdd"
+                                @mousedown="(e) => e.preventDefault()"
+                            >
+                                <i class="iconfont-mini icon-xinzeng mr5"></i>
+                                新增
+                            </el-button>
+                            <el-button
+                                type="danger"
+                                plain
+                                @mousedown="(e) => e.preventDefault()"
+                                @click="handleBatchDelete"
+                                :disabled="!selectedRows.length || deleting"
+                                :loading="deleting"
+                            >
+                                <i class="iconfont-mini icon-shanchu-huise mr5"></i>
+                                批量删除
+                            </el-button>
 
-                        <!--            <el-button type="primary" plain :disabled="single" @click="handleUpdate" v-hasPermi="['ext:extSchemaAttribute:attribute:edit']"-->
-                        <!--                       @mousedown="(e) => e.preventDefault()">-->
-                        <!--              <i class="iconfont-mini icon-xiugai&#45;&#45;copy mr5"></i>修改-->
-                        <!--            </el-button>-->
+                            <!--            <el-button type="primary" plain :disabled="single" @click="handleUpdate" v-hasPermi="['ext:extSchemaAttribute:attribute:edit']"-->
+                            <!--                       @mousedown="(e) => e.preventDefault()">-->
+                            <!--              <i class="iconfont-mini icon-xiugai&#45;&#45;copy mr5"></i>修改-->
+                            <!--            </el-button>-->
 
-                        <!--            <el-button type="danger" plain :disabled="multiple" @click="handleDelete" v-hasPermi="['ext:extSchemaAttribute:attribute:remove']"-->
-                        <!--                       @mousedown="(e) => e.preventDefault()">-->
-                        <!--              <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除-->
-                        <!--            </el-button>-->
+                            <!--            <el-button type="danger" plain :disabled="multiple" @click="handleDelete" v-hasPermi="['ext:extSchemaAttribute:attribute:remove']"-->
+                            <!--                       @mousedown="(e) => e.preventDefault()">-->
+                            <!--              <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除-->
+                            <!--            </el-button>-->
 
-                        <!--            <el-button type="info" plain  @click="handleImport" v-hasPermi="['ext:extSchemaAttribute:attribute:export']"-->
-                        <!--                       @mousedown="(e) => e.preventDefault()">-->
-                        <!--              <i class="iconfont-mini icon-upload-cloud-line mr5"></i>导入-->
-                        <!--            </el-button>-->
+                            <!--            <el-button type="info" plain  @click="handleImport" v-hasPermi="['ext:extSchemaAttribute:attribute:export']"-->
+                            <!--                       @mousedown="(e) => e.preventDefault()">-->
+                            <!--              <i class="iconfont-mini icon-upload-cloud-line mr5"></i>导入-->
+                            <!--            </el-button>-->
 
-                        <!--            <el-button type="warning" plain @click="handleExport" v-hasPermi="['ext:extSchemaAttribute:attribute:export']"-->
-                        <!--                       @mousedown="(e) => e.preventDefault()">-->
-                        <!--              <i class="iconfont-mini icon-download-line mr5"></i>导出-->
-                        <!--            </el-button>-->
-                    </template>
-                    <template #default>
-                        <qt-table
-                            ref="tableRef"
-                            v-bind="tableStore"
-                            :columns="tableSortColumns"
-                            :key="receptionId"
-                        >
-                            <template #columns>
-                                <el-table-column type="selection" width="55" align="center" />
-                                <el-table-column
-                                    v-if="getColumnVisibility(0)"
-                                    label="编号"
-                                    prop="id"
-                                    width="60"
-                                    align="center"
-                                    sortable="custom"
-                                    :sort-orders="['descending', 'ascending']"
-                                />
-                                <!--        <el-table-column v-if="getColumnVisibility(1)" label="工作区id" align="center" prop="workspaceId">-->
-                                <!--          <template #default="scope">-->
-                                <!--            {{ scope.row.workspaceId || '-' }}-->
-                                <!--          </template>-->
-                                <!--        </el-table-column>-->
-                                <!--        <el-table-column v-if="getColumnVisibility(2)" label="概念id" align="center" prop="schemaId">-->
-                                <!--          <template #default="scope">-->
-                                <!--            {{ scope.row.schemaId || '-' }}-->
-                                <!--          </template>-->
-                                <!--        </el-table-column>-->
-                                <!--        <el-table-column v-if="getColumnVisibility(3)" label="概念名称" align="center" prop="schemaName">-->
-                                <!--          <template #default="scope">-->
-                                <!--            {{ scope.row.schemaName || '-' }}-->
-                                <!--          </template>-->
-                                <!--        </el-table-column>-->
-                                <el-table-column
-                                    v-if="getColumnVisibility(4)"
-                                    label="属性名"
-                                    prop="name"
-                                    :show-overflow-tooltip="{ effect: 'light' }"
-                                    min-width="250"
-                                    align="left"
-                                >
-                                    <template #default="scope">
-                                        <el-link
-                                            type="primary"
-                                            :underline="false"
-                                            @click="handleDetail(scope.row)"
-                                        >
-                                            {{ scope.row.name ?? '-' }}
-                                        </el-link>
-                                    </template>
-                                </el-table-column>
-                                <el-table-column
-                                    v-if="getColumnVisibility(5)"
-                                    label="属性代码"
-                                    align="left"
-                                    prop="nameCode"
-                                    :show-overflow-tooltip="{ effect: 'light' }"
-                                >
-                                    <template #default="scope">
-                                        {{ scope.row.nameCode || '-' }}
-                                    </template>
-                                </el-table-column>
-                                <el-table-column
-                                    v-if="getColumnVisibility(21)"
-                                    label="描述"
-                                    prop="description"
-                                    :show-overflow-tooltip="{ effect: 'light' }"
-                                    min-width="250"
-                                    align="left"
-                                >
-                                    <template #default="scope">
-                                        {{ scope.row.description }}
-                                    </template>
-                                </el-table-column>
-                                <el-table-column
-                                    v-if="getColumnVisibility(6)"
-                                    label="是否必填"
-                                    align="center"
-                                    prop="requireFlag"
-                                >
-                                    <template #default="scope">
-                                        {{
-                                            scope.row.requireFlag === 1
-                                                ? '是'
-                                                : scope.row.requireFlag === 0
-                                                  ? '否'
-                                                  : '-'
-                                        }}
-                                    </template>
-                                </el-table-column>
-                                <el-table-column
-                                    v-if="getColumnVisibility(7)"
-                                    label="数据类型"
-                                    align="center"
-                                    prop="dataType"
-                                >
-                                    <template #default="scope">
-                                        <qt-dict-tag
-                                            :options="ext_data_type"
-                                            :value="scope.row.dataType"
-                                        />
-                                    </template>
-                                </el-table-column>
-                                <el-table-column
-                                    v-if="getColumnVisibility(8)"
-                                    label="单/多值"
-                                    align="center"
-                                    prop="multipleFlag"
-                                >
-                                    <template #default="scope">
-                                        {{
-                                            scope.row.multipleFlag === 1
-                                                ? '多值'
-                                                : scope.row.multipleFlag === 0
-                                                  ? '单值'
-                                                  : '-'
-                                        }}
-                                    </template>
-                                </el-table-column>
-                                <el-table-column
-                                    v-if="getColumnVisibility(9)"
-                                    label="校验方式"
-                                    align="center"
-                                    prop="validateType"
-                                >
-                                    <template #default="scope">
-                                        <qt-dict-tag
-                                            v-if="
-                                                scope.row.validateType != null &&
-                                                scope.row.validateType !== ''
-                                            "
-                                            :options="ext_data_check"
-                                            :value="scope.row.validateType"
-                                        />
-                                        <span v-else>-</span>
-                                    </template>
-                                </el-table-column>
-                                <el-table-column
-                                    v-if="getColumnVisibility(10)"
-                                    label="校验规则"
-                                    align="center"
-                                    prop="id"
-                                    :show-overflow-tooltip="{ effect: 'light' }"
-                                >
-                                    <template #default="scope">
-                                        <span v-if="scope.row.validateType === 0">不可重复</span>
-                                        <span v-else-if="scope.row.validateType === 2">
-                                            <template
-                                                v-if="
-                                                    scope.row.minValue != null &&
-                                                    scope.row.maxValue != null
-                                                "
-                                            >
-                                                {{ scope.row.minValue }} &lt; value &lt;
-                                                {{ scope.row.maxValue }}
-                                            </template>
-                                            <template v-else-if="scope.row.minValue != null">
-                                                value > {{ scope.row.minValue }}
-                                            </template>
-                                            <template v-else-if="scope.row.maxValue != null">
-                                                value &lt; {{ scope.row.maxValue }}
-                                            </template>
-                                        </span>
-                                        <span v-else-if="scope.row.validateType === 1">
-                                            <template v-if="scope.row.maxValue != null">
-                                                长度 &lt; {{ scope.row.maxValue }}
-                                            </template>
-                                        </span>
-                                        <span v-else>-</span>
-                                    </template>
-                                </el-table-column>
-                                <el-table-column
-                                    v-if="getColumnVisibility(20)"
-                                    label="备注"
-                                    prop="remark"
-                                    :show-overflow-tooltip="{ effect: 'light' }"
-                                    min-width="250"
-                                    align="left"
-                                >
-                                    <template #default="scope">
-                                        {{ scope.row.remark || '-' }}
-                                    </template>
-                                </el-table-column>
-                                <qt-creator-column v-if="getColumnVisibility(22)" />
-                                <el-table-column
-                                    v-if="getColumnVisibility(23)"
-                                    label="创建时间"
-                                    prop="createTime"
-                                    min-width="150"
-                                    align="center"
-                                    sortable="custom"
-                                    :sort-orders="['descending', 'ascending']"
-                                >
-                                    <template #default="scope">
-                                        {{
-                                            parseTime(
-                                                scope.row.createTime,
-                                                '{y}-{m}-{d} {h}:{i}'
-                                            ) || '-'
-                                        }}
-                                    </template>
-                                </el-table-column>
-                                <el-table-column
-                                    v-if="getColumnVisibility(24)"
-                                    label="操作"
-                                    align="center"
-                                    class-name="small-padding fixed-width"
-                                    fixed="right"
-                                    width="240"
-                                >
-                                    <template #default="scope">
-                                        <QtRowActions :actions="rowActions(scope.row)" />
-                                    </template>
-                                </el-table-column>
-                            </template>
-                            <template #empty>
-                                <div class="empty-bg">
-                                    <img
-                                        src="@/assets/common/images/empty-state/no-data.png"
-                                        alt=""
+                            <!--            <el-button type="warning" plain @click="handleExport" v-hasPermi="['ext:extSchemaAttribute:attribute:export']"-->
+                            <!--                       @mousedown="(e) => e.preventDefault()">-->
+                            <!--              <i class="iconfont-mini icon-download-line mr5"></i>导出-->
+                            <!--            </el-button>-->
+                        </template>
+                        <template #default>
+                            <qt-table
+                                ref="tableRef"
+                                v-bind="tableStore"
+                                :columns="tableSortColumns"
+                                :key="receptionId"
+                            >
+                                <template #columns>
+                                    <el-table-column type="selection" width="55" align="center" />
+                                    <el-table-column
+                                        v-if="getColumnVisibility(0)"
+                                        label="编号"
+                                        prop="id"
+                                        width="60"
+                                        align="center"
+                                        sortable="custom"
+                                        :sort-orders="['descending', 'ascending']"
                                     />
-                                    <p>暂无记录</p>
-                                </div>
-                            </template>
-                        </qt-table>
-                    </template>
-                </qt-wrap>
-            </el-tab-pane>
-        </el-tabs>
+                                    <!--        <el-table-column v-if="getColumnVisibility(1)" label="工作区id" align="center" prop="workspaceId">-->
+                                    <!--          <template #default="scope">-->
+                                    <!--            {{ scope.row.workspaceId || '-' }}-->
+                                    <!--          </template>-->
+                                    <!--        </el-table-column>-->
+                                    <!--        <el-table-column v-if="getColumnVisibility(2)" label="概念id" align="center" prop="schemaId">-->
+                                    <!--          <template #default="scope">-->
+                                    <!--            {{ scope.row.schemaId || '-' }}-->
+                                    <!--          </template>-->
+                                    <!--        </el-table-column>-->
+                                    <!--        <el-table-column v-if="getColumnVisibility(3)" label="概念名称" align="center" prop="schemaName">-->
+                                    <!--          <template #default="scope">-->
+                                    <!--            {{ scope.row.schemaName || '-' }}-->
+                                    <!--          </template>-->
+                                    <!--        </el-table-column>-->
+                                    <el-table-column
+                                        v-if="getColumnVisibility(4)"
+                                        label="属性名称"
+                                        prop="name"
+                                        :show-overflow-tooltip="{ effect: 'light' }"
+                                        min-width="250"
+                                        align="left"
+                                    >
+                                        <template #default="scope">
+                                            <el-link
+                                                type="primary"
+                                                :underline="false"
+                                                @click="handleDetail(scope.row)"
+                                            >
+                                                {{ scope.row.name ?? '-' }}
+                                            </el-link>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column
+                                        v-if="getColumnVisibility(5)"
+                                        label="属性代码"
+                                        align="left"
+                                        prop="nameCode"
+                                        :show-overflow-tooltip="{ effect: 'light' }"
+                                        min-width="150"
+                                    >
+                                        <template #default="scope">
+                                            {{ scope.row.nameCode || '-' }}
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column
+                                        v-if="getColumnVisibility(21)"
+                                        label="描述"
+                                        prop="description"
+                                        :show-overflow-tooltip="{ effect: 'light' }"
+                                        min-width="250"
+                                        align="left"
+                                    >
+                                        <template #default="scope">
+                                            {{ scope.row.description }}
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column
+                                        v-if="getColumnVisibility(6)"
+                                        label="是否必填"
+                                        align="center"
+                                        prop="requireFlag"
+                                    >
+                                        <template #default="scope">
+                                            {{
+                                                scope.row.requireFlag === 1
+                                                    ? '是'
+                                                    : scope.row.requireFlag === 0
+                                                        ? '否'
+                                                        : '-'
+                                            }}
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column
+                                        v-if="getColumnVisibility(7)"
+                                        label="数据类型"
+                                        align="center"
+                                        prop="dataType"
+                                    >
+                                        <template #default="scope">
+                                            <qt-dict-tag
+                                                :options="ext_data_type"
+                                                :value="scope.row.dataType"
+                                            />
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column
+                                        v-if="getColumnVisibility(8)"
+                                        label="单/多值"
+                                        align="center"
+                                        prop="multipleFlag"
+                                    >
+                                        <template #default="scope">
+                                            {{
+                                                scope.row.multipleFlag === 1
+                                                    ? '多值'
+                                                    : scope.row.multipleFlag === 0
+                                                        ? '单值'
+                                                        : '-'
+                                            }}
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column
+                                        v-if="getColumnVisibility(9)"
+                                        label="校验方式"
+                                        align="center"
+                                        prop="validateType"
+                                    >
+                                        <template #default="scope">
+                                            <qt-dict-tag
+                                                v-if="
+                                                    scope.row.validateType != null &&
+                                                    scope.row.validateType !== ''
+                                                "
+                                                :options="ext_data_check"
+                                                :value="scope.row.validateType"
+                                            />
+                                            <span v-else>-</span>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column
+                                        v-if="getColumnVisibility(10)"
+                                        label="校验规则"
+                                        align="center"
+                                        prop="id"
+                                        :show-overflow-tooltip="{ effect: 'light' }"
+                                    >
+                                        <template #default="scope">
+                                            <span v-if="scope.row.validateType === 0">不可重复</span>
+                                            <span v-else-if="scope.row.validateType === 2">
+                                                <template
+                                                    v-if="
+                                                        scope.row.minValue != null &&
+                                                        scope.row.maxValue != null
+                                                    "
+                                                >
+                                                    {{ scope.row.minValue }} &lt; value &lt;
+                                                    {{ scope.row.maxValue }}
+                                                </template>
+                                                <template v-else-if="scope.row.minValue != null">
+                                                    value > {{ scope.row.minValue }}
+                                                </template>
+                                                <template v-else-if="scope.row.maxValue != null">
+                                                    value &lt; {{ scope.row.maxValue }}
+                                                </template>
+                                            </span>
+                                            <span v-else-if="scope.row.validateType === 1">
+                                                <template v-if="scope.row.maxValue != null">
+                                                    长度 &lt; {{ scope.row.maxValue }}
+                                                </template>
+                                            </span>
+                                            <span v-else>-</span>
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column
+                                        v-if="getColumnVisibility(20)"
+                                        label="备注"
+                                        prop="remark"
+                                        :show-overflow-tooltip="{ effect: 'light' }"
+                                        min-width="250"
+                                        align="left"
+                                    >
+                                        <template #default="scope">
+                                            {{ scope.row.remark || '-' }}
+                                        </template>
+                                    </el-table-column>
+                                    <qt-creator-column v-if="getColumnVisibility(22)" />
+                                    <el-table-column
+                                        v-if="getColumnVisibility(23)"
+                                        label="创建时间"
+                                        prop="createTime"
+                                        min-width="150"
+                                        align="center"
+                                        sortable="custom"
+                                        :sort-orders="['descending', 'ascending']"
+                                    >
+                                        <template #default="scope">
+                                            {{
+                                                parseTime(
+                                                    scope.row.createTime,
+                                                    '{y}-{m}-{d} {h}:{i}'
+                                                ) || '-'
+                                            }}
+                                        </template>
+                                    </el-table-column>
+                                    <el-table-column
+                                        v-if="getColumnVisibility(24)"
+                                        label="操作"
+                                        align="center"
+                                        class-name="small-padding fixed-width"
+                                        fixed="right"
+                                        width="240"
+                                    >
+                                        <template #default="scope">
+                                            <QtRowActions :actions="rowActions(scope.row)" />
+                                        </template>
+                                    </el-table-column>
+                                </template>
+                                <template #empty>
+                                    <div class="empty-bg">
+                                        <img
+                                            src="@/assets/common/images/empty-state/no-data.png"
+                                            alt=""
+                                        />
+                                        <p>暂无记录</p>
+                                    </div>
+                                </template>
+                            </qt-table>
+                        </template>
+                    </qt-wrap>
+                </el-tab-pane>
+            </el-tabs>
+        </div>
 
         <!-- 添加或修改概念属性对话框 -->
         <el-dialog
@@ -358,7 +361,7 @@
             >
                 <el-row :gutter="20">
                     <el-col :span="24">
-                        <el-form-item label="属性名" prop="name">
+                        <el-form-item label="属性名称" prop="name">
                             <el-input v-model="form.name" placeholder="请输入属性名" />
                         </el-form-item>
                     </el-col>
@@ -572,9 +575,9 @@
     const searchStore = reactive({
         items: [
             {
-                label: '属性名',
+                label: '属性名称',
                 prop: 'name',
-                component: { is: 'input', placeholder: '请输入属性名' }
+                component: { is: 'input', placeholder: '请输入属性名称' }
             },
             {
                 label: '属性代码',
@@ -587,7 +590,7 @@
     // 列显隐信息
     const columns = ref([
         { prop: 0, label: '编号', hide: false },
-        { prop: 4, label: '属性名', hide: false },
+        { prop: 4, label: '属性名称', hide: false },
         { prop: 5, label: '属性代码', hide: false },
         { prop: 21, label: '描述', hide: false },
         { prop: 6, label: '是否必填', hide: false },
@@ -979,7 +982,7 @@
     );
     const detailFields = computed(() => [
         { key: 'id', label: '编号' },
-        { key: 'name', label: '属性名' },
+        { key: 'name', label: '属性名称' },
         { key: 'nameCode', label: '属性代码' },
         { key: 'description', label: '描述', multiline: true },
         {

@@ -85,7 +85,7 @@
                             label="概念名称"
                             prop="name"
                             :show-overflow-tooltip="{ effect: 'light' }"
-                            min-width="250"
+                            width="260"
                             align="left"
                         >
                             <template #default="scope">

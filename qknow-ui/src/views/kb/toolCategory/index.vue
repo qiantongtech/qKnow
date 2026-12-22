@@ -601,7 +601,7 @@ const { deleting, removeRows } = useRecordDelete({
 
 <style scoped>
 .toggle-expand-all .svg-icon {
-  font-size: 10px;
+  font-size: 12px;
   margin-right: 6px;
 }
 </style>

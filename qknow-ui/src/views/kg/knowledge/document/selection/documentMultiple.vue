@@ -64,6 +64,7 @@
 <script setup name="DocumentMultiple">
     // 选择弹框沿用知识文件真实类型筛选。
     import { useQtTableParams } from '@/composables/useQtTableParams';
+    import { getFileIcon } from '@/utils/fileIcon';
 
     import { listDocument } from '@/api/kg/knowledge/document';
     const { proxy } = getCurrentInstance();
@@ -139,16 +140,14 @@
             {
                 label: '文件名称',
                 prop: 'name',
-                minWidth: 250,
+                minWidth: 390,
                 align: 'left',
-                showOverflowTooltip: true
-            },
-            {
-                label: '文件描述',
-                prop: 'description',
-                minWidth: 250,
-                align: 'left',
-                showOverflowTooltip: true
+                showOverflowTooltip: false,
+                info: {
+                    icon: (row) => getFileIcon(row.name),
+                    title: 'name',
+                    desc: 'description'
+                }
             },
             { label: '创建人', prop: 'createBy', width: 80, minWidth: 80, align: 'center' },
             {

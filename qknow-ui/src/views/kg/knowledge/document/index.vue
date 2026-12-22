@@ -102,45 +102,40 @@
                 v-if="getColumnVisibility(2)"
                 label="文件名称"
                 prop="name"
-                :show-overflow-tooltip="{ effect: 'light' }"
-                min-width="250"
+                :show-overflow-tooltip="false"
+                min-width="390"
                 align="left"
               >
                 <template #default="scope">
-                  <div class="file-name-cell">
-                    <img
-                      v-if="getFileType(scope.row.name)"
-                      :src="getFileType(scope.row.name)"
-                      class="file-type-icon"
-                    />
-                    <el-link
-                      v-if="checkPermi(['kg:knowledge:document:query'])"
-                      type="primary"
-                      :underline="false"
-                      class="file-name-text"
-                      @click="handleDetail(scope.row)"
+                  <div class="qt-table-info">
+                    <div class="qt-table-info__main">
+                      <img :src="getFileIcon(scope.row.name)" class="info-icon" alt="" />
+                      <el-link
+                        v-if="checkPermi(['kg:knowledge:document:query'])"
+                        :underline="false"
+                        :title="scope.row.name || '-'"
+                        type="primary"
+                        @click="handleDetail(scope.row)"
+                        class="info-title text-ellipsis"
+                      >
+                        {{ scope.row.name || "-" }}
+                      </el-link>
+                      <span v-else :title="scope.row.name || '-'" class="info-title text-ellipsis">
+                        {{ scope.row.name || "-" }}
+                      </span>
+                    </div>
+                    <div
+                      :title="scope.row.description || '-'"
+                      class="info-desc text-ellipsis"
                     >
-                      {{ scope.row.name || "-" }}
-                    </el-link>
-                    <span v-else class="file-name-text">{{ scope.row.name || "-" }}</span>
+                      {{ scope.row.description || "-" }}
+                    </div>
                   </div>
                 </template>
               </el-table-column>
               <el-table-column
-                v-if="getColumnVisibility(3)"
-                label="文件描述"
-                prop="description"
-                :show-overflow-tooltip="{ effect: 'light' }"
-                min-width="250"
-                align="left"
-              >
-                <template #default="scope">
-                  {{ scope.row.description || "-" }}
-                </template>
-              </el-table-column>
-              <el-table-column
                 v-if="getColumnVisibility(4)"
-                label="分类"
+                label="文件分类"
                 align="left"
                 prop="categoryName"
                 width="120px"
@@ -402,16 +397,8 @@ import {
   updateDocument,
 } from "@/api/kg/knowledge/document";
 import { filePreview } from "@/utils/kkFileView.js";
-import { getFileFormat } from "@/utils/app/chat/chat.js";
+import { getFileIcon } from "@/utils/fileIcon";
 import QtFileDragUpload from "@/components/QtFileDragUpload/index.vue";
-import word from "@/assets/modules/ai/images/office/word-document.png";
-import excel from "@/assets/modules/ai/images/office/excel-document.png";
-import pdf from "@/assets/modules/ai/images/office/pdf-document.png";
-import ppt from "@/assets/modules/ai/images/office/powerpoint-document.png";
-import tet from "@/assets/modules/ai/images/office/text-document.png";
-import defaultOffice from "@/assets/modules/ai/images/office/default-document.png";
-import json from "@/assets/modules/ai/images/office/json-document.png";
-import jsonl from "@/assets/modules/ai/images/office/jsonl-document.png";
 
 const { proxy } = getCurrentInstance();
 const { kmc_file_type } = proxy.useDict("kmc_file_type");
@@ -444,7 +431,6 @@ const searchStore = reactive({
 const columns = ref([
   { key: 1, prop: "id", label: "编号", hide: false },
   { key: 2, prop: "name", label: "文件名称", hide: false },
-  { key: 3, prop: "description", label: "文件描述", hide: false },
   { key: 4, prop: "categoryName", label: "分类", hide: false },
   { key: 10, prop: "fileType", label: "文件类型", hide: false },
   { key: 5, prop: "fileSize", label: "文件大小", hide: false },
@@ -752,25 +738,6 @@ const stopResize = () => {
   document.removeEventListener("mouseup", stopResize);
 };
 
-// 文件类型图标映射
-const fileImg = {
-  doc: word,
-  docx: word,
-  xlsx: excel,
-  xls: excel,
-  ppt: ppt,
-  pptx: ppt,
-  pdf: pdf,
-  txt: tet,
-  json: json,
-  jsonl: jsonl,
-};
-
-// 获取文件图标
-const getFileType = (name) => {
-  return fileImg[getFileFormat(name)] || defaultOffice;
-};
-
 function handleDownload(row) {
   if (row.path === "") {
     proxy.$modal.msgError("没有文件");
@@ -808,7 +775,6 @@ const tableSortColumns = computed(() => [
   {},
   ...(getColumnVisibility(1) ? [{ prop: "id" }] : []),
   ...(getColumnVisibility(2) ? [{ prop: "name" }] : []),
-  ...(getColumnVisibility(3) ? [{ prop: "description" }] : []),
   ...(getColumnVisibility(4) ? [{ prop: "categoryName" }] : []),
   ...(getColumnVisibility(10) ? [{ prop: "fileType" }] : []),
   ...(getColumnVisibility(5) ? [{ prop: "fileSize" }] : []),
@@ -1006,26 +972,4 @@ const { deleting, removeRows } = useRecordDelete({
   line-height: 22px;
 }
 
-.file-name-cell {
-  display: flex;
-  align-items: center;
-  gap: var(--qt-space-2);
-
-  .file-type-icon {
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-  }
-
-  .file-name-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    word-break: break-all;
-    line-height: 1.5em;
-    max-height: 3em;
-  }
-}
 </style>

@@ -143,8 +143,9 @@
                         <el-table-column
                             v-if="getColumnVisibility(2)"
                             label="起点"
-                            align="left"
                             prop="startSchemaId"
+                            align="center"
+                            min-width="140"
                         >
                             <template #default="scope">
                                 {{ getLabelByValue(scope.row.startSchemaId) || '-' }}
@@ -155,26 +156,16 @@
                             label="关系"
                             prop="relation"
                             :show-overflow-tooltip="{ effect: 'light' }"
-                            min-width="250"
-                            align="left"
+                            align="center"
+                            min-width="140"
                         >
-                            <template #default="scope">
-                                <el-link
-                                    v-if="checkPermi(['ext:extSchemaRelation:relation:query'])"
-                                    type="primary"
-                                    :underline="false"
-                                    @click="handleDetail(scope.row)"
-                                >
-                                    {{ scope.row.relation ?? '-' }}
-                                </el-link>
-                                <span v-else>{{ scope.row.relation ?? '-' }}</span>
-                            </template>
                         </el-table-column>
                         <el-table-column
                             v-if="getColumnVisibility(4)"
                             label="终点"
-                            align="left"
                             prop="endSchemaId"
+                            align="center"
+                            min-width="140"
                         >
                             <template #default="scope">
                                 {{ getLabelByValue(scope.row.endSchemaId) || '-' }}

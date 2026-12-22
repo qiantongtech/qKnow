@@ -109,18 +109,26 @@
             @pagination="getList"
           >
             <template #name="{ row }">
-              <div class="file-name-cell">
-                <img :src="getFileType(row.name)" class="file-type-icon" alt="" />
-                <el-button
-                  v-if="checkPermi(['kmcDocument:kmcDocument:document:query'])"
-                  link
-                  type="primary"
-                  class="file-name-text"
-                  @click="handleDetail(row)"
-                >
-                  {{ row.name || "-" }}
-                </el-button>
-                <span v-else class="file-name-text">{{ row.name || "-" }}</span>
+              <div class="qt-table-info">
+                <div class="qt-table-info__main">
+                  <img :src="getFileIcon(row.name)" class="info-icon" alt="" />
+                  <el-link
+                    v-if="checkPermi(['kmcDocument:kmcDocument:document:query'])"
+                    :underline="false"
+                    :title="row.name || '-'"
+                    type="primary"
+                    @click="handleDetail(row)"
+                    class="info-title text-ellipsis"
+                  >
+                    {{ row.name || "-" }}
+                  </el-link>
+                  <span v-else :title="row.name || '-'" class="info-title text-ellipsis">
+                    {{ row.name || "-" }}
+                  </span>
+                </div>
+                <div :title="row.description || '-'" class="info-desc text-ellipsis">
+                  {{ row.description || "-" }}
+                </div>
               </div>
             </template>
             <template #operation="{ row }">
@@ -218,15 +226,7 @@ import {
   getFileTypes,
 } from "@/api/kmc/kmcDocument/kmcDocument";
 import { filePreview } from "@/utils/kkFileView";
-import { getFileFormat } from "@/utils/app/chat/chat";
-import word from "@/assets/modules/ai/images/office/word-document.png";
-import excel from "@/assets/modules/ai/images/office/excel-document.png";
-import pdf from "@/assets/modules/ai/images/office/pdf-document.png";
-import ppt from "@/assets/modules/ai/images/office/powerpoint-document.png";
-import tet from "@/assets/modules/ai/images/office/text-document.png";
-import defaultOffice from "@/assets/modules/ai/images/office/default-document.png";
-import json from "@/assets/modules/ai/images/office/json-document.png";
-import jsonl from "@/assets/modules/ai/images/office/jsonl-document.png";
+import { getFileIcon } from "@/utils/fileIcon";
 import SegmentExportDialog from "@/views/kmc/knowledgeSegment/selection/segmentExportDialog.vue";
 
 const { proxy } = getCurrentInstance();
@@ -295,16 +295,9 @@ const columns = ref([
     label: "文件名称",
     prop: "name",
     slot: "name",
-    minWidth: 250,
+    minWidth: 390,
     align: "left",
-    showOverflowTooltip: true,
-  },
-  {
-    label: "文件描述",
-    prop: "description",
-    minWidth: 250,
-    align: "left",
-    showOverflowTooltip: true,
+    showOverflowTooltip: false,
   },
   { label: "分类", prop: "categoryName", minWidth: 120, align: "left", showOverflowTooltip: true },
   {
@@ -344,20 +337,6 @@ const detailFields = computed(() => [
   { key: "segmentNum", label: "分段数量" },
   { key: "syncStatus", label: "解析状态", options: document_sync_status.value },
 ]);
-const fileImg = {
-  doc: word,
-  docx: word,
-  xlsx: excel,
-  xls: excel,
-  ppt,
-  pptx: ppt,
-  pdf,
-  txt: tet,
-  json,
-  jsonl,
-};
-const getFileType = (name) => fileImg[getFileFormat(name || "")] || defaultOffice;
-
 const { deleting, removeRows } = useRecordDelete({
   proxy,
   permission: "kmcDocument:kmcDocument:document:remove",
@@ -600,29 +579,6 @@ watch(
 
 .colorwxz {
   color: #afd1fa;
-}
-
-.file-name-cell {
-  display: flex;
-  align-items: center;
-  gap: var(--qt-space-2);
-
-  .file-type-icon {
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-  }
-
-  .file-name-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    word-break: break-all;
-    line-height: 1.5em;
-    max-height: 3em;
-  }
 }
 
 .iconimg {

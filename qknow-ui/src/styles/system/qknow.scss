@@ -38,6 +38,12 @@
     display: flex;
     flex-direction: column;
   }
+  .toggle-expand-all {
+    .svg-icon {
+      font-size: 12px;
+      margin-right: 6px;
+    }
+  }
   //页面顶部筛选条件
   .pagecont-top {
     padding: 15px 15px 1px 15px;
@@ -394,12 +400,6 @@
       font-family: PingFangSC-Regular, PingFangSC-Regular;
     }
 
-     .toggle-expand-all {
-      .svg-icon {
-        font-size: 10px;
-        margin-right: 6px;
-      }
-    }
     // .el-input__inner{
     //   font-size: 14px;
     //   color: #B2B2B2;
@@ -1162,25 +1162,6 @@
     .el-form-item {
       margin-bottom: 16px;
     }
-  }
-  .form-readonly {
-    width: 100%;
-    border: 1px solid #f1f1f1;
-    padding: 0px 10px;
-    min-height: 34px;
-    background-color: #fcfcfc;
-    border-radius: 2px;
-    color: #333;
-    display: flex;
-    align-items: center;
-    white-space: pre-wrap;
-    word-wrap: break-word;
-    word-break: break-all;
-  }
-
-  .form-readonly.textarea {
-    min-height: 80px;
-    align-items: flex-start;
   }
   .el-form-item__error {
     font-size: 10px;
