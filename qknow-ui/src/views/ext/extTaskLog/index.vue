@@ -174,17 +174,7 @@
                                 </span>
                             </template>
                         </el-table-column>
-                        <el-table-column
-                            v-if="getColumnVisibility(7)"
-                            label="创建人"
-                            prop="createBy"
-                            width="80"
-                            align="center"
-                        >
-                            <template #default="scope">
-                                {{ scope.row.createBy || '-' }}
-                            </template>
-                        </el-table-column>
+                        <qt-creator-column v-if="getColumnVisibility(7)" />
                         <el-table-column
                             v-if="getColumnVisibility(8)"
                             label="创建时间"
@@ -222,17 +212,25 @@
         </qt-wrap>
 
         <!-- 查看具体步骤 -->
-        <el-dialog v-model="open" width="800px" :append-to="$refs['app-container']" draggable>
+        <el-dialog
+          v-model="open"
+          width="1000px"
+          :append-to="$refs['app-container']"
+          draggable
+          class="qt-record-detail-dialog"
+        >
             <template #header>
                 <span role="heading" aria-level="2" class="el-dialog__title">抽取步骤</span>
             </template>
 
             <qt-wrap
+                :table-ref="detailTableRef"
+                :columns="detailTableStore.columns"
                 :config="{
                     fullContent: false,
                     searchShadow: false,
                     search: false,
-                    actions: { show: false }
+                    actions: { table: { search: false } }
                 }"
             >
                 <qt-table
@@ -241,8 +239,9 @@
                     v-bind="detailTableStore"
                     :columns="tableSortColumns2"
                 >
-                    <template #columns>
+                    <template #columns="{ isColumnVisible }">
                         <el-table-column
+                            v-if="isColumnVisible(detailTableStore.columns, 'id')"
                             type="index"
                             label="编号"
                             align="center"
@@ -253,12 +252,18 @@
                                 {{ scope.$index + 1 || '-' }}
                             </template>
                         </el-table-column>
-                        <el-table-column label="执行步骤" align="left" prop="step">
+                        <el-table-column
+                          label="执行步骤"
+                          align="left"
+                          prop="step"
+                          v-if="isColumnVisible(detailTableStore.columns, 'step')"
+                        >
                             <template #default="scope">
                                 <span>{{ scope.row.step || '-' }}</span>
                             </template>
                         </el-table-column>
                         <el-table-column
+                            v-if="isColumnVisible(detailTableStore.columns, 'createTime')"
                             label="执行时间"
                             prop="createTime"
                             sortable="custom"
@@ -283,13 +288,18 @@
             </qt-wrap>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button @click="cancel">关 闭</el-button>
+                    <el-button auto-insert-space @click="cancel">关闭</el-button>
                 </div>
             </template>
         </el-dialog>
 
         <!-- 查看错误消息 -->
-        <el-dialog v-model="centerDialogVisible" width="800px" destroy-on-close>
+        <el-dialog
+          v-model="centerDialogVisible"
+          width="800px"
+          destroy-on-close
+          class="qt-record-detail-dialog"
+        >
             <template #header>
                 <span role="heading" aria-level="2" class="el-dialog__title">错误日志</span>
             </template>
@@ -298,7 +308,7 @@
             </div>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button @click="centerDialogVisible = false">关 闭</el-button>
+                    <el-button auto-insert-space @click="centerDialogVisible = false">关闭</el-button>
                 </div>
             </template>
         </el-dialog>
@@ -416,6 +426,11 @@
     });
 
     const detailTableStore = reactive({
+        columns: [
+            { prop: 'id', label: '编号', hide: false },
+            { prop: 'step', label: '执行步骤', hide: false },
+            { prop: 'createTime', label: '执行时间', hide: false }
+        ],
         config: {
             initResquest: false,
             sort: { prop: 'orderByColumn', order: 'isAsc' },

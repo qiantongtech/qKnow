@@ -104,7 +104,7 @@
                         <el-form-item label="备注" prop="remark">
                             <el-input
                                 type="textarea"
-                                maxlength="256"
+                                :maxlength="256"
                                 v-model="form.remark"
                                 :rows="2"
                                 show-word-limit

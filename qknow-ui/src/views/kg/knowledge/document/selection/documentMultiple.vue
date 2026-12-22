@@ -39,7 +39,7 @@
         destroy-on-close
         @close="handleClose"
     >
-        <qt-wrap :config="{ fullContent: false, searchShadow: false, actions: { show: false } }">
+        <qt-wrap :config="{ fullContent: false, searchShadow: false }" :columns="tableStore.columns" :table-ref="tableRef">
             <template #search>
                 <qt-search-bar
                     v-bind="searchStore"

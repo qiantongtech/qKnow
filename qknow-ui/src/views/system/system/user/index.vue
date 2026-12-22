@@ -460,10 +460,10 @@
                 <el-row :gutter="20">
                     <el-col :span="24">
                         <el-form-item label="备注">
-                            <el-input
+                            <el-input show-word-limit :maxlength="256"
                               v-model="form.remark"
                               type="textarea"
-                              placeholder="请输入内容"
+                              placeholder="请输入备注"
                             ></el-input>
                         </el-form-item>
                     </el-col>
@@ -530,6 +530,8 @@
 </template>
 
 <script setup name="User">
+import { nextTick } from 'vue';
+
 import { useQtTableParams } from '@/composables/useQtTableParams';
 
     import Cookies from 'js-cookie';
@@ -725,8 +727,10 @@ import {
     }
 
     /** 搜索按钮操作 */
-    function handleQuery() {
-        tableRef.value?.resetQuery();
+    async function handleQuery() {
+        // 等待筛选参数同步到表格后再发起请求。
+        await nextTick();
+        return tableRef.value?.resetQuery();
     }
 
     /** 重置按钮操作 */
@@ -737,7 +741,7 @@ import {
         if (deptTreeRef.value) {
             deptTreeRef.value?.resetTree();
         }
-        tableRef.value?.resetQuery();
+        return handleQuery();
     }
 
     /** 删除按钮操作 */

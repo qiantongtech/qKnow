@@ -32,10 +32,8 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
+          :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{
-            actions: { table: { columns: false } }
-          }"
         >
             <template #search>
                 <qt-search-bar
@@ -133,18 +131,44 @@
                     导出</el-button>
             </template>
             <qt-table v-bind="tableStore" ref="tableRef">
-                <template #columns>
+                <template #columns="{ isColumnVisible }">
                 <el-table-column type="selection" width="55" align="center" />
-                <el-table-column label="岗位编号" align="center" prop="postId" />
-                <el-table-column label="岗位编码" align="center" prop="postCode" />
-                <el-table-column label="岗位名称" align="center" prop="postName" />
-                <el-table-column label="岗位排序" align="center" prop="postSort" />
-                <el-table-column label="状态" align="center" prop="status">
+                <el-table-column
+                  label="岗位编号"
+                  align="center"
+                  prop="postId"
+                  v-if="isColumnVisible(tableStore.columns, 'postId')"
+                />
+                <el-table-column
+                  label="岗位编码"
+                  align="center"
+                  prop="postCode"
+                  v-if="isColumnVisible(tableStore.columns, 'postCode')"
+                />
+                <el-table-column
+                  label="岗位名称"
+                  align="center"
+                  prop="postName"
+                  v-if="isColumnVisible(tableStore.columns, 'postName')"
+                />
+                <el-table-column
+                  label="岗位排序"
+                  align="center"
+                  prop="postSort"
+                  v-if="isColumnVisible(tableStore.columns, 'postSort')"
+                />
+                <el-table-column
+                  label="状态"
+                  align="center"
+                  prop="status"
+                  v-if="isColumnVisible(tableStore.columns, 'status')"
+                >
                     <template #default="scope">
                         <qt-dict-tag :options="sys_normal_disable" :value="scope.row.status" />
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'createTime')"
                   label="创建时间"
                   align="center"
                   prop="createTime"
@@ -155,6 +179,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'actions')"
                   label="操作"
                   align="center"
                   class-name="small-padding fixed-width"
@@ -233,10 +258,10 @@
                     </el-col>
                     <el-col :span="24">
                         <el-form-item label="备注" prop="remark">
-                            <el-input
+                            <el-input show-word-limit :maxlength="256"
                               v-model="form.remark"
                               type="textarea"
-                              placeholder="请输入内容"
+                              placeholder="请输入备注"
                             />
                         </el-form-item>
                     </el-col>
@@ -287,6 +312,15 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
     const { queryParams, form, rules } = toRefs(data);
 
     const tableStore = reactive({
+        columns: [
+            { prop: 'postId', label: '岗位编号', hide: false },
+            { prop: 'postCode', label: '岗位编码', hide: false },
+            { prop: 'postName', label: '岗位名称', hide: false },
+            { prop: 'postSort', label: '岗位排序', hide: false },
+            { prop: 'status', label: '状态', hide: false },
+            { prop: 'createTime', label: '创建时间', hide: false },
+            { prop: 'actions', label: '操作', hide: false }
+        ],
         config: {
             sort: false,
             table: {

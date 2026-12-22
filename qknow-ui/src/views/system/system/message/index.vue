@@ -32,10 +32,8 @@
 <template>
     <div class="app-container">
         <qt-wrap
+          :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{
-            actions: { table: { columns: false } }
-          }"
         >
             <template #search>
                 <qt-search-bar
@@ -85,19 +83,30 @@
               ref="tableRef"
               v-bind="tableStore"
             >
-                <template #columns>
+                <template #columns="{ isColumnVisible }">
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'title')"
                   key="title"
                   label="消息标题"
                   align="center"
                   prop="title"
                 />
-                <el-table-column key="category" label="消息类型" align="center">
+                <el-table-column
+                  key="category"
+                  label="消息类型"
+                  align="center"
+                  v-if="isColumnVisible(tableStore.columns, 'category')"
+                >
                     <template #default="scope">
                         <qt-dict-tag :options="message_category" :value="scope.row.category" />
                     </template>
                 </el-table-column>
-                <el-table-column key="hasRead" label="是否已读" align="center">
+                <el-table-column
+                  key="hasRead"
+                  label="是否已读"
+                  align="center"
+                  v-if="isColumnVisible(tableStore.columns, 'hasRead')"
+                >
                     <template #default="scope">
                         <el-tag :type="scope.row.hasRead ? 'success' : 'danger'">
                             {{ scope.row.hasRead ? '已读' : '未读' }}
@@ -105,6 +114,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'content')"
                   key="content"
                   label="消息内容"
                   align="center"
@@ -112,6 +122,7 @@
                 />
 
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'createTime')"
                   key="createTime"
                   label="创建时间"
                   align="center"
@@ -119,6 +130,7 @@
                 />
 
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'actions')"
                   label="操作"
                   align="center"
                   class-name="small-padding fixed-width"
@@ -151,10 +163,10 @@
         <el-dialog
           title="消息详情"
           v-model="openView"
-          width="800px"
+          width="1000px"
           draggable
           destroy-on-close
-          class="msg-dialog"
+          class="qt-record-detail-dialog"
         >
             <el-form label-width="100px">
                 <el-row :gutter="20">
@@ -168,18 +180,18 @@
 
                     <el-col :span="12">
                         <el-form-item label="类型：">
-                            <div class="form-value-ifon">
-                                <qt-dict-tag :options="message_category" :value="viewData.category" />
-                            </div>
+                            <qt-dict-tag :options="message_category" :value="viewData.category" />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="是否已读：">
-                            <div class="form-value-ifon">
-                                <el-tag :type="viewData.hasRead ? 'success' : 'danger'">
-                                    {{ viewData.hasRead ? '已读' : '未读' }}
-                                </el-tag>
-                            </div>
+                            <el-tag
+                                v-if="viewData.hasRead != null && viewData.hasRead !== ''"
+                                :type="viewData.hasRead ? 'success' : 'danger'"
+                            >
+                                {{ viewData.hasRead ? '已读' : '未读' }}
+                            </el-tag>
+                            <span v-else>-</span>
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
@@ -200,7 +212,7 @@
             </el-form>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button @click="openView = false">关 闭</el-button>
+                    <el-button auto-insert-space @click="openView = false">关闭</el-button>
                 </div>
             </template>
         </el-dialog>
@@ -322,12 +334,3 @@ import {
     //     updateMessage(row);
     // }
 </script>
-
-<!-- 消息页面与导航栏共用此弹窗样式。 -->
-<style lang="scss">
-    .msg-dialog {
-        .el-dialog__body {
-            height: 300px !important;
-        }
-    }
-</style>

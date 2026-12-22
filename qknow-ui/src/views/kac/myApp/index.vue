@@ -37,14 +37,13 @@
               :model="queryParams"
               ref="queryRef"
               :inline="true"
-              label-width="75px"
               @submit.prevent
               class="btn-style"
             >
-                <el-form-item label="名称" prop="name">
+                <el-form-item label="应用名称" prop="name">
                     <el-input
                       v-model="queryParams.name"
-                      placeholder="请输入名称"
+                      placeholder="请输入应用名称"
                       clearable
                       @keyup.enter="handleQuery"
                       class="el-form-input-width"
@@ -343,11 +342,6 @@ import Card from '@/views/kac/horizontal/components/card.vue';
         flex: none;
         .pagination-container {
             margin-top: 0;
-        }
-    }
-    .pagecont-top {
-        :deep(.el-form-item:first-child .el-form-item__label) {
-            width: 41px !important;
         }
     }
 </style>

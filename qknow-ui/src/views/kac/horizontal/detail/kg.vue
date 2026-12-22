@@ -31,7 +31,9 @@
 
 <template>
     <qt-wrap
-      :config="{ fullContent: false, actions: { show: false } }"
+      :table-ref="associationTableRef"
+      :columns="tableStore.columns"
+      :config="{ fullContent: false, actions: { table: { search: false } } }"
     >
     <qt-table
       ref="associationTableRef"
@@ -51,7 +53,7 @@
         </el-table-column>
         <el-table-column
           v-if="getColumnVisibility(2)"
-          label="名称"
+          label="知识图谱名称"
           align="center"
           prop="graphId"
           width="250"
@@ -92,12 +94,7 @@
                 </div>
             </template>
         </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(7)"
-          label="创建人"
-          align="center"
-          prop="createBy"
-        />
+        <qt-creator-column v-if="getColumnVisibility(7)" />
         <el-table-column
           v-if="getColumnVisibility(8)"
           label="创建时间"
@@ -111,7 +108,7 @@
             </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(8)"
+          v-if="getColumnVisibility(9)"
           label="最后更新时间"
           align="center"
           prop="updateTime"
@@ -153,6 +150,7 @@
       :title="graphDialogTitle"
       v-model="graphDialogOpen"
       width="1000px"
+      style="max-width: calc(100% - 32px)"
       :append-to="$refs['app-container']"
       draggable
     >
@@ -162,7 +160,9 @@
             </span>
         </template>
         <qt-wrap
-          :config="{ fullContent: false, actions: { show: false } }"
+          :table-ref="graphTableRef"
+          :columns="graphTableStore.columns"
+          :config="{ fullContent: false }"
         >
         <template #search>
             <qt-search-bar
@@ -177,8 +177,9 @@
           ref="graphTableRef"
           v-bind="graphTableStore"
         >
-            <template #columns>
+            <template #columns="{ isColumnVisible }">
             <el-table-column
+              v-if="isColumnVisible(graphTableStore.columns, 'name')"
               label="知识图谱名称"
               prop="name"
               align="center"
@@ -186,6 +187,7 @@
               width="200"
             />
             <el-table-column
+              v-if="isColumnVisible(graphTableStore.columns, 'description')"
               label="描述"
               prop="description"
               align="center"
@@ -193,6 +195,7 @@
               width="280"
             />
             <el-table-column
+              v-if="isColumnVisible(graphTableStore.columns, 'tags')"
               label="标签"
               prop="tags"
               align="center"
@@ -210,6 +213,7 @@
                 </template>
             </el-table-column>
             <el-table-column
+              v-if="isColumnVisible(graphTableStore.columns, 'createTime')"
               label="创建时间"
               align="center"
               prop="createTime"
@@ -224,6 +228,7 @@
                 </template>
             </el-table-column>
             <el-table-column
+              v-if="isColumnVisible(graphTableStore.columns, 'updateTime')"
               label="最后更新时间"
               align="center"
               prop="updateTime"
@@ -242,8 +247,8 @@
         </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
-                <el-button size="mini" @click="graphDialogOpen = false">取 消</el-button>
-                <el-button type="primary" size="mini" @click="submitGraphForm">确 定</el-button>
+                <el-button @click="graphDialogOpen = false">取 消</el-button>
+                <el-button type="primary" @click="submitGraphForm">确 定</el-button>
             </div>
         </template>
     </el-dialog>
@@ -285,19 +290,19 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
 
     // 列显隐信息
     const columns = ref([
-        { key: 1, label: '编号', visible: true },
-        { key: 2, label: '名称', visible: true },
-        { key: 3, label: '挂载说明', visible: true },
-        { key: 4, label: '标签', visible: true },
-        { key: 5, label: '创建人', visible: true },
-        { key: 6, label: '创建时间', visible: true },
-        { key: 8, label: '最后更新时间', visible: true }
+        { key: 1, label: '编号', hide: false },
+        { key: 2, label: '知识图谱名称', hide: false },
+        { key: 3, label: '挂载说明', hide: false },
+        { key: 4, label: '标签', hide: false },
+        { key: 7, label: '创建人', hide: false },
+        { key: 8, label: '创建时间', hide: false },
+        { key: 9, label: '最后更新时间', hide: false }
     ]);
 
     const getColumnVisibility = (key) => {
         const column = columns.value.find((col) => col.key === key);
         if (!column) return true;
-        return column.visible;
+        return !column.hide;
     };
 
     const ids = ref([]);
@@ -576,7 +581,7 @@ const tableSortColumns = computed(() => [
   ...(getColumnVisibility(4) ? [{ prop: "graphId" }] : []),
   ...(getColumnVisibility(7) ? [{ prop: "createBy" }] : []),
   ...(getColumnVisibility(8) ? [{ prop: "createTime" }] : []),
-  ...(getColumnVisibility(8) ? [{ prop: "updateTime" }] : []),
+  ...(getColumnVisibility(9) ? [{ prop: "updateTime" }] : []),
   ...(props.source === 'myApp' ? [{}] : [])
 ]);
 </script>

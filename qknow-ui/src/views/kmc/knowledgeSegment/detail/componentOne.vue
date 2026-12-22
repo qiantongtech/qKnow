@@ -238,7 +238,7 @@
                 </el-col>
                 <el-col :span="24">
                     <el-form-item label="备注" prop="remark">
-                        <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
+                        <el-input show-word-limit :maxlength="256" v-model="form.remark" type="textarea" placeholder="请输入备注" />
                     </el-form-item>
                 </el-col>
             </el-row>
@@ -258,6 +258,7 @@
       width="800px"
       :append-to="$refs['app-container']"
       draggable
+      class="qt-record-detail-dialog"
     >
         <template #header="{ close, titleId, titleClass }">
             <span role="heading" aria-level="2" class="el-dialog__title">
@@ -278,7 +279,7 @@
         </template>
         <el-form ref="knowledgeSegmentRef" :model="form" label-width="80px">
             <el-row :gutter="20">
-                <el-col :span="12">
+                <el-col :span="24">
                     <el-form-item label="分段内容文本">
                         <div v-html="form.content"></div>
                     </el-form-item>
@@ -310,7 +311,7 @@
         </el-form>
         <template #footer>
             <div class="dialog-footer">
-                <el-button @click="cancel">关 闭</el-button>
+                <el-button auto-insert-space @click="cancel">关闭</el-button>
             </div>
         </template>
     </el-dialog>

@@ -39,7 +39,7 @@
         <template v-if="!header && title">
           {{ title || "-" }}
         </template>
-        <!-- 固定头部：编号方块 + 名称 + 状态字典 + 右侧按钮/插槽 -->
+        <!-- 固定头部：编号方块、名称、状态与类型，最右侧保留返回入口。 -->
         <template v-else>
           <div class="task-item">
             <div
@@ -49,12 +49,17 @@
               {{ stringify(getByPath(data, props.header?.idKey ?? "id")) || placeholder }}
             </div>
             <div class="task-name">
-              {{ stringify(getByPath(data, props.header?.nameKey)) || "" }}
+              {{ stringify(getByPath(data, props.header?.nameKey)) || merged.placeholder }}
             </div>
             <qt-dict-tag
               v-if="props.header?.statusKey && props.header?.statusOptions"
               :options="props.header?.statusOptions"
               :value="getByPath(data, props.header?.statusKey)"
+            />
+            <qt-dict-tag
+              v-if="props.header?.typeKey && props.header?.typeOptions"
+              :options="props.header?.typeOptions"
+              :value="getByPath(data, props.header?.typeKey)"
             />
           </div>
           <div class="btn-style">
@@ -66,7 +71,10 @@
               @mousedown="(e) => e.preventDefault()"
               @click="handleBack"
             >
-              <qt-svg-icon :iconClass="props.header?.backIcon ?? 'fhs'" />
+              <qt-svg-icon
+                :iconClass="props.header?.backIcon ?? 'fhs'"
+                class="detail-back-icon"
+              />
               {{ props.header?.backText ?? "返回" }}
             </el-button>
           </div>
@@ -125,6 +133,13 @@
               </span>
               <!-- 格式化函数展示 -->
               <span
+                v-else-if="isPersonItem(item) && !item.formatter"
+                :class="item.ellipsisClass || 'ellipsis'"
+                :title="formatPerson(item)"
+              >
+                {{ formatPerson(item) }}
+              </span>
+              <span
                 v-else-if="item.formatter"
                 :class="item.ellipsisClass || 'ellipsis'"
                 :title="stringify(resolveFormatted(item))"
@@ -146,19 +161,20 @@
     </div>
   </div>
   <!-- 使用示例：
-    <DetailInfo
-      :title="data.name"
+    <qt-detail-info
       :data="data"
+      :header="{ idKey: 'id', nameKey: 'name', statusKey: 'status', statusOptions: sys_disable }"
       :items="[
-        { label: '编号', key: 'id' },
-        { label: '状态', key: 'status', dictOptions: sys_disable },
-        { label: '描述', key: 'description', span: 12, ellipsisClass: 'ellipsis-2' },
-        { label: '备注', key: 'remark', span: 12, ellipsisClass: 'ellipsis' },
-        { label: '创建时间', formatter: (d) => proxy.parseTime(d.createTime, '{y}-{m}-{d} {h}:{i}') },
-        { label: 'API请求地址', formatter: (d) => `/services/${d.apiVersion}${d.apiUrl}` },
+        { label: '分类', key: 'categoryName' },
+        { label: '备注', key: 'remark', span: 16 },
+        { label: '描述', key: 'description', span: 24 },
+        { label: '创建人', key: 'createBy' },
+        { label: '创建时间', key: 'createTime', type: 'time' },
+        { label: '更新时间', key: 'updateTime', type: 'time' },
       ]"
-      :defaultSpan="8"
+      :default-span="8"
       :gutter="2"
+      mode="free"
     />
   -->
 </template>
@@ -166,24 +182,26 @@
 <script setup name="QtDetailInfo">
 import { computed, getCurrentInstance } from "vue";
 import { useRouter } from "vue-router";
+import { useCreatorPhones } from "@/utils/useCreatorPhones";
 // 设计说明：
 // - 通用详情页头部展示组件，系统内各模块统一使用；
-// - 默认每行 3 项（span=8），通过 items[i].span 调整为 12（每行 2 项）或 24（独占一行）；
+// - 默认每行 3 项（span=8），不足三项时扩展该行最后一项，描述独占第二行；
 // - 支持四种展示方式：slot 插槽、字典组件、formatter 函数、普通文本；
 // - 普通文本支持嵌套 key（如 'a.b.c'），为空时展示占位符；
-// - 描述、备注这类字段建议设置 span=12，使其在一行展示 2 个；
+// - 创建人、创建时间、更新时间固定末行；type='person' 可通过 personIdKey 指定真实人员编号。
 
 const { proxy } = getCurrentInstance();
+const { formatCreator, getPhoneNum } = useCreatorPhones();
 
 const props = defineProps({
   // 标题文本
   title: { type: String, default: "" },
   // 是否显示
   show: { type: Boolean, default: true },
-  // 头部配置（可展示：编号、名称、状态、返回按钮）
+  // 头部配置（可展示：编号、名称、状态、类型、返回按钮）
   header: {
     type: Object,
-    default: null, // { showId?, idKey?, nameKey, statusKey, statusOptions, backText?, backIcon?, className? }
+    default: null, // { showId?, idKey?, nameKey, statusKey?, statusOptions?, typeKey?, typeOptions?, backText?, backIcon?, className?, routerBack? }
   },
   // 行间距
   gutter: { type: Number, default: 2 },
@@ -252,6 +270,18 @@ function resolveValue(item) {
   return props.data;
 }
 
+/** 人员始终使用各自的编号查询电话，缺少号码时沿用接口返回的姓名。 */
+function isPersonItem(item) {
+  return item.type === "person" || item.key === "createBy";
+}
+
+function formatPerson(item) {
+  if (item.key === "createBy") return formatCreator(props.data);
+  const name = stringify(resolveValue(item));
+  const phone = getPhoneNum(getByPath(props.data, item.personIdKey));
+  return [name, phone === "-" ? "" : phone].filter((value) => value !== "").join("/") || merged.value.placeholder;
+}
+
 // 判断是否为时间项（type='time' 或 key 以 'time' 结尾）
 function isTimeItem(item) {
   return item?.type === "time" || (typeof item?.key === "string" && /time$/i.test(item.key));
@@ -285,20 +315,20 @@ function getImageSrc(item) {
 const displayItems = computed(() => {
   const items = Array.isArray(props.items) ? props.items : [];
   if (merged.value.mode === "default") {
-    const firstRow = items.slice(0, 3);
+    const firstRow = items.slice(0, 3).map((item) => ({ ...item }));
+    if (firstRow.length) {
+      const totalSpan = firstRow.reduce((sum, item) => sum + (item.span ?? merged.value.defaultSpan), 0);
+      if (totalSpan < 24) {
+        const lastItem = firstRow[firstRow.length - 1];
+        lastItem.span = (lastItem.span ?? merged.value.defaultSpan) + 24 - totalSpan;
+      }
+    }
     const rows = [
       ...firstRow,
       { label: "描述", key: "description", span: 24, ellipsisClass: "ellipsis", className: "mt2 mb2" },
       { label: "创建人", key: "createBy", span: 8 },
       { label: "创建时间", key: "createTime", type: "time", span: 8 },
       { label: "更新时间", key: "updateTime", type: "time", span: 8 },
-      // {
-      //   label: "备注",
-      //   key: "remark",
-      //   span: 24,
-      //   ellipsisClass: "ellipsis",
-      //   className: "mt2 mb2",
-      // },
     ];
     return rows;
   }
@@ -332,6 +362,7 @@ function handleBack() {
 }
 .detail-info .task-item {
   display: flex;
+  flex: 1 1 320px;
   align-items: center;
   gap: 8px;
   font-weight: 600;
@@ -352,7 +383,22 @@ function handleBack() {
   flex-shrink: 0;
 }
 .detail-info .task-name {
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+.detail-info .task-item :deep(.dict-tag-container) {
+  flex-shrink: 0;
+}
+.detail-info .btn-style {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+.detail-info .btn-style :deep(.el-button + .el-button) {
+  margin-left: 0;
 }
 .detail-info .infotop-row-lable {
   flex-shrink: 0;
@@ -371,11 +417,14 @@ function handleBack() {
 .detail-info .mb2 {
   margin-bottom: 2px;
 }
-.fh_btn .svg-icon {
-  font-size: 10px;
+.fh_btn .detail-back-icon {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
   margin-right: 5px;
-  vertical-align: middle;
   margin-top: -3px;
+  vertical-align: middle;
 }
 .fh_btn:hover .svg-icon {
   filter: brightness(0) invert(1) !important;

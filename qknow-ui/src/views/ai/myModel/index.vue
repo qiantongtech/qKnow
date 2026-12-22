@@ -111,12 +111,12 @@
                           class="button-spacing"
                         >新增密钥</el-button>
                         <el-table :data="form.platformKeyList" class="table-size">
-                            <el-table-column label="名称" align="center" prop="name">
+                            <el-table-column label="模型名称" align="center" prop="name">
                                 <template #default="scope">
                                     <el-input
                                       v-model="scope.row.name"
                                       type="text"
-                                      placeholder="请输入名称"
+                                      placeholder="请输入模型名称"
                                     />
                                 </template>
                             </el-table-column>
@@ -246,7 +246,7 @@ import Card from '@/views/ai/modelMarket/card.vue';
         rules: {
             apiKey: [{ required: true, message: '密钥不能为空', trigger: 'blur' }],
             url: [{ required: true, message: 'API地址不能为空', trigger: 'blur' }],
-            name: [{ required: true, message: '名称不能为空', trigger: 'blur' }]
+            name: [{ required: true, message: '模型名称不能为空', trigger: 'blur' }]
         },
         modelList: []
     });

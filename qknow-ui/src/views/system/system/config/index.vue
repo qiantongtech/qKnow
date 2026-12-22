@@ -32,10 +32,8 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
+          :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{
-            actions: { table: { columns: false } }
-          }"
         >
             <template #search>
                 <qt-search-bar
@@ -138,22 +136,30 @@
                     刷新缓存</el-button>
             </template>
             <qt-table v-bind="tableStore" ref="tableRef">
-                <template #columns>
+                <template #columns="{ isColumnVisible }">
                 <el-table-column type="selection" width="55" align="center" />
-                <el-table-column label="参数主键" align="center" prop="configId" />
                 <el-table-column
+                  label="参数主键"
+                  align="center"
+                  prop="configId"
+                  v-if="isColumnVisible(tableStore.columns, 'configId')"
+                />
+                <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'configName')"
                   label="参数名称"
                   align="center"
                   prop="configName"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'configKey')"
                   label="参数键名"
                   align="center"
                   prop="configKey"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'configValue')"
                   label="参数键值"
                   align="center"
                   prop="configValue"
@@ -163,18 +169,25 @@
                         <span>{{ scope.row.configValue || '-' }}</span>
                     </template>
                 </el-table-column>
-                <el-table-column label="系统内置" align="center" prop="configType">
+                <el-table-column
+                  label="系统内置"
+                  align="center"
+                  prop="configType"
+                  v-if="isColumnVisible(tableStore.columns, 'configType')"
+                >
                     <template #default="scope">
                         <qt-dict-tag :options="sys_yes_no" :value="scope.row.configType" />
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'remark')"
                   label="备注"
                   align="center"
                   prop="remark"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'createTime')"
                   label="创建时间"
                   align="center"
                   prop="createTime"
@@ -185,6 +198,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'actions')"
                   label="操作"
                   align="center"
                   class-name="small-padding fixed-width"
@@ -258,10 +272,10 @@
                     </el-col>
                     <el-col :span="24">
                         <el-form-item label="备注" prop="remark">
-                            <el-input
+                            <el-input show-word-limit :maxlength="256"
                               v-model="form.remark"
                               type="textarea"
-                              placeholder="请输入内容"
+                              placeholder="请输入备注"
                             />
                         </el-form-item>
                     </el-col>
@@ -320,6 +334,16 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
     const { queryParams, form, rules } = toRefs(data);
 
     const tableStore = reactive({
+        columns: [
+            { prop: 'configId', label: '参数主键', hide: false },
+            { prop: 'configName', label: '参数名称', hide: false },
+            { prop: 'configKey', label: '参数键名', hide: false },
+            { prop: 'configValue', label: '参数键值', hide: false },
+            { prop: 'configType', label: '系统内置', hide: false },
+            { prop: 'remark', label: '备注', hide: false },
+            { prop: 'createTime', label: '创建时间', hide: false },
+            { prop: 'actions', label: '操作', hide: false }
+        ],
         config: {
             sort: false,
             table: {

@@ -32,10 +32,8 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
+          :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{
-            actions: { table: { columns: false } }
-          }"
         >
             <template #search>
                 <qt-search-bar
@@ -99,14 +97,16 @@
               ref="tableRef"
               v-bind="tableStore"
             >
-                <template #columns>
+                <template #columns="{ isColumnVisible }">
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'menuName')"
                   prop="menuName"
                   label="菜单名称"
                   :show-overflow-tooltip="true"
                   width="160"
                 ></el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'icon')"
                   prop="icon"
                   label="图标"
                   align="center"
@@ -117,12 +117,14 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'orderNum')"
                   prop="orderNum"
                   label="排序"
                   align="center"
                   width="60"
                 ></el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'perms')"
                   prop="perms"
                   label="权限标识"
                   align="center"
@@ -133,6 +135,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'component')"
                   prop="component"
                   label="组件路径"
                   align="center"
@@ -143,6 +146,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'status')"
                   prop="status"
                   label="状态"
                   width="80"
@@ -153,6 +157,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'createTime')"
                   label="创建时间"
                   align="center"
                   width="160"
@@ -163,6 +168,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'actions')"
                   label="操作"
                   align="center"
                   class-name="small-padding fixed-width"

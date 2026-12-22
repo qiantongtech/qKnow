@@ -220,17 +220,7 @@
                                 {{ scope.row.remark || '-' }}
                             </template>
                         </el-table-column>
-                        <el-table-column
-                            v-if="getColumnVisibility(6)"
-                            label="创建人"
-                            prop="createBy"
-                            width="80"
-                            align="center"
-                        >
-                            <template #default="scope">
-                                {{ scope.row.createBy || '-' }}
-                            </template>
-                        </el-table-column>
+                        <qt-creator-column v-if="getColumnVisibility(6)" />
                         <el-table-column
                             v-if="getColumnVisibility(7)"
                             label="创建时间"
@@ -360,7 +350,7 @@
                                 v-model="form.remark"
                                 type="textarea"
                                 placeholder="请输入备注"
-                                maxlength="500"
+                                :maxlength="256"
                                 show-word-limit
                                 :rows="4"
                             />
@@ -374,7 +364,7 @@
                                 v-model="form.description"
                                 type="textarea"
                                 placeholder="请输入描述"
-                                maxlength="1000"
+                                :maxlength="256"
                                 show-word-limit
                                 :rows="4"
                             />

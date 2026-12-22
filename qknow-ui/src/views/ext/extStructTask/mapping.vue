@@ -35,6 +35,7 @@
       :title="title"
       v-model="visible"
       width="1300px"
+      style="max-width: calc(100% - 32px)"
       top="5vh"
       :append-to="$refs['app-container']"
       draggable

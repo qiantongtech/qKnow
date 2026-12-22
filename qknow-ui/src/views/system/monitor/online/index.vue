@@ -32,9 +32,8 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
-          :config="{
-            actions: { show: false }
-          }"
+          :table-ref="tableRef"
+          :columns="tableStore.columns"
         >
             <template #search>
                 <qt-search-bar
@@ -70,7 +69,7 @@
               ref="tableRef"
               v-bind="tableStore"
             >
-                <template #columns>
+                <template #columns="{ isColumnVisible }">
                 <el-table-column
                   label="序号"
                   width="80"
@@ -82,48 +81,56 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'tokenId')"
                   label="会话编号"
                   align="center"
                   prop="tokenId"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'userName')"
                   label="登录名称"
                   align="center"
                   prop="userName"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'deptName')"
                   label="所属部门"
                   align="center"
                   prop="deptName"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'ipaddr')"
                   label="主机"
                   align="center"
                   prop="ipaddr"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'loginLocation')"
                   label="登录地点"
                   align="center"
                   prop="loginLocation"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'os')"
                   label="操作系统"
                   align="center"
                   prop="os"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'browser')"
                   label="浏览器"
                   align="center"
                   prop="browser"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'loginTime')"
                   label="登录时间"
                   align="center"
                   prop="loginTime"
@@ -134,6 +141,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'actions')"
                   label="操作"
                   align="center"
                   class-name="small-padding fixed-width"

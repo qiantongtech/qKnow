@@ -39,10 +39,12 @@
                 nameKey: 'name',
                 statusKey: 'syncStatus',
                 statusOptions: document_sync_status,
+                typeKey: 'fileType',
+                typeOptions: kmc_file_type,
                 routerBack: false
             }"
             :items="documentItems"
-            :default-span="6"
+            :default-span="8"
             mode="free"
             @back="back"
         />
@@ -143,6 +145,7 @@
             v-model="open"
             :title="title"
             width="800px"
+            class="qt-form-dialog"
             draggable
             :close-on-click-modal="!submitting"
             :close-on-press-escape="!submitting"
@@ -193,9 +196,10 @@
             </el-form>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button :disabled="submitting" @click="open = false">取消</el-button>
+                    <el-button auto-insert-space :disabled="submitting" @click="open = false">取消</el-button>
                     <el-button
                         type="primary"
+                        auto-insert-space
                         :disabled="formLoading"
                         :loading="submitting"
                         @click="submitForm"
@@ -273,14 +277,12 @@
     };
     const documentItems = computed(() => [
         { label: '分类', key: 'categoryName' },
-        { label: '文件类型', key: 'fileType', dictOptions: kmc_file_type.value },
         { label: '分段数量', key: 'segmentNum' },
         { label: '预览次数', key: 'previewCount' },
         { label: '文件描述', key: 'description', span: 24, className: 'mt2 mb2' },
-        { label: '创建人', key: 'createBy' },
-        { label: '创建时间', key: 'createTime', type: 'time' },
-        { label: '更新人', key: 'updateBy' },
-        { label: '更新时间', key: 'updateTime', type: 'time' }
+        { label: '创建人', key: 'createBy', span: 8 },
+        { label: '创建时间', key: 'createTime', type: 'time', span: 8 },
+        { label: '更新时间', key: 'updateTime', type: 'time', span: 8 }
     ]);
     const searchItems = computed(() => [
         {

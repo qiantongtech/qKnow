@@ -184,17 +184,7 @@
                   {{ scope.row.remark || "-" }}
                 </template>
               </el-table-column>
-              <el-table-column
-                v-if="getColumnVisibility(7)"
-                label="创建人"
-                prop="createBy"
-                width="80"
-                align="center"
-              >
-                <template #default="scope">
-                  {{ scope.row.createBy || "-" }}
-                </template>
-              </el-table-column>
+              <qt-creator-column v-if="getColumnVisibility(7)" />
               <el-table-column
                 v-if="getColumnVisibility(8)"
                 label="创建时间"
@@ -351,7 +341,7 @@
                 v-model="form.description"
                 type="textarea"
                 placeholder="请输入文件描述"
-                maxlength="1024"
+                :maxlength="256"
                 show-word-limit
                 :rows="4"
               />
@@ -365,7 +355,7 @@
                 v-model="form.remark"
                 type="textarea"
                 placeholder="请输入备注"
-                maxlength="512"
+                :maxlength="256"
                 show-word-limit
                 :rows="4"
               />
@@ -398,7 +388,7 @@ import QtRowActions from "@/components/QtRowActions/index.vue";
 import { checkPermi } from "@/utils/permission";
 import { useQtTableParams } from "@/composables/useQtTableParams";
 
-import { ref } from "vue";
+import { nextTick, ref } from "vue";
 
 import { ElMessage } from "element-plus";
 
@@ -613,13 +603,15 @@ function reset() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery() {
+async function handleQuery() {
   queryParams.value.pageNum = 1;
   tableStore.config.pagination = {
     ...tableStore.config.pagination,
     params: { pageNum: 1, pageSize: queryParams.value.pageSize || 10 },
   };
-  tableRef.value?.resetQuery();
+  // 等待筛选参数同步到表格后再发起请求。
+  await nextTick();
+  return tableRef.value?.resetQuery();
 }
 
 /** 重置按钮操作 */

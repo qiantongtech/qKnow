@@ -32,10 +32,8 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
+          :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{
-            actions: { table: { columns: false } }
-          }"
         >
             <template #search>
                 <qt-search-bar
@@ -127,9 +125,10 @@
               ref="tableRef"
               v-bind="tableStore"
             >
-                <template #columns>
+                <template #columns="{ isColumnVisible }">
                 <el-table-column type="selection" align="center" width="55"></el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'index')"
                   label="序号"
                   type="index"
                   width="55"
@@ -142,36 +141,42 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'tableName')"
                   label="表名称"
                   align="center"
                   prop="tableName"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'tableComment')"
                   label="表描述"
                   align="center"
                   prop="tableComment"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'className')"
                   label="实体"
                   align="center"
                   prop="className"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'createTime')"
                   label="创建时间"
                   align="center"
                   prop="createTime"
                   width="160"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'updateTime')"
                   label="更新时间"
                   align="center"
                   prop="updateTime"
                   width="160"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'actions')"
                   label="操作"
                   align="center"
                   class-name="small-padding fixed-width"

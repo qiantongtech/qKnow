@@ -98,6 +98,7 @@
                 <div class="ele-upload-list__item-content-action">
                     <el-link
                       :underline="false"
+                      icon="Delete"
                       type="danger"
                       @click="handleDelete(index)"
                     >删除</el-link>

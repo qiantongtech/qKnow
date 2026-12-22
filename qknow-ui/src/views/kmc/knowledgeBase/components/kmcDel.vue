@@ -221,7 +221,7 @@
                               type="textarea"
                               :rows="3"
                               placeholder="请输入备注说明..."
-                              maxlength="200"
+                              :maxlength="256"
                               show-word-limit
                               class="check-input"
                             />

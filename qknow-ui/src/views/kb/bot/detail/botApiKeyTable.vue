@@ -99,20 +99,7 @@
                         {{ scope.row.apiKey || '-' }}
                     </template>
                 </el-table-column>
-                <el-table-column
-                    width="80"
-                    min-width="80"
-                    align="center"
-                    v-if="visibleColumn('createBy')"
-                    label="创建人"
-                    prop="createBy"
-                    sortable="custom"
-                    :sort-orders="sortOrders"
-                >
-                    <template #default="scope">
-                        {{ scope.row.createBy || '-' }}
-                    </template>
-                </el-table-column>
+                <qt-creator-column v-if="visibleColumn('createBy')" sortable="custom" :sort-orders="sortOrders" />
                 <el-table-column
                     min-width="150"
                     align="center"

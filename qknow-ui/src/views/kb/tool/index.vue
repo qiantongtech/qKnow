@@ -36,7 +36,7 @@
         ref="deptTreeRef"
         :deptOptions="KcOptions"
         :leftWidth="leftWidth"
-        :placeholder="'请输入分类名称'"
+        :placeholder="'请输入工具分类名称'"
         @node-click="handleNodeClick"
       />
       <el-main>
@@ -90,7 +90,7 @@
                 />
                 <el-table-column
                   v-if="getColumnVisibility('name')"
-                  label="名称"
+                  label="工具管理名称"
                   prop="name"
                   align="left"
                   min-width="250"
@@ -175,18 +175,7 @@
                     </div>
                   </template>
                 </el-table-column>
-                <el-table-column
-                  width="80"
-                  min-width="80"
-                  align="center"
-                  v-if="getColumnVisibility('createBy')"
-                  label="创建人"
-                  prop="createBy"
-                >
-                  <template #default="scope">
-                    {{ scope.row.createBy || '-' }}
-                  </template>
-                </el-table-column>
+                <qt-creator-column v-if="getColumnVisibility('createBy')" />
                 <el-table-column
                   min-width="150"
                   align="center"
@@ -249,13 +238,13 @@
           :disabled="saving || formLoading"
           :model="form"
           :rules="rules"
-          label-width="80px"
+          label-width="110px"
           @submit.prevent
         >
           <el-row :gutter="20">
             <el-col :span="24">
-              <el-form-item label="名称" prop="name">
-                <el-input maxlength="32" v-model="form.name" placeholder="请输入名称" />
+              <el-form-item label="工具管理名称" prop="name">
+                <el-input maxlength="32" v-model="form.name" placeholder="请输入工具管理名称" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -312,7 +301,7 @@
                   placeholder="请输入描述"
                   type="textarea"
                   :rows="4"
-                  maxlength="128"
+                  :maxlength="256"
                   show-word-limit
                 />
               </el-form-item>
@@ -366,7 +355,7 @@
                       ></el-switch>
                     </template>
                   </el-table-column>
-                  <el-table-column fixed="right" align="center" width="240" label="操作">
+                  <el-table-column fixed="right" align="center" width="100" label="操作">
                     <template #default="scope">
                       <el-button
                         link
@@ -429,7 +418,7 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
 import QtRowActions from '@/components/QtRowActions/index.vue';
 import { useRecordDelete } from '@/composables/useRecordDelete';
 import { checkPermi } from '@/utils/permission';
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import {
   listTool,
@@ -487,7 +476,7 @@ const tableRef = ref(null);
 // 列显隐信息
 const columns = ref([
   { prop: 'id', label: '编号', hide: false },
-  { prop: 'name', label: '名称', hide: false },
+  { prop: 'name', label: '工具管理名称', hide: false },
   { prop: 'description', label: '描述', hide: false },
   { prop: 'categoryName', label: '分类', hide: false },
   { prop: 'tags', label: '标签', hide: false },
@@ -564,7 +553,7 @@ const data = reactive({
     isAsc: 'descending'
   },
   rules: {
-    name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
+    name: [{ required: true, message: '工具管理名称不能为空', trigger: 'blur' }],
     categoryId: [{ required: true, message: '分类不能为空', trigger: 'blur' }]
   }
 });
@@ -572,7 +561,7 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data);
 const searchStore = reactive({
   items: [
-    { label: '名称', prop: 'name', component: { is: 'input', class: 'el-form-input-width' } },
+    { label: '工具管理名称', prop: 'name', component: { is: 'input', class: 'el-form-input-width' } },
     {
       label: '状态',
       prop: 'status',
@@ -687,12 +676,14 @@ function reset() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery() {
+async function handleQuery() {
   queryParams.value.pageNum = 1;
   tableStore.config.pagination = {
     params: { pageNum: 1, pageSize: queryParams.value.pageSize || 10 }
   };
-  tableRef.value?.resetQuery();
+  // 等待筛选参数同步到表格后再发起请求。
+  await nextTick();
+  return tableRef.value?.resetQuery();
 }
 
 /** 重置按钮操作 */

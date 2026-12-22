@@ -95,7 +95,7 @@
             </el-table-column>
             <el-table-column
               v-if="getColumnVisibility('name')"
-              label="技能名称"
+              label="Skills名称"
               align="left"
               prop="name"
               min-width="250"
@@ -144,18 +144,7 @@
                 ></el-switch>
               </template>
             </el-table-column>
-            <el-table-column
-              width="80"
-              min-width="80"
-              align="center"
-              v-if="getColumnVisibility('createBy')"
-              label="创建人"
-              prop="createBy"
-            >
-              <template #default="scope">
-                {{ scope.row.createBy || "-" }}
-              </template>
-            </el-table-column>
+            <qt-creator-column v-if="getColumnVisibility('createBy')" />
             <el-table-column
               min-width="150"
               align="center"
@@ -217,17 +206,17 @@
           :disabled="saving || formLoading"
           :model="form"
           :rules="rules"
-          label-width="80px"
+          label-width="110px"
           @submit.prevent
         >
           <el-row :gutter="20">
             <el-col :span="24">
-              <el-form-item label="技能名称" prop="name">
+              <el-form-item label="Skills名称" prop="name">
                 <div class="default-wrap">
                   <el-input
                     maxlength="128"
                     v-model="form.name"
-                    placeholder="请输入技能名称"
+                    placeholder="请输入Skills名称"
                     @input="form.name = form.name.toLowerCase().replace(/[^a-z-]/g, '')"
                   />
                   <div class="tip-content">
@@ -249,7 +238,7 @@
                     type="textarea"
                     placeholder="请输入描述"
                     :rows="4"
-                    maxlength="512"
+                    :maxlength="256"
                     show-word-limit
                   />
                   <div class="tip-content">
@@ -292,9 +281,9 @@
       title="技能详情"
       permission="kb:skills:skills:query"
       :fields="[
-        { key: 'name', label: '技能名称' },
+        { key: 'name', label: 'Skills名称' },
         { key: 'description', label: '描述', multiline: true },
-        { key: 'prompt', label: '指令', multiline: true },
+        { key: 'prompt', label: '指令', multiline: true, height: '300px' },
         { key: 'status', label: '状态', options: sys_normal_disable },
       ]"
     />
@@ -347,17 +336,18 @@
     <el-dialog
       :title="previewTitle"
       v-model="previewOpen"
-      width="1200px"
+      width="800px"
       :append-to="$refs['app-container']"
       draggable
       destroy-on-close
+      class="qt-record-detail-dialog"
     >
       <div v-loading="previewLoading" class="skill-preview-content">
         <pre>{{ previewContent }}</pre>
       </div>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="previewOpen = false">关 闭</el-button>
+          <el-button auto-insert-space @click="previewOpen = false">关闭</el-button>
         </div>
       </template>
     </el-dialog>
@@ -444,7 +434,7 @@ const { sys_normal_disable } = proxy.useDict("sys_normal_disable");
 // 列显隐信息
 const columns = ref([
   { prop: "id", label: "编号", hide: false },
-  { prop: "name", label: "技能名称", hide: false },
+  { prop: "name", label: "Skills名称", hide: false },
   { prop: "description", label: "描述", hide: false },
   { prop: "status", label: "状态", hide: false },
   { prop: "createBy", label: "创建人", hide: false, width: 80, minWidth: 80, align: "center" },
@@ -534,7 +524,7 @@ const data = reactive({
   },
   rules: {
     name: [
-      { required: true, message: "技能名称不能为空", trigger: "blur" },
+      { required: true, message: "Skills名称不能为空", trigger: "blur" },
       { pattern: /^[a-z-]+$/, message: "只能包含小写英文和连字符", trigger: ["blur", "change"] },
     ],
     description: [{ required: true, message: "描述不能为空", trigger: "blur" }],
@@ -545,7 +535,7 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data);
 const searchStore = reactive({
   items: [
-    { label: "名称", prop: "name", component: { is: "input", class: "el-form-input-width" } },
+    { label: "Skills名称", prop: "name", component: { is: "input", class: "el-form-input-width" } },
     {
       label: "状态",
       prop: "status",
@@ -946,8 +936,6 @@ watch(
 }
 
 .skill-preview-content {
-  max-height: 70vh;
-  overflow-y: auto;
   background-color: #1e1e1e;
   border-radius: var(--qt-radius-medium);
   padding: var(--qt-space-4);

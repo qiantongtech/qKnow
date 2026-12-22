@@ -42,7 +42,7 @@
                 />
             </template>
             <template #actions-data>
-                <el-button @click="back">返回</el-button>
+                <el-button icon="Back" @click="back">返回</el-button>
             </template>
             <qt-table
                 ref="tableRef"

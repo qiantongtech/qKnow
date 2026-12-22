@@ -184,7 +184,7 @@
             </el-tabs>
             <el-form label-width="100px">
                 <div class="div-alignment">
-                    <el-button @click="close()">返回</el-button>
+                    <el-button icon="Back" @click="close()">返回</el-button>
                     <el-button type="primary" @click="submitForm()">提交</el-button>
                 </div>
             </el-form>

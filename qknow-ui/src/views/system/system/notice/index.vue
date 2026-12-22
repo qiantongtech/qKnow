@@ -32,10 +32,8 @@
 <template>
   <div ref="app-container" class="app-container">
     <qt-wrap
+      :columns="tableStore.columns"
       :table-ref="tableRef"
-      :config="{
-        actions: { table: { columns: false } }
-      }"
     >
       <template #search>
         <qt-search-bar
@@ -114,9 +112,10 @@
           删除</el-button>
       </template>
       <qt-table v-bind="tableStore" ref="tableRef" :columns="tableSortColumns">
-        <template #columns>
+        <template #columns="{ isColumnVisible }">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column
+          v-if="isColumnVisible(tableStore.columns, 'noticeId')"
           label="编号"
           align="center"
           prop="noticeId"
@@ -125,13 +124,19 @@
           :sort-orders="['descending', 'ascending']"
         />
         <el-table-column
+          v-if="isColumnVisible(tableStore.columns, 'noticeTitle')"
           label="公告标题"
           align="left"
           prop="noticeTitle"
           width="250"
           :show-overflow-tooltip="{ effect: 'light' }"
         />
-        <el-table-column label="公告类型" align="center" prop="noticeType">
+        <el-table-column
+          label="公告类型"
+          align="center"
+          prop="noticeType"
+          v-if="isColumnVisible(tableStore.columns, 'noticeType')"
+        >
           <template #default="scope">
             <qt-dict-tag
               :options="sys_notice_type"
@@ -139,18 +144,19 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="状态" align="center" prop="status">
+        <el-table-column
+          label="状态"
+          align="center"
+          prop="status"
+          v-if="isColumnVisible(tableStore.columns, 'status')"
+        >
           <template #default="scope">
             <qt-dict-tag :options="sys_notice_status" :value="scope.row.status" />
           </template>
         </el-table-column>
+        <qt-creator-column v-if="isColumnVisible(tableStore.columns, 'createBy')" />
         <el-table-column
-          label="创建人"
-          align="center"
-          prop="createBy"
-          :show-overflow-tooltip="{ effect: 'light' }"
-        />
-        <el-table-column
+          v-if="isColumnVisible(tableStore.columns, 'createTime')"
           label="创建时间"
           align="center"
           prop="createTime"
@@ -165,6 +171,7 @@
           </template>
         </el-table-column>
         <el-table-column
+          v-if="isColumnVisible(tableStore.columns, '操作')"
           label="操作"
           align="center"
           class-name="small-padding fixed-width"

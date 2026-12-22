@@ -682,11 +682,11 @@ defineExpose({ resetTree, getDeptTree, setCurrentKey, deptTreeRef });
 }
 
 .tree-node-icon--branch {
-  font-size: var(--qt-tree-branch-icon-size);
+  font-size: 18px;
 }
 
 .tree-node-icon--leaf {
-  font-size: var(--el-font-size-extra-small);
+  font-size: 18px;
   color: var(--el-color-primary-light-7);
 }
 

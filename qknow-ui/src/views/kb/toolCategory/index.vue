@@ -44,7 +44,7 @@
           <template #name="{ params }">
             <el-input
               v-model="params.name"
-              placeholder="请输入分类名称"
+              placeholder="请输入工具分类名称"
               clearable
               @keyup.enter="handleQuery"
               class="el-form-input-width"
@@ -74,22 +74,14 @@
           <template #columns>
             <el-table-column
               v-if="getColumnVisibility(1)"
-              label="分类名称"
+              label="工具分类名称"
               prop="name"
               align="left"
               min-width="300"
               :show-overflow-tooltip="true"
             >
               <template #default="scope">
-                <el-link
-                  v-if="checkPermi(['kmc:kmcCategory:kmcCategory:query'])"
-                  type="primary"
-                  :underline="false"
-                  @click="handleDetail(scope.row)"
-                >
-                  {{ scope.row.name || '-' }}
-                </el-link>
-                <span v-else>{{ scope.row.name || '-' }}</span>
+                <span>{{ scope.row.name || '-' }}</span>
               </template>
             </el-table-column>
             <el-table-column
@@ -115,18 +107,7 @@
                 {{ scope.row.remark || '-' }}
               </template>
             </el-table-column>
-            <el-table-column
-              width="80"
-              min-width="80"
-              align="center"
-              v-if="getColumnVisibility(4)"
-              label="创建人"
-              prop="createBy"
-            >
-              <template #default="scope">
-                {{ scope.row.createBy || '-' }}
-              </template>
-            </el-table-column>
+            <qt-creator-column v-if="getColumnVisibility(4)" />
             <el-table-column
               min-width="150"
               align="center"
@@ -183,7 +164,7 @@
         :disabled="saving || formLoading"
         :model="form"
         :rules="rules"
-        label-width="80px"
+        label-width="110px"
         @submit.prevent
       >
         <el-row v-if="result" :gutter="20">
@@ -203,8 +184,8 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="24">
-            <el-form-item label="分类名称" prop="name">
-              <el-input v-model="form.name" placeholder="请输入分类名称" />
+            <el-form-item label="工具分类名称" prop="name">
+              <el-input v-model="form.name" placeholder="请输入工具分类名称" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -228,7 +209,7 @@
                 v-model="form.remark"
                 type="textarea"
                 placeholder="请输入备注"
-                maxlength="256"
+                :maxlength="256"
                 show-word-limit
               />
             </el-form-item>
@@ -250,8 +231,8 @@
       title="工具分类详情"
       permission="kmc:kmcCategory:kmcCategory:query"
       :fields="[
-        { key: 'name', label: '分类名称' },
-        { key: 'parentId', label: '上级分类编号' },
+        { key: 'parentId', label: '上级分类名称', format: (id) => getCategoryName(id) },
+        { key: 'name', label: '工具分类名称' },
         { key: 'orderNum', label: '显示顺序' },
         { key: 'remark', label: '备注', multiline: true }
       ]"
@@ -319,7 +300,7 @@ const { proxy } = getCurrentInstance();
 const tableRef = ref(null);
 const searchStore = computed(() => ({
   items: [
-    { label: '分类名称', prop: 'name', component: { is: 'input' } },
+    { label: '工具分类名称', prop: 'name', component: { is: 'input' } },
     {
       label: '上级分类',
       prop: 'parentId',
@@ -335,7 +316,7 @@ const searchStore = computed(() => ({
 
 // 列显隐信息
 const columns = ref([
-  { prop: 1, label: '分类名称', hide: false },
+  { prop: 1, label: '工具分类名称', hide: false },
   { prop: 2, label: '显示顺序', hide: false },
   { prop: 3, label: '备注', hide: false },
   { prop: 4, label: '创建人', hide: false },
@@ -376,7 +357,7 @@ const data = reactive({
     validFlag: undefined
   },
   rules: {
-    name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }],
+    name: [{ required: true, message: '工具分类名称不能为空', trigger: 'blur' }],
     validFlag: [{ required: true, message: '是否有效不能为空', trigger: 'blur' }],
     delFlag: [{ required: true, message: '删除标志不能为空', trigger: 'blur' }],
     createTime: [{ required: true, message: '创建时间不能为空', trigger: 'blur' }],
@@ -500,6 +481,17 @@ async function handleUpdate(row) {
   } finally {
     if (version === formVersion) formLoading.value = false;
   }
+}
+
+/** 根据分类编号从分类树中查找名称。 */
+function getCategoryName(id, options = categoryOptions.value) {
+  if (id == null || String(id) === '0') return '顶级分类';
+  for (const option of options) {
+    if (String(option.id) === String(id)) return option.name;
+    const name = getCategoryName(id, option.children || []);
+    if (name) return name;
+  }
+  return '';
 }
 
 /** 详情按钮操作 */

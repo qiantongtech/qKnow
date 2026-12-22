@@ -282,17 +282,7 @@
                                         {{ scope.row.remark || '-' }}
                                     </template>
                                 </el-table-column>
-                                <el-table-column
-                                    v-if="getColumnVisibility(22)"
-                                    label="创建人"
-                                    prop="createBy"
-                                    width="80"
-                                    align="center"
-                                >
-                                    <template #default="scope">
-                                        {{ scope.row.createBy ?? '-' }}
-                                    </template>
-                                </el-table-column>
+                                <qt-creator-column v-if="getColumnVisibility(22)" />
                                 <el-table-column
                                     v-if="getColumnVisibility(23)"
                                     label="创建时间"
@@ -344,6 +334,7 @@
             :title="title"
             v-model="open"
             width="800px"
+            class="qt-form-dialog"
             :append-to="$refs['app-container']"
             draggable
             :close-on-click-modal="!saving"
@@ -456,7 +447,7 @@
                                 v-model="form.remark"
                                 type="textarea"
                                 placeholder="请输入备注"
-                                maxlength="256"
+                                :maxlength="256"
                                 show-word-limit
                                 :rows="4"
                             />
@@ -470,7 +461,7 @@
                                 v-model="form.description"
                                 type="textarea"
                                 placeholder="请输入描述"
-                                maxlength="1000"
+                                :maxlength="256"
                                 show-word-limit
                                 :rows="4"
                             />
@@ -506,6 +497,7 @@
             :title="upload.title"
             v-model="upload.open"
             width="800px"
+            class="qt-form-dialog"
             :append-to="$refs['app-container']"
             draggable
             destroy-on-close
@@ -958,12 +950,11 @@
     let schemaVersion = 0;
     const schemaItems = [
         { key: 'color', label: '概念颜色' },
-        { key: 'createBy', label: '创建人' },
-        { key: 'createTime', label: '创建时间', type: 'time' },
+        { key: 'remark', label: '备注', span: 16 },
         { key: 'description', label: '概念描述', span: 24 },
-        { key: 'updateBy', label: '更新人' },
-        { key: 'updateTime', label: '更新时间', type: 'time' },
-        { key: 'remark', label: '备注' }
+        { key: 'createBy', label: '创建人', span: 8 },
+        { key: 'createTime', label: '创建时间', type: 'time', span: 8 },
+        { key: 'updateTime', label: '更新时间', type: 'time', span: 8 }
     ];
     watch(
         () => route.query.id,

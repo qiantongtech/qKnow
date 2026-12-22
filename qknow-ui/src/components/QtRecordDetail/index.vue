@@ -1,21 +1,36 @@
 <template>
-  <el-dialog v-model="visible" :title="title" width="800px">
+  <el-dialog
+    v-model="visible"
+    :title="title"
+    width="800px"
+    class="qt-record-detail-dialog"
+  >
     <el-form v-loading="loading" label-width="110px" @submit.prevent>
       <el-form-item v-for="field in fields" :key="field.key" :label="field.label">
-        <div class="form-readonly" :class="{ textarea: field.multiline }">
-          <qt-dict-tag v-if="field.options" :options="field.options" :value="record[field.key]" />
-          <template v-else>
-            {{
-              display(field.format ? field.format(record[field.key], record) : record[field.key])
-            }}
-          </template>
+        <template v-if="field.options">
+          <qt-dict-tag
+            v-if="record[field.key] != null && record[field.key] !== ''"
+            :options="field.options"
+            :value="record[field.key]"
+          />
+          <span v-else>-</span>
+        </template>
+        <div
+          v-else
+          class="form-readonly"
+          :class="{ textarea: field.multiline, 'form-readonly--fixed-height': field.height }"
+          :style="{ '--record-detail-field-height': field.height }"
+        >
+          {{
+            display(field.format ? field.format(record[field.key], record) : record[field.key])
+          }}
         </div>
       </el-form-item>
       <el-form-item label="创建人">
         <div class="form-readonly">{{ display(record.createBy) }}</div>
       </el-form-item>
       <el-form-item label="联系方式">
-        <div class="form-readonly">{{ display(phoneOf(record)) }}</div>
+        <div class="form-readonly">{{ display(creatorPhone) }}</div>
       </el-form-item>
       <el-form-item label="创建时间">
         <div class="form-readonly">{{ time(record.createTime) }}</div>
@@ -23,19 +38,21 @@
     </el-form>
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="visible = false">关闭</el-button>
+        <el-button auto-insert-space @click="visible = false">关闭</el-button>
       </div>
     </template>
   </el-dialog>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { parseTime } from '@/utils/anivia';
 import { checkPermi } from '@/utils/permission';
+import { useCreatorPhones } from '@/utils/useCreatorPhones';
 
 const props = defineProps({
   title: { type: String, default: '详情' },
+  // 字段可通过 height 指定只读内容的固定高度，例如 '300px'。
   fields: { type: Array, default: () => [] },
   permission: { type: [String, Array], default: '' },
   phoneOf: { type: Function, default: () => '' }
@@ -43,6 +60,8 @@ const props = defineProps({
 const visible = ref(false);
 const loading = ref(false);
 const record = ref({});
+const { getPhoneNum } = useCreatorPhones();
+const creatorPhone = computed(() => props.phoneOf(record.value) || getPhoneNum(record.value.creatorId));
 let version = 0;
 const display = (value) => (value == null || value === '' ? '-' : value);
 const time = (value) =>
@@ -75,3 +94,10 @@ async function show(row, fetchRecord) {
 }
 defineExpose({ show });
 </script>
+
+<style scoped>
+.form-readonly--fixed-height {
+  height: var(--record-detail-field-height);
+  overflow-y: auto;
+}
+</style>

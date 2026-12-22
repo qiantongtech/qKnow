@@ -31,11 +31,11 @@
 
 <template>
     <qt-wrap
+        :columns="columns"
         :table-ref="tableRef"
         :config="{
             fullContent: false,
-            searchShadow: false,
-            actions: { table: { columns: false } }
+            searchShadow: false
         }"
     >
         <template #search>
@@ -48,6 +48,7 @@
             />
         </template>
         <qt-table
+            :columns="columns"
             ref="tableRef"
             stripe
             :data="mcpConfigList"
@@ -60,10 +61,17 @@
             @sort-change="handleSortChange"
             @pagination="queryMcpToolPage"
         >
-            <template #columns>
-                <el-table-column label="编号" align="center" prop="id" width="60" />
+            <template #columns="{ isColumnVisible }">
                 <el-table-column
-                    label="名称"
+                  label="编号"
+                  align="center"
+                  prop="id"
+                  width="60"
+                  v-if="isColumnVisible(columns, 'id')"
+                />
+                <el-table-column
+                    v-if="isColumnVisible(columns, 'name')"
+                    label="MCP工具名称"
                     align="left"
                     prop="name"
                     min-width="300"
@@ -79,15 +87,20 @@
                         </el-link>
                     </template>
                 </el-table-column>
-                <el-table-column min-width="300" label="描述" align="left" prop="description">
+                <el-table-column
+                  min-width="300"
+                  label="描述"
+                  align="left"
+                  prop="description"
+                  v-if="isColumnVisible(columns, 'description')"
+                >
                     <template #default="scope">
                         {{ scope.row.description || '-' }}
                     </template>
                 </el-table-column>
-                <el-table-column label="创建人" prop="createBy" width="80" align="center">
-                    <template #default="{ row }">{{ row.createBy ?? '-' }}</template>
-                </el-table-column>
+                <qt-creator-column v-if="isColumnVisible(columns, 'createBy')" />
                 <el-table-column
+                    v-if="isColumnVisible(columns, 'createTime')"
                     label="创建时间"
                     prop="createTime"
                     min-width="150"
@@ -99,7 +112,13 @@
                         {{ parseTime(row.createTime, '{y}-{m}-{d} {h}:{i}') || '-' }}
                     </template>
                 </el-table-column>
-                <el-table-column label="操作" fixed="right" width="100" align="center">
+                <el-table-column
+                  label="操作"
+                  fixed="right"
+                  width="100"
+                  align="center"
+                  v-if="isColumnVisible(columns, 'actions')"
+                >
                     <template #default="{ row }">
                         <el-button link type="primary" icon="View" @click="detailRef.show(row)">
                             详情
@@ -119,7 +138,7 @@
         ref="detailRef"
         title="MCP 工具详情"
         :fields="[
-            { key: 'name', label: '名称' },
+            { key: 'name', label: 'MCP工具名称' },
             { key: 'description', label: '描述', multiline: true }
         ]"
     />
@@ -129,10 +148,19 @@
     import QtRecordDetail from '@/components/QtRecordDetail/index.vue';
     import { mcpToolPage } from '@/api/kb/mcp/mcpTool';
 
+    const columns = ref([
+        { prop: 'id', label: '编号', hide: false },
+        { prop: 'name', label: 'MCP工具名称', hide: false },
+        { prop: 'description', label: '描述', hide: false },
+        { prop: 'createBy', label: '创建人', hide: false },
+        { prop: 'createTime', label: '创建时间', hide: false },
+        { prop: 'actions', label: '操作', hide: false }
+    ]);
+
     const tableRef = ref(null);
     const detailRef = ref(null);
     const searchItems = [
-        { label: '名称', prop: 'name', component: { is: 'input' } },
+        { label: 'MCP工具名称', prop: 'name', component: { is: 'input' } },
         {
             label: '描述',
             prop: 'description',

@@ -167,7 +167,8 @@
                     <template #default="{ $index }">
                       <el-button
                         type="danger"
-                        size="small"
+                        link
+                        icon="Delete"
                         @click="handleDeleteKnowledge($index)"
                       >删除</el-button>
                     </template>
@@ -192,7 +193,7 @@
               </el-form-item>
               <div class="div-spacing">
                 <el-table :data="form.callableBots" border class="select-size">
-                  <el-table-column prop="name" label="名称" />
+                  <el-table-column prop="name" label="Agent / 工作流名称" />
                   <el-table-column label="类型" width="100" align="center">
                     <template #default="scope">
                       <div>
@@ -207,7 +208,8 @@
                     <template #default="{ $index }">
                       <el-button
                         type="danger"
-                        size="small"
+                        link
+                        icon="Delete"
                         @click="handleDeleteCallableBot($index)"
                       >
                         删除
@@ -232,7 +234,7 @@
               </el-form-item>
               <div class="div-spacing">
                 <el-table :data="form.tools" border class="select-size">
-                  <el-table-column prop="name" label="工具名称">
+                  <el-table-column prop="name" label="工具管理名称">
                     <template #default="{ row }">
                       {{ row.name }}
                     </template>
@@ -241,7 +243,8 @@
                     <template #default="{ $index }">
                       <el-button
                         type="danger"
-                        size="small"
+                        link
+                        icon="Delete"
                         @click="handleDeleteTool($index)"
                       >删除</el-button>
                     </template>
@@ -273,7 +276,8 @@
                     <template #default="{ $index }">
                       <el-button
                         type="danger"
-                        size="small"
+                        link
+                        icon="Delete"
                         @click="handleDeleteMcp($index)"
                       >删除</el-button>
                     </template>
@@ -296,7 +300,7 @@
               </el-form-item>
               <div class="div-spacing">
                 <el-table :data="form.skills" border class="select-size">
-                  <el-table-column prop="name" label="Skills 名称">
+                  <el-table-column prop="name" label="Skills名称">
                     <template #default="{ row }">
                       {{ row.name }}
                     </template>
@@ -305,7 +309,8 @@
                     <template #default="{ $index }">
                       <el-button
                         type="danger"
-                        size="small"
+                        link
+                        icon="Delete"
                         @click="handleDeleteSkill($index)"
                       >删除</el-button>
                     </template>

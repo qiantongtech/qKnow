@@ -34,7 +34,7 @@
     <p class="title">{{ notice.noticeTitle }}</p>
     <p class="time">
       时间：{{ notice.createTime }}<span class="separator">丨</span>作者：{{
-        notice.createBy || "-"
+        formatCreator(notice)
       }}
     </p>
     <div id="notice-content" class="content">
@@ -60,7 +60,9 @@
 import moment from "moment";
 
 import { getNotice } from "@/api/system/system/notice.js";
+import { useCreatorPhones } from "@/utils/useCreatorPhones";
 
+const { formatCreator } = useCreatorPhones();
 const route = useRoute();
 const notice = ref({
   noticeTitle: "",

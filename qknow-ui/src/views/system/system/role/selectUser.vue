@@ -35,14 +35,16 @@
       title="选择用户"
       v-model="visible"
       width="800px"
+      style="max-width: calc(100% - 32px)"
       top="5vh"
       append-to-body
     >
         <qt-wrap
+          :table-ref="tableRef"
+          :columns="tableStore.columns"
           :config="{
             searchShadow: false,
-            searchPadding: false,
-            actions: { show: false }
+            searchPadding: false
           }"
         >
             <template #search>
@@ -58,8 +60,8 @@
         </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
-                <el-button type="primary" @click="handleSelectUser">确 定</el-button>
                 <el-button @click="visible = false">取 消</el-button>
+                <el-button type="primary" @click="handleSelectUser">确 定</el-button>
             </div>
         </template>
     </el-dialog>

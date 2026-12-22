@@ -187,7 +187,7 @@
                       v-model="form.description"
                       type="textarea"
                       placeholder="请输入描述"
-                      maxlength="512"
+                      :maxlength="256"
                       show-word-limit
                     />
                 </el-form-item>
@@ -196,7 +196,7 @@
                       v-model="form.remark"
                       type="textarea"
                       placeholder="请输入备注"
-                      maxlength="512"
+                      :maxlength="256"
                       show-word-limit
                     />
                 </el-form-item>

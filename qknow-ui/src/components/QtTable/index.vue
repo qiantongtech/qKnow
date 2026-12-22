@@ -39,10 +39,14 @@
         :default-sort="controlled ? $attrs['default-sort'] ?? $attrs.defaultSort : defaultTableSort"
         @sort-change="handleSortChange"
       >
-        <slot name="columns">
+        <slot name="columns" :is-column-visible="isColumnVisible">
           <template v-for="(column, index) in props.columns" :key="index">
+            <qt-creator-column
+              v-if="!column.hide && column.prop === 'createBy'"
+              v-bind="getElColumnData(column)"
+            />
             <el-table-column
-              v-if="!column.hide"
+              v-else-if="!column.hide"
               v-bind="getElColumnData(column)"
               :align="column.align || 'center'"
             >
@@ -323,15 +327,18 @@
 
 <script setup name="QtTable">
 import {
-  reactive, computed, nextTick, toRaw, ref, getCurrentInstance
+  reactive, computed, nextTick, toRaw, ref, getCurrentInstance, provide
 } from 'vue';
 
 import { useRouter } from 'vue-router';
 
 import QtSvgIcon from '@/components/QtSvgIcon/index.vue';
 import QtTagGroup from '@/components/QtTagGroup/index.vue';
+import QtCreatorColumn from '@/components/QtCreatorColumn/index.vue';
+import { creatorTableRowsKey } from '@/utils/useCreatorPhones';
 import { scrollTo } from '@/utils/scroll-to';
 import useDefaultLang from '@/composables/useDefaultLang';
+import { isColumnVisible } from '@/utils/tableColumns';
 
 defineOptions({
   inheritAttrs: false
@@ -438,6 +445,8 @@ const tableData = computed(() => {
   return store.data;
 });
 
+provide(creatorTableRowsKey, tableData);
+
 // 加载表格数据；受控模式交给调用方刷新。
 function getList() {
   if (controlled.value) return props.refresh?.();
@@ -533,10 +542,13 @@ function handleCurrentChange() {
 function handleSortChange({ column, order, prop }) {
   if (controlled.value) return;
   const { onSortChange } = props.events;
-  const index = column.getColumnIndex();
-  const data = props.columns[index];
+  const index = column?.getColumnIndex?.();
+  const columns = props.columns.filter((item) => !item.hide);
+  const data = columns[index]?.prop === prop
+    ? columns[index]
+    : columns.find((item) => item.prop === prop);
   const sort = store.sort;
-  store.params[sort.prop] = data.sortableKey || prop;
+  store.params[sort.prop] = data?.sortableKey || prop;
   store.params[sort.order] = order;
   onSortChange &&
   onSortChange({

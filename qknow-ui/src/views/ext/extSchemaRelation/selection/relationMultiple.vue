@@ -40,11 +40,12 @@
         @close="cancel"
     >
         <qt-wrap
+            :table-ref="tableRef"
+            :columns="tableStore.columns"
             :config="{
                 fullContent: false,
                 search: true,
-                searchShadow: false,
-                actions: { show: false }
+                searchShadow: false
             }"
         >
             <template #search>

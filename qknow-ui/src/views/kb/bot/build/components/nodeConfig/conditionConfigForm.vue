@@ -53,6 +53,7 @@
                   v-if="!caseItem.isElse"
                   link
                   type="danger"
+                  icon="Delete"
                   @click="$emit('removeCase', caseItem.id)"
                 >
                     删除

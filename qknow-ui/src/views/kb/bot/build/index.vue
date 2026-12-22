@@ -901,11 +901,11 @@
         <el-dialog
           v-model="startFieldDialogVisible"
           :title="startFieldDialogTitle"
-          width="560px"
+          width="800px"
           :close-on-click-modal="false"
           destroy-on-close
           @closed="closeStartFieldDialog"
-          class="start-field-dialog"
+          class="start-field-dialog qt-form-dialog"
         >
             <el-form
               ref="startFieldDialogFormRef"
@@ -954,8 +954,8 @@
 
             <template #footer>
                 <div>
-                    <el-button @click="closeStartFieldDialog">取消</el-button>
-                    <el-button type="primary" @click="saveStartField">保存</el-button>
+                    <el-button auto-insert-space @click="closeStartFieldDialog">取消</el-button>
+                    <el-button type="primary" auto-insert-space @click="saveStartField">确定</el-button>
                 </div>
             </template>
         </el-dialog>
@@ -969,6 +969,7 @@
           :title="title"
           v-model="open"
           width="800px"
+          class="qt-form-dialog"
           draggable
         >
             <el-form
@@ -985,7 +986,7 @@
                       v-model="form.description"
                       type="textarea"
                       placeholder="请输入描述"
-                      maxlength="512"
+                      :maxlength="256"
                       show-word-limit
                     />
                 </el-form-item>
@@ -994,7 +995,7 @@
                       v-model="form.remark"
                       type="textarea"
                       placeholder="请输入备注"
-                      maxlength="512"
+                      :maxlength="256"
                       show-word-limit
                     />
                 </el-form-item>
@@ -6143,7 +6144,7 @@ import '@vue-flow/controls/dist/style.css';
         flex-direction: column;
 
         &.open {
-            width: 420px;
+            width: 450px;
         }
 
         .drawer-header {

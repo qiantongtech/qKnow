@@ -66,11 +66,7 @@
                 {{ scope.row.content || '-' }}
             </template>
         </el-table-column>
-        <el-table-column label="创建人" align="center" prop="createBy">
-            <template #default="scope">
-                {{ scope.row.createBy || '-' }}
-            </template>
-        </el-table-column>
+        <qt-creator-column :rows="detailsList" />
         <el-table-column
           label="创建时间"
           align="center"

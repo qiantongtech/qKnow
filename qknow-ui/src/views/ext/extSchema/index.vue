@@ -131,17 +131,7 @@
                             </template>
                         </el-table-column>
 
-                        <el-table-column
-                            v-if="getColumnVisibility(6)"
-                            label="创建人"
-                            prop="createBy"
-                            width="80"
-                            align="center"
-                        >
-                            <template #default="scope">
-                                {{ scope.row.createBy || '-' }}
-                            </template>
-                        </el-table-column>
+                        <qt-creator-column v-if="getColumnVisibility(6)" />
 
                         <el-table-column
                             v-if="getColumnVisibility(8)"
@@ -232,7 +222,7 @@
                                 type="textarea"
                                 placeholder="请输入概念描述"
                                 :rows="4"
-                                maxlength="256"
+                                :maxlength="256"
                                 show-word-limit
                             />
                         </el-form-item>

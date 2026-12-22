@@ -54,7 +54,7 @@
 
         <div class="tool-config-section">
             <div class="tool-config-section-title node-config-section-title">节点描述</div>
-            <el-input
+            <el-input show-word-limit :maxlength="256"
               :model-value="description"
               type="textarea"
               :autosize="{ minRows: 3, maxRows: 5 }"
@@ -129,9 +129,9 @@
                     </template>
                 </el-table-column>
 
-                <el-table-column label="操作" width="88" align="center">
+                <el-table-column label="操作" width="88" align="center" fixed="right">
                     <template #default="{ row }">
-                        <el-button link type="danger" @click.stop="handleRemoveOutput(row.id)">
+                        <el-button link type="danger" icon="Delete" @click.stop="handleRemoveOutput(row.id)">
                             删除
                         </el-button>
                     </template>

@@ -251,7 +251,7 @@
       width="800px"
       draggable
       destroy-on-close
-      class="msg-dialog"
+      class="qt-record-detail-dialog"
     >
       <el-form label-width="100px">
         <el-row :gutter="20">
@@ -283,7 +283,7 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="openView = false">关 闭</el-button>
+          <el-button auto-insert-space @click="openView = false">关闭</el-button>
         </div>
       </template>
     </el-dialog>

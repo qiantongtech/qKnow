@@ -106,14 +106,12 @@
     const activeTab = ref('content');
     let version = 0;
     const detailItems = [
-        { label: '所属文件', key: 'documentName' },
         { label: '内容长度', key: 'wordCount' },
-        { label: '访问次数', key: 'hitCount' },
+        { label: '访问次数', key: 'hitCount', span: 16 },
         { label: '分段内容', key: 'content', span: 24, className: 'mt2 mb2' },
-        { label: '创建人', key: 'createBy', span: 6 },
-        { label: '创建时间', key: 'createTime', type: 'time', span: 6 },
-        { label: '更新人', key: 'updateBy', span: 6 },
-        { label: '更新时间', key: 'updateTime', type: 'time', span: 6 }
+        { label: '创建人', key: 'createBy', span: 8 },
+        { label: '创建时间', key: 'createTime', type: 'time', span: 8 },
+        { label: '更新时间', key: 'updateTime', type: 'time', span: 8 }
     ];
     const keywordText = computed(() => {
         const value = record.value.keywords;

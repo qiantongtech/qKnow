@@ -112,7 +112,7 @@
                         type="textarea"
                         v-model="formData.remark"
                         :rows="2"
-                        maxlength="256"
+                        :maxlength="256"
                         show-word-limit
                     />
                 </el-form-item>

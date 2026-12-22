@@ -70,7 +70,7 @@
 
           <el-tooltip effect="dark" content="显隐列" placement="top">
             <el-dropdown
-              v-show="config.actions.table.columns"
+              v-if="config.actions.table.columns && toggleColumns.length"
               trigger="click"
               :hide-on-click="false"
               popper-class="columns-popper"
@@ -79,12 +79,11 @@
               <template #dropdown>
                 <el-dropdown-menu>
                   <el-dropdown-item
-                    v-for="item in props.columns"
-                    :key="item.prop"
+                    v-for="item in toggleColumns"
+                    :key="item.prop ?? item.key ?? item.label"
                   >
                     <el-checkbox
-                      v-show="item?.type != 'selection'"
-                      :checked="!item.hide"
+                      :model-value="!item.hide"
                       :label="item.label"
                       @change="handleCheckboxChange($event, item)"
                     />
@@ -140,6 +139,8 @@ const props = defineProps({
 const config = computed(() => {
   return merge({}, DEFAULT_CONFIG, props.config);
 });
+
+const toggleColumns = computed(() => props.columns.filter((item) => item.type !== 'selection' && item.label));
 
 const store = reactive({
   search: true

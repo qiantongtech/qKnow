@@ -158,18 +158,7 @@
                             {{ scope.row.remark || '-' }}
                         </template>
                     </el-table-column>
-                    <el-table-column
-                        v-if="getColumnVisibility(7)"
-                        label="创建人"
-                        prop="createBy"
-                        show-overflow-tooltip
-                        width="80"
-                        align="center"
-                    >
-                        <template #default="scope">
-                            {{ scope.row.createBy || '-' }}
-                        </template>
-                    </el-table-column>
+                    <qt-creator-column v-if="getColumnVisibility(7)" />
                     <el-table-column
                         v-if="getColumnVisibility(8)"
                         label="创建时间"

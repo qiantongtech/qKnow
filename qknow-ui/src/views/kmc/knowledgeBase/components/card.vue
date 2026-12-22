@@ -35,13 +35,13 @@
             <!-- 标题栏：图标 + 名称 + 启用标签 -->
             <div class="card-top">
                 <div class="card-title">
-                    <div class="card-title-text">
+                    <div v-if="isColumnVisible(columns, 'name')" class="card-title-text">
                         <span class="icon">
                             <img src="@/assets/modules/kmc/icons/kmc.svg" alt="知识库图标" />
                         </span>
                         <span class="name">{{ item.name }}</span>
                     </div>
-                    <div class="card-title-status">
+                    <div v-if="isColumnVisible(columns, 'validFlag')" class="card-title-status">
                         <el-tag :type="item.validFlag == 1 ? 'primary' : 'warning'" size="small">
                             {{ item.validFlag == 1 ? '启用' : '禁用' }}
                         </el-tag>
@@ -53,9 +53,9 @@
                 <!-- 统计项 + 标签 + 封面图 -->
                 <div class="card-bottom">
                     <div class="card-bottom-right">
-                        <div class="card-description">{{ item.description }}</div>
+                        <div v-if="isColumnVisible(columns, 'description')" class="card-description">{{ item.description }}</div>
                         <div class="card-bottom-text-group">
-                            <div class="card-bottom-text">
+                            <div v-if="isColumnVisible(columns, 'fileCount')" class="card-bottom-text">
                                 <el-tooltip
                                     effect="dark"
                                     content="文件总数"
@@ -70,7 +70,7 @@
                                 </el-tooltip>
                                 <span class="card-bottom-text-name">{{ item.fileCount }} 个</span>
                             </div>
-                            <div class="card-bottom-text">
+                            <div v-if="isColumnVisible(columns, 'indexingTechnique')" class="card-bottom-text">
                                 <el-tooltip
                                     effect="dark"
                                     content="索引方式"
@@ -87,7 +87,7 @@
                                     {{ getDictLabel(item.indexingTechnique) }}
                                 </span>
                             </div>
-                            <div class="card-bottom-text">
+                            <div v-if="isColumnVisible(columns, 'createTime')" class="card-bottom-text">
                                 <el-tooltip
                                     effect="dark"
                                     content="创建时间"
@@ -104,7 +104,7 @@
                                     {{ parseTime(item.createTime, '{y}-{m}-{d}') }}
                                 </span>
                             </div>
-                            <div class="card-bottom-text">
+                            <div v-if="isColumnVisible(columns, 'createBy')" class="card-bottom-text card-creator">
                                 <el-tooltip
                                     effect="dark"
                                     content="创建人"
@@ -117,10 +117,17 @@
                                         class="stat-icon"
                                     />
                                 </el-tooltip>
-                                <span class="card-bottom-text-name">{{ item.createBy }}</span>
+                                <div class="card-creator__info">
+                                    <span class="card-creator__name" :title="item.createBy || ''">
+                                        {{ item.createBy || '-' }}
+                                    </span>
+                                    <span v-if="creatorPhones[item.creatorId]" class="card-creator__phone">
+                                        {{ creatorPhones[item.creatorId] }}
+                                    </span>
+                                </div>
                             </div>
                         </div>
-                        <div class="card-title-tags">
+                        <div v-if="isColumnVisible(columns, 'tags')" class="card-title-tags">
                             <el-tag
                                 v-for="(tag, index) in parseTags(item.tags)"
                                 :key="index"
@@ -131,7 +138,7 @@
                             </el-tag>
                         </div>
                     </div>
-                    <div class="card-bottom-left">
+                    <div v-if="isColumnVisible(columns, 'coverImage')" class="card-bottom-left">
                         <img :src="getImage(item)" alt="知识库封面" class="cover" />
                     </div>
                 </div>
@@ -142,7 +149,10 @@
 
 <script setup>
     import KnowledgeCover from '@/assets/modules/kmc/images/knowledge-cover.png';
+    import { useCreatorPhones } from '@/utils/useCreatorPhones';
+    import { isColumnVisible } from '@/utils/tableColumns';
 
+    const { creatorPhones } = useCreatorPhones();
     const { proxy } = getCurrentInstance();
     const router = useRouter();
 
@@ -164,6 +174,7 @@
         return dictValue || '--';
     };
     defineProps({
+        columns: { type: Array, default: () => [] },
         data: {
             type: Array,
             required: true
@@ -353,6 +364,10 @@
                                 display: flex;
                                 align-items: center;
                                 border-radius: var(--qt-radius-medium);
+                                &.card-creator {
+                                    height: auto;
+                                    min-height: 24px;
+                                }
                                 img {
                                     width: 17px;
                                     height: 17px;
@@ -411,6 +426,25 @@
             }
         }
     }
+.card-creator__info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0 7px;
+    line-height: 20px;
+}
+
+.card-creator__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.card-creator__phone {
+    color: var(--el-text-color-secondary);
+    font-size: 12px;
+    white-space: nowrap;
+}
 </style>
 
 <style scoped>

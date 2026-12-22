@@ -10,12 +10,15 @@
     v-model="visible"
     :title="single ? '选择 Agent / 工作流' : 'Agent / 工作流-多选'"
     width="1200px"
+    style="max-width: calc(100% - 32px)"
     draggable
     destroy-on-close
     @close="cancel"
   >
     <qt-wrap
-      :config="{ fullContent: false, searchShadow: false, search: true, actions: { show: false } }"
+      :table-ref="tableRef"
+      :columns="tableStore.columns"
+      :config="{ fullContent: false, searchShadow: false, search: true }"
     >
       <template #search>
         <qt-search-bar
@@ -30,7 +33,7 @@
             <el-input
               v-model="params.name"
               clearable
-              placeholder="请输入名称"
+              placeholder="请输入Agent / 工作流名称"
               @keyup.enter="handleQuery"
               class="input-size"
             />
@@ -39,9 +42,10 @@
       </template>
       <template #default>
         <qt-table ref="tableRef" v-bind="tableStore" :columns="tableSortColumns">
-          <template #columns>
+          <template #columns="{ isColumnVisible }">
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column
+              v-if="isColumnVisible(tableStore.columns, 'id')"
               label="编号"
               prop="id"
               width="60"
@@ -49,12 +53,19 @@
               sortable="custom"
               :sort-orders="['descending', 'ascending']"
             />
-            <el-table-column align="left" label="名称" prop="name" min-width="250">
+            <el-table-column
+              align="left"
+              label="Agent / 工作流名称"
+              prop="name"
+              min-width="250"
+              v-if="isColumnVisible(tableStore.columns, 'name')"
+            >
               <template #default="{ row }">
                 {{ row.name || "-" }}
               </template>
             </el-table-column>
             <el-table-column
+              v-if="isColumnVisible(tableStore.columns, 'description')"
               align="left"
               label="描述"
               prop="description"
@@ -65,25 +76,22 @@
                 {{ row.description || "-" }}
               </template>
             </el-table-column>
-            <el-table-column label="类型" prop="type" width="100" align="center">
+            <el-table-column
+              label="类型"
+              prop="type"
+              width="100"
+              align="center"
+              v-if="isColumnVisible(tableStore.columns, 'type')"
+            >
               <template #default="scope">
                 <div>
                   <qt-dict-tag :options="kg_bot_type" :value="scope.row.type" />
                 </div>
               </template>
             </el-table-column>
+            <qt-creator-column v-if="isColumnVisible(tableStore.columns, 'createBy')" />
             <el-table-column
-              width="80"
-              min-width="80"
-              align="center"
-              label="创建人"
-              prop="createBy"
-            >
-              <template #default="{ row }">
-                {{ row.createBy || "-" }}
-              </template>
-            </el-table-column>
-            <el-table-column
+              v-if="isColumnVisible(tableStore.columns, 'createTime')"
               min-width="150"
               align="center"
               label="创建时间"
@@ -128,7 +136,7 @@ const callableBotList = ref([]);
 const selectedCallableBots = ref([]);
 const tableRef = ref(null);
 const searchItems = [
-  { label: "名称", prop: "name", component: { is: "input" } },
+  { label: "Agent / 工作流名称", prop: "name", component: { is: "input" } },
   { label: "描述", prop: "description", component: { is: "input" } },
 ];
 const syncingSelection = ref(false);
@@ -160,7 +168,7 @@ const tableStore = reactive({
   columns: [
     { type: "selection", width: 55, minWidth: 55, reserveSelection: false },
     { label: "编号", prop: "id", width: 60, minWidth: 60, sortable: true },
-    { label: "名称", prop: "name", minWidth: 250 },
+    { label: "Agent / 工作流名称", prop: "name", minWidth: 250 },
     { label: "描述", prop: "description", minWidth: 250, showOverflowTooltip: { effect: "light" } },
     { label: "类型", prop: "type", width: 100, minWidth: 100, dict: "kg_bot_type" },
     { label: "创建人", prop: "createBy", width: 80, minWidth: 80, align: "center" },

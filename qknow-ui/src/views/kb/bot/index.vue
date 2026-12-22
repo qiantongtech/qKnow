@@ -95,7 +95,7 @@
             />
             <el-table-column
               v-if="getColumnVisibility('name')"
-              label="名称"
+              :label="botNameLabel"
               align="left"
               prop="name"
               min-width="250"
@@ -201,18 +201,7 @@
                 <span>{{ parseTime(scope.row.updateTime, "{y}-{m}-{d} {h}:{i}") }}</span>
               </template>
             </el-table-column>
-            <el-table-column
-              width="80"
-              min-width="80"
-              align="center"
-              v-if="getColumnVisibility('createBy')"
-              label="创建人"
-              prop="createBy"
-            >
-              <template #default="scope">
-                {{ scope.row.createBy || "-" }}
-              </template>
-            </el-table-column>
+            <qt-creator-column v-if="getColumnVisibility('createBy')" />
             <el-table-column
               min-width="150"
               align="center"
@@ -272,13 +261,13 @@
         :disabled="saving || formLoading"
         :model="form"
         :rules="rules"
-        label-width="80px"
+        label-width="110px"
         @submit.prevent
       >
         <el-row :gutter="20">
           <el-col :span="24">
-            <el-form-item label="名称" prop="name">
-              <el-input v-model="form.name" placeholder="请输入名称" />
+            <el-form-item :label="botNameLabel" prop="name">
+              <el-input v-model="form.name" :placeholder="`请输入${botNameLabel}`" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -290,7 +279,7 @@
                 type="textarea"
                 :rows="4"
                 placeholder="请输入描述"
-                maxlength="256"
+                :maxlength="256"
                 show-word-limit
               />
             </el-form-item>
@@ -304,7 +293,7 @@
                 type="textarea"
                 :rows="4"
                 placeholder="请输入备注"
-                maxlength="512"
+                :maxlength="256"
                 show-word-limit
               />
             </el-form-item>
@@ -383,7 +372,7 @@ const tableRef = ref(null);
 // 列显隐信息
 const columns = ref([
   { prop: "id", label: "编号", hide: false },
-  { prop: "name", label: "名称", hide: false },
+  { prop: "name", label: "工作流名称", hide: false },
   { prop: "description", label: "描述", hide: false },
   { prop: "type", label: "类型", hide: false },
   { prop: "builtinFlag", label: "是否内置", hide: false },
@@ -411,6 +400,7 @@ const multiple = ref(true);
 const title = ref("");
 const botType = ref(0);
 const botTypeName = ref("");
+const botNameLabel = computed(() => `${botTypeName.value}名称`);
 
 /*** 用户导入参数 */
 const upload = reactive({
@@ -442,7 +432,7 @@ const data = reactive({
     isAsc: "descending",
   },
   rules: {
-    name: [{ required: true, message: "名称不能为空", trigger: "blur" }],
+    name: [{ required: true, message: "工作流名称不能为空", trigger: "blur" }],
     type: [{ required: true, message: "类型不能为空", trigger: "change" }],
   },
 });
@@ -450,7 +440,7 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data);
 const searchStore = reactive({
   items: [
-    { label: "名称", prop: "name", component: { is: "input", class: "el-form-input-width" } },
+    { label: "工作流名称", prop: "name", component: { is: "input", class: "el-form-input-width" } },
     {
       label: "是否内置",
       prop: "builtinFlag",
@@ -461,14 +451,17 @@ const searchStore = reactive({
 const route = useRoute();
 
 watch(
-  () => route.query.botType,
-  (value) => {
+  () => [route.query.botType, route.path],
+  ([value]) => {
     const type = Number(
       value ?? (route.path.includes("agent") ? 2 : route.path.includes("chatflow") ? 1 : 0)
     );
     if (![0, 1, 2, 3].includes(type)) return;
     botType.value = type;
     botTypeName.value = type === 0 ? "工作流" : type === 1 ? "Chatflow" : "Agent";
+    columns.value.find((column) => column.prop === "name").label = botNameLabel.value;
+    searchStore.items.find((item) => item.prop === "name").label = botNameLabel.value;
+    rules.value.name[0].message = `${botNameLabel.value}不能为空`;
   },
   { immediate: true }
 );

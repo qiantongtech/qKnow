@@ -47,7 +47,7 @@
       <div class="section-heading">文件选择</div>
 
       <div class="selected-file-toolbar">
-        <el-button type="primary" plain @click="openFileDialog">选择文件</el-button>
+        <el-button type="primary" plain icon="FolderOpened" @click="openFileDialog">选择文件</el-button>
         <el-icon class="toolbar-tip-icon"><info-filled /></el-icon>
         <span class="toolbar-tip-text">{{ fileTypeTip }}</span>
       </div>
@@ -127,6 +127,7 @@
       v-model="fileDialogVisible"
       title="选择文件"
       width="86%"
+      style="max-width: calc(100% - 32px)"
       append-to-body
       draggable
       :append-to="$refs['app-container']"
@@ -146,8 +147,8 @@
       </div>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="mini" @click="fileDialogVisible = false">取 消</el-button>
-          <el-button type="primary" size="mini" @click="confirmSelection"> 确 定 </el-button>
+          <el-button @click="fileDialogVisible = false">取 消</el-button>
+          <el-button type="primary" @click="confirmSelection"> 确 定 </el-button>
         </div>
       </template>
     </el-dialog>

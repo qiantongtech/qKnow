@@ -89,6 +89,7 @@ import QtTreeSelect from "@/components/QtTreeSelect";
 import QtWrap from "@/components/QtWrap";
 import QtSearchBar from "@/components/QtSearchBar";
 import QtTable from "@/components/QtTable";
+import QtCreatorColumn from "@/components/QtCreatorColumn";
 import QtTableToolbar from "@/components/QtTableToolbar";
 import QtTagGroup from "@/components/QtTagGroup";
 import QtDictTag from "@/components/QtDictTag";
@@ -125,6 +126,7 @@ const setupAll = async () => {
   app.component("QtWrap", QtWrap);
   app.component("QtSearchBar", QtSearchBar);
   app.component("QtTable", QtTable);
+  app.component("QtCreatorColumn", QtCreatorColumn);
   app.component("QtTableToolbar", QtTableToolbar);
   app.component("QtTagGroup", QtTagGroup);
   app.component("QtFileDragUpload", QtFileDragUpload);

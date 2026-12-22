@@ -68,7 +68,7 @@
           <span class="el-icon-document"> {{ file.name }} </span>
         </div>
         <div class="ele-upload-list__item-content-action">
-          <el-link :underline="false" type="danger" @click="handleDelete(index)">删除</el-link>
+          <el-link :underline="false" type="danger" icon="Delete" @click="handleDelete(index)">删除</el-link>
         </div>
         <div class="div-spacing">
           <el-text :type="uploadProgressMap[file.uid]?.status" class="mx-1">

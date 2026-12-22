@@ -62,15 +62,7 @@
             </template>
             <qt-table v-bind="tableStore" ref="tableRef">
                 <template #name="{ row }">
-                    <el-link
-                        v-if="checkPermi(['kg:knowledge:category:query'])"
-                        type="primary"
-                        :underline="false"
-                        @click="handleDetail(row)"
-                    >
-                        {{ row.name }}
-                    </el-link>
-                    <span v-else>{{ row.name }}</span>
+                    <span>{{ row.name || '-' }}</span>
                 </template>
                 <template #operation="{ row }">
                     <QtRowActions :actions="rowActions(row)" />
@@ -104,7 +96,7 @@
                 ref="kgCategoryRef"
                 :model="form"
                 :rules="rules"
-                label-width="80px"
+                label-width="110px"
                 @submit.prevent
                 v-loading="formLoading"
                 :disabled="saving || formLoading"
@@ -126,8 +118,8 @@
                 </el-row>
                 <el-row :gutter="20">
                     <el-col :span="24">
-                        <el-form-item label="分类名称" prop="name">
-                            <el-input v-model="form.name" placeholder="请输入分类名称" />
+                        <el-form-item label="知识分类名称" prop="name">
+                            <el-input v-model="form.name" placeholder="请输入知识分类名称" />
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -151,7 +143,7 @@
                                 v-model="form.remark"
                                 type="textarea"
                                 placeholder="请输入备注"
-                                maxlength="512"
+                                :maxlength="256"
                                 show-word-limit
                                 :rows="4"
                             />
@@ -206,7 +198,7 @@
     const tableRef = ref(null);
     const searchStore = computed(() => ({
         items: [
-            { label: '分类名称', prop: 'name', component: { is: 'input' } },
+            { label: '知识分类名称', prop: 'name', component: { is: 'input' } },
             {
                 label: '上级分类',
                 prop: 'parentId',
@@ -245,7 +237,7 @@
             isAsc: 'ascending'
         },
         rules: {
-            name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }]
+            name: [{ required: true, message: '知识分类名称不能为空', trigger: 'blur' }]
         }
     });
 
@@ -264,7 +256,7 @@
         },
         columns: [
             {
-                label: '分类名称',
+                label: '知识分类名称',
                 prop: 'name',
                 slot: 'name',
                 minWidth: 300,
@@ -436,7 +428,7 @@
 
     const detailFields = [
         { key: 'id', label: '编号' },
-        { key: 'name', label: '分类名称' },
+        { key: 'name', label: '知识分类名称' },
         { key: 'parentId', label: '上级分类', format: (value) => categoryName(value) },
         { key: 'orderNum', label: '显示顺序' },
         { key: 'remark', label: '备注', multiline: true }

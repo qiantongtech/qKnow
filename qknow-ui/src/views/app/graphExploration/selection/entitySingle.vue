@@ -34,17 +34,19 @@
         title="实体-单选"
         v-model="visible"
         width="1200px"
+        style="max-width: calc(100% - 32px)"
         :append-to="$refs['app-container']"
         draggable
         destroy-on-close
         @close="cancel"
     >
         <qt-wrap
+            :table-ref="tableRef"
+            :columns="tableStore.columns"
             :config="{
                 fullContent: false,
                 search: true,
-                searchShadow: false,
-                actions: { show: false }
+                searchShadow: false
             }"
         >
             <template #search>
@@ -126,7 +128,7 @@
         },
         columns: [
             {
-                label: '名称',
+                label: '实体名称',
                 prop: 'name',
                 minWidth: 300,
                 align: 'left',

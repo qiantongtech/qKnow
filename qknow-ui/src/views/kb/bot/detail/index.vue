@@ -33,7 +33,13 @@
     <div ref="app-container" class="app-container complex-detail-page">
         <qt-detail-info
             :data="bot"
-            :header="{ idKey: 'id', nameKey: 'name', routerBack: false }"
+            :header="{
+                idKey: 'id',
+                nameKey: 'name',
+                typeKey: 'type',
+                typeOptions: kg_bot_type,
+                routerBack: false
+            }"
             :items="detailItems"
             :default-span="8"
             mode="free"
@@ -74,13 +80,12 @@
     const bot = ref({});
     const { kg_bot_type, sys_is_or_not } = proxy.useDict('kg_bot_type', 'sys_is_or_not');
     const detailItems = computed(() => [
-        { key: 'name', label: '名称' },
-        { key: 'type', label: '类型', dictOptions: kg_bot_type.value },
         { key: 'builtinFlag', label: '是否内置', dictOptions: sys_is_or_not.value },
+        { key: 'nodeNum', label: Number(bot.value.type) === 2 ? '工具数' : '节点数' },
+        { key: 'apiKeyNum', label: '密钥数' },
         { key: 'description', label: '描述', span: 24, className: 'mt2 mb2' },
         { key: 'createBy', label: '创建人', span: 8 },
-        { key: 'createTime', label: '创建时间', type: 'time', span: 16 },
-        { key: 'updateBy', label: '更新人', span: 16 },
+        { key: 'createTime', label: '创建时间', type: 'time', span: 8 },
         { key: 'updateTime', label: '更新时间', type: 'time', span: 8 }
     ]);
     const activeName = ref('apiKey');

@@ -33,7 +33,7 @@
     <div ref="app-container" class="app-container">
         <qt-guide-tip tip-id="kmc/knowledgeBase.list" />
 
-        <qt-wrap :table-ref="{ getList }" :config="{ actions: { table: { columns: false } } }">
+        <qt-wrap :columns="columns" :table-ref="{ getList }">
             <template #search>
                 <qt-search-bar
                     :items="searchItems"
@@ -55,7 +55,7 @@
                 </el-button>
             </template>
             <div v-loading="loading">
-                <card :data="knowledgeBaseList" />
+                <card :data="knowledgeBaseList" :columns="columns" />
                 <el-empty v-if="!loading && !knowledgeBaseList.length" description="暂无记录" />
                 <qt-pagination
                     v-show="total > 0"
@@ -70,6 +70,7 @@
             :title="title"
             v-model="open"
             width="800px"
+            class="qt-form-dialog"
             :append-to="$refs['app-container']"
             draggable
             :close-on-click-modal="!submitting"
@@ -92,11 +93,11 @@
             >
                 <el-row :gutter="24">
                     <el-col :span="24">
-                        <el-form-item label="名称" prop="name" class="name-form-item">
+                        <el-form-item label="知识库名称" prop="name" class="name-form-item">
                             <el-input
                                 maxlength="256"
                                 v-model="form.name"
-                                placeholder="请输入名称"
+                                placeholder="请输入知识库名称"
                             />
                         </el-form-item>
                     </el-col>
@@ -232,7 +233,7 @@
                                 type="textarea"
                                 v-model="form.description"
                                 placeholder="请输入描述"
-                                maxlength="256"
+                                :maxlength="256"
                                 show-word-limit
                             />
                         </el-form-item>
@@ -260,6 +261,18 @@
     } from '@/api/kmc/knowledgeBase/knowledgeBase';
     import { checkPermi } from '@/utils/permission';
     import Card from './components/card.vue';
+
+    const columns = ref([
+        { prop: 'name', label: '知识库名称', hide: false },
+        { prop: 'validFlag', label: '状态', hide: false },
+        { prop: 'description', label: '描述', hide: false },
+        { prop: 'fileCount', label: '文件总数', hide: false },
+        { prop: 'indexingTechnique', label: '索引方式', hide: false },
+        { prop: 'createTime', label: '创建时间', hide: false },
+        { prop: 'createBy', label: '创建人', hide: false },
+        { prop: 'tags', label: '标签', hide: false },
+        { prop: 'coverImage', label: '封面图', hide: false }
+    ]);
 
     const { proxy } = getCurrentInstance();
     const { kmc_know_valid } = proxy.useDict('kmc_know_valid');
@@ -311,7 +324,7 @@
         }
     ];
     const rules = {
-        name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
+        name: [{ required: true, message: '知识库名称不能为空', trigger: 'blur' }],
         validFlag: [{ required: true, message: '状态不能为空', trigger: 'change' }],
         indexingTechnique: [{ required: true, message: '索引方式不能为空', trigger: 'change' }],
         embeddingModel: [{ required: true, message: '请选择一个模型', trigger: 'change' }]

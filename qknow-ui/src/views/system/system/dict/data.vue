@@ -32,10 +32,8 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
+          :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{
-            actions: { table: { columns: false } }
-          }"
         >
             <template #search>
                 <qt-search-bar
@@ -122,10 +120,20 @@
                 >关闭</el-button>
             </template>
             <qt-table v-bind="tableStore" ref="tableRef">
-                <template #columns>
+                <template #columns="{ isColumnVisible }">
                 <el-table-column type="selection" width="55" align="center" />
-                <el-table-column label="字典编码" align="center" prop="dictCode" />
-                <el-table-column label="字典标签" align="center" prop="dictLabel">
+                <el-table-column
+                  label="字典编码"
+                  align="center"
+                  prop="dictCode"
+                  v-if="isColumnVisible(tableStore.columns, 'dictCode')"
+                />
+                <el-table-column
+                  label="字典标签"
+                  align="center"
+                  prop="dictLabel"
+                  v-if="isColumnVisible(tableStore.columns, 'dictLabel')"
+                >
                     <template #default="scope">
                         <span
                           v-if="
@@ -140,20 +148,37 @@
                         >{{ scope.row.dictLabel }}</el-tag>
                     </template>
                 </el-table-column>
-                <el-table-column label="字典键值" align="center" prop="dictValue" />
-                <el-table-column label="字典排序" align="center" prop="dictSort" />
-                <el-table-column label="状态" align="center" prop="status">
+                <el-table-column
+                  label="字典键值"
+                  align="center"
+                  prop="dictValue"
+                  v-if="isColumnVisible(tableStore.columns, 'dictValue')"
+                />
+                <el-table-column
+                  label="字典排序"
+                  align="center"
+                  prop="dictSort"
+                  v-if="isColumnVisible(tableStore.columns, 'dictSort')"
+                />
+                <el-table-column
+                  label="状态"
+                  align="center"
+                  prop="status"
+                  v-if="isColumnVisible(tableStore.columns, 'status')"
+                >
                     <template #default="scope">
                         <qt-dict-tag :options="sys_normal_disable" :value="scope.row.status" />
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'remark')"
                   label="备注"
                   align="center"
                   prop="remark"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'createTime')"
                   label="创建时间"
                   align="center"
                   prop="createTime"
@@ -164,6 +189,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'actions')"
                   label="操作"
                   align="center"
                   class-name="small-padding fixed-width"
@@ -195,7 +221,8 @@
         <el-dialog
           :title="title"
           v-model="open"
-          width="800px"
+          width="1000px"
+          class="qt-form-dialog"
           :append-to="$refs['app-container']"
           draggable
           destroy-on-close
@@ -262,10 +289,10 @@
                     </el-col>
                     <el-col :span="24">
                         <el-form-item label="备注" prop="remark">
-                            <el-input
+                            <el-input show-word-limit :maxlength="256"
                               v-model="form.remark"
                               type="textarea"
-                              placeholder="请输入内容"
+                              placeholder="请输入备注"
                             ></el-input>
                         </el-form-item>
                     </el-col>
@@ -336,6 +363,16 @@ import {
     const { queryParams, form, rules } = toRefs(data);
 
     const tableStore = reactive({
+        columns: [
+            { prop: 'dictCode', label: '字典编码', hide: false },
+            { prop: 'dictLabel', label: '字典标签', hide: false },
+            { prop: 'dictValue', label: '字典键值', hide: false },
+            { prop: 'dictSort', label: '字典排序', hide: false },
+            { prop: 'status', label: '状态', hide: false },
+            { prop: 'remark', label: '备注', hide: false },
+            { prop: 'createTime', label: '创建时间', hide: false },
+            { prop: 'actions', label: '操作', hide: false }
+        ],
         config: {
             initResquest: false,
             sort: false,

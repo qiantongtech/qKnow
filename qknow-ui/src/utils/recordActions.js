@@ -62,22 +62,24 @@ export async function deleteRecords({
     for (const row of current) {
         if (row && (await canDelete(row))) eligible.push(row);
     }
-    if (!eligible.length) {
-        notify('无可删除的数据');
-        return 'blocked';
-    }
     const ids = eligible.map((row) => row.id);
     const blocked = unique.length - eligible.length;
-    const message = blocked
-        ? `可删除${ids.length}个，不可删除${blocked}个，是否删除可删除部分？`
+    const counts = `可删除${ids.length}个，不可删除${blocked}个`;
+    const question = blocked
+        ? '是否删除可删除部分？'
         : ids.length === 1
           ? `是否确认删除${noun}编号为「${ids[0]}」的数据？`
           : `是否确认删除已选的${ids.length}个${noun}？`;
+    const message = ids.length ? `${counts}，${question}` : counts;
     try {
-        await confirm(message + extraWarning(eligible));
+        await confirm(message + (ids.length ? extraWarning(eligible) : ''));
     } catch (error) {
         if (error === 'cancel' || error === 'close') return 'cancelled';
         throw error;
+    }
+    if (!eligible.length) {
+        notify('无可删除的数据');
+        return 'blocked';
     }
     const latestRecords = await reload(eligible);
     for (const [index, row] of eligible.entries()) {

@@ -91,7 +91,7 @@
                                 v-model="form.description"
                                 type="textarea"
                                 :rows="4"
-                                maxlength="256"
+                                :maxlength="256"
                                 show-word-limit
                                 placeholder="请输入文件描述"
                                 class="select-size"

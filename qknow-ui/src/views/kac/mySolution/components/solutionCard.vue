@@ -137,15 +137,15 @@
               :rules="rules"
               label-width="80px"
             >
-                <el-form-item label="名称" prop="name">
-                    <el-input v-model="form.name" placeholder="请输入名称" />
+                <el-form-item label="应用名称" prop="name">
+                    <el-input v-model="form.name" placeholder="请输入应用名称" />
                 </el-form-item>
                 <el-form-item label="描述" prop="description">
                     <el-input
                       v-model="form.description"
                       type="textarea"
                       placeholder="请输入描述"
-                      maxlength="512"
+                      :maxlength="256"
                       show-word-limit
                     />
                 </el-form-item>
@@ -154,7 +154,7 @@
                       v-model="form.remark"
                       type="textarea"
                       placeholder="请输入备注"
-                      maxlength="512"
+                      :maxlength="256"
                       show-word-limit
                     />
                 </el-form-item>
@@ -210,7 +210,7 @@ import heatFlameIcon from '@/assets/modules/app/images/overview/heat-flame.svg';
 
     const rules = reactive({
         name: [
-            { required: true, message: '请输入名称', trigger: 'blur' },
+            { required: true, message: '请输入应用名称', trigger: 'blur' },
             { max: 128, message: '名称不能超过128个字符', trigger: 'blur' }
         ],
         description: [{ max: 512, message: '描述不能超过512个字符', trigger: 'blur' }],

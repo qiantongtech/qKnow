@@ -32,10 +32,8 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
+          :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{
-            actions: { table: { columns: false } }
-          }"
         >
             <template #search>
                 <qt-search-bar
@@ -98,19 +96,21 @@
               ref="tableRef"
               v-bind="tableStore"
             >
-                <template #columns>
+                <template #columns="{ isColumnVisible }">
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'deptName')"
                   prop="deptName"
                   label="部门名称"
                   :show-overflow-tooltip="true"
                 ></el-table-column>
-                <el-table-column prop="orderNum" label="排序"></el-table-column>
-                <el-table-column prop="status" label="状态">
+                <el-table-column prop="orderNum" label="排序" v-if="isColumnVisible(tableStore.columns, 'orderNum')"></el-table-column>
+                <el-table-column prop="status" label="状态" v-if="isColumnVisible(tableStore.columns, 'status')">
                     <template #default="scope">
                         <qt-dict-tag :options="sys_normal_disable" :value="scope.row.status" />
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'createTime')"
                   label="创建时间"
                   align="center"
                   prop="createTime"
@@ -121,6 +121,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'actions')"
                   label="操作"
                   align="center"
                   class-name="small-padding fixed-width"

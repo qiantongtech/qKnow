@@ -41,10 +41,11 @@
       destroy-on-close
     >
         <qt-wrap
+          :table-ref="tableRef"
+          :columns="tableStore.columns"
           :config="{
             searchShadow: false,
-            searchPadding: false,
-            actions: { show: false }
+            searchPadding: false
           }"
         >
             <template #search>
@@ -69,20 +70,22 @@
                 </qt-search-bar>
             </template>
             <qt-table v-bind="tableStore" ref="tableRef">
-                <template #columns>
+                <template #columns="{ isColumnVisible }">
             <el-table-column type="selection" width="55"></el-table-column>
             <el-table-column
+              v-if="isColumnVisible(tableStore.columns, 'tableName')"
               prop="tableName"
               label="表名称"
               :show-overflow-tooltip="true"
             ></el-table-column>
             <el-table-column
+              v-if="isColumnVisible(tableStore.columns, 'tableComment')"
               prop="tableComment"
               label="表描述"
               :show-overflow-tooltip="true"
             ></el-table-column>
-            <el-table-column prop="createTime" label="创建时间"></el-table-column>
-            <el-table-column prop="updateTime" label="更新时间"></el-table-column>
+            <el-table-column prop="createTime" label="创建时间" v-if="isColumnVisible(tableStore.columns, 'createTime')"></el-table-column>
+            <el-table-column prop="updateTime" label="更新时间" v-if="isColumnVisible(tableStore.columns, 'updateTime')"></el-table-column>
                 </template>
             </qt-table>
         </qt-wrap>

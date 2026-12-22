@@ -44,7 +44,11 @@
             :default-span="8"
             mode="free"
             @back="handleReturn"
-        />
+        >
+            <template #tags>
+                <qt-tag-group :items="toolTags" type="none" align="left" />
+            </template>
+        </qt-detail-info>
 
         <div class="pagecont-bottom">
             <el-tabs v-model="activeName" class="demo-tabs">
@@ -61,9 +65,10 @@
 </template>
 
 <script setup>
-    import { ref, watch, getCurrentInstance } from 'vue';
+    import { computed, ref, watch, getCurrentInstance } from 'vue';
     import { useRoute } from 'vue-router';
     import { getTool } from '@/api/kb/tool/tool';
+    import { getToolCategory } from '@/api/kb/tool/toolCategory';
     import Method from './method.vue';
 
     const { proxy } = getCurrentInstance();
@@ -74,15 +79,24 @@
         { label: '停用', value: 0 }
     ];
     const detailItems = [
-        { key: 'name', label: '名称' },
         { key: 'categoryName', label: '分类' },
-        { key: 'status', label: '状态', dictOptions: statusOptions },
+        { key: 'tags', label: '标签', slot: 'tags', span: 16 },
         { key: 'description', label: '描述', span: 24, className: 'mt2 mb2' },
         { key: 'createBy', label: '创建人', span: 8 },
-        { key: 'createTime', label: '创建时间', type: 'time', span: 16 },
-        { key: 'updateBy', label: '更新人', span: 16 },
+        { key: 'createTime', label: '创建时间', type: 'time', span: 8 },
         { key: 'updateTime', label: '更新时间', type: 'time', span: 8 }
     ];
+    const toolTags = computed(() => {
+        const value = toolDetail.value.tags;
+        if (Array.isArray(value)) return value;
+        if (!value) return [];
+        try {
+            const tags = JSON.parse(value);
+            return Array.isArray(tags) ? tags : [];
+        } catch {
+            return [];
+        }
+    });
     const activeName = ref('1');
     let requestVersion = 0;
     watch(
@@ -93,7 +107,15 @@
             if (!id) return;
             try {
                 const response = await getTool(id);
-                if (version === requestVersion) toolDetail.value = response.data;
+                if (version !== requestVersion) return;
+                const detail = response.data || {};
+                toolDetail.value = detail;
+                // 详情接口未提供分类名称时，按分类编号补充展示数据。
+                if (detail.categoryName || detail.categoryId == null) return;
+                const category = await getToolCategory(detail.categoryId);
+                if (version === requestVersion) {
+                    toolDetail.value.categoryName = category.data?.name || '';
+                }
             } catch {
                 /* Errors are displayed by the shared request handler. */
             }
@@ -101,6 +123,6 @@
         { immediate: true }
     );
     function handleReturn() {
-        proxy.$tab.closeOpenPage({ path: '/kb/tool' });
+        proxy.$tab.closeOpenPage({ path: '/kb/tool/tool' });
     }
 </script>

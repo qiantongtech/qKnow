@@ -30,7 +30,7 @@
 -->
 
 <template>
-    <el-dialog v-model="logIsShow">
+    <el-dialog v-model="logIsShow" width="1000px" class="qt-record-detail-dialog">
         <template #header>
             <span role="heading" aria-level="2" class="el-dialog__title">执行日志</span>
         </template>
@@ -133,22 +133,29 @@
         </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
-                <el-button type="primary" @click="logIsShow = false">关 闭</el-button>
+                <el-button auto-insert-space @click="logIsShow = false">关闭</el-button>
             </div>
         </template>
 
         <!-- 查看具体步骤 -->
-        <el-dialog v-model="open" width="800px" :append-to="$refs['app-container']" draggable>
+        <el-dialog
+          v-model="open"
+          width="1000px"
+          :append-to="$refs['app-container']"
+          draggable
+          class="qt-record-detail-dialog"
+        >
             <template #header>
                 <span role="heading" aria-level="2" class="el-dialog__title">操作步骤</span>
             </template>
             <qt-wrap
+                :columns="detailTableStore.columns"
                 :table-ref="detailTableRef"
                 :key="logId"
                 :config="{
                     fullContent: false,
                     searchShadow: false,
-                    actions: { table: { search: false, columns: false } }
+                    actions: { table: { search: false } }
                 }"
             >
                 <qt-table
@@ -193,13 +200,18 @@
             </qt-wrap>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button type="primary" @click="cancel">关 闭</el-button>
+                    <el-button auto-insert-space @click="cancel">关闭</el-button>
                 </div>
             </template>
         </el-dialog>
 
         <!-- 查看错误消息 -->
-        <el-dialog v-model="centerDialogVisible" width="800px" destroy-on-close>
+        <el-dialog
+          v-model="centerDialogVisible"
+          width="800px"
+          destroy-on-close
+          class="qt-record-detail-dialog"
+        >
             <template #header>
                 <span role="heading" aria-level="2" class="el-dialog__title">错误日志</span>
             </template>
@@ -208,7 +220,7 @@
             </div>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button type="primary" @click="centerDialogVisible = false">关 闭</el-button>
+                    <el-button auto-insert-space @click="centerDialogVisible = false">关闭</el-button>
                 </div>
             </template>
         </el-dialog>

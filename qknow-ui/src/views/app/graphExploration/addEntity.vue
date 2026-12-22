@@ -33,6 +33,7 @@
     <el-dialog
         v-model="open"
         width="800px"
+        class="qt-form-dialog"
         :append-to="$refs['app-container']"
         draggable
         destroy-on-close
@@ -58,7 +59,7 @@
                 <el-col :span="24">
                     <el-form-item label="实体" prop="tableData">
                         <template #label>实体</template>
-                        <el-button type="primary" plain @click="addItem" class="button-spacing">
+                        <el-button type="primary" plain icon="Plus" @click="addItem" class="button-spacing">
                             新增实体
                         </el-button>
                         <el-table :data="form.tableData" class="table-size">
@@ -88,9 +89,9 @@
                             <el-table-column label="操作" min-width="70">
                                 <template #default="scope">
                                     <el-button
-                                        size="mini"
+                                        link
                                         type="danger"
-                                        plain
+                                        icon="Delete"
                                         @click="deleteItem(scope.row)"
                                     >
                                         删除
@@ -104,9 +105,10 @@
         </el-form>
         <template #footer>
             <div class="dialog-footer">
-                <el-button @click="handleClose" :disabled="saving">取消</el-button>
+                <el-button auto-insert-space @click="handleClose" :disabled="saving">取消</el-button>
                 <el-button
                     type="primary"
+                    auto-insert-space
                     @click="submitForm"
                     :loading="saving"
                     :disabled="deleting"

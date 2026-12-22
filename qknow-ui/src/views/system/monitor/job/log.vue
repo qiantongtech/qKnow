@@ -32,10 +32,8 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
+          :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{
-            actions: { table: { columns: false } }
-          }"
         >
             <template #search>
                 <qt-search-bar
@@ -129,21 +127,24 @@
                 >关闭</el-button>
             </template>
             <qt-table v-bind="tableStore" ref="tableRef">
-                <template #columns>
+                <template #columns="{ isColumnVisible }">
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'jobLogId')"
                   label="日志编号"
                   width="80"
                   align="center"
                   prop="jobLogId"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'jobName')"
                   label="任务名称"
                   align="center"
                   prop="jobName"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'jobGroup')"
                   label="任务组名"
                   align="center"
                   prop="jobGroup"
@@ -154,23 +155,31 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'invokeTarget')"
                   label="调用目标字符串"
                   align="center"
                   prop="invokeTarget"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'jobMessage')"
                   label="日志信息"
                   align="center"
                   prop="jobMessage"
                   :show-overflow-tooltip="true"
                 />
-                <el-table-column label="执行状态" align="center" prop="status">
+                <el-table-column
+                  label="执行状态"
+                  align="center"
+                  prop="status"
+                  v-if="isColumnVisible(tableStore.columns, 'status')"
+                >
                     <template #default="scope">
                         <qt-dict-tag :options="sys_common_status" :value="scope.row.status" />
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'createTime')"
                   label="执行时间"
                   align="center"
                   prop="createTime"
@@ -180,7 +189,12 @@
                         <span>{{ parseTime(scope.row.createTime) }}</span>
                     </template>
                 </el-table-column>
-                <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+                <el-table-column
+                  label="操作"
+                  align="center"
+                  class-name="small-padding fixed-width"
+                  v-if="isColumnVisible(tableStore.columns, 'actions')"
+                >
                     <template #default="scope">
                         <el-button
                           v-hasPermi="['monitor:job:query']"
@@ -197,12 +211,13 @@
 
         <!-- 调度日志详细 -->
         <el-dialog
-          title="调度日志详细"
+          title="调度日志详情"
           v-model="open"
-          width="800px"
+          width="1000px"
           :append-to="$refs['app-container']"
           draggable
           destroy-on-close
+          class="qt-record-detail-dialog"
         >
             <el-form :model="form" label-width="80px">
                 <el-row :gutter="20">
@@ -218,7 +233,7 @@
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="任务分组">
-                            <div class="form-value-ifon">{{ form.jobGroup }}</div>
+                            <qt-dict-tag :options="sys_job_group" :value="form.jobGroup" />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
@@ -238,8 +253,7 @@
                     </el-col>
                     <el-col :span="24">
                         <el-form-item label="执行状态">
-                            <div v-if="form.status == 0" class="form-value-ifon">正常</div>
-                            <div v-else-if="form.status == 1" class="form-value-ifon">失败</div>
+                            <qt-dict-tag :options="sys_common_status" :value="form.status" />
                         </el-form-item>
                     </el-col>
                     <el-col :span="24">
@@ -251,7 +265,7 @@
             </el-form>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button @click="open = false">关 闭</el-button>
+                    <el-button auto-insert-space @click="open = false">关闭</el-button>
                 </div>
             </template>
         </el-dialog>
@@ -292,6 +306,16 @@ import { listJobLog, delJobLog, cleanJobLog } from '@/api/system/monitor/jobLog.
     const { queryParams, form, rules } = toRefs(data);
 
     const tableStore = reactive({
+        columns: [
+            { prop: 'jobLogId', label: '日志编号', hide: false },
+            { prop: 'jobName', label: '任务名称', hide: false },
+            { prop: 'jobGroup', label: '任务组名', hide: false },
+            { prop: 'invokeTarget', label: '调用目标字符串', hide: false },
+            { prop: 'jobMessage', label: '日志信息', hide: false },
+            { prop: 'status', label: '执行状态', hide: false },
+            { prop: 'createTime', label: '执行时间', hide: false },
+            { prop: 'actions', label: '操作', hide: false }
+        ],
         config: {
             initResquest: false,
             sort: false,

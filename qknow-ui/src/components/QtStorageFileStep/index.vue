@@ -191,7 +191,7 @@
           >
             <template #default="{ row }">{{ formatLastModified(row.lastModified) }}</template>
           </el-table-column>
-          <!-- <el-table-column
+          <el-table-column
             v-if="getColumnVisibility(7)"
             label="操作"
             width="145"
@@ -199,14 +199,14 @@
             align="center"
           >
             <template #default="{ row }">
-              <el-button link type="primary" :icon="View" @click.stop="handlePreview(row)">
+              <el-button v-if="!row.directory" link type="primary" :icon="View" @click.stop="handlePreview(row)">
                 预览
               </el-button>
               <el-button link type="primary" :icon="Download" @click.stop="handleDownload(row)">
                 下载
               </el-button>
             </template>
-          </el-table-column> -->
+          </el-table-column>
           <template #empty>
             <el-empty description="当前目录暂无文件" :image-size="80" />
           </template>

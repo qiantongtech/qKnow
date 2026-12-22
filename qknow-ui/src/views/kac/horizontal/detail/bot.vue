@@ -38,7 +38,9 @@
     <!--    </div>-->
     <!--  </div>-->
     <qt-wrap
-      :config="{ fullContent: false, actions: { show: false } }"
+      :table-ref="associationTableRef"
+      :columns="tableStore.columns"
+      :config="{ fullContent: false, actions: { table: { search: false } } }"
     >
     <qt-table
       ref="associationTableRef"
@@ -58,7 +60,7 @@
         </el-table-column>
         <el-table-column
           v-if="getColumnVisibility(2)"
-          label="名称"
+          label="Bot名称"
           align="center"
           prop="botId"
           width="250"
@@ -105,12 +107,7 @@
                 </div>
             </template>
         </el-table-column>
-        <el-table-column
-          v-if="getColumnVisibility(7)"
-          label="创建人"
-          align="center"
-          prop="createBy"
-        />
+        <qt-creator-column v-if="getColumnVisibility(7)" />
         <el-table-column
           v-if="getColumnVisibility(8)"
           label="创建时间"
@@ -124,7 +121,7 @@
             </template>
         </el-table-column>
         <el-table-column
-          v-if="getColumnVisibility(8)"
+          v-if="getColumnVisibility(9)"
           label="最后更新时间"
           align="center"
           prop="updateTime"
@@ -166,6 +163,7 @@
       :title="botDialogTitle"
       v-model="botDialogOpen"
       width="1000px"
+      style="max-width: calc(100% - 32px)"
       :append-to="$refs['app-container']"
       draggable
     >
@@ -175,7 +173,9 @@
             </span>
         </template>
         <qt-wrap
-          :config="{ fullContent: false, actions: { show: false } }"
+          :table-ref="botTableRef"
+          :columns="botTableStore.columns"
+          :config="{ fullContent: false }"
         >
         <template #search>
             <qt-search-bar
@@ -190,15 +190,17 @@
           ref="botTableRef"
           v-bind="botTableStore"
         >
-            <template #columns>
+            <template #columns="{ isColumnVisible }">
             <el-table-column
-              label="Bot 名称"
+              v-if="isColumnVisible(botTableStore.columns, 'name')"
+              label="Bot名称"
               prop="name"
               align="center"
               :show-overflow-tooltip="true"
               width="200"
             />
             <el-table-column
+              v-if="isColumnVisible(botTableStore.columns, 'description')"
               label="描述"
               prop="description"
               align="left"
@@ -206,6 +208,7 @@
               width="280"
             />
             <el-table-column
+              v-if="isColumnVisible(botTableStore.columns, 'type')"
               label="类型"
               prop="type"
               align="center"
@@ -219,9 +222,10 @@
                 </template>
             </el-table-column>
             <el-table-column
+              v-if="isColumnVisible(botTableStore.columns, 'builtinFlag')"
               label="是否内置"
               align="center"
-              prop="type"
+              prop="builtinFlag"
               width="100"
             >
                 <template #default="scope">
@@ -230,17 +234,9 @@
                     </div>
                 </template>
             </el-table-column>
+            <qt-creator-column v-if="isColumnVisible(botTableStore.columns, 'createBy')" />
             <el-table-column
-              label="创建人"
-              align="center"
-              prop="createBy"
-              width="100"
-            >
-                <template #default="scope">
-                    {{ scope.row.createBy || '-' }}
-                </template>
-            </el-table-column>
-            <el-table-column
+              v-if="isColumnVisible(botTableStore.columns, 'createTime')"
               label="创建时间"
               align="center"
               prop="createTime"
@@ -255,6 +251,7 @@
                 </template>
             </el-table-column>
             <el-table-column
+              v-if="isColumnVisible(botTableStore.columns, 'updateTime')"
               label="最后更新时间"
               align="center"
               prop="updateTime"
@@ -296,13 +293,11 @@
                 </div>
                 <div class="button-wrapper">
                     <el-button
-                      size="mini"
                       :disabled="checking"
                       @click="handleCancel"
                     >取 消</el-button>
                     <el-button
                       type="primary"
-                      size="mini"
                       :loading="checking"
                       @click="submitBotForm"
                     >
@@ -356,21 +351,21 @@ import { listBot } from '@/api/kb/bot/bot.js';
 
     // 列显隐信息
     const columns = ref([
-        { key: 1, label: '编号', visible: true },
-        { key: 2, label: '名称', visible: true },
-        { key: 3, label: '挂载说明', visible: true },
-        { key: 5, label: '类型', visible: true },
-        { key: 6, label: '是否内置', visible: true },
-        { key: 7, label: '创建人', visible: true },
-        { key: 8, label: '创建时间', visible: true }
+        { key: 1, label: '编号', hide: false },
+        { key: 2, label: 'Bot名称', hide: false },
+        { key: 3, label: '挂载说明', hide: false },
+        { key: 5, label: '类型', hide: false },
+        { key: 6, label: '是否内置', hide: false },
+        { key: 7, label: '创建人', hide: false },
+        { key: 8, label: '创建时间', hide: false },
+        { key: 9, label: '最后更新时间', hide: false }
     ]);
 
     const getColumnVisibility = (key) => {
         const column = columns.value.find((col) => col.key === key);
         // 如果没有找到对应列配置，默认显示
         if (!column) return true;
-        // 如果找到对应列配置，根据visible属性来控制显示
-        return column.visible;
+        return !column.hide;
     };
 
     const showSearch = ref(true);
@@ -406,9 +401,9 @@ import { listBot } from '@/api/kb/bot/bot.js';
     const botSearchStore = reactive({
         items: [
             {
-                label: 'Bot 名称',
+                label: 'Bot名称',
                 prop: 'name',
-                component: { is: 'input', placeholder: '请输入 Bot 名称', class: 'el-form-input-width' }
+                component: { is: 'input', placeholder: '请输入 Bot名称', class: 'el-form-input-width' }
             },
             {
                 label: '类型',
@@ -423,7 +418,7 @@ import { listBot } from '@/api/kb/bot/bot.js';
         ]
     });
     const botPickerColumns = [
-        { label: 'Bot 名称', prop: 'name', width: 200, minWidth: 200 },
+        { label: 'Bot名称', prop: 'name', width: 200, minWidth: 200 },
         { label: '描述', prop: 'description', width: 280, minWidth: 280 },
         { label: '类型', prop: 'type', width: 100, minWidth: 100 },
         { label: '是否内置', prop: 'builtinFlag', width: 100, minWidth: 100 },
@@ -714,7 +709,7 @@ const tableSortColumns = computed(() => [
   ...(getColumnVisibility(6) ? [{ prop: "botId" }] : []),
   ...(getColumnVisibility(7) ? [{ prop: "createBy" }] : []),
   ...(getColumnVisibility(8) ? [{ prop: "createTime" }] : []),
-  ...(getColumnVisibility(8) ? [{ prop: "updateTime" }] : []),
+  ...(getColumnVisibility(9) ? [{ prop: "updateTime" }] : []),
   ...(props.source === 'myApp' ? [{}] : [])
 ]);
 </script>

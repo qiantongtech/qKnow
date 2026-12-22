@@ -31,11 +31,11 @@
 
 <template>
     <qt-wrap
+        :columns="columns"
         :table-ref="tableRef"
         :config="{
             fullContent: false,
-            searchShadow: false,
-            actions: { table: { columns: false } }
+            searchShadow: false
         }"
     >
         <template #search>
@@ -48,6 +48,7 @@
             />
         </template>
         <qt-table
+            :columns="columns"
             ref="tableRef"
             stripe
             :default-sort="{ prop: 'createTime', order: 'descending' }"
@@ -61,13 +62,19 @@
             @sort-change="handleSortChange"
             @pagination="queryBotLogPage"
         >
-            <template #columns>
-                <el-table-column label="编号" align="center" width="60">
+            <template #columns="{ isColumnVisible }">
+                <el-table-column
+                  label="编号"
+                  align="center"
+                  width="60"
+                  v-if="isColumnVisible(columns, 'id')"
+                >
                     <template #default="scope">
                         <span>{{ scope.row.id }}</span>
                     </template>
                 </el-table-column>
                 <el-table-column
+                    v-if="isColumnVisible(columns, 'createTime')"
                     min-width="150"
                     align="center"
                     label="开始时间"
@@ -79,30 +86,33 @@
                         {{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}') }}
                     </template>
                 </el-table-column>
-                <el-table-column label="执行状态" align="center" prop="status" width="100">
+                <el-table-column
+                  label="执行状态"
+                  align="center"
+                  prop="status"
+                  width="100"
+                  v-if="isColumnVisible(columns, 'status')"
+                >
                     <template #default="scope">
                         <div>
                             <qt-dict-tag :options="bot_run_status" :value="scope.row.status" />
                         </div>
                     </template>
                 </el-table-column>
-                <el-table-column label="运行时间" align="center" prop="runtime" width="130">
+                <el-table-column
+                  label="运行时间"
+                  align="center"
+                  prop="runtime"
+                  width="130"
+                  v-if="isColumnVisible(columns, 'runtime')"
+                >
                     <template #default="scope">
                         {{ scope.row.runtime == null ? '-' : scope.row.runtime + ' ms' }}
                     </template>
                 </el-table-column>
+                <qt-creator-column v-if="isColumnVisible(columns, 'createBy')" />
                 <el-table-column
-                    width="80"
-                    min-width="80"
-                    align="center"
-                    label="创建人"
-                    prop="createBy"
-                >
-                    <template #default="scope">
-                        <span>{{ scope.row.createBy || '-' }}</span>
-                    </template>
-                </el-table-column>
-                <el-table-column
+                    v-if="isColumnVisible(columns, 'actions')"
                     fixed="right"
                     label="操作"
                     align="center"
@@ -144,6 +154,15 @@
 <script setup name="botLogTable">
     import QtRecordDetail from '@/components/QtRecordDetail/index.vue';
     import { botLogPage } from '@/api/kb/bot/botLog.js';
+
+    const columns = ref([
+        { prop: 'id', label: '编号', hide: false },
+        { prop: 'createTime', label: '开始时间', hide: false },
+        { prop: 'status', label: '执行状态', hide: false },
+        { prop: 'runtime', label: '运行时间', hide: false },
+        { prop: 'createBy', label: '创建人', hide: false },
+        { prop: 'actions', label: '操作', hide: false }
+    ]);
 
     const searchItems = computed(() => [
         {

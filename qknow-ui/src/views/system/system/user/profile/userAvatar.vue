@@ -35,7 +35,8 @@
         <el-dialog
           :title="title"
           v-model="open"
-          width="800px"
+          width="1000px"
+          class="qt-form-dialog"
           append-to-body
           @opened="modalOpened"
           @close="closeDialog"
@@ -86,10 +87,11 @@
                 <el-col :lg="{ span: 1, offset: 1 }" :md="2">
                     <el-button icon="RefreshRight" @click="rotateRight()"></el-button>
                 </el-col>
-                <el-col :lg="{ span: 2, offset: 6 }" :md="2">
-                    <el-button type="primary" @click="uploadImg()">提 交</el-button>
-                </el-col>
             </el-row>
+            <template #footer>
+                <el-button auto-insert-space @click="open = false">取消</el-button>
+                <el-button type="primary" auto-insert-space @click="uploadImg()">确定</el-button>
+            </template>
         </el-dialog>
     </div>
 </template>
@@ -188,7 +190,7 @@ import 'vue-cropper/dist/index.css';
     /** 关闭窗口 */
     function closeDialog() {
         options.img = userStore.avatar;
-        options.visible = false;
+        visible.value = false;
     }
 </script>
 

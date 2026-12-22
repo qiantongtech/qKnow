@@ -34,13 +34,16 @@
       title="知识库-多选"
       v-model="visible"
       width="1200px"
+      style="max-width: calc(100% - 32px)"
       :append-to="$refs['app-container']"
       draggable
       destroy-on-close
       @close="cancel"
     >
         <qt-wrap
-          :config="{ fullContent: false, searchShadow: false, actions: { show: false } }"
+          :table-ref="tableRef"
+          :columns="tableStore.columns"
+          :config="{ fullContent: false, searchShadow: false }"
         >
             <template #search>
                 <qt-search-bar
@@ -95,9 +98,9 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
     const searchStore = reactive({
         items: [
             {
-                label: '名称',
+                label: '知识库名称',
                 prop: 'name',
-                component: { is: 'input', placeholder: '请输入名称', style: { width: '240px' } }
+                component: { is: 'input', placeholder: '请输入知识库名称', style: { width: '240px' } }
             }
         ]
     });
@@ -129,7 +132,7 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
         columns: [
             { type: 'selection', width: 55, minWidth: 55 },
             { label: '编码', prop: 'id' },
-            { label: '名称', prop: 'name' },
+            { label: '知识库名称', prop: 'name' },
             { label: '描述', prop: 'description', minWidth: 250 },
             { label: '索引方式', prop: 'indexingTechnique', dict: 'kmc_know_index' },
             { label: '备注', prop: 'remark' },

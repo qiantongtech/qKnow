@@ -210,17 +210,7 @@
               </template>
             </el-table-column>
 
-            <el-table-column
-              v-if="getColumnVisibility(12)"
-              label="创建人"
-              prop="createBy"
-              width="80"
-              align="center"
-            >
-              <template #default="scope">
-                {{ scope.row.createBy || "-" }}
-              </template>
-            </el-table-column>
+            <qt-creator-column v-if="getColumnVisibility(12)" />
             <el-table-column
               v-if="getColumnVisibility(14)"
               label="创建时间"

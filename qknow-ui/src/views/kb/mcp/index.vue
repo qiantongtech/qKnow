@@ -81,7 +81,7 @@
             />
             <el-table-column
               v-if="getColumnVisibility('name')"
-              label="名称"
+              label="MCP名称"
               min-width="250"
               align="left"
               prop="name"
@@ -155,18 +155,7 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column
-              width="80"
-              min-width="80"
-              align="center"
-              v-if="getColumnVisibility('createBy')"
-              label="创建人"
-              prop="createBy"
-            >
-              <template #default="scope">
-                {{ scope.row.createBy || "-" }}
-              </template>
-            </el-table-column>
+            <qt-creator-column v-if="getColumnVisibility('createBy')" />
             <el-table-column
               min-width="150"
               align="center"
@@ -226,13 +215,13 @@
           :disabled="saving || formLoading"
           :model="form"
           :rules="rules"
-          label-width="80px"
+          label-width="88px"
           @submit.prevent
         >
           <el-row :gutter="20">
             <el-col :span="24">
-              <el-form-item label="名称" prop="name">
-                <el-input v-model="form.name" placeholder="请输入名称" />
+              <el-form-item label="MCP名称" prop="name">
+                <el-input v-model="form.name" placeholder="请输入MCP名称" />
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -242,7 +231,7 @@
                   type="textarea"
                   :rows="4"
                   placeholder="请输入描述"
-                  maxlength="500"
+                  :maxlength="256"
                   show-word-limit
                 />
               </el-form-item>
@@ -396,7 +385,7 @@ const { bot_mcp_type, bot_mcp_status } = proxy.useDict("bot_mcp_type", "bot_mcp_
 // 列显隐信息
 const columns = ref([
   { prop: "id", label: "编号", hide: false },
-  { prop: "name", label: "名称", hide: false },
+  { prop: "name", label: "MCP名称", hide: false },
   { prop: "description", label: "描述", hide: false },
   { prop: "type", label: "类型", hide: false },
   { prop: "toolNum", label: "工具数量", hide: false },
@@ -450,7 +439,7 @@ const data = reactive({
     isAsc: "descending",
   },
   rules: {
-    name: [{ required: true, message: "名称不能为空", trigger: "blur" }],
+    name: [{ required: true, message: "MCP名称不能为空", trigger: "blur" }],
     description: [{ required: true, message: "描述不能为空", trigger: "blur" }],
     type: [{ required: true, message: "类型不能为空", trigger: "change" }],
     status: [{ required: true, message: "状态不能为空", trigger: "change" }],
@@ -460,7 +449,7 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data);
 const searchStore = reactive({
   items: [
-    { label: "名称", prop: "name", component: { is: "input", class: "el-form-input-width" } },
+    { label: "MCP名称", prop: "name", component: { is: "input", class: "el-form-input-width" } },
     {
       label: "状态",
       prop: "status",

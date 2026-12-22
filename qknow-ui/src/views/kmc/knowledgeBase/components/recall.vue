@@ -99,7 +99,7 @@
                 min-width="300"
                 :show-overflow-tooltip="{ effect: 'light' }"
               />
-              <el-table-column width="80" label="创建人" align="center" prop="createBy" />
+              <qt-creator-column :rows="recallLogList" />
               <el-table-column
                 label="创建时间"
                 align="center"

@@ -32,10 +32,8 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
+          :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{
-            actions: { table: { columns: false } }
-          }"
         >
             <template #search>
                 <qt-search-bar
@@ -89,18 +87,44 @@
                 >关闭</el-button>
             </template>
             <qt-table v-bind="tableStore" ref="tableRef">
-                <template #columns>
+                <template #columns="{ isColumnVisible }">
                 <el-table-column type="selection" width="55" align="center" />
-                <el-table-column label="用户名称" prop="userName" :show-overflow-tooltip="true" />
-                <el-table-column label="用户昵称" prop="nickName" :show-overflow-tooltip="true" />
-                <el-table-column label="邮箱" prop="email" :show-overflow-tooltip="true" />
-                <el-table-column label="手机" prop="phonenumber" :show-overflow-tooltip="true" />
-                <el-table-column label="状态" align="center" prop="status">
+                <el-table-column
+                  label="用户名称"
+                  prop="userName"
+                  :show-overflow-tooltip="true"
+                  v-if="isColumnVisible(tableStore.columns, 'userName')"
+                />
+                <el-table-column
+                  label="用户昵称"
+                  prop="nickName"
+                  :show-overflow-tooltip="true"
+                  v-if="isColumnVisible(tableStore.columns, 'nickName')"
+                />
+                <el-table-column
+                  label="邮箱"
+                  prop="email"
+                  :show-overflow-tooltip="true"
+                  v-if="isColumnVisible(tableStore.columns, 'email')"
+                />
+                <el-table-column
+                  label="手机"
+                  prop="phonenumber"
+                  :show-overflow-tooltip="true"
+                  v-if="isColumnVisible(tableStore.columns, 'phonenumber')"
+                />
+                <el-table-column
+                  label="状态"
+                  align="center"
+                  prop="status"
+                  v-if="isColumnVisible(tableStore.columns, 'status')"
+                >
                     <template #default="scope">
                         <qt-dict-tag :options="sys_normal_disable" :value="scope.row.status" />
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'createTime')"
                   label="创建时间"
                   align="center"
                   prop="createTime"
@@ -110,7 +134,12 @@
                         <span>{{ parseTime(scope.row.createTime) }}</span>
                     </template>
                 </el-table-column>
-                <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+                <el-table-column
+                  label="操作"
+                  align="center"
+                  class-name="small-padding fixed-width"
+                  v-if="isColumnVisible(tableStore.columns, 'actions')"
+                >
                     <template #default="scope">
                         <el-button
                           v-hasPermi="['system:role:remove']"
@@ -156,6 +185,15 @@ import {
     });
 
     const tableStore = reactive({
+        columns: [
+            { prop: 'userName', label: '用户名称', hide: false },
+            { prop: 'nickName', label: '用户昵称', hide: false },
+            { prop: 'email', label: '邮箱', hide: false },
+            { prop: 'phonenumber', label: '手机', hide: false },
+            { prop: 'status', label: '状态', hide: false },
+            { prop: 'createTime', label: '创建时间', hide: false },
+            { prop: 'actions', label: '操作', hide: false }
+        ],
         config: {
             sort: false,
             pagination: { showWhenEmpty: true },

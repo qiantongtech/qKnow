@@ -47,6 +47,8 @@
                 nameKey: 'name',
                 statusKey: 'status',
                 statusOptions: ext_task_status,
+                typeKey: String(taskInfo.pageType) === '1' ? 'updateType' : undefined,
+                typeOptions: ext_update_type,
                 routerBack: false
             }"
             :items="taskItems"
@@ -459,11 +461,11 @@
                 <el-dialog
                     title="属性信息"
                     v-model="attrVisible"
-                    width="500px"
+                    width="800px"
                     :append-to="$refs['app-container']"
                     draggable
                     destroy-on-close
-                    class="attr-dialog"
+                    class="attr-dialog qt-form-dialog"
                 >
                     <el-form ref="attrRef" :model="attrForm" label-width="80px">
                         <el-row :gutter="20">
@@ -508,7 +510,7 @@
             </div>
         </el-container>
         <!-- 预览文件弹窗 -->
-        <el-dialog v-model="dialogVisible" :title="'预览'" class="file-dialog">
+        <el-dialog v-model="dialogVisible" :title="'预览'" class="file-dialog" style="max-width: calc(100% - 32px)">
             <div class="filecont div-size">
                 <vue-office-pdf
                     v-if="fileType === 'pdf'"
@@ -581,10 +583,11 @@
 
     // 界面路由入参
     const { proxy } = getCurrentInstance();
-    const { ext_data_type, ext_task_status, publish_status } = proxy.useDict(
+    const { ext_data_type, ext_task_status, publish_status, ext_update_type } = proxy.useDict(
         'ext_data_type',
         'ext_task_status',
-        'publish_status'
+        'publish_status',
+        'ext_update_type'
     );
     const router = useRouter();
     // 1结构化 2非结构化 3故障 0探索,
@@ -1485,17 +1488,30 @@
     let taskVersion = 0;
     const taskItems = computed(() => [
         { key: 'publishStatus', label: '发布状态', dictOptions: publish_status.value },
-        { key: 'publishBy', label: '发布人' },
+        { key: 'publishBy', label: '发布人', type: 'person', personIdKey: 'publisherId' },
         { key: 'publishTime', label: '发布时间', type: 'time' },
         {
             key: String(taskInfo.value.pageType) === '2' ? 'remark' : 'description',
             label: String(taskInfo.value.pageType) === '2' ? '备注' : '描述',
             span: 24
         },
-        { key: 'createBy', label: '创建人' },
-        { key: 'createTime', label: '创建时间', type: 'time' },
-        { key: 'updateBy', label: '更新人' },
-        { key: 'updateTime', label: '更新时间', type: 'time', span: 24 }
+        ...(String(taskInfo.value.pageType) === '1'
+            ? [
+                  { key: 'updateFrequency', label: '更新频率' },
+                  {
+                      key: 'updateStatus',
+                      label: '更新状态',
+                      span: 16,
+                      dictOptions: [
+                          { label: '启用', value: 0 },
+                          { label: '停用', value: 1 }
+                      ]
+                  }
+              ]
+            : []),
+        { key: 'createBy', label: '创建人', span: 8 },
+        { key: 'createTime', label: '创建时间', type: 'time', span: 8 },
+        { key: 'updateTime', label: '更新时间', type: 'time', span: 8 }
     ]);
     watch(
         () => [taskInfo.value.id, taskInfo.value.pageType],
@@ -1955,14 +1971,6 @@
                         }
                     }
                 }
-            }
-        }
-        :deep(.attr-dialog) {
-            &:not(.is-fullscreen) {
-                margin-top: 30vh !important;
-            }
-            .el-dialog__body {
-                height: 150px;
             }
         }
     }

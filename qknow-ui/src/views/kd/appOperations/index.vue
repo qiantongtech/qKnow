@@ -225,12 +225,7 @@
                               align="center"
                             />
 
-                            <el-table-column
-                              prop="creator"
-                              label="创建人"
-                              width="120"
-                              align="center"
-                            />
+                            <qt-creator-column prop="creator" :rows="paginatedNewReleaseList" />
 
                             <el-table-column
                               prop="publishedAt"

@@ -34,6 +34,7 @@
     title="工具方法-多选"
     v-model="visible"
     width="1200px"
+    style="max-width: calc(100% - 32px)"
     :append-to="$refs['app-container']"
     draggable
     destroy-on-close
@@ -100,9 +101,9 @@ const tableRef = ref(null);
 const searchStore = reactive({
   items: [
     {
-      label: '名称',
+      label: '工具方法名称',
       prop: 'name',
-      component: { is: 'input', placeholder: '请输入名称', style: { width: '240px' } }
+      component: { is: 'input', placeholder: '请输入工具方法名称', style: { width: '240px' } }
     },
     {
       label: '描述',
@@ -137,7 +138,7 @@ const tableStore = reactive({
   columns: [
     { type: 'selection', width: 55, minWidth: 55 },
     { label: '编号', prop: 'id', width: 60, minWidth: 60, sortable: 'custom' },
-    { label: '名称', prop: 'name', align: 'left', minWidth: 250 },
+    { label: '工具方法名称', prop: 'name', align: 'left', minWidth: 250 },
     {
       label: '描述',
       prop: 'description',

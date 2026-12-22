@@ -1,0 +1,52 @@
+/* 只读详情弹框：限制可用宽高，标题与页脚固定，由内容区承接滚动。 */
+.el-dialog.qt-record-detail-dialog {
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100% - 32px);
+  max-height: calc(100vh - 64px);
+  margin: 32px auto;
+  padding: 0;
+}
+
+.el-dialog.qt-record-detail-dialog .el-dialog__header {
+  flex-shrink: 0;
+  margin-right: 0;
+  padding: 9px 20px !important;
+}
+
+.el-dialog.qt-record-detail-dialog .el-dialog__title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.el-dialog.qt-record-detail-dialog .el-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0 !important;
+  max-height: 80vh;
+  overflow: auto;
+  padding: 15px 40px !important;
+  overflow-wrap: anywhere;
+}
+
+.el-dialog.qt-record-detail-dialog .el-dialog__footer {
+  flex-shrink: 0;
+  padding: 15px 20px;
+  border-top: 1px solid var(--el-border-color-lighter);
+  text-align: right;
+}
+
+.qt-record-detail-dialog > .el-dialog__footer > .dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .el-dialog.qt-record-detail-dialog .el-dialog__body {
+    padding: 15px 20px !important;
+  }
+
+  .qt-record-detail-dialog .el-form > .el-row > .el-col-12 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}

@@ -56,14 +56,14 @@
 
                 <el-table-column prop="label" label="显示名称" align="center" />
                 <el-table-column prop="typeLabel" label="字段类型" align="center" />
-                <el-table-column label="操作" width="110" align="center">
+                <el-table-column label="操作" width="160" align="center" fixed="right">
                     <template #default="{ row }">
                         <div v-if="row.readonly" class="start-field-table-readonly">默认变量</div>
                         <div v-else class="start-field-table-actions">
-                            <el-button link type="primary" @click.stop="$emit('editField', row)">
+                            <el-button link type="primary" icon="Edit" @click.stop="$emit('editField', row)">
                                 修改
                             </el-button>
-                            <el-button link type="danger" @click.stop="handleRemoveField(row.id)">
+                            <el-button link type="danger" icon="Delete" @click.stop="handleRemoveField(row.id)">
                                 删除
                             </el-button>
                         </div>

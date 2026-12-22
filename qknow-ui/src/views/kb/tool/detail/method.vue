@@ -94,7 +94,7 @@
                 </el-table-column>
                 <el-table-column
                     v-if="getColumnVisibility(4)"
-                    label="名称"
+                    label="工具方法名称"
                     align="left"
                     prop="name"
                     min-width="250"
@@ -133,18 +133,7 @@
                         {{ scope.row.remark || '-' }}
                     </template>
                 </el-table-column>
-                <el-table-column
-                    width="80"
-                    min-width="80"
-                    align="center"
-                    v-if="getColumnVisibility(8)"
-                    label="创建人"
-                    prop="createBy"
-                >
-                    <template #default="scope">
-                        {{ scope.row.createBy || '-' }}
-                    </template>
-                </el-table-column>
+                <qt-creator-column v-if="getColumnVisibility(8)" />
                 <el-table-column
                     min-width="150"
                     align="center"
@@ -184,7 +173,7 @@
         title="工具方法详情"
         :fields="[
             { key: 'code', label: '唯一标识' },
-            { key: 'name', label: '名称' },
+            { key: 'name', label: '工具方法名称' },
             { key: 'description', label: '描述', multiline: true },
             { key: 'remark', label: '备注', multiline: true }
         ]"
@@ -195,6 +184,7 @@
         :title="title"
         v-model="open"
         width="800px"
+        class="qt-form-dialog"
         :append-to="$refs['app-container']"
         draggable
         :close-on-click-modal="!saving"
@@ -212,7 +202,7 @@
             :disabled="saving || formLoading"
             :model="form"
             :rules="rules"
-            label-width="80px"
+            label-width="110px"
             @submit.prevent
         >
             <el-row :gutter="20">
@@ -224,8 +214,8 @@
             </el-row>
             <el-row :gutter="20">
                 <el-col :span="24">
-                    <el-form-item label="名称" prop="name">
-                        <el-input maxlength="32" v-model="form.name" placeholder="请输入名称" />
+                    <el-form-item label="工具方法名称" prop="name">
+                        <el-input maxlength="32" v-model="form.name" placeholder="请输入工具方法名称" />
                     </el-form-item>
                 </el-col>
             </el-row>
@@ -236,7 +226,7 @@
                             v-model="form.description"
                             placeholder="请输入描述"
                             type="textarea"
-                            maxlength="128"
+                            :maxlength="256"
                             show-word-limit
                         />
                     </el-form-item>
@@ -247,7 +237,7 @@
                             v-model="form.remark"
                             type="textarea"
                             placeholder="请输入备注"
-                            maxlength="512"
+                            :maxlength="256"
                             show-word-limit
                         />
                     </el-form-item>
@@ -288,7 +278,7 @@
 
     const saving = ref(false);
     const searchItems = [
-        { label: '名称', prop: 'name', component: { is: 'input' } },
+        { label: '工具方法名称', prop: 'name', component: { is: 'input' } },
         { label: '唯一标识', prop: 'code', component: { is: 'input' } }
     ];
 
@@ -307,7 +297,7 @@
     const columns = ref([
         { key: 0, prop: 'id', label: '编号', hide: false },
         { key: 3, prop: 'code', label: '唯一标识', hide: false },
-        { key: 4, prop: 'name', label: '名称', hide: false },
+        { key: 4, prop: 'name', label: '工具方法名称', hide: false },
         { key: 5, prop: 'description', label: '描述', hide: false },
         { key: 14, prop: 'remark', label: '备注', hide: false },
         {
@@ -364,7 +354,7 @@
         },
         rules: {
             code: [{ required: true, message: '标识不能为空', trigger: 'blur' }],
-            name: [{ required: true, message: '名称不能为空', trigger: 'blur' }]
+            name: [{ required: true, message: '工具方法名称不能为空', trigger: 'blur' }]
             // description: [{ required: true, message: "描述不能为空", trigger: "blur" }],
         }
     });

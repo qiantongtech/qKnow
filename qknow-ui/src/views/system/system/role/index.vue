@@ -32,10 +32,8 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
+          :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{
-            actions: { table: { columns: false } }
-          }"
         >
             <template #search>
                 <qt-search-bar
@@ -130,23 +128,35 @@
                     导出</el-button>
             </template>
             <qt-table v-bind="tableStore" ref="tableRef">
-                <template #columns>
+                <template #columns="{ isColumnVisible }">
                 <el-table-column type="selection" width="55" align="center" />
-                <el-table-column label="角色编号" prop="roleId" align="center" />
                 <el-table-column
+                  label="角色编号"
+                  prop="roleId"
+                  align="center"
+                  v-if="isColumnVisible(tableStore.columns, 'roleId')"
+                />
+                <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'roleName')"
                   label="角色名称"
                   prop="roleName"
                   align="center"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'roleKey')"
                   label="权限字符"
                   prop="roleKey"
                   align="center"
                   :show-overflow-tooltip="true"
                 />
-                <el-table-column label="显示顺序" prop="roleSort" align="center" />
-                <el-table-column label="状态" align="center">
+                <el-table-column
+                  label="显示顺序"
+                  prop="roleSort"
+                  align="center"
+                  v-if="isColumnVisible(tableStore.columns, 'roleSort')"
+                />
+                <el-table-column label="状态" align="center" v-if="isColumnVisible(tableStore.columns, 'status')">
                     <template #default="scope">
                         <el-switch
                           v-model="scope.row.status"
@@ -157,6 +167,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'createTime')"
                   label="创建时间"
                   align="center"
                   prop="createTime"
@@ -167,6 +178,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'actions')"
                   label="操作"
                   align="center"
                   class-name="small-padding fixed-width"
@@ -324,10 +336,10 @@
                     ></el-tree>
                 </el-form-item>
                 <el-form-item label="备注">
-                    <el-input
+                    <el-input show-word-limit :maxlength="256"
                       v-model="form.remark"
                       type="textarea"
-                      placeholder="请输入内容"
+                      placeholder="请输入备注"
                     ></el-input>
                 </el-form-item>
             </el-form>
@@ -465,6 +477,15 @@ import useUserStore from '@/store/system/user';
     const { queryParams, form, rules } = toRefs(data);
 
     const tableStore = reactive({
+        columns: [
+            { prop: 'roleId', label: '角色编号', hide: false },
+            { prop: 'roleName', label: '角色名称', hide: false },
+            { prop: 'roleKey', label: '权限字符', hide: false },
+            { prop: 'roleSort', label: '显示顺序', hide: false },
+            { prop: 'status', label: '状态', hide: false },
+            { prop: 'createTime', label: '创建时间', hide: false },
+            { prop: 'actions', label: '操作', hide: false }
+        ],
         config: {
             sort: false,
             table: {

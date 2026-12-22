@@ -35,6 +35,7 @@
         title="导入表"
         v-model="visible"
         width="1000px"
+        style="max-width: calc(100% - 32px)"
         top="5vh"
         :append-to="$refs['app-container']"
         draggable
@@ -42,11 +43,12 @@
         @close="handleClose"
     >
         <qt-wrap
+            :table-ref="tableRef"
+            :columns="tableStore.columns"
             :config="{
                 fullContent: false,
                 search: true,
-                searchShadow: false,
-                actions: { show: false }
+                searchShadow: false
             }"
         >
             <template #search>

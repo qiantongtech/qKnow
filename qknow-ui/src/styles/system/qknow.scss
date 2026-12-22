@@ -1,3 +1,7 @@
+.empty-bg-image {
+  width: 380px;
+  content: var(--qt-empty-state-image);
+}
 .app-container {
   width: 100%;
   background-color: var(--qt-page-background);
@@ -68,7 +72,8 @@
     flex-direction: column;
     align-items: center;
 
-    img {
+    img,
+    .empty-bg-image {
       width: 380px;
     }
   }

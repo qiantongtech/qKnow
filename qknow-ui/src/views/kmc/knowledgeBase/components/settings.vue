@@ -53,11 +53,11 @@
                 >
                     <el-row :gutter="20">
                         <el-col :span="24">
-                            <el-form-item label="名称" prop="name" class="name-form-item">
+                            <el-form-item label="知识库名称" prop="name" class="name-form-item">
                                 <el-input
                                     maxlength="256"
                                     v-model="form.name"
-                                    placeholder="请输入名称"
+                                    placeholder="请输入知识库名称"
                                 />
                             </el-form-item>
                         </el-col>
@@ -133,7 +133,7 @@
                                     type="textarea"
                                     v-model="form.description"
                                     placeholder="请输入描述"
-                                    maxlength="256"
+                                    :maxlength="256"
                                     show-word-limit
                                 />
                             </el-form-item>
@@ -293,7 +293,7 @@
             items: { row: [] } // 标签数组容器
         },
         rules: {
-            name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
+            name: [{ required: true, message: '知识库名称不能为空', trigger: 'blur' }],
             validFlag: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
             indexingTechnique: [{ required: true, message: '索引方式不能为空', trigger: 'blur' }],
             searchMethod: [{ required: true, message: '检索方式不能为空', trigger: 'blur' }],
@@ -691,6 +691,12 @@
 
     .flex {
         display: flex;
+    }
+    
+    // 按钮区样式
+    .dialog-footer {
+        display: flex;
+        justify-content: flex-end;
     }
 
     // 基础下划线样式（通用）

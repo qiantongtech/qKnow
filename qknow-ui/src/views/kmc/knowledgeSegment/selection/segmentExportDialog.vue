@@ -30,7 +30,7 @@
 -->
 
 <template>
-  <el-dialog :title="title" v-model="openExport" width="800px" draggable>
+  <el-dialog :title="title" v-model="openExport" width="800px" class="qt-form-dialog" draggable>
     <el-form ref="exportFormRef" :model="form" :rules="rules" label-width="80px">
       <el-row :gutter="20">
         <el-col :span="24">
@@ -88,8 +88,8 @@
     </el-form>
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="cancel" :disabled="exporting">关 闭</el-button>
-        <el-button type="primary" @click="handleDownload" :loading="exporting">开始导出</el-button>
+        <el-button auto-insert-space @click="cancel" :disabled="exporting">取消</el-button>
+        <el-button type="primary" auto-insert-space @click="handleDownload" :loading="exporting">确定</el-button>
       </div>
     </template>
   </el-dialog>

@@ -32,10 +32,8 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
+          :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{
-            actions: { table: { columns: false } }
-          }"
         >
             <template #search>
                 <qt-search-bar
@@ -147,21 +145,33 @@
                     <i class="iconfont-mini icon-daochu"></i> 导出</el-button>
             </template>
             <qt-table v-bind="tableStore" ref="tableRef" :columns="tableSortColumns">
-                <template #columns>
+                <template #columns="{ isColumnVisible }">
                 <el-table-column type="selection" width="50" align="center" />
-                <el-table-column label="日志编号" align="center" prop="operId" />
                 <el-table-column
+                  label="日志编号"
+                  align="center"
+                  prop="operId"
+                  v-if="isColumnVisible(tableStore.columns, 'operId')"
+                />
+                <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'title')"
                   label="系统模块"
                   align="center"
                   prop="title"
                   :show-overflow-tooltip="true"
                 />
-                <el-table-column label="操作类型" align="center" prop="businessType">
+                <el-table-column
+                  label="操作类型"
+                  align="center"
+                  prop="businessType"
+                  v-if="isColumnVisible(tableStore.columns, 'businessType')"
+                >
                     <template #default="scope">
                         <qt-dict-tag :options="sys_oper_type" :value="scope.row.businessType" />
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'operName')"
                   label="操作人员"
                   align="center"
                   width="110"
@@ -171,18 +181,25 @@
                   :sort-orders="['descending', 'ascending']"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'operIp')"
                   label="操作地址"
                   align="center"
                   prop="operIp"
                   width="130"
                   :show-overflow-tooltip="true"
                 />
-                <el-table-column label="操作状态" align="center" prop="status">
+                <el-table-column
+                  label="操作状态"
+                  align="center"
+                  prop="status"
+                  v-if="isColumnVisible(tableStore.columns, 'status')"
+                >
                     <template #default="scope">
                         <qt-dict-tag :options="sys_common_status" :value="scope.row.status" />
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'operTime')"
                   label="操作日期"
                   align="center"
                   prop="operTime"
@@ -195,6 +212,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'costTime')"
                   label="消耗时间"
                   align="center"
                   prop="costTime"
@@ -208,6 +226,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, '操作')"
                   label="操作"
                   align="center"
                   class-name="small-padding fixed-width"
@@ -231,20 +250,21 @@
 
         <!-- 操作日志详细 -->
         <el-dialog
-          title="操作日志详细"
+          title="操作日志详情"
           v-model="open"
-          width="800px"
+          width="1000px"
           :append-to="$refs['app-container']"
           draggable
           destroy-on-close
+          class="qt-record-detail-dialog"
         >
             <el-form :model="form" label-width="80px">
                 <el-row :gutter="20">
                     <el-col :span="12">
                         <el-form-item label="操作模块">
-                            <div class="form-value-ifon">
-                                {{ form.title }} / {{ typeFormat(form) }}
-                            </div>
+                            <span>{{ form.title || '-' }}</span>
+                            <span class="ml5 mr5">/</span>
+                            <qt-dict-tag :options="sys_oper_type" :value="form.businessType" />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
@@ -291,8 +311,7 @@
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="操作状态">
-                            <div v-if="form.status === 0" class="form-value-ifon">正常</div>
-                            <div v-else-if="form.status === 1" class="form-value-ifon">失败</div>
+                            <qt-dict-tag :options="sys_common_status" :value="form.status" />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
@@ -314,7 +333,7 @@
             </el-form>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button @click="open = false">关 闭</el-button>
+                    <el-button auto-insert-space @click="open = false">关闭</el-button>
                 </div>
             </template>
         </el-dialog>
@@ -400,11 +419,6 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
     function syncPaginationParams(params) {
         queryParams.value.pageNum = params.pageNum;
         queryParams.value.pageSize = params.pageSize;
-    }
-
-    /** 操作日志类型字典翻译 */
-    function typeFormat(row) {
-        return proxy.selectDictLabel(sys_oper_type.value, row.businessType);
     }
 
     /** 搜索按钮操作 */

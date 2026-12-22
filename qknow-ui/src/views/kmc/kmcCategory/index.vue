@@ -69,15 +69,7 @@
                 :tree-props="{ children: 'children' }"
             >
                 <template #name="{ row }">
-                    <el-button
-                        v-if="checkPermi(['kmc:kmcCategory:kmcCategory:query'])"
-                        link
-                        type="primary"
-                        @click="handleDetail(row)"
-                    >
-                        {{ row.name || '-' }}
-                    </el-button>
-                    <span v-else>{{ row.name || '-' }}</span>
+                    <span>{{ row.name || '-' }}</span>
                 </template>
                 <template #operation="{ row }">
                     <qt-row-actions :actions="rowActions(row)" />
@@ -100,7 +92,7 @@
                 :model="form"
                 :rules="rules"
                 :disabled="submitting"
-                label-width="90px"
+                label-width="110px"
                 @submit.prevent
             >
                 <el-form-item label="知识库" prop="knowledgeBaseId">
@@ -124,8 +116,8 @@
                         clearable
                     />
                 </el-form-item>
-                <el-form-item label="分类名称" prop="name">
-                    <el-input v-model="form.name" maxlength="256" placeholder="请输入分类名称" />
+                <el-form-item label="知识分类名称" prop="name">
+                    <el-input v-model="form.name" maxlength="256" placeholder="请输入知识分类名称" />
                 </el-form-item>
                 <el-form-item label="显示顺序" prop="orderNum">
                     <el-input-number v-model="form.orderNum" :min="0" controls-position="right" />
@@ -135,7 +127,7 @@
                         v-model="form.remark"
                         type="textarea"
                         :rows="4"
-                        maxlength="256"
+                        :maxlength="256"
                         show-word-limit
                         placeholder="请输入备注"
                     />
@@ -204,13 +196,13 @@
     const queryParams = reactive({ name: null, parentId: null });
     const rules = {
         knowledgeBaseId: [{ required: true, message: '知识库不能为空', trigger: 'change' }],
-        name: [{ required: true, message: '分类名称不能为空', trigger: 'blur' }]
+        name: [{ required: true, message: '知识分类名称不能为空', trigger: 'blur' }]
     };
     const searchItems = computed(() => [
         {
-            label: '分类名称',
+            label: '知识分类名称',
             prop: 'name',
-            component: { is: 'input', placeholder: '请输入分类名称', class: 'el-form-input-width' }
+            component: { is: 'input', placeholder: '请输入知识分类名称', class: 'el-form-input-width' }
         },
         {
             label: '上级分类',
@@ -258,7 +250,7 @@
             }
         },
         columns: [
-            { label: '分类名称', prop: 'name', slot: 'name', minWidth: 300, align: 'left' },
+            { label: '知识分类名称', prop: 'name', slot: 'name', minWidth: 300, align: 'left' },
             {
                 label: '备注',
                 prop: 'remark',
@@ -287,7 +279,7 @@
     });
     const detailFields = [
         { key: 'id', label: '编号' },
-        { key: 'name', label: '分类名称' },
+        { key: 'name', label: '知识分类名称' },
         {
             key: 'knowledgeBaseId',
             label: '知识库',

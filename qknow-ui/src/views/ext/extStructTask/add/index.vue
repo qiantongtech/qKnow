@@ -143,6 +143,8 @@
         <el-dialog
             title="Cron表达式生成器"
             v-model="openCron"
+            width="1000px"
+            style="max-width: calc(100% - 32px)"
             :append-to="$refs['app-container']"
             destroy-on-close
         >

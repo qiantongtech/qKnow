@@ -30,32 +30,27 @@
 -->
 
 <template>
-    <div v-loading="loading" ref="appContainer" class="app-container app-detail-page">
-        <section class="detail-hero detail-hero-background" >
-            <div class="hero-main">
-                <div class="app-logo">
-                    <img :src="getAppIcon(applyDetail)" alt="" />
-                </div>
-                <div class="hero-info">
-                    <div class="hero-title-row">
-                        <h1>{{ applyDetail.name || '-' }}</h1>
-                        <span class="status-pill" :class="{ disabled: isDisabled }">
-                            <i></i>
-                            {{ statusText }}
-                        </span>
-                        <span class="category-text">{{ categoryLabel }}</span>
-                    </div>
-                    <p class="hero-desc">
-                        {{ applyDetail.description || '暂无应用描述' }}
-                    </p>
-                    <div class="hero-tags">
-                        <span v-for="tag in displayTags" :key="tag.name" class="hero-tag">
-                            {{ tag.name }}
-                        </span>
-                    </div>
-                </div>
-            </div>
-            <div class="hero-actions">
+    <div v-loading="loading" ref="appContainer" class="app-container app-detail-page complex-detail-page">
+        <qt-detail-info
+            :data="applyDetail"
+            :header="{
+                idKey: 'id',
+                nameKey: 'name',
+                statusKey: 'status',
+                statusOptions: kac_horizontal_status,
+                typeKey: 'category',
+                typeOptions: categoryOptions,
+                routerBack: false
+            }"
+            :items="detailItems"
+            :default-span="8"
+            mode="free"
+            @back="handleReturn"
+        >
+            <template #tags>
+                <qt-tag-group :items="displayTags" type="none" align="left" />
+            </template>
+            <template #btn-right>
                 <el-button
                   type="primary"
                   plain
@@ -73,8 +68,8 @@
                 >
                     立即体验
                 </el-button>
-            </div>
-        </section>
+            </template>
+        </qt-detail-info>
 
         <div
           class="detail-content"
@@ -211,6 +206,7 @@
           :title="resourceDialogTitle"
           v-model="resourceDialogOpen"
           width="1100px"
+          style="max-width: calc(100% - 32px)"
           append-to-body
           destroy-on-close
           @closed="handleResourceDialogClosed"
@@ -243,6 +239,7 @@
           :title="title"
           v-model="open"
           width="800px"
+          class="qt-form-dialog"
           draggable
         >
             <el-form
@@ -259,7 +256,7 @@
                       v-model="form.description"
                       type="textarea"
                       placeholder="请输入描述"
-                      maxlength="512"
+                      :maxlength="256"
                       show-word-limit
                     />
                 </el-form-item>
@@ -268,15 +265,15 @@
                       v-model="form.remark"
                       type="textarea"
                       placeholder="请输入备注"
-                      maxlength="512"
+                      :maxlength="256"
                       show-word-limit
                     />
                 </el-form-item>
             </el-form>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button size="mini" @click="cancel">取消</el-button>
-                    <el-button type="primary" size="mini" @click="submitForm"> 确定 </el-button>
+                    <el-button auto-insert-space @click="cancel">取消</el-button>
+                    <el-button type="primary" auto-insert-space @click="submitForm">确定</el-button>
                 </div>
             </template>
         </el-dialog>
@@ -310,7 +307,6 @@ import { listKacBot } from '@/api/kac/applyBot/applyBot.js';
 import { listKnowledgeBase } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
 // import { listSimple } from "@/api/kg/graph/graph.js";
     import { listBot } from '@/api/kb/bot/bot.js';
-import heroBg from '@/assets/modules/app/images/app-detail/hero-banner.png';
 import valueBg from '@/assets/modules/app/images/app-detail/value-bg.png';
 import appFeather from '@/assets/modules/app/images/app-detail/app-feather.png';
 import sceneMedia from '@/assets/modules/app/images/app-detail/scene-media.png';
@@ -323,12 +319,16 @@ import graphIcon from '@/assets/modules/app/images/app-detail/icon-graph.png';
 import botIcon from '@/assets/modules/app/images/app-detail/icon-bot.png';
 import botCardIcon from '@/assets/modules/app/images/app-detail/icon-bot-card.png';
 
-const heroBackground = `url("${heroBg}")`;
 const valueBackground = `url("${valueBg}")`;
 
     const route = useRoute();
     const router = useRouter();
     const { proxy } = getCurrentInstance();
+    const { kac_horizontal_status } = proxy.useDict('kac_horizontal_status');
+    const categoryOptions = [
+        { label: '横向通用应用', value: 0 },
+        { label: '纵向行业应用', value: 1 }
+    ];
 
     const id = ref(route.query.id || null);
     const loading = ref(false);
@@ -982,26 +982,26 @@ const valueBackground = `url("${valueBg}")`;
         () => activeMockDetail.value?.scenarioCards || defaultScenarioCards
     );
 
-    const isDisabled = computed(() => Number(applyDetail.value.status) === 0);
-    const statusText = computed(() => (isDisabled.value ? '停用' : '正常'));
     const isMyAppSource = computed(() => getSource() === 'myApp');
     const isMyAppVerticalMockDetail = computed(
         () => isMyAppSource.value && Boolean(verticalMockDetailMap[Number(id.value)])
     );
     const isMockVerticalDetail = computed(() => Boolean(activeMockDetail.value));
-    const categoryLabel = computed(() => {
-        if (Number(applyDetail.value.category) === 1) {
-            return '纵向行业应用';
-        }
-        if (Number(applyDetail.value.category) === 0) {
-            return '横向通用应用';
-        }
-        return '-';
-    });
     const displayTags = computed(() => {
         const tags = getTags(applyDetail.value);
-        return tags.length ? tags : [];
+        return Array.isArray(tags) ? tags : [];
     });
+    const detailItems = computed(() => [
+        { label: '应用图标', value: getAppIcon(applyDetail.value), type: 'image', width: 24, height: 24 },
+        { key: 'tags', label: '标签', slot: 'tags' },
+        { key: 'useCount', label: '使用次数' },
+        { key: 'description', label: '描述', span: 24, className: 'mt2 mb2' },
+        { key: 'source', label: '来源' },
+        { key: 'remark', label: '备注', span: 16 },
+        { key: 'createBy', label: '创建人', span: 8 },
+        { key: 'createTime', label: '创建时间', type: 'time', span: 8 },
+        { key: 'updateTime', label: '更新时间', type: 'time', span: 8 }
+    ]);
 
     function getAppIcon(row = {}) {
         if (!row.icon) {
@@ -1081,13 +1081,18 @@ const valueBackground = `url("${valueBg}")`;
     function getSource() {
         const routeName = route.name;
         const routePath = route.path || '';
-        if (routeName === 'myAppDetail') {
+        if (routeName === 'myAppDetail' || routePath.includes('/kac/myApp/')) {
             return 'myApp';
         }
         if (routeName === 'verticalDetail' || routePath.includes('/kac/vertical/')) {
             return 'vertical';
         }
         return 'horizontal';
+    }
+
+    /** 直达与刷新后按当前路由返回对应应用列表，只由页面执行一次导航。 */
+    function handleReturn() {
+        proxy.$tab.closeOpenPage({ path: '/kac/' + getSource() });
     }
 
     function isApplyDetailRoute() {
@@ -1395,131 +1400,6 @@ const valueBackground = `url("${valueBg}")`;
     .app-detail-page {
         background: var(--qt-page-background);
         color: #101828;
-    }
-
-    .detail-hero {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        min-height: 150px;
-        padding: var(--qt-space-5) 50px var(--qt-space-5) 30px;
-        background-color: #f7fbff;
-        background-position: center;
-        background-repeat: no-repeat;
-        background-size: 100% 100%;
-        border-radius: 0;
-    }
-
-    .hero-main {
-        display: flex;
-        align-items: center;
-        min-width: 0;
-    }
-
-    .app-logo {
-        width: 64px;
-        height: 64px;
-        flex: 0 0 64px;
-        overflow: hidden;
-        border-radius: 6px;
-        // background: linear-gradient(135deg, #8eb6ff, #4c75ff);
-
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-    }
-
-    .hero-info {
-        min-width: 0;
-        margin-left: 30px;
-    }
-
-    .hero-title-row {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px var(--qt-space-4);
-
-        h1 {
-            margin: 0;
-            color: #1f2937;
-            font-size: 28px;
-            font-weight: 600;
-            line-height: 34px;
-            font-size: 24px;
-        }
-    }
-
-    .status-pill {
-        display: inline-flex;
-        align-items: center;
-        height: 24px;
-        padding: 0 10px;
-        border: 1px solid #9ee4b0;
-        border-radius: 12px;
-        background: #eaffef;
-        color: #21b352;
-        font-size: var(--qt-font-size-base);
-
-        i {
-            width: 6px;
-            height: 6px;
-            margin-right: 6px;
-            border-radius: 50%;
-            background: currentColor;
-        }
-
-        &.disabled {
-            border-color: #d8dce6;
-            background: var(--qt-control-disabled-background);
-            color: var(--qt-status-info);
-        }
-    }
-
-    .category-text {
-        color: #6b7280;
-        font-size: 15px;
-    }
-
-    .hero-desc {
-        max-width: 980px;
-        margin: var(--qt-space-3) 0 var(--qt-space-4);
-        color: #1f2937;
-        font-size: 16px;
-        line-height: 24px;
-    }
-
-    .hero-tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .hero-tag {
-        display: inline-flex;
-        align-items: center;
-        height: 30px;
-        padding: 0 18px;
-        border-radius: var(--qt-radius-small);
-        background: rgba(var(--qt-primary-rgb), 0.08);
-        color: var(--qt-primary);
-        font-size: var(--qt-font-size-base);
-    }
-
-    .hero-actions {
-        display: flex;
-        align-items: center;
-        gap: var(--qt-space-4);
-        margin-left: 24px;
-
-        :deep(.el-button) {
-            height: 40px;
-            padding: 0 var(--qt-space-5);
-            border-radius: var(--qt-radius-medium);
-            font-size: var(--qt-font-size-base);
-        }
     }
 
     .detail-content {
@@ -1943,15 +1823,8 @@ const valueBackground = `url("${valueBg}")`;
     }
 
     @media (max-width: 1200px) {
-        .detail-hero,
         .detail-content {
             display: block;
-        }
-
-        .hero-actions {
-            justify-content: flex-end;
-            margin-top: var(--qt-space-5);
-            margin-left: 94px;
         }
 
         .resource-panel {
@@ -1966,27 +1839,9 @@ const valueBackground = `url("${valueBg}")`;
             padding: 10px;
         }
 
-        .detail-hero,
         .main-panel,
         .resource-panel {
             padding: 18px 14px;
-        }
-
-        .hero-main {
-            align-items: flex-start;
-        }
-
-        .hero-info {
-            margin-left: 14px;
-        }
-
-        .hero-title-row h1 {
-            font-size: 22px;
-            line-height: 28px;
-        }
-
-        .hero-actions {
-            margin-left: 0;
         }
 
         .value-metrics,
@@ -1998,12 +1853,6 @@ const valueBackground = `url("${valueBg}")`;
     aside {
         margin-bottom: 0;
     }
-</style>
-
-<style scoped>
-.detail-hero-background {
-  background-image: v-bind("heroBackground");
-}
 </style>
 
 <style scoped>

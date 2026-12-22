@@ -32,10 +32,8 @@
 <template>
     <div ref="app-container" class="app-container">
         <qt-wrap
+          :columns="tableStore.columns"
           :table-ref="tableRef"
-          :config="{
-            actions: { table: { columns: false } }
-          }"
         >
             <template #search>
                 <qt-search-bar
@@ -132,26 +130,34 @@
                 >日志</el-button>
             </template>
             <qt-table v-bind="tableStore" ref="tableRef">
-                <template #columns>
+                <template #columns="{ isColumnVisible }">
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'jobId')"
                   label="任务编号"
                   width="100"
                   align="center"
                   prop="jobId"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'jobName')"
                   label="任务名称"
                   align="center"
                   prop="jobName"
                   :show-overflow-tooltip="true"
                 />
-                <el-table-column label="任务组名" align="center" prop="jobGroup">
+                <el-table-column
+                  label="任务组名"
+                  align="center"
+                  prop="jobGroup"
+                  v-if="isColumnVisible(tableStore.columns, 'jobGroup')"
+                >
                     <template #default="scope">
                         <qt-dict-tag :options="sys_job_group" :value="scope.row.jobGroup" />
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'invokeTarget')"
                   label="调用目标字符串"
                   align="center"
                   prop="invokeTarget"
@@ -159,13 +165,14 @@
                   width="300px"
                 />
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'cronExpression')"
                   label="cron执行表达式"
                   align="center"
                   prop="cronExpression"
                   :show-overflow-tooltip="true"
                   width="300px"
                 />
-                <el-table-column label="状态" align="center">
+                <el-table-column label="状态" align="center" v-if="isColumnVisible(tableStore.columns, 'status')">
                     <template #default="scope">
                         <el-switch
                           v-model="scope.row.status"
@@ -176,6 +183,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  v-if="isColumnVisible(tableStore.columns, 'actions')"
                   label="操作"
                   align="center"
                   class-name="small-padding fixed-width"
@@ -375,12 +383,13 @@
 
         <!-- 任务日志详细 -->
         <el-dialog
-          title="任务详细"
+          title="任务详情"
           v-model="openView"
-          width="800px"
+          width="1000px"
           :append-to="$refs['app-container']"
           draggable
           destroy-on-close
+          class="qt-record-detail-dialog"
         >
             <el-form :model="form" label-width="120px">
                 <el-row :gutter="20">
@@ -396,7 +405,7 @@
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="任务分组：">
-                            <div class="form-value-ifon">{{ jobGroupFormat(form) }}</div>
+                            <qt-dict-tag :options="sys_job_group" :value="form.jobGroup" />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
@@ -421,37 +430,38 @@
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="任务状态：">
-                            <div v-if="form.status == 0" class="form-value-ifon">正常</div>
-                            <div v-else-if="form.status == 1" class="form-value-ifon">暂停</div>
+                            <qt-dict-tag :options="sys_job_status" :value="form.status" />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="是否并发：">
-                            <div v-if="form.concurrent == 0" class="form-value-ifon">允许</div>
-                            <div v-else-if="form.concurrent == 1" class="form-value-ifon">禁止</div>
+                            <qt-dict-tag
+                                :options="[
+                                    { label: '允许', value: '0' },
+                                    { label: '禁止', value: '1' }
+                                ]"
+                                :value="form.concurrent"
+                            />
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="执行策略：">
-                            <div v-if="form.misfirePolicy == 0" class="form-value-ifon">
-                                默认策略
-                            </div>
-                            <div v-else-if="form.misfirePolicy == 1" class="form-value-ifon">
-                                立即执行
-                            </div>
-                            <div v-else-if="form.misfirePolicy == 2" class="form-value-ifon">
-                                执行一次
-                            </div>
-                            <div v-else-if="form.misfirePolicy == 3" class="form-value-ifon">
-                                放弃执行
-                            </div>
+                            <qt-dict-tag
+                                :options="[
+                                    { label: '默认策略', value: '0' },
+                                    { label: '立即执行', value: '1' },
+                                    { label: '执行一次', value: '2' },
+                                    { label: '放弃执行', value: '3' }
+                                ]"
+                                :value="form.misfirePolicy"
+                            />
                         </el-form-item>
                     </el-col>
                 </el-row>
             </el-form>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button @click="openView = false">关 闭</el-button>
+                    <el-button auto-insert-space @click="openView = false">关闭</el-button>
                 </div>
             </template>
         </el-dialog>
@@ -507,6 +517,15 @@ import QtCronEditor from '@/components/QtCronEditor/index.vue';
     const { queryParams, form, rules } = toRefs(data);
 
     const tableStore = reactive({
+        columns: [
+            { prop: 'jobId', label: '任务编号', hide: false },
+            { prop: 'jobName', label: '任务名称', hide: false },
+            { prop: 'jobGroup', label: '任务组名', hide: false },
+            { prop: 'invokeTarget', label: '调用目标字符串', hide: false },
+            { prop: 'cronExpression', label: 'cron执行表达式', hide: false },
+            { prop: 'status', label: '状态', hide: false },
+            { prop: 'actions', label: '操作', hide: false }
+        ],
         config: {
             sort: false,
             table: {
@@ -535,11 +554,6 @@ import QtCronEditor from '@/components/QtCronEditor/index.vue';
     function syncPaginationParams(params) {
         queryParams.value.pageNum = params.pageNum;
         queryParams.value.pageSize = params.pageSize;
-    }
-
-    /** 任务组名字典翻译 */
-    function jobGroupFormat(row, column) {
-        return proxy.selectDictLabel(sys_job_group.value, row.jobGroup);
     }
 
     /** 取消按钮 */
