@@ -90,7 +90,7 @@
                 />
                 <el-table-column
                   v-if="getColumnVisibility('name')"
-                  label="工具管理名称"
+                  label="工具名称"
                   prop="name"
                   align="left"
                   min-width="250"
@@ -243,8 +243,8 @@
         >
           <el-row :gutter="20">
             <el-col :span="24">
-              <el-form-item label="工具管理名称" prop="name">
-                <el-input maxlength="32" v-model="form.name" placeholder="请输入工具管理名称" />
+              <el-form-item label="工具名称" prop="name">
+                <el-input maxlength="32" v-model="form.name" placeholder="请输入工具名称" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -476,7 +476,7 @@ const tableRef = ref(null);
 // 列显隐信息
 const columns = ref([
   { prop: 'id', label: '编号', hide: false },
-  { prop: 'name', label: '工具管理名称', hide: false },
+  { prop: 'name', label: '工具名称', hide: false },
   { prop: 'description', label: '描述', hide: false },
   { prop: 'categoryName', label: '分类', hide: false },
   { prop: 'tags', label: '标签', hide: false },
@@ -553,7 +553,7 @@ const data = reactive({
     isAsc: 'descending'
   },
   rules: {
-    name: [{ required: true, message: '工具管理名称不能为空', trigger: 'blur' }],
+    name: [{ required: true, message: '工具名称不能为空', trigger: 'blur' }],
     categoryId: [{ required: true, message: '分类不能为空', trigger: 'blur' }]
   }
 });
@@ -561,7 +561,7 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data);
 const searchStore = reactive({
   items: [
-    { label: '工具管理名称', prop: 'name', component: { is: 'input', class: 'el-form-input-width' } },
+    { label: '工具名称', prop: 'name', component: { is: 'input', class: 'el-form-input-width' } },
     {
       label: '状态',
       prop: 'status',

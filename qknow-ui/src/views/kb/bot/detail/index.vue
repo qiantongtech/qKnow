@@ -36,8 +36,8 @@
             :header="{
                 idKey: 'id',
                 nameKey: 'name',
-                typeKey: 'type',
-                typeOptions: kg_bot_type,
+                typeKey: 'builtinFlag',
+                typeOptions: sys_is_or_not,
                 routerBack: false
             }"
             :items="detailItems"
@@ -80,7 +80,7 @@
     const bot = ref({});
     const { kg_bot_type, sys_is_or_not } = proxy.useDict('kg_bot_type', 'sys_is_or_not');
     const detailItems = computed(() => [
-        { key: 'builtinFlag', label: '是否内置', dictOptions: sys_is_or_not.value },
+        { key: 'type', label: '类型', dictOptions: kg_bot_type.value },
         { key: 'nodeNum', label: Number(bot.value.type) === 2 ? '工具数' : '节点数' },
         { key: 'apiKeyNum', label: '密钥数' },
         { key: 'description', label: '描述', span: 24, className: 'mt2 mb2' },

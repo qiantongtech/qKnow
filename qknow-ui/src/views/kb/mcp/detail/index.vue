@@ -38,8 +38,6 @@
                 nameKey: 'name',
                 statusKey: 'status',
                 statusOptions: bot_mcp_status,
-                typeKey: 'type',
-                typeOptions: bot_mcp_type,
                 routerBack: false
             }"
             :items="detailItems"
@@ -74,7 +72,8 @@
     const { bot_mcp_type, bot_mcp_status } = proxy.useDict('bot_mcp_type', 'bot_mcp_status');
     const detailItems = computed(() => [
         { key: 'toolNum', label: '工具数量' },
-        { key: 'url', label: 'URL', span: 16 },
+        { key: 'type', label: '类型', dictOptions: bot_mcp_type.value },
+        { key: 'url', label: 'URL' },
         { key: 'description', label: '描述', span: 24, className: 'mt2 mb2' },
         { key: 'createBy', label: '创建人', span: 8 },
         { key: 'createTime', label: '创建时间', type: 'time', span: 8 },

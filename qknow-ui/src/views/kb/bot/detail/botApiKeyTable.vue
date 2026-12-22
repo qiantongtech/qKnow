@@ -99,7 +99,7 @@
                         {{ scope.row.apiKey || '-' }}
                     </template>
                 </el-table-column>
-                <qt-creator-column v-if="visibleColumn('createBy')" sortable="custom" :sort-orders="sortOrders" />
+                <qt-creator-column v-if="visibleColumn('createBy')" />
                 <el-table-column
                     min-width="150"
                     align="center"
