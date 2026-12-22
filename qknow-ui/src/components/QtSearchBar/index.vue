@@ -59,26 +59,6 @@
             @keyup.enter="handleQueryClick"
             class="search-content"
           />
-          <!-- 数据源列表选择器 -->
-          <qt-datasource-list
-            v-if="
-              item.component.is == 'DatasourceList' ||
-                item.prop == 'datasourceType'
-            "
-            v-model="params[item.prop]"
-            :selectionMode="
-              item.component.selectionMode ||
-                (item.prop == 'datasourceType' ? 'type' : 'instance')
-            "
-            :hideTypeCount="
-              item.component.hideTypeCount ?? item.prop == 'datasourceType'
-            "
-            :clearable="true"
-            :placeholder="`请选择${item.label}`"
-            v-bind="item.component"
-            @change="handleQueryClick"
-            class="search-content"
-          />
           <!-- drop down box -->
           <el-select
             v-if="item.component.is == 'select' && item.prop != 'datasourceType'"
@@ -154,8 +134,6 @@ import {
 } from 'vue';
 
 import { useEventListener, useResizeObserver } from '@vueuse/core';
-
-import QtDatasourceList from '@/components/QtDatasource/selectorList.vue';
 
 const props = defineProps({
   config: {
