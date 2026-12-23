@@ -7,14 +7,17 @@ export function useRecordDelete({
     proxy,
     permission,
     noun,
+    idKey,
     remove,
     refresh,
     loadRecord,
     loadRecords,
     getDeletedCount,
     canDelete = () => true,
+    formatConfirmMessage,
     extraWarning,
-    isSameDeleteScope
+    isSameDeleteScope,
+    getScope
 }) {
     const deleting = ref(false);
     const allowed = () =>
@@ -23,23 +26,38 @@ export function useRecordDelete({
         if (deleting.value || !allowed()) return;
         deleting.value = true;
         try {
+            // 配置原生主键时统一映射为 id，并用原始行复核确认期间的状态变化。
+            const selected = idKey ? rows.filter(Boolean) : [...rows];
+            const records = idKey
+                ? new Map(selected.map((row) => [String(row[idKey]), row]))
+                : null;
+            const normalizeRow = (row) => row && idKey ? { ...row, id: row[idKey] } : row;
+            const scope = getScope?.();
+            const inScope = () => !getScope || Object.is(scope, getScope());
             const result = await deleteRecords({
-                rows: [...rows],
+                rows: selected.map(normalizeRow),
                 noun,
                 remove,
-                loadRecord,
-                loadRecords,
+                loadRecord: idKey
+                    ? async (row) => normalizeRow(
+                        loadRecord ? await loadRecord(row) : records.get(String(row.id))
+                    )
+                    : loadRecord,
+                loadRecords: idKey && loadRecords
+                    ? async (rows) => (await loadRecords(rows)).map(normalizeRow)
+                    : loadRecords,
                 getDeletedCount,
+                formatConfirmMessage,
                 extraWarning,
                 isSameDeleteScope,
-                canDelete: async (row) => allowed() && (await canDelete(row)),
+                canDelete: async (row) => inScope() && allowed() && (await canDelete(row)),
                 confirm: (message) => proxy.$modal.confirm(message),
                 notify: (message) => proxy.$modal.msgWarning(message)
             });
             if (result === 'deleted') {
                 proxy.$modal.msgSuccess('删除成功');
             }
-            if (result === 'deleted' || result === 'partial') {
+            if ((result === 'deleted' || result === 'partial') && inScope()) {
                 try {
                     await refresh();
                 } catch {

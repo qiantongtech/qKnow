@@ -29,6 +29,7 @@ export async function deleteRecords({
     loadRecord = async (row) => row,
     loadRecords,
     getDeletedCount,
+    formatConfirmMessage,
     extraWarning = () => '',
     isSameDeleteScope = () => true
 }) {
@@ -70,7 +71,10 @@ export async function deleteRecords({
         : ids.length === 1
           ? `是否确认删除${noun}编号为「${ids[0]}」的数据？`
           : `是否确认删除已选的${ids.length}个${noun}？`;
-    const message = ids.length ? `${counts}，${question}` : counts;
+    // 页面可定制确认文案，未配置时沿用既有的单删、批删提示。
+    const message = formatConfirmMessage
+        ? formatConfirmMessage({ deletableCount: ids.length, blockedCount: blocked, noun })
+        : ids.length ? `${counts}，${question}` : counts;
     try {
         await confirm(message + (ids.length ? extraWarning(eligible) : ''));
     } catch (error) {

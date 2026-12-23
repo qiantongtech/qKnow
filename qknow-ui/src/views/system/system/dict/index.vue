@@ -30,472 +30,574 @@
 -->
 
 <template>
-    <div ref="app-container" class="app-container">
-        <qt-wrap
-          :columns="tableStore.columns"
+  <div class="app-container" ref="app-container">
+    <qt-wrap :columns="tableStore.columns" :table-ref="tableRef">
+      <template #search>
+        <qt-search-bar
+          :items="searchStore.items"
+          :params="tableStore.params"
           :table-ref="tableRef"
-        >
-            <template #search>
-                <qt-search-bar
-                  ref="searchRef"
-                  :config="{ form: { class: 'btn-style' } }"
-                  :params="queryParams"
-                  @query="handleQuery"
-                  @reset="resetQuery"
-                >
-                    <template #fields>
-                <el-form-item label="字典名称" prop="dictName">
-                    <el-input
-                      v-model="queryParams.dictName"
-                      placeholder="请输入字典名称"
-                      clearable
-                      @keyup.enter="handleQuery"
-                      class="el-form-input-width"
-                    />
-                </el-form-item>
-                <el-form-item label="字典类型" prop="dictType">
-                    <el-input
-                      v-model="queryParams.dictType"
-                      placeholder="请输入字典类型"
-                      clearable
-                      @keyup.enter="handleQuery"
-                      class="el-form-input-width"
-                    />
-                </el-form-item>
-                <el-form-item label="状态" prop="status">
-                    <el-select
-                      v-model="queryParams.status"
-                      placeholder="字典状态"
-                      clearable
-                      class="el-form-input-width"
-                    >
-                        <el-option
-                          v-for="dict in sys_normal_disable"
-                          :key="dict.value"
-                          :label="dict.label"
-                          :value="dict.value"
-                        />
-                    </el-select>
-                </el-form-item>
-                <el-form-item label="创建时间">
-                    <el-date-picker
-                      v-model="dateRange"
-                      value-format="YYYY-MM-DD"
-                      type="daterange"
-                      range-separator="-"
-                      start-placeholder="开始日期"
-                      end-placeholder="结束日期"
-                      class="el-form-input-width"
-                    ></el-date-picker>
-                </el-form-item>
-                    </template>
-                </qt-search-bar>
-            </template>
-            <template #actions-data>
-                <el-button
-                  v-hasPermi="['system:dict:add']"
-                  type="primary"
-                  plain
-                  @click="handleAdd"
-                >
-                    <i class="iconfont-mini icon-xinzeng"></i>
-                    新增</el-button>
-                <el-button
-                  v-hasPermi="['system:dict:edit']"
-                  type="primary"
-                  plain
-                  :disabled="single"
-                  @click="handleUpdate"
-                >
-                    <i class="iconfont-mini icon-a-xiugaixianxing"></i>
-                    修改</el-button>
-                <el-button
-                  v-hasPermi="['system:dict:remove']"
-                  type="danger"
-                  plain
-                  :disabled="multiple"
-                  @click="handleDelete"
-                >
-                    <i class="iconfont-mini icon-a-shanchuxianxing"></i>
-                    删除</el-button>
-                <el-button
-                  v-hasPermi="['system:dict:export']"
-                  type="warning"
-                  plain
-                  @click="handleExport"
-                >
-                    <i class="iconfont-mini icon-daochu"></i>
-                    导出</el-button>
-                <el-button
-                  type="primary"
-                  plain
-                  :disabled="multiple"
-                  @click="handleEnum"
-                >
-                    <i class="iconfont-mini icon-daoru"></i> 下载</el-button>
-                <el-button
-                  v-hasPermi="['system:dict:remove']"
-                  type="danger"
-                  plain
-                  @click="handleRefreshCache"
-                >
-                    <i class="iconfont-mini icon-a-shuaxinxianxing"></i>
-                    刷新缓存</el-button>
-            </template>
-            <qt-table v-bind="tableStore" ref="tableRef">
-                <template #columns="{ isColumnVisible }">
-                <el-table-column type="selection" width="55" align="center" />
-                <el-table-column
-                  label="字典编号"
-                  align="center"
-                  prop="dictId"
-                  v-if="isColumnVisible(tableStore.columns, 'dictId')"
-                />
-                <el-table-column
-                  v-if="isColumnVisible(tableStore.columns, 'dictName')"
-                  label="字典名称"
-                  align="center"
-                  prop="dictName"
-                  :show-overflow-tooltip="true"
-                />
-                <el-table-column
-                  label="字典类型"
-                  align="center"
-                  :show-overflow-tooltip="true"
-                  v-if="isColumnVisible(tableStore.columns, 'dictType')"
-                >
-                    <template #default="scope">
-                        <router-link
-                          :to="'/system/dict-data/index/' + scope.row.dictId"
-                          class="link-type"
-                        >
-                            <span>{{ scope.row.dictType }}</span>
-                        </router-link>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  label="状态"
-                  align="center"
-                  prop="status"
-                  v-if="isColumnVisible(tableStore.columns, 'status')"
-                >
-                    <template #default="scope">
-                        <qt-dict-tag :options="sys_normal_disable" :value="scope.row.status" />
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="isColumnVisible(tableStore.columns, 'remark')"
-                  label="备注"
-                  align="center"
-                  prop="remark"
-                  :show-overflow-tooltip="true"
-                />
-                <el-table-column
-                  v-if="isColumnVisible(tableStore.columns, 'createTime')"
-                  label="创建时间"
-                  align="center"
-                  prop="createTime"
-                  width="180"
-                >
-                    <template #default="scope">
-                        <span>{{ parseTime(scope.row.createTime) }}</span>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="isColumnVisible(tableStore.columns, 'actions')"
-                  label="操作"
-                  align="center"
-                  class-name="small-padding fixed-width"
-                  fixed="right"
-                  width="240"
-                >
-                    <template #default="scope">
-                        <el-button
-                          v-hasPermi="['system:dict:edit']"
-                          link
-                          type="primary"
-                          @click="handleUpdate(scope.row)"
-                        >
-                            <i class="iconfont-mini icon-a-xiugaixianxing"></i>
-                            修改</el-button>
-                        <el-button
-                          v-hasPermi="['system:dict:remove']"
-                          link
-                          type="danger"
-                          @click="handleDelete(scope.row)"
-                        >
-                            <i class="iconfont-mini icon-a-shanchuxianxing"></i>
-                            删除</el-button>
-                        <el-button link type="primary" @click="handleEnum(scope.row)">
-                            <i class="iconfont-mini icon-daoru"></i>下载</el-button>
-                    </template>
-                </el-table-column>
-                </template>
-            </qt-table>
-        </qt-wrap>
+          :visible-count="4"
+        />
+      </template>
 
-        <!-- 添加或修改参数配置对话框 -->
-        <el-dialog
-          :title="title"
-          v-model="open"
-          width="800px"
-          :append-to="$refs['app-container']"
-          draggable
-          destroy-on-close
+      <template #actions-data>
+        <el-button
+          type="primary"
+          plain
+          @click="handleAdd"
+          v-hasPermi="['system:dict:add']"
         >
-            <el-form
-              ref="dictRef"
-              :model="form"
-              :rules="rules"
-              label-width="80px"
-            >
-                <el-row :gutter="20">
-                    <el-col :span="12">
-                        <el-form-item label="字典名称" prop="dictName">
-                            <el-input v-model="form.dictName" placeholder="请输入字典名称" />
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="12">
-                        <el-form-item label="字典类型" prop="dictType">
-                            <el-input v-model="form.dictType" placeholder="请输入字典类型" />
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="12">
-                        <el-form-item label="状态" prop="status">
-                            <el-radio-group v-model="form.status">
-                                <el-radio
-                                  v-for="dict in sys_normal_disable"
-                                  :key="dict.value"
-                                  :value="dict.value"
-                                >{{ dict.label }}</el-radio>
-                            </el-radio-group>
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="24">
-                        <el-form-item label="备注" prop="remark">
-                            <el-input show-word-limit :maxlength="256"
-                              v-model="form.remark"
-                              type="textarea"
-                              placeholder="请输入备注"
-                            ></el-input>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-            </el-form>
-            <template #footer>
-                <div class="dialog-footer">
-                    <el-button @click="cancel">取 消</el-button>
-                    <el-button type="primary" @click="submitForm">确 定</el-button>
-                </div>
+          <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+        </el-button>
+        <el-button
+          type="danger"
+          plain
+          :disabled="multiple || deleting"
+          @click="handleDelete()"
+          v-hasPermi="['system:dict:remove']"
+        >
+          <i class="iconfont-mini icon-a-shanchuxianxing mr5"></i>批量删除
+        </el-button>
+        <el-button
+          type="warning"
+          plain
+          @click="handleExport"
+          v-hasPermi="['system:dict:export']"
+        >
+          <i class="iconfont-mini icon-daochu mr5"></i>导出
+        </el-button>
+        <el-button
+          type="primary"
+          plain
+          :disabled="multiple"
+          @click="handleEnum"
+        >
+          <i class="iconfont-mini icon-daoru mr5"></i>下载
+        </el-button>
+        <el-button
+          type="danger"
+          plain
+          @click="handleRefreshCache"
+          v-hasPermi="['system:dict:remove']"
+        >
+          <i class="iconfont-mini icon-a-shuaxinxianxing mr5"></i>刷新缓存
+        </el-button>
+      </template>
+
+      <qt-table v-bind="tableStore" ref="tableRef">
+        <template #dictType="{ row }">
+          <router-link
+            :to="'/system/dict-data/index/' + row.dictId"
+            class="link-type"
+          >
+            <span>{{ row.dictType }}</span>
+          </router-link>
+        </template>
+        <template #status="{ row }">
+          <el-switch
+            v-model="row.status"
+            :disabled="!$auth.hasPermi('system:dict:edit')"
+            active-value="0"
+            inactive-value="1"
+            @change="handleStatusChange(row)"
+          />
+        </template>
+        <template #handle="{ row }">
+          <el-button link type="primary" icon="Download" @click="handleEnum(row)">
+            下载
+          </el-button>
+          <el-button
+            v-hasPermi="['system:dict:query']"
+            link
+            type="primary"
+            icon="View"
+            @click="handleDetail(row)"
+            >详情</el-button>
+          <el-popover
+            v-if="$auth.hasPermiOr(['system:dict:edit', 'system:dict:remove'])"
+            placement="bottom"
+            :width="100"
+            popper-class="handle-popover"
+            trigger="click"
+          >
+            <template #reference>
+              <el-button link type="primary" icon="ArrowDown">更多</el-button>
             </template>
-        </el-dialog>
-    </div>
+            <div class="task-action-list">
+              <el-button
+                  v-hasPermi="['system:dict:edit']"
+                  link
+                  type="primary"
+                  icon="Edit"
+                  @click="handleUpdate(row)"
+              >修改
+              </el-button>
+              <el-button
+                  v-hasPermi="['system:dict:remove']"
+                  link
+                  type="danger"
+                  icon="Delete"
+                  :disabled="deleting"
+                  @click="handleDelete(row)"
+              >删除</el-button>
+            </div>
+          </el-popover>
+        </template>
+      </qt-table>
+    </qt-wrap>
+
+    <!-- 新增或修改参数配置对话框 -->
+    <el-dialog
+      :title="title"
+      v-model="open"
+      width="900px"
+      :append-to="$refs['app-container']"
+      draggable
+      destroy-on-close
+    >
+      <el-form
+        ref="dictRef"
+        :model="form"
+        :rules="rules"
+        label-width="80px"
+      >
+        <qt-form-item label="字典名称" prop="dictName">
+          <el-input v-model="form.dictName" placeholder="请输入字典名称" />
+        </qt-form-item>
+        <qt-form-item label="字典类型" prop="dictType">
+          <el-input v-model="form.dictType" placeholder="请输入字典类型" />
+        </qt-form-item>
+        <qt-form-item label="状态" prop="status">
+          <el-radio-group v-model="form.status">
+            <el-radio
+              v-for="dict in sys_normal_disable"
+              :key="dict.value"
+              :value="dict.value"
+              >{{ dict.label }}</el-radio>
+          </el-radio-group>
+        </qt-form-item>
+        <qt-form-item label="备注" prop="remark">
+          <el-input
+            v-model="form.remark"
+            type="textarea"
+            placeholder="请输入备注"
+            :maxlength="256"
+            show-word-limit
+          ></el-input>
+        </qt-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="cancel">取 消</el-button>
+          <el-button type="primary" @click="submitForm">确 定</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <!-- 字典类型详情对话框 -->
+    <el-dialog
+      title="字典类型详情"
+      v-model="openDetail"
+      width="900px"
+      :append-to="$refs['app-container']"
+      draggable
+    >
+      <template #header>
+        <span role="heading" aria-level="2" class="el-dialog__title">
+          字典类型详情
+        </span>
+      </template>
+      <el-form :model="detailForm" label-width="80px" class="column-form">
+        <qt-form-item label="字典名称" class="row-full">
+          <div class="form-readonly">{{ detailForm.dictName || "-" }}</div>
+        </qt-form-item>
+        <qt-form-item label="字典类型" class="row-full">
+          <div class="form-readonly">{{ detailForm.dictType || "-" }}</div>
+        </qt-form-item>
+        <qt-form-item label="状态" class="row-full">
+          <qt-dict-tag
+            :options="sys_normal_disable"
+            :value="detailForm.status"
+            class="con-value access-tag"
+          />
+        </qt-form-item>
+        <qt-form-item label="备注" class="row-full">
+          <div class="form-readonly textarea">
+            {{ detailForm.remark || "-" }}
+          </div>
+        </qt-form-item>
+        <qt-form-item label="创建时间">
+          <div class="form-readonly">
+            {{ parseTime(detailForm.createTime, "{y}-{m}-{d} {h}:{i}") || "-" }}
+          </div>
+        </qt-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="cancelDetail">关 闭</el-button>
+        </div>
+      </template>
+    </el-dialog>
+  </div>
 </template>
 
 <script setup name="Dict">
-import { useQtTableParams } from '@/composables/useQtTableParams';
+import { getCurrentInstance, reactive, ref, toRefs } from "vue";
 
-    import useDictStore from '@/store/system/dict.js';
+import useDictStore from "@/store/system/dict.js";
 import {
-        listType,
-        getType,
-        delType,
-        addType,
-        updateType,
-        refreshCache
-    } from '@/api/system/system/dict/type.js';
-import { genCode } from '@/api/system/tool/gen.js';
+  listType,
+  getType,
+  delType,
+  addType,
+  updateType,
+  refreshCache
+} from "@/api/system/system/dict/type.js";
+import { useRecordDelete } from '@/composables/useRecordDelete';
 
-    const { proxy } = getCurrentInstance();
-    const { sys_normal_disable } = proxy.useDict('sys_normal_disable');
+const { proxy } = getCurrentInstance();
+const { sys_normal_disable } = proxy.useDict("sys_normal_disable");
 
-    const open = ref(false);
-    const ids = ref([]);
-    const single = ref(true);
-    const multiple = ref(true);
-    const title = ref('');
-    const dateRange = ref([]);
-    const dictTypes = ref([]);
-    const tableRef = ref(null);
-    const searchRef = ref(null);
+/**
+ * 表格实例
+ *
+ * getList()     刷新当前页
+ * resetQuery()  回第一页并重新查询
+ */
+const tableRef = ref(null);
 
-    const data = reactive({
-        form: {},
-        queryParams: {
-            pageNum: 1,
-            pageSize: 10,
-            dictName: undefined,
-            dictType: undefined,
-            status: undefined
-        },
-        rules: {
-            dictName: [{ required: true, message: '字典名称不能为空', trigger: 'blur' }],
-            dictType: [{ required: true, message: '字典类型不能为空', trigger: 'blur' }]
-        }
+const open = ref(false);
+const openDetail = ref(false);
+const ids = ref([]);
+const selectedRows = ref([]);
+const multiple = ref(true);
+const title = ref("");
+const dictTypes = ref([]);
+const detailForm = ref({});
+
+/**
+ * 查询参数
+ *
+ * dateRange 为前端临时字段，请求前经 addDateRange 转成后端参数
+ */
+const tableParams = reactive({
+  dictName: undefined,
+  dictType: undefined,
+  status: undefined,
+  dateRange: []
+});
+
+/**
+ * 查询栏配置
+ */
+const searchStore = reactive({
+  items: [
+    {
+      label: "字典名称",
+      prop: "dictName",
+      component: { is: "input" }
+    },
+    {
+      label: "字典类型",
+      prop: "dictType",
+      component: { is: "input" }
+    },
+    {
+      label: "状态",
+      prop: "status",
+      component: { is: "select", options: sys_normal_disable }
+    },
+    {
+      label: "创建时间",
+      prop: "dateRange",
+      component: {
+        is: "date-picker",
+        type: "daterange",
+        valueFormat: "YYYY-MM-DD",
+        rangeSeparator: "-",
+        startPlaceholder: "开始日期",
+        endPlaceholder: "结束日期"
+      }
+    }
+  ]
+});
+
+/**
+ * QtTable 统一配置
+ */
+const tableStore = reactive({
+  config: {
+    // 启用表头排序，首次请求默认按创建时间倒序
+    sort: true,
+    table: {
+      stripe: true,
+      rowKey: "dictId",
+      defaultSort: { prop: "createTime", order: "descending" },
+      onSelectionChange: handleSelectionChange
+    }
+  },
+  columns: [
+    { type: "selection", width: 55, minWidth: 55, align: "center" },
+    { label: "编号",width: 80, minWidth: 80, prop: "dictId", align: "center", sortable: true },
+    {
+      label: "字典名称",
+      prop: "dictName",
+      align: "left",
+      showOverflowTooltip: { effect: "light" }
+    },
+    {
+      label: "字典类型",
+      prop: "dictType",
+      align: "left",
+      slot: "dictType",
+      showOverflowTooltip: { effect: "light" }
+    },
+    { label: "状态", prop: "status", slot: "status", width: 80, minWidth: 80, align: "center" },
+    {
+      label: "备注",
+      prop: "remark",
+      align: "center",
+      hide: true,
+      showOverflowTooltip: { effect: "light" }
+    },
+    {
+      label: "创建时间",
+      prop: "createTime",
+      width: 180,
+      minWidth: 180,
+      align: "center",
+      date: true,
+      sortable: true
+    },
+    {
+      label: "操作",
+      fixed: "right",
+      width: 240,
+      minWidth: 240,
+      align: "center",
+      slot: "handle"
+    }
+  ],
+  func: requestTableData,
+  params: tableParams,
+  events: {}
+});
+
+const data = reactive({
+  form: {},
+  rules: {
+    dictName: [{ required: true, message: "字典名称不能为空", trigger: "blur" }],
+    dictType: [{ required: true, message: "字典类型不能为空", trigger: "blur" }]
+  }
+});
+
+const { form, rules } = toRefs(data);
+
+/**
+ * QtTable 数据请求适配器
+ *
+ * @param {Object} params 查询条件 + 分页参数
+ * @returns {Promise<{data: {rows: Array, total: number}}>}
+ */
+async function requestTableData(params) {
+  // dateRange 是前端临时字段，不能原样传给后端
+  const { dateRange, ...requestParams } = params;
+
+  const response = await listType(proxy.addDateRange(requestParams, dateRange));
+
+  return {
+    data: {
+      rows: response.rows ?? [],
+      total: response.total ?? 0
+    }
+  };
+}
+
+/**
+ * 刷新表格当前页，新增/修改/删除成功后调用
+ */
+function getList() {
+  tableRef.value?.getList();
+}
+
+/**
+ * 取消按钮
+ */
+function cancel() {
+  open.value = false;
+  reset();
+}
+
+/**
+ * 表单重置
+ */
+function reset() {
+  form.value = {
+    dictId: undefined,
+    dictName: undefined,
+    dictType: undefined,
+    status: '0',
+    remark: undefined
+  };
+  proxy.resetForm('dictRef');
+}
+
+/**
+ * 新增按钮操作
+ */
+function handleAdd() {
+  reset();
+  open.value = true;
+  title.value = '新增字典类型';
+}
+
+/**
+ * 多选框选中数据
+ *
+ * @param {Array} selection 当前选中行
+ */
+function handleSelectionChange(selection) {
+  selectedRows.value = [...selection];
+  ids.value = selection.map((item) => item.dictId);
+  multiple.value = !selection.length;
+  dictTypes.value = selection.map((item) => item.dictType);
+}
+
+/**
+ * 修改按钮操作
+ *
+ * @param {Object} [row] 行数据；无值时取多选框选中项
+ */
+function handleUpdate(row) {
+  reset();
+  const dictId = row.dictId || ids.value;
+  getType(dictId).then((response) => {
+    form.value = response.data;
+    open.value = true;
+    title.value = '修改字典类型';
+  });
+}
+
+/**
+ * 详情按钮操作：请求最新字典类型数据后打开只读详情弹窗
+ *
+ * @param {Object} row 当前行数据，至少包含 dictId
+ */
+function handleDetail(row) {
+  getType(row.dictId).then((response) => {
+    detailForm.value = response.data || {};
+    openDetail.value = true;
+  });
+}
+
+/**
+ * 关闭详情弹窗并清空详情数据
+ */
+function cancelDetail() {
+  openDetail.value = false;
+  detailForm.value = {};
+}
+
+/**
+ * 提交按钮
+ */
+function submitForm() {
+  proxy.$refs['dictRef'].validate((valid) => {
+    if (valid) {
+      if (form.value.dictId != undefined) {
+        updateType(form.value).then(() => {
+          proxy.$modal.msgSuccess('修改成功');
+          open.value = false;
+          getList();
+        });
+      } else {
+        addType(form.value).then(() => {
+          proxy.$modal.msgSuccess('新增成功');
+          open.value = false;
+          getList();
+        });
+      }
+    }
+  });
+}
+
+/** 统一删除确认、资格筛选及成功后的列表刷新。 */
+const { deleting, removeRows } = useRecordDelete({
+  proxy,
+  permission: 'system:dict:remove',
+  noun: '字典',
+  idKey: 'dictId',
+  formatConfirmMessage: ({ deletableCount, blockedCount }) =>
+    `可删除${deletableCount}个，不可删除${blockedCount}个，是否删除可删除部分？`,
+  canDelete: (row) => String(row.status) === '1',
+  remove: (ids) => delType(ids.join(',')),
+  refresh: () => {
+    handleSelectionChange([]);
+    tableRef.value?.elTableRef?.clearSelection();
+    return getList();
+  }
+});
+
+/** 按删除资格统计并确认，只提交本次确认的记录。 */
+function handleDelete(row) {
+  return removeRows(row?.dictId != null ? [row] : selectedRows.value);
+}
+
+/**
+ * 字典类型状态修改
+ *
+ * @param {Object} row 行数据
+ */
+function handleStatusChange(row) {
+  let text = row.status === "0" ? "启用" : "停用";
+  proxy.$modal
+    .confirm("确认要\"" + text + "\"\"" + row.dictName + "\"字典类型吗?")
+    .then(function () {
+      return updateType(row);
+    })
+    .then(() => {
+      proxy.$modal.msgSuccess(text + "成功");
+    })
+    .catch(function () {
+      row.status = row.status === "0" ? "1" : "0";
     });
+}
 
-    const { queryParams, form, rules } = toRefs(data);
+/**
+ * 导出按钮操作，使用当前查询条件
+ */
+function handleExport() {
+  const { dateRange, ...requestParams } = tableParams;
+  proxy.download(
+    "system/dict/type/export",
+    proxy.addDateRange(requestParams, dateRange),
+    `dict_${new Date().getTime()}.xlsx`
+  );
+}
 
-    const tableStore = reactive({
-        columns: [
-            { prop: 'dictId', label: '字典编号', hide: false },
-            { prop: 'dictName', label: '字典名称', hide: false },
-            { prop: 'dictType', label: '字典类型', hide: false },
-            { prop: 'status', label: '状态', hide: false },
-            { prop: 'remark', label: '备注', hide: false },
-            { prop: 'createTime', label: '创建时间', hide: false },
-            { prop: 'actions', label: '操作', hide: false }
-        ],
-        config: {
-            sort: false,
-            table: {
-                stripe: true,
-                onSelectionChange: handleSelectionChange
-            }
-        },
-        func: requestDictTypeList,
-        params: useQtTableParams(() => queryParams),
-        events: {
-            onPageCurrentChange: syncPaginationParams,
-            onPageSizeChange: syncPaginationParams
-        }
-    });
+/**
+ * 刷新缓存按钮操作
+ */
+function handleRefreshCache() {
+  refreshCache().then(() => {
+    proxy.$modal.msgSuccess('刷新成功');
+    useDictStore().cleanDict();
+  });
+}
 
-    function requestDictTypeList(params) {
-        return listType(proxy.addDateRange(params, dateRange.value)).then((response) => ({
-            data: { rows: response.rows, total: response.total }
-        }));
-    }
+/**
+ * 生成枚举类操作
+ *
+ * @param {Object} [row] 行数据；无值或事件对象时取多选框选中字典类型
+ */
+function handleEnum(row) {
+  const dtNames = row?.dictType || dictTypes.value;
+  if (dtNames == '') {
+    proxy.$modal.msgError('请选择要生成的字典');
+    return;
+  }
 
-    function getList() {
-        tableRef.value?.getList();
-    }
-
-    function syncPaginationParams(params) {
-        queryParams.value.pageNum = params.pageNum;
-        queryParams.value.pageSize = params.pageSize;
-    }
-
-    /** 取消按钮 */
-    function cancel() {
-        open.value = false;
-        reset();
-    }
-
-    /** 表单重置 */
-    function reset() {
-        form.value = {
-            dictId: undefined,
-            dictName: undefined,
-            dictType: undefined,
-            status: '0',
-            remark: undefined
-        };
-        proxy.resetForm('dictRef');
-    }
-
-    /** 搜索按钮操作 */
-    function handleQuery() {
-        tableRef.value?.resetQuery();
-    }
-
-    /** 重置按钮操作 */
-    function resetQuery() {
-        dateRange.value = [];
-        searchRef.value?.resetFields();
-        tableRef.value?.resetQuery();
-    }
-
-    /** 新增按钮操作 */
-    function handleAdd() {
-        reset();
-        open.value = true;
-        title.value = '添加字典类型';
-    }
-
-    /** 多选框选中数据 */
-    function handleSelectionChange(selection) {
-        ids.value = selection.map((item) => item.dictId);
-        single.value = selection.length != 1;
-        multiple.value = !selection.length;
-        dictTypes.value = selection.map((item) => item.dictType);
-    }
-
-    /** 修改按钮操作 */
-    function handleUpdate(row) {
-        reset();
-        const dictId = row.dictId || ids.value;
-        getType(dictId).then((response) => {
-            form.value = response.data;
-            open.value = true;
-            title.value = '修改字典类型';
-        });
-    }
-
-    /** 提交按钮 */
-    function submitForm() {
-        proxy.$refs['dictRef'].validate((valid) => {
-            if (valid) {
-                if (form.value.dictId != undefined) {
-                    updateType(form.value).then((response) => {
-                        proxy.$modal.msgSuccess('修改成功');
-                        open.value = false;
-                        getList();
-                    });
-                } else {
-                    addType(form.value).then((response) => {
-                        proxy.$modal.msgSuccess('新增成功');
-                        open.value = false;
-                        getList();
-                    });
-                }
-            }
-        });
-    }
-
-    /** 删除按钮操作 */
-    function handleDelete(row) {
-        const dictIds = row.dictId || ids.value;
-        proxy.$modal
-            .confirm('是否确认删除字典编号为"' + dictIds + '"的数据项？')
-            .then(function () {
-                return delType(dictIds);
-            })
-            .then(() => {
-                getList();
-                proxy.$modal.msgSuccess('删除成功');
-            })
-            .catch(() => {});
-    }
-
-    /** 导出按钮操作 */
-    function handleExport() {
-        proxy.download(
-            'system/dict/type/export',
-            {
-                ...queryParams.value
-            },
-            `dict_${new Date().getTime()}.xlsx`
-        );
-    }
-
-    /** 刷新缓存按钮操作 */
-    function handleRefreshCache() {
-        refreshCache().then(() => {
-            proxy.$modal.msgSuccess('刷新成功');
-            useDictStore().cleanDict();
-        });
-    }
-
-    /** 生成枚举类操作 */
-    function handleEnum(row) {
-        const dtNames = row.dictType || dictTypes.value;
-        if (dtNames == '') {
-            proxy.$modal.msgError('请选择要生成的字典');
-            return;
-        }
-
-        proxy.$download.zip('/system/dict/type/batchDictData?dictTypes=' + dtNames, 'anivia.zip');
-    }
-
+  proxy.$download.zip('/system/dict/type/batchDictData?dictTypes=' + dtNames, 'anivia.zip');
+}
 </script>

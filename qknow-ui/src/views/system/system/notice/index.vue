@@ -30,181 +30,76 @@
 -->
 
 <template>
-  <div ref="app-container" class="app-container">
-    <qt-wrap
-      :columns="tableStore.columns"
-      :table-ref="tableRef"
-    >
+  <div class="app-container" ref="app-container">
+    <qt-wrap :columns="tableStore.columns" :table-ref="tableRef">
+      <!-- 查询条件区域 -->
       <template #search>
         <qt-search-bar
-          ref="searchRef"
-          :config="{ form: { class: 'btn-style' } }"
-          :params="queryParams"
-          @query="handleQuery"
-          @reset="resetQuery"
-        >
-          <template #fields>
-        <el-form-item label="公告标题" prop="noticeTitle">
-          <el-input
-            v-model="queryParams.noticeTitle"
-            placeholder="请输入公告标题"
-            clearable
-            @keyup.enter="handleQuery"
-            class="el-form-input-width"
-          />
-        </el-form-item>
-        <el-form-item label="操作人员" prop="createBy">
-          <el-input
-            v-model="queryParams.createBy"
-            placeholder="请输入操作人员"
-            clearable
-            @keyup.enter="handleQuery"
-            class="el-form-input-width"
-          />
-        </el-form-item>
-        <el-form-item label="公告类型" prop="noticeType">
-          <el-select
-            v-model="queryParams.noticeType"
-            placeholder="请选择公告类型"
-            clearable
-            class="el-form-input-width"
-          >
-            <el-option
-              v-for="dict in sys_notice_type"
-              :key="dict.value"
-              :label="dict.label"
-              :value="dict.value"
-            />
-          </el-select>
-        </el-form-item>
-          </template>
-        </qt-search-bar>
+          :items="searchStore.items"
+          :params="tableStore.params"
+          :table-ref="tableRef"
+          :visible-count="4"
+        />
       </template>
+
+      <!-- 表格上方左侧按钮区 -->
       <template #actions-data>
         <el-button
-          v-hasPermi="['system:notice:add']"
           type="primary"
           plain
           @click="handleAdd"
+          v-hasPermi="['system:notice:add']"
         >
-          <i class="iconfont-mini icon-xinzeng"></i>
-          新增</el-button>
-          <!--
-            <el-button
-              type="primary"
-              plain
-              :disabled="single"
-              @click="handleUpdate"
-              v-hasPermi="['system:notice:edit']"
-            >
-              <i class="iconfont-mini icon-a-xiugaixianxing"></i>
-              修改</el-button
-            >
-           -->
+          <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+        </el-button>
         <el-button
-          v-hasPermi="['system:notice:remove']"
           type="danger"
           plain
-          :disabled="multiple"
-          icon="Delete"
-          @click="handleDelete"
+          :disabled="multiple || deleting"
+          @click="handleDelete()"
+          v-hasPermi="['system:notice:remove']"
         >
-          删除</el-button>
+          <i class="iconfont-mini icon-a-shanchuxianxing mr5"></i>批量删除
+        </el-button>
       </template>
-      <qt-table v-bind="tableStore" ref="tableRef" :columns="tableSortColumns">
-        <template #columns="{ isColumnVisible }">
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column
-          v-if="isColumnVisible(tableStore.columns, 'noticeId')"
-          label="编号"
-          align="center"
-          prop="noticeId"
-          width="100"
-          sortable="custom"
-          :sort-orders="['descending', 'ascending']"
-        />
-        <el-table-column
-          v-if="isColumnVisible(tableStore.columns, 'noticeTitle')"
-          label="公告标题"
-          align="left"
-          prop="noticeTitle"
-          width="250"
-          :show-overflow-tooltip="{ effect: 'light' }"
-        />
-        <el-table-column
-          label="公告类型"
-          align="center"
-          prop="noticeType"
-          v-if="isColumnVisible(tableStore.columns, 'noticeType')"
-        >
-          <template #default="scope">
-            <qt-dict-tag
-              :options="sys_notice_type"
-              :value="scope.row.noticeType"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column
-          label="状态"
-          align="center"
-          prop="status"
-          v-if="isColumnVisible(tableStore.columns, 'status')"
-        >
-          <template #default="scope">
-            <qt-dict-tag :options="sys_notice_status" :value="scope.row.status" />
-          </template>
-        </el-table-column>
-        <qt-creator-column v-if="isColumnVisible(tableStore.columns, 'createBy')" />
-        <el-table-column
-          v-if="isColumnVisible(tableStore.columns, 'createTime')"
-          label="创建时间"
-          align="center"
-          prop="createTime"
-          sortable="custom"
-          :sort-orders="['descending', 'ascending']"
-          width="180"
-        >
-          <template #default="scope">
-            <span>{{
-              parseTime(scope.row.createTime, "{y}-{m}-{d} {h}:{i}")
-            }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-if="isColumnVisible(tableStore.columns, '操作')"
-          label="操作"
-          align="center"
-          class-name="small-padding fixed-width"
-          fixed="right"
-          width="240"
-        >
-          <template #default="scope">
-            <el-button
-              v-hasPermi="['system:notice:edit']"
+
+      <qt-table v-bind="tableStore" ref="tableRef">
+        <template #status="{ row }">
+          <el-switch
+            v-model="row.status"
+            :disabled="!$auth.hasPermi('system:notice:edit')"
+            active-value="0"
+            inactive-value="1"
+            @change="handleStatusChange(row)"
+          />
+        </template>
+        <template #handle="{ row }">
+          <el-button
               link
               type="primary"
-              @click="handleUpdate(scope.row)"
-            >
-              <i class="iconfont-mini icon-a-xiugaixianxing"></i>
-              修改</el-button>
-            <el-button
-              v-hasPermi="['system:notice:remove']"
-              link
-              type="danger"
-              icon="Delete"
-              @click="handleDelete(scope.row)"
-            >
-              删除</el-button>
-            <el-button
+              @click="handleView(row)"
               v-hasPermi="['system:notice:query']"
-              link
-              type="primary"
               icon="view"
-              @click="handleView(scope.row)"
-            >
-              详情</el-button>
-          </template>
-        </el-table-column>
+          >详情
+          </el-button>
+          <el-button
+            link
+            type="primary"
+            @click="handleUpdate(row)"
+            v-hasPermi="['system:notice:edit']"
+          >
+            <i class="iconfont-mini icon-a-xiugaixianxing"></i>修改
+          </el-button>
+          <el-button
+            link
+            type="danger"
+            :disabled="deleting"
+            @click="handleDelete(row)"
+            v-hasPermi="['system:notice:remove']"
+            icon="Delete"
+          >
+            删除</el-button>
+
         </template>
       </qt-table>
     </qt-wrap>
@@ -213,7 +108,7 @@
     <el-dialog
       :title="title"
       v-model="open"
-      width="800px"
+      width="900px"
       :append-to="$refs['app-container']"
       draggable
       destroy-on-close
@@ -226,15 +121,15 @@
       >
         <el-row :gutter="20">
           <el-col :span="24">
-            <el-form-item label="公告标题" prop="noticeTitle">
+            <qt-form-item label="公告标题" prop="noticeTitle">
               <el-input
                 v-model="form.noticeTitle"
                 placeholder="请输入公告标题"
               />
-            </el-form-item>
+            </qt-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="公告类型" prop="noticeType">
+            <qt-form-item label="公告类型" prop="noticeType">
               <el-select v-model="form.noticeType" placeholder="请选择公告类型">
                 <el-option
                   v-for="dict in sys_notice_type"
@@ -243,23 +138,23 @@
                   :value="dict.value"
                 ></el-option>
               </el-select>
-            </el-form-item>
+            </qt-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="状态">
+            <qt-form-item label="状态">
               <el-radio-group v-model="form.status">
                 <el-radio
                   v-for="dict in sys_notice_status"
                   :key="dict.value"
                   :value="dict.value"
-                >{{ dict.label }}</el-radio>
+                  >{{ dict.label }}</el-radio>
               </el-radio-group>
-            </el-form-item>
+            </qt-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="内容">
+            <qt-form-item label="内容">
               <qt-rich-text-editor v-model="form.noticeContent" :min-height="192" />
-            </el-form-item>
+            </qt-form-item>
           </el-col>
         </el-row>
       </el-form>
@@ -274,107 +169,228 @@
 </template>
 
 <script setup name="Notice">
-import { useQtTableParams } from '@/composables/useQtTableParams';
-
 import {
   listNotice,
   getNotice,
   delNotice,
   addNotice,
-  updateNotice,
+  updateNotice
 } from "@/api/system/system/notice.js";
+import { useRecordDelete } from '@/composables/useRecordDelete';
 
+// 当前组件实例，用于字典、弹窗提示、日期参数处理等全局方法
 const { proxy } = getCurrentInstance();
+
+// 字典：sys_notice_status 公告状态、sys_notice_type 公告类型
 const { sys_notice_status, sys_notice_type } = proxy.useDict(
   "sys_notice_status",
   "sys_notice_type"
 );
 
-const open = ref(false);
-const ids = ref([]);
-const single = ref(true);
-const multiple = ref(true);
-const title = ref("");
-const defaultSort = ref({ prop: "loginTime", order: "descending" });
+/**
+ * 表格实例
+ *
+ * getList()    刷新当前页
+ * resetQuery() 回第一页并重新查询
+ */
 const tableRef = ref(null);
-const searchRef = ref(null);
 
-const data = reactive({
-  form: {},
-  queryParams: {
-    pageNum: 1,
-    pageSize: 10,
-    noticeTitle: undefined,
-    createBy: undefined,
-    status: undefined,
-    orderByColumn: "createTime",
-    isAsc: "descending",
-  },
-  rules: {
-    noticeTitle: [
-      { required: true, message: "公告标题不能为空", trigger: "blur" },
-    ],
-    noticeType: [
-      { required: true, message: "公告类型不能为空", trigger: "change" },
-    ],
-  },
+/**
+ * 查询参数
+ *
+ * QtSearchBar 负责修改条件，QtTable 负责补充分页参数
+ */
+const tableParams = reactive({
+  noticeTitle: undefined,
+  createBy: undefined,
+  noticeType: undefined
 });
 
-const { queryParams, form, rules } = toRefs(data);
+/**
+ * 查询栏配置，prop 与 tableParams 字段一一对应
+ */
+const searchStore = reactive({
+  items: [
+    {
+      label: "公告标题",
+      prop: "noticeTitle",
+      component: {
+        is: "input"
+      }
+    },
+    {
+      label: "操作人员",
+      prop: "createBy",
+      component: {
+        is: "input"
+      }
+    },
+    {
+      label: "公告类型",
+      prop: "noticeType",
+      component: {
+        is: "select",
+        options: sys_notice_type
+      }
+    }
+  ]
+});
 
+/**
+ * QtTable 统一配置
+ */
 const tableStore = reactive({
   config: {
-    sort: {
-      prop: "orderByColumn",
-      order: "isAsc",
-    },
+    // 启用表头排序，首次请求默认按创建时间倒序
+    sort: true,
     table: {
       stripe: true,
-      height: "60vh",
-      defaultSort: defaultSort.value,
-      onSelectionChange: handleSelectionChange,
-    },
+      rowKey: "noticeId",
+      defaultSort: { prop: "createTime", order: "descending" },
+      onSelectionChange: handleSelectionChange
+    }
   },
   columns: [
-    { type: "selection" },
-    { label: "编号", prop: "noticeId", sortable: "custom", sortOrders: ["descending", "ascending"] },
-    { label: "公告标题", prop: "noticeTitle" },
-    { label: "公告类型", prop: "noticeType" },
-    { label: "状态", prop: "status" },
-    { label: "创建人", prop: "createBy" },
-    { label: "创建时间", prop: "createTime", sortable: "custom", sortOrders: ["descending", "ascending"] },
-    { label: "操作" },
+    {
+      type: "selection",
+      width: 55,
+      minWidth: 55,
+      align: "center"
+    },
+    {
+      label: "编号",
+      prop: "noticeId",
+      width: 100,
+      minWidth: 100,
+      align: "center",
+      sortable: true,
+      sortOrders: ["descending", "ascending"]
+    },
+    {
+      label: "公告标题",
+      prop: "noticeTitle",
+      width: 250,
+      minWidth: 250,
+      align: "left",
+      showOverflowTooltip: {
+        effect: "light"
+      }
+    },
+    {
+      label: "公告类型",
+      prop: "noticeType",
+      align: "center",
+      dict: "sys_notice_type"
+    },
+    { label: "状态", prop: "status", slot: "status", width: 80, minWidth: 80, align: "center" },
+    {
+      label: "创建人",
+      prop: "createBy",
+      align: "center",
+      showOverflowTooltip: {
+        effect: "light"
+      }
+    },
+    {
+      label: "创建时间",
+      prop: "createTime",
+      width: 180,
+      minWidth: 180,
+      align: "center",
+      date: true,
+      sortable: true,
+      sortOrders: ["descending", "ascending"]
+    },
+    {
+      label: "操作",
+      fixed: "right",
+      width: 240,
+      minWidth: 240,
+      align: "center",
+      slot: "handle"
+    }
   ],
-  func: requestNoticeList,
-  params: useQtTableParams(() => queryParams, true),
-  events: {
-    onPageCurrentChange: syncPaginationParams,
-    onPageSizeChange: syncPaginationParams,
-  },
+  func: requestTableData,
+  params: tableParams,
+  events: {}
 });
 
-function requestNoticeList(params) {
-  return listNotice(params).then((response) => ({
-    data: { rows: response.rows, total: response.total },
-  }));
+/**
+ * QtTable 数据请求适配器
+ *
+ * @param {Object} params 查询条件 + pageNum + pageSize + 排序参数
+ * @returns {Promise<{ data: { rows: Array, total: number } }>}
+ */
+async function requestTableData(params) {
+  // dateRange 是前端临时字段，不能直接传给后端
+  const {
+    dateRange,
+    ...requestParams
+  } = params;
+
+  const response = await listNotice(
+    proxy.addDateRange(requestParams, dateRange)
+  );
+
+  return {
+    data: {
+      rows: response.rows ?? [],
+      total: response.total ?? 0
+    }
+  };
 }
 
+/**
+ * 刷新表格当前页，新增/修改/删除成功后调用
+ */
 function getList() {
   tableRef.value?.getList();
 }
 
-function syncPaginationParams(params) {
-  queryParams.value.pageNum = params.pageNum;
-  queryParams.value.pageSize = params.pageSize;
+const open = ref(false);
+const ids = ref([]);
+const selectedRows = ref([]);
+
+// true 表示没有选择数据，不能执行批量删除
+const multiple = ref(true);
+const title = ref("");
+
+const data = reactive({
+  form: {},
+  rules: {
+    noticeTitle: [
+      { required: true, message: "公告标题不能为空", trigger: "blur" }
+    ],
+    noticeType: [
+      { required: true, message: "公告类型不能为空", trigger: "change" }
+    ]
+  }
+});
+
+const { form, rules } = toRefs(data);
+
+/**
+ * 表格多选事件
+ *
+ * @param {Array} selection 当前选中行
+ */
+function handleSelectionChange(selection) {
+  selectedRows.value = [...selection];
+  ids.value = selection.map((item) => item.noticeId);
+  multiple.value = !selection.length;
 }
 
-/** 取消按钮 */
+/**
+ * 取消按钮
+ */
 function cancel() {
   open.value = false;
   reset();
 }
 
-/** 表单重置 */
+/**
+ * 表单重置
+ */
 function reset() {
   form.value = {
     noticeId: undefined,
@@ -386,36 +402,20 @@ function reset() {
   proxy.resetForm("noticeRef");
 }
 
-/** 搜索按钮操作 */
-function handleQuery() {
-  tableRef.value?.resetQuery();
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  searchRef.value?.resetFields();
-  handleQuery();
-  tableRef.value?.elTableRef?.sort(
-    defaultSort.value.prop,
-    defaultSort.value.order
-  );
-}
-
-/** 多选框选中数据 */
-function handleSelectionChange(selection) {
-  ids.value = selection.map((item) => item.noticeId);
-  single.value = selection.length != 1;
-  multiple.value = !selection.length;
-}
-
-/** 新增按钮操作 */
+/**
+ * 新增按钮操作
+ */
 function handleAdd() {
   reset();
   open.value = true;
   title.value = "新增公告";
 }
 
-/**修改按钮操作 */
+/**
+ * 修改按钮操作
+ *
+ * @param {Object} row 当前行数据
+ */
 function handleUpdate(row) {
   reset();
   const noticeId = row.noticeId || ids.value;
@@ -426,7 +426,9 @@ function handleUpdate(row) {
   });
 }
 
-/** 提交按钮 */
+/**
+ * 提交按钮
+ */
 function submitForm() {
   proxy.$refs["noticeRef"].validate((valid) => {
     if (valid) {
@@ -447,37 +449,57 @@ function submitForm() {
   });
 }
 
-/** 删除按钮操作 */
+/** 统一删除确认、资格筛选及成功后的列表刷新。 */
+const { deleting, removeRows } = useRecordDelete({
+  proxy,
+  permission: 'system:notice:remove',
+  noun: '公告',
+  idKey: 'noticeId',
+  formatConfirmMessage: ({ deletableCount, blockedCount }) =>
+    `可删除${deletableCount}个，不可删除${blockedCount}个，是否删除可删除部分？`,
+  canDelete: (row) => String(row.status) === '1',
+  remove: (ids) => delNotice(ids.join(',')),
+  refresh: () => {
+    handleSelectionChange([]);
+    tableRef.value?.elTableRef?.clearSelection();
+    return getList();
+  }
+});
+
+/** 按删除资格统计并确认，只提交本次确认的记录。 */
 function handleDelete(row) {
-  const noticeIds = row.noticeId || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除公告编号为"' + noticeIds + '"的数据项？')
-    .then(function () {
-      return delNotice(noticeIds);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {});
+  return removeRows(row?.noticeId != null ? [row] : selectedRows.value);
 }
 
+/**
+ * 公告状态修改
+ *
+ * @param {Object} row 行数据
+ */
+function handleStatusChange(row) {
+  let text = row.status === "0" ? "正常" : "关闭";
+  proxy.$modal
+    .confirm("确认要\"" + text + "\"\"" + row.noticeTitle + "\"公告吗?")
+    .then(function () {
+      return updateNotice(row);
+    })
+    .then(() => {
+      proxy.$modal.msgSuccess(text + "成功");
+    })
+    .catch(function () {
+      row.status = row.status === "0" ? "1" : "0";
+    });
+}
+
+/**
+ * 详情按钮操作，跳转公告详情页
+ *
+ * @param {Object} row 行数据
+ */
 function handleView(row) {
   proxy.$router.push({
     path: "/system/notice/detail",
-    query: { id: row.noticeId },
+    query: { id: row.noticeId }
   });
 }
-
-// 排序列顺序与实际显示的自定义列一致。
-const tableSortColumns = computed(() => [
-  {},
-  { prop: "noticeId" },
-  { prop: "noticeTitle" },
-  { prop: "noticeType" },
-  { prop: "status" },
-  { prop: "createBy" },
-  { prop: "createTime" },
-  {}
-]);
 </script>

@@ -30,257 +30,295 @@
 -->
 
 <template>
-    <div ref="app-container" class="app-container">
-        <qt-wrap
-          :columns="tableStore.columns"
+  <div class="app-container" ref="app-container">
+    <qt-wrap :columns="tableStore.columns" :table-ref="tableRef">
+      <!-- 查询条件区域 -->
+      <template #search>
+        <qt-search-bar
+          :items="searchStore.items"
+          :params="tableStore.params"
           :table-ref="tableRef"
+          :visible-count="4"
+        />
+      </template>
+
+      <!-- 表格上方左侧按钮区 -->
+      <template #actions-data>
+        <el-button
+          type="primary"
+          plain
+          @click="openSelectUser"
+          v-hasPermi="['system:role:add']"
         >
-            <template #search>
-                <qt-search-bar
-                  ref="searchRef"
-                  :config="{ form: { class: 'btn-style' } }"
-                  :params="queryParams"
-                  @query="handleQuery"
-                  @reset="resetQuery"
-                >
-                    <template #fields>
-                <el-form-item label="用户名称" prop="userName">
-                    <el-input
-                      v-model="queryParams.userName"
-                      placeholder="请输入用户名称"
-                      clearable
-                      @keyup.enter="handleQuery"
-                    />
-                </el-form-item>
-                <el-form-item label="手机号码" prop="phonenumber">
-                    <el-input
-                      v-model="queryParams.phonenumber"
-                      placeholder="请输入手机号码"
-                      clearable
-                      @keyup.enter="handleQuery"
-                    />
-                </el-form-item>
-                    </template>
-                </qt-search-bar>
-            </template>
-            <template #actions-data>
-                <el-button
-                  v-hasPermi="['system:role:add']"
-                  type="primary"
-                  plain
-                  icon="Plus"
-                  @click="openSelectUser"
-                >添加用户</el-button>
-                <el-button
-                  v-hasPermi="['system:role:remove']"
-                  type="danger"
-                  plain
-                  icon="CircleClose"
-                  :disabled="multiple"
-                  @click="cancelAuthUserAll"
-                >批量取消授权</el-button>
-                <el-button
-                  type="warning"
-                  plain
-                  icon="Close"
-                  @click="handleClose"
-                >关闭</el-button>
-            </template>
-            <qt-table v-bind="tableStore" ref="tableRef">
-                <template #columns="{ isColumnVisible }">
-                <el-table-column type="selection" width="55" align="center" />
-                <el-table-column
-                  label="用户名称"
-                  prop="userName"
-                  :show-overflow-tooltip="true"
-                  v-if="isColumnVisible(tableStore.columns, 'userName')"
-                />
-                <el-table-column
-                  label="用户昵称"
-                  prop="nickName"
-                  :show-overflow-tooltip="true"
-                  v-if="isColumnVisible(tableStore.columns, 'nickName')"
-                />
-                <el-table-column
-                  label="邮箱"
-                  prop="email"
-                  :show-overflow-tooltip="true"
-                  v-if="isColumnVisible(tableStore.columns, 'email')"
-                />
-                <el-table-column
-                  label="手机"
-                  prop="phonenumber"
-                  :show-overflow-tooltip="true"
-                  v-if="isColumnVisible(tableStore.columns, 'phonenumber')"
-                />
-                <el-table-column
-                  label="状态"
-                  align="center"
-                  prop="status"
-                  v-if="isColumnVisible(tableStore.columns, 'status')"
-                >
-                    <template #default="scope">
-                        <qt-dict-tag :options="sys_normal_disable" :value="scope.row.status" />
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="isColumnVisible(tableStore.columns, 'createTime')"
-                  label="创建时间"
-                  align="center"
-                  prop="createTime"
-                  width="180"
-                >
-                    <template #default="scope">
-                        <span>{{ parseTime(scope.row.createTime) }}</span>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                  label="操作"
-                  align="center"
-                  class-name="small-padding fixed-width"
-                  v-if="isColumnVisible(tableStore.columns, 'actions')"
-                >
-                    <template #default="scope">
-                        <el-button
-                          v-hasPermi="['system:role:remove']"
-                          link
-                          type="primary"
-                          icon="CircleClose"
-                          @click="cancelAuthUser(scope.row)"
-                        >取消授权</el-button>
-                    </template>
-                </el-table-column>
-                </template>
-            </qt-table>
-        </qt-wrap>
-        <select-user ref="selectRef" :roleId="queryParams.roleId" @ok="handleQuery" />
-    </div>
+          <i class="iconfont-mini icon-xinzeng mr5"></i>添加用户
+        </el-button>
+        <el-button
+          type="danger"
+          plain
+          :disabled="multiple"
+          @click="cancelAuthUserAll"
+          v-hasPermi="['system:role:remove']"
+        >
+          <i class="iconfont-mini icon-a-shanchuxianxing mr5"></i>批量取消授权
+        </el-button>
+        <el-button
+          type="warning"
+          plain
+          icon="Close"
+          @click="handleClose"
+        >
+          关闭
+        </el-button>
+      </template>
+
+      <qt-table v-bind="tableStore" ref="tableRef">
+        <template #status="{ row }">
+          <el-switch
+            v-model="row.status"
+            :disabled="!$auth.hasPermi('system:user:edit')"
+            active-value="0"
+            inactive-value="1"
+            @change="handleStatusChange(row)"
+          />
+        </template>
+        <template #handle="{ row }">
+          <el-button
+            link
+            type="primary"
+            @click="cancelAuthUser(row)"
+            v-hasPermi="['system:role:remove']"
+            >取消授权</el-button>
+        </template>
+      </qt-table>
+    </qt-wrap>
+
+    <!-- 新增授权弹窗：确认后回第一页重新查询已分配用户 -->
+    <select-user ref="selectRef" :role-id="tableParams.roleId" @ok="handleSelectOk" />
+  </div>
 </template>
 
 <script setup name="AuthUser">
-import { useQtTableParams } from '@/composables/useQtTableParams';
-
-    import selectUser from './selectUser.vue';
 import {
-        allocatedUserList,
-        authUserCancel,
-        authUserCancelAll
-    } from '@/api/system/system/role.js';
+  allocatedUserList,
+  authUserCancel,
+  authUserCancelAll
+} from '@/api/system/system/role.js';
+import { changeUserStatus } from '@/api/system/system/user.js';
+import selectUser from './selectUser.vue';
 
-    const route = useRoute();
-    const { proxy } = getCurrentInstance();
-    const { sys_normal_disable } = proxy.useDict('sys_normal_disable');
+const route = useRoute();
+const { proxy } = getCurrentInstance();
 
-    const multiple = ref(true);
-    const userIds = ref([]);
-    const tableRef = ref(null);
-    const searchRef = ref(null);
+const multiple = ref(true);
+const userIds = ref([]);
 
-    const queryParams = reactive({
-        pageNum: 1,
-        pageSize: 10,
-        roleId: route.params.roleId,
-        userName: undefined,
-        phonenumber: undefined
+/**
+ * 表格实例
+ *
+ * getList()    刷新当前页
+ * resetQuery() 回第一页并重新查询
+ */
+const tableRef = ref(null);
+
+/**
+ * 查询参数
+ *
+ * roleId 来自路由，固定查询该角色已分配用户
+ */
+const tableParams = reactive({
+  roleId: route.params.roleId,
+  userName: undefined,
+  phonenumber: undefined
+});
+
+/**
+ * 查询栏配置
+ */
+const searchStore = reactive({
+  items: [
+    {
+      label: '用户名称',
+      prop: 'userName',
+      component: { is: 'input', clearable: true }
+    },
+    {
+      label: '手机号码',
+      prop: 'phonenumber',
+      component: { is: 'input', clearable: true }
+    }
+  ]
+});
+
+/**
+ * QtTable 统一配置
+ */
+const tableStore = reactive({
+  config: {
+    // 启用表头排序，首次请求默认按创建时间倒序
+    sort: true,
+    table: {
+      stripe: true,
+      rowKey: 'userId',
+      defaultSort: { prop: 'createTime', order: 'descending' },
+      onSelectionChange: handleSelectionChange
+    }
+  },
+  columns: [
+    { type: 'selection', width: 55, minWidth: 55, align: 'center' },
+    {
+      label: '用户名称',
+      prop: 'userName',
+      align: 'left',
+      showOverflowTooltip: { effect: 'light' }
+    },
+    {
+      label: '用户昵称',
+      prop: 'nickName',
+      align: 'left',
+      showOverflowTooltip: { effect: 'light' }
+    },
+    {
+      label: '邮箱',
+      prop: 'email',
+      align: 'left',
+      showOverflowTooltip: { effect: 'light' }
+    },
+    {
+      label: '手机',
+      prop: 'phonenumber',
+      align: 'left',
+      showOverflowTooltip: { effect: 'light' }
+    },
+    { label: '状态', prop: 'status', slot: 'status', width: 80, minWidth: 80, align: 'center' },
+    {
+      label: '创建时间',
+      prop: 'createTime',
+      align: 'center',
+      width: 180,
+      minWidth: 180,
+      date: true,
+      sortable: true
+    },
+    {
+      label: '操作',
+      align: 'center',
+      fixed: 'right',
+      width: 100,
+      minWidth: 100,
+      slot: 'handle'
+    }
+  ],
+  func: requestTableData,
+  params: tableParams,
+  events: {}
+});
+
+/**
+ * QtTable 数据请求适配器
+ *
+ * @param {Object} params 查询条件 + pageNum + pageSize
+ * @returns {Promise<{ data: { rows: Array, total: number } }>}
+ */
+async function requestTableData(params) {
+  const response = await allocatedUserList(params);
+
+  return {
+    data: {
+      rows: response.rows ?? [],
+      total: response.total ?? 0
+    }
+  };
+}
+
+/**
+ * 刷新表格当前页，取消授权成功后调用
+ */
+function getList() {
+  tableRef.value?.getList();
+}
+
+/**
+ * 返回按钮：关闭当前页并回到角色列表
+ */
+function handleClose() {
+  const obj = { path: '/system/role' };
+  proxy.$tab.closeOpenPage(obj);
+}
+
+/**
+ * 多选框选中数据
+ * @param {Array} selection 当前选中行
+ */
+function handleSelectionChange(selection) {
+  userIds.value = selection.map((item) => item.userId);
+  multiple.value = !selection.length;
+}
+
+/**
+ * 打开授权用户表弹窗
+ */
+function openSelectUser() {
+  proxy.$refs['selectRef'].show();
+}
+
+/**
+ * 新增授权成功回调：回第一页重新查询
+ */
+function handleSelectOk() {
+  tableRef.value?.resetQuery();
+}
+
+/**
+ * 用户状态修改
+ * @param {Object} row 行数据
+ */
+function handleStatusChange(row) {
+  let text = row.status === '0' ? '启用' : '停用';
+  proxy.$modal
+    .confirm('确认要"' + text + '""' + row.userName + '"用户吗?')
+    .then(function () {
+      return changeUserStatus(row.userId, row.status);
+    })
+    .then(() => {
+      proxy.$modal.msgSuccess(text + '成功');
+    })
+    .catch(function () {
+      row.status = row.status === '0' ? '1' : '0';
     });
+}
 
-    const tableStore = reactive({
-        columns: [
-            { prop: 'userName', label: '用户名称', hide: false },
-            { prop: 'nickName', label: '用户昵称', hide: false },
-            { prop: 'email', label: '邮箱', hide: false },
-            { prop: 'phonenumber', label: '手机', hide: false },
-            { prop: 'status', label: '状态', hide: false },
-            { prop: 'createTime', label: '创建时间', hide: false },
-            { prop: 'actions', label: '操作', hide: false }
-        ],
-        config: {
-            sort: false,
-            pagination: { showWhenEmpty: true },
-            table: {
-                stripe: true,
-                onSelectionChange: handleSelectionChange
-            }
-        },
-        func: requestAllocatedUserList,
-        params: useQtTableParams(() => queryParams),
-        events: {
-            onPageCurrentChange: syncPaginationParams,
-            onPageSizeChange: syncPaginationParams
-        }
-    });
+/**
+ * 取消授权按钮操作
+ * @param {Object} row 行数据
+ */
+function cancelAuthUser(row) {
+  proxy.$modal
+    .confirm('确认要取消该用户"' + row.userName + '"角色吗？')
+    .then(function () {
+      return authUserCancel({ userId: row.userId, roleId: tableParams.roleId });
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess('取消授权成功');
+    })
+    .catch(() => {});
+}
 
-    function requestAllocatedUserList(params) {
-        return allocatedUserList(params).then((response) => ({
-            data: { rows: response.rows, total: response.total }
-        }));
-    }
-
-    function getList() {
-        tableRef.value?.getList();
-    }
-
-    function syncPaginationParams(params) {
-        queryParams.pageNum = params.pageNum;
-        queryParams.pageSize = params.pageSize;
-    }
-
-    /** 返回按钮 */
-    function handleClose() {
-        const obj = { path: '/system/role' };
-        proxy.$tab.closeOpenPage(obj);
-    }
-
-    /** 搜索按钮操作 */
-    function handleQuery() {
-        tableRef.value?.resetQuery();
-    }
-
-    /** 重置按钮操作 */
-    function resetQuery() {
-        searchRef.value?.resetFields();
-        tableRef.value?.resetQuery();
-    }
-
-    /** 多选框选中数据 */
-    function handleSelectionChange(selection) {
-        userIds.value = selection.map((item) => item.userId);
-        multiple.value = !selection.length;
-    }
-
-    /** 打开授权用户表弹窗 */
-    function openSelectUser() {
-        proxy.$refs['selectRef'].show();
-    }
-
-    /** 取消授权按钮操作 */
-    function cancelAuthUser(row) {
-        proxy.$modal
-            .confirm('确认要取消该用户"' + row.userName + '"角色吗？')
-            .then(function () {
-                return authUserCancel({ userId: row.userId, roleId: queryParams.roleId });
-            })
-            .then(() => {
-                getList();
-                proxy.$modal.msgSuccess('取消授权成功');
-            })
-            .catch(() => {});
-    }
-
-    /** 批量取消授权按钮操作 */
-    function cancelAuthUserAll(row) {
-        const roleId = queryParams.roleId;
-        const uIds = userIds.value.join(',');
-        proxy.$modal
-            .confirm('是否取消选中用户授权数据项?')
-            .then(function () {
-                return authUserCancelAll({ roleId: roleId, userIds: uIds });
-            })
-            .then(() => {
-                getList();
-                proxy.$modal.msgSuccess('取消授权成功');
-            })
-            .catch(() => {});
-    }
-
+/**
+ * 批量取消授权按钮操作
+ */
+function cancelAuthUserAll() {
+  const roleId = tableParams.roleId;
+  const uIds = userIds.value.join(',');
+  proxy.$modal
+    .confirm('是否取消选中用户授权数据项?')
+    .then(function () {
+      return authUserCancelAll({ roleId: roleId, userIds: uIds });
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess('取消授权成功');
+    })
+    .catch(() => {});
+}
 </script>
