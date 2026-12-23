@@ -35,71 +35,19 @@
         ref="app-container"
         class="app-container"
         :class="{
-            'complex-detail-page graph-result-page': ['1', '2'].includes(String(taskInfo.pageType))
+            'graph-result-page': ['1', '2'].includes(String(taskInfo.pageType))
         }"
     >
-        <qt-detail-info
-            v-if="['1', '2'].includes(String(taskInfo.pageType))"
-            v-loading="taskLoading"
-            :data="taskRecord"
-            :header="{
-                idKey: 'id',
-                nameKey: 'name',
-                statusKey: 'status',
-                statusOptions: ext_task_status,
-                typeKey: String(taskInfo.pageType) === '1' ? 'updateType' : undefined,
-                typeOptions: ext_update_type,
-                routerBack: false
-            }"
-            :items="taskItems"
-            mode="free"
-            :default-span="8"
-            @back="handleBack"
-        >
-            <template #btn-right>
-                <el-button
-                    v-if="taskInfo.pageType != 0 && !releaseStatus"
-                    :disabled="graphData.nodes.length == 0 || publishing"
-                    :loading="publishing"
-                    icon="Upload"
-                    type="primary"
-                    @click="handleRelease"
-                >
-                    发布
-                </el-button>
-                <el-button
-                    v-if="taskInfo.pageType != 0 && releaseStatus"
-                    :disabled="graphData.nodes.length == 0 || publishing"
-                    :loading="publishing"
-                    icon="Upload"
-                    type="primary"
-                    @click="handleCancelRelease"
-                >
-                    取消发布
-                </el-button>
-                <el-button v-if="taskInfo.pageType == 3" type="primary" @click="handleAddEntity">
-                    <i class="iconfont-mini icon-xinzeng mr5"></i>
-                    编辑实体
-                </el-button>
-                <el-button
-                    v-if="taskInfo.pageType == 3"
-                    type="primary"
-                    @click="handleAddRelationship"
-                >
-                    <i class="iconfont-mini icon-xinzeng mr5"></i>
-                    编辑三元组
-                </el-button>
-            </template>
-        </qt-detail-info>
-        <div v-else class="head-title">
-            <div class="name">{{ taskInfo.name }}</div>
+        <div class="head-title">
+            <div class="name" :title="taskInfo.name">{{ taskInfo.name }}</div>
             <div class="btns">
                 <el-button v-if="taskInfo.pageType != 0" icon="Back" @click="handleBack">
                     返回
                 </el-button>
                 <el-button
                     v-if="taskInfo.pageType != 0 && !releaseStatus"
-                    :disabled="graphData.nodes.length == 0"
+                    :disabled="nodes.length === 0 || publishing"
+                    :loading="publishing"
                     icon="Upload"
                     type="primary"
                     @click="handleRelease"
@@ -108,7 +56,8 @@
                 </el-button>
                 <el-button
                     v-if="taskInfo.pageType != 0 && releaseStatus"
-                    :disabled="graphData.nodes.length == 0"
+                    :disabled="nodes.length === 0 || publishing"
+                    :loading="publishing"
                     icon="Upload"
                     type="primary"
                     @click="handleCancelRelease"
@@ -533,8 +482,6 @@
 </template>
 
 <script setup name="KEresult">
-    import { listUnstructTask } from '@/api/ext/extUnstructTask/unstructTask';
-    import { getExtStruct } from '@/api/ext/extStructTask/extStruct';
     //引入VueOfficeDocx组件
     import VueOfficeDocx from '@vue-office/docx';
     //引入VueOfficeExcel组件
@@ -583,12 +530,7 @@
 
     // 界面路由入参
     const { proxy } = getCurrentInstance();
-    const { ext_data_type, ext_task_status, publish_status, ext_update_type } = proxy.useDict(
-        'ext_data_type',
-        'ext_task_status',
-        'publish_status',
-        'ext_update_type'
-    );
+    const { ext_data_type } = proxy.useDict('ext_data_type');
     const router = useRouter();
     // 1结构化 2非结构化 3故障 0探索,
     const taskInfo = ref({ id: '', name: '图谱探索', pageType: '0' });
@@ -1482,62 +1424,7 @@
     }
     // #endregion
 
-    const taskRecord = ref({});
-    const taskLoading = ref(false);
     const publishing = ref(false);
-    let taskVersion = 0;
-    const taskItems = computed(() => [
-        { key: 'publishStatus', label: '发布状态', dictOptions: publish_status.value },
-        { key: 'publishBy', label: '发布人', type: 'person', personIdKey: 'publisherId' },
-        { key: 'publishTime', label: '发布时间', type: 'time' },
-        {
-            key: String(taskInfo.value.pageType) === '2' ? 'remark' : 'description',
-            label: String(taskInfo.value.pageType) === '2' ? '备注' : '描述',
-            span: 24
-        },
-        ...(String(taskInfo.value.pageType) === '1'
-            ? [
-                  { key: 'updateFrequency', label: '更新频率' },
-                  {
-                      key: 'updateStatus',
-                      label: '更新状态',
-                      span: 16,
-                      dictOptions: [
-                          { label: '启用', value: 0 },
-                          { label: '停用', value: 1 }
-                      ]
-                  }
-              ]
-            : []),
-        { key: 'createBy', label: '创建人', span: 8 },
-        { key: 'createTime', label: '创建时间', type: 'time', span: 8 },
-        { key: 'updateTime', label: '更新时间', type: 'time', span: 8 }
-    ]);
-    watch(
-        () => [taskInfo.value.id, taskInfo.value.pageType],
-        async ([id, pageType]) => {
-            const version = ++taskVersion;
-            taskRecord.value = { id, name: taskInfo.value.name };
-            taskLoading.value = false;
-            if (!id || !['1', '2'].includes(String(pageType))) return;
-            taskLoading.value = true;
-            try {
-                const result = await (String(pageType) === '1'
-                    ? getExtStruct(id)
-                    : listUnstructTask({ id, pageNum: 1, pageSize: 1 }));
-                if (version === taskVersion)
-                    taskRecord.value =
-                        String(pageType) === '1'
-                            ? result.data.structTask || result.data
-                            : result.data.rows[0] || {};
-            } catch {
-                // 接口异常由统一拦截器提示，保留当前任务上下文。
-            } finally {
-                if (version === taskVersion) taskLoading.value = false;
-            }
-        },
-        { immediate: true }
-    );
     async function changePublishStatus(status) {
         if (publishing.value) return;
         publishing.value = true;
@@ -1560,7 +1447,6 @@
             if (String(current.pageType) === '2') await updateUnStructTaskPublishStatus(params);
             if (current.id === taskInfo.value.id) {
                 releaseStatus.value = !!status;
-                taskRecord.value.publishStatus = status;
             }
             proxy.$modal.msgSuccess(status ? '发布成功' : '取消发布成功');
         } catch {
@@ -1683,6 +1569,9 @@
                 :deep(.el-tree) {
                     --el-tree-text-color: var(--qt-text-inverse);
                     background: transparent;
+                    .el-tree-node__content{
+                        height: 24px !important;
+                    }
                     .el-tree-node__content:hover {
                         background-color: var(--el-color-primary);
                         .el-checkbox__input {
@@ -1925,7 +1814,7 @@
 
                     .collapse-title {
                         font-family: Pingfang Sc;
-                        font-size: var(--qt-font-size-base);
+                        font-size: 16px;
                         display: flex;
                         align-items: center;
 
@@ -2008,9 +1897,6 @@
 
 <style scoped lang="scss">
     .app-container.graph-result-page {
-        .detail-info {
-            flex-shrink: 0;
-        }
         .wrap-container {
             height: auto;
             min-height: 420px;

@@ -119,7 +119,8 @@ export function getColumnByAssetId(query) {
 }
 
 // 获取数据源里面的数据表
-export function getDaDatasourceTableList(id) {
+export function getDaDatasourceTableList(query) {
+    const id = query && typeof query === 'object' ? query.dataSourceId ?? query.id : query;
     return request({
         url: '/dm/dmDatasource/tableList/' + id,
         method: 'get'

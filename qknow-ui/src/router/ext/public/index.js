@@ -33,6 +33,30 @@ import Layout from '@/layout/index.vue';
 
 export default [
     {
+        path: 'ext/unstructTask/detail',
+        hidden: true,
+        children: [
+            {
+                path: '',
+                component: () => import('@/views/ext/extUnstructTask/detail/index.vue'),
+                name: 'ExtUnstructTaskDetail',
+                meta: { title: '非结构化抽取详情', activeMenu: '/kg/ext/unstructTask' }
+            }
+        ]
+    },
+    {
+        path: 'ext/extStructTask/detail',
+        hidden: true,
+        children: [
+            {
+                path: '',
+                component: () => import('@/views/ext/extStructTask/detail/index.vue'),
+                name: 'ExtStructTaskDetail',
+                meta: { title: '结构化抽取详情', activeMenu: '/kg/ext/extStructTask' }
+            }
+        ]
+    },
+    {
         path: 'ext/extSchemaDetail',
         hidden: true,
         children: [

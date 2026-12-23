@@ -30,978 +30,969 @@
 -->
 
 <template>
-    <div ref="app-container" class="app-container">
-        <qt-guide-tip tip-id="kg/dm/dmDatasource.list" />
-        <qt-wrap :columns="columns" :table-ref="tableRef">
-            <template #search>
-                <qt-search-bar
-                    ref="queryRef"
-                    v-model:params="queryParams"
-                    :config="{ form: { class: 'btn-style' } }"
-                    :items="searchItems"
-                    @query="handleQuery"
-                    @reset="resetQuery"
-                    :visible-count="4"
+  <div class="app-container" ref="app-container">
+    <qt-guide-tip tip-id="kg/dm/dmDatasource.list" />
+    <qt-wrap :columns="tableStore.columns" :table-ref="tableRef">
+      <template #search>
+        <qt-search-bar
+          :items="searchStore.items"
+          :params="tableStore.params"
+          :table-ref="tableRef"
+        >
+          <template #datasourceType>
+            <el-select
+              v-model="tableStore.params.datasourceType"
+              clearable
+              filterable
+              placeholder="请选择数据源类型"
+              class="search-content"
+            >
+              <template #prefix>
+                <img
+                  v-if="getDatasourceIcon(tableStore.params.datasourceType)"
+                  :src="getDatasourceIcon(tableStore.params.datasourceType)"
+                  class="prefix-icon"
+                  alt=""
                 />
+              </template>
+              <el-option
+                v-for="option in datasource_type"
+                :key="option.value"
+                :label="option.label"
+                :value="option.value"
+              >
+                <div class="option-content">
+                  <img
+                    v-if="getDatasourceIcon(option.value)"
+                    :src="getDatasourceIcon(option.value)"
+                    class="option-icon"
+                    alt=""
+                  />
+                  <span class="option-text">{{ option.label }}</span>
+                </div>
+              </el-option>
+            </el-select>
+          </template>
+        </qt-search-bar>
+      </template>
+
+      <template #actions-data>
+        <el-button
+          type="primary"
+          plain
+          @click="handleAdd"
+          v-hasPermi="['dm:datasource:datasource:add']"
+          @mousedown="(e) => e.preventDefault()"
+        >
+          <i class="iconfont-mini icon-xinzeng mr5"></i>新增
+        </el-button>
+        <el-button
+          type="danger"
+          plain
+          :disabled="multiple || deleting"
+          @click="handleDelete()"
+          v-hasPermi="['dm:datasource:datasource:remove']"
+          @mousedown="(e) => e.preventDefault()"
+        >
+          <i class="iconfont-mini icon-shanchu-huise mr5"></i>批量删除
+        </el-button>
+      </template>
+
+      <qt-table v-bind="tableStore" ref="tableRef">
+        <template #datasourceType="{ row }">
+          <QtTagGroup
+            :items="row.datasourceType ? [{ datasourceType: row.datasourceType, label: datasourceTypeMap[row.datasourceType] || row.datasourceType, elTagType: getDatasourceTagType(row.datasourceType) }] : []"
+            is-datasource
+            type="none"
+            align="center"
+          />
+        </template>
+
+        <!-- 与枚举和业务数据类型列表一致：姓名在上，联系电话以灰色小字在下。 -->
+        <template #creator="{ row }">
+          <div class="flex-column overflow-hidden">
+            <span class="text-ellipsis" :title="row.createBy || ''">{{
+              row.createBy || "-"
+            }}</span>
+            <span v-if="creatorPhones[row.creatorId]" class="desc-text">{{
+              creatorPhones[row.creatorId]
+            }}</span>
+          </div>
+        </template>
+        <template #handle="{ row }">
+          <el-button
+            v-hasPermi="['dm:datasource:datasource:edit']"
+            link
+            type="primary"
+            icon="View"
+            :loading="testingIds.has(String(row.id))"
+            @click="handleTestConnection(row)"
+            >测试连接
+          </el-button>
+          <el-button
+            v-hasPermi="['dm:datasource:datasource:query']"
+            link
+            type="primary"
+            icon="View"
+            @click="handleDetail(row)"
+            >详情
+          </el-button>
+          <!-- 修改与删除收起到更多菜单，沿用各自权限与处理方法。 -->
+          <el-popover
+            v-if="checkPermi(['dm:datasource:datasource:edit', 'dm:datasource:datasource:remove'])"
+            placement="bottom"
+            :width="100"
+            popper-class="handle-popover"
+            trigger="click"
+          >
+            <template #reference>
+              <el-button link type="primary" icon="ArrowDown">更多</el-button>
             </template>
-            <template #actions-data>
-                <el-button
-                    v-hasPermi="['dm:datasource:datasource:add']"
-                    type="primary"
-                    plain
-                    @click="handleAdd"
-                    @mousedown="(e) => e.preventDefault()"
+            <div class="task-action-list">
+              <el-button
+                v-hasPermi="['dm:datasource:datasource:edit']"
+                link
+                type="primary"
+                icon="Edit"
+                :disabled="row.status === 0 || deleting"
+                @click="handleUpdate(row)"
+                >修改</el-button>
+              <el-button
+                v-hasPermi="['dm:datasource:datasource:remove']"
+                link
+                type="danger"
+                icon="Delete"
+                :disabled="row.status === 0 || deleting"
+                @click="handleDelete(row)"
+                >删除</el-button>
+            </div>
+          </el-popover>
+        </template>
+        <template #status="{ row }">
+          <el-switch
+            v-model="row.status"
+            :loading="changingStatus.has(String(row.id))"
+            :disabled="!checkPermi(['dm:datasource:datasource:edit']) || row.status == null"
+            :active-value="0"
+            :inactive-value="1"
+            @change="(value) => handleStatusChange(row, value)"
+          ></el-switch>
+        </template>
+      </qt-table>
+    </qt-wrap>
+
+    <!-- 参照数据连接页的宽弹窗与双列布局，连接字段按实际配置顺序排列。 -->
+    <el-dialog
+      :title="title"
+      v-model="open"
+      :close-on-click-modal="!saving && !testLoading"
+      :close-on-press-escape="!saving && !testLoading"
+      :show-close="!saving && !testLoading"
+      width="1000px"
+      :append-to="$refs['app-container']"
+      draggable
+    >
+      <template #header>
+        <span role="heading" aria-level="2" class="el-dialog__title">{{
+          title
+        }}</span>
+      </template>
+      <el-form
+        ref="daDatasourceRef"
+        :model="form"
+        :rules="rules"
+        label-width="110px"
+        class="datasource-form"
+        v-loading="formLoading"
+        :disabled="saving || formLoading"
+        @submit.prevent
+      >
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <qt-form-item label="数据源名称" prop="datasourceName">
+              <el-input
+                v-model="form.datasourceName"
+                placeholder="请输入数据源名称"
+                :maxlength="256"
+              />
+            </qt-form-item>
+          </el-col>
+          <el-col :span="12">
+            <qt-form-item label="数据源类型" prop="datasourceType">
+              <!-- 已保存连接固定类型，避免修改类型后沿用不匹配的库名和模式。 -->
+              <el-select
+                v-model="form.datasourceType"
+                :disabled="form.id != null"
+                filterable
+                placeholder="请选择数据源类型"
+                @change="handleDatasourceChange"
+              >
+                <template #prefix>
+                  <img
+                    v-if="
+                      form.datasourceType &&
+                      getDatasourceIcon(form.datasourceType)
+                    "
+                    :src="getDatasourceIcon(form.datasourceType)"
+                    class="prefix-icon"
+                    alt=""
+                  />
+                </template>
+                <el-option
+                  v-for="dict in datasource_type"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
                 >
-                    <i class="iconfont-mini icon-xinzeng mr5"></i>
-                    新增
-                </el-button>
+                  <div class="option-content">
+                    <img
+                      v-if="getDatasourceIcon(dict.value)"
+                      :src="getDatasourceIcon(dict.value)"
+                      class="option-icon"
+                      alt=""
+                    />
+                    <span class="option-text">{{ dict.label }}</span>
+                  </div>
+                </el-option>
+              </el-select>
+            </qt-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <qt-form-item label="数据源地址" prop="ip">
+              <el-input v-model="form.ip" placeholder="请输入数据源地址" />
+            </qt-form-item>
+          </el-col>
+          <el-col :span="12">
+            <qt-form-item label="端口号" prop="port">
+              <el-input
+                v-model="form.port"
+                placeholder="请输入端口号"
+                @input="handlePortInput"
+              />
+            </qt-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <qt-form-item label="账号" prop="username">
+              <el-input v-model="form.username" placeholder="请输入账号" />
+            </qt-form-item>
+          </el-col>
+          <el-col :span="12">
+            <qt-form-item label="密码" prop="password">
+              <el-input
+                v-model="form.password"
+                type="password"
+                show-password
+                placeholder="请输入密码"
+              />
+            </qt-form-item>
+          </el-col>
+        </el-row>
+        <el-row v-if="form.datasourceType" :gutter="20">
+          <el-col :span="12">
+            <qt-form-item label="数据库名称" prop="dbname">
+              <el-input
+                v-model="form.dbname"
+                :disabled="form.id != null"
+                placeholder="请输入数据库名称"
+              />
+            </qt-form-item>
+          </el-col>
+          <el-col v-if="showSchema" :span="12">
+            <qt-form-item label="模式" prop="sid">
+              <el-input
+                v-model="form.sid"
+                :disabled="form.id != null"
+                placeholder="请输入模式"
+              />
+            </qt-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <qt-form-item label="状态" prop="status">
+              <el-radio-group v-model="form.status">
+                <el-radio
+                  v-for="dict in sys_normal_disable"
+                  :key="dict.value"
+                  :label="Number(dict.value)"
+                  >{{ dict.label }}</el-radio>
+              </el-radio-group>
+            </qt-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="24">
+            <qt-form-item label="描述" prop="description">
+              <el-input
+                v-model="form.description"
+                type="textarea"
+                :rows="3"
+                :maxlength="256"
+                show-word-limit
+                placeholder="请输入描述"
+              />
+            </qt-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="24">
+            <qt-form-item label="备注" prop="remark">
+              <el-input
+                v-model="form.remark"
+                type="textarea"
+                :rows="3"
+                :maxlength="256"
+                show-word-limit
+                placeholder="请输入备注"
+              />
+            </qt-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <!-- 保留当前配置的测试结果，修改参数后自动清空。 -->
+      <el-alert
+        v-if="testResult"
+        :title="testResult.message"
+        :type="testResult.success ? 'success' : 'error'"
+        :closable="false"
+        show-icon
+      />
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button
+            type="primary"
+            :loading="testLoading"
+            :disabled="saving || formLoading || !formReady"
+            @click="handleTestFormConnection"
+            >测试连接</el-button>
+          <el-button @click="cancel" :disabled="saving || testLoading">取 消</el-button>
+          <el-button type="primary" :loading="saving" :disabled="testLoading || formLoading || !formReady" @click="submitForm">确 定</el-button>
+        </div>
+      </template>
+    </el-dialog>
 
-                <!--           <el-button type="primary" plain :disabled="single" @click="handleUpdate" v-hasPermi="['dm:datasource:datasource:edit']"-->
-                <!--                      @mousedown="(e) => e.preventDefault()">-->
-                <!--             <i class="iconfont-mini icon-xiugai&#45;&#45;copy mr5"></i>修改-->
-                <!--           </el-button>-->
-
-                <!--           <el-button type="danger" plain :disabled="multiple" @click="handleDelete" v-hasPermi="['dm:datasource:datasource:remove']"-->
-                <!--                      @mousedown="(e) => e.preventDefault()">-->
-                <!--             <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除-->
-                <!--           </el-button>-->
-            </template>
-            <qt-table ref="tableRef" v-bind="tableStore" :columns="tableSortColumns">
-                <template #columns>
-                    <el-table-column
-                        v-if="getColumnVisibility(1)"
-                        label="编号"
-                        prop="id"
-                        sortable="custom"
-                        :sort-orders="['descending', 'ascending']"
-                        show-overflow-tooltip
-                        width="60"
-                        align="center"
-                    >
-                        <template #default="scope">
-                            {{ scope.row.id || '-' }}
-                        </template>
-                    </el-table-column>
-                    <el-table-column
-                        v-if="getColumnVisibility(2)"
-                        label="数据连接名称"
-                        prop="datasourceName"
-                        show-overflow-tooltip
-                        min-width="250"
-                        align="left"
-                    >
-                        <template #default="scope">
-                            <el-link
-                                v-if="checkPermi(['dm:datasource:datasource:query'])"
-                                type="primary"
-                                :underline="false"
-                                @click="handleDetail(scope.row)"
-                            >
-                                {{ scope.row.datasourceName ?? '-' }}
-                            </el-link>
-                            <span v-else>{{ scope.row.datasourceName ?? '-' }}</span>
-                        </template>
-                    </el-table-column>
-                    <el-table-column
-                        v-if="getColumnVisibility(3)"
-                        label="描述"
-                        prop="description"
-                        show-overflow-tooltip
-                        min-width="250"
-                        align="left"
-                    >
-                        <template #default="scope">
-                            {{ scope.row.description || '-' }}
-                        </template>
-                    </el-table-column>
-                    <el-table-column
-                        v-if="getColumnVisibility(4)"
-                        label="数据连接类型"
-                        align="center"
-                        prop="datasourceType"
-                    >
-                        <template #default="scope">
-                            <qt-dict-tag
-                                :options="datasource_type"
-                                :value="scope.row.datasourceType"
-                            />
-                        </template>
-                    </el-table-column>
-                    <el-table-column
-                        v-if="getColumnVisibility(5)"
-                        label="状态"
-                        align="center"
-                        prop="validFlag"
-                    >
-                        <template #default="scope">
-                            <el-switch
-                                :disabled="
-                                    !checkPermi(['dm:datasource:datasource:edit']) ||
-                                    changingStatus.has(scope.row.id)
-                                "
-                                v-model="scope.row.validFlag"
-                                :active-value="true"
-                                :inactive-value="false"
-                                @change="handleStatusChange(scope.row)"
-                            />
-                        </template>
-                    </el-table-column>
-                    <el-table-column
-                        v-if="getColumnVisibility(6)"
-                        label="备注"
-                        prop="remark"
-                        show-overflow-tooltip
-                        min-width="250"
-                        align="left"
-                    >
-                        <template #default="scope">
-                            {{ scope.row.remark || '-' }}
-                        </template>
-                    </el-table-column>
-                    <qt-creator-column v-if="getColumnVisibility(7)" />
-                    <el-table-column
-                        v-if="getColumnVisibility(8)"
-                        label="创建时间"
-                        prop="createTime"
-                        sortable="custom"
-                        :sort-orders="['descending', 'ascending']"
-                        min-width="150"
-                        align="center"
-                    >
-                        <template #default="scope">
-                            <span>
-                                {{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}') }}
-                            </span>
-                        </template>
-                    </el-table-column>
-                    <el-table-column
-                        v-if="getColumnVisibility(9)"
-                        label="操作"
-                        align="center"
-                        class-name="small-padding fixed-width"
-                        fixed="right"
-                        width="240"
-                    >
-                        <template #default="scope">
-                            <QtRowActions :actions="rowActions(scope.row)" />
-                        </template>
-                    </el-table-column>
-                </template>
-                <template #empty>
-                    <div class="empty-bg">
-                        <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
-                        <p>暂无记录</p>
-                    </div>
-                </template>
-            </qt-table>
-        </qt-wrap>
-
-        <!-- 新增或修改数据连接对话框 -->
-        <el-dialog
-            :title="title"
-            v-model="open"
-            :width="twoColumnForm ? '900px' : '800px'"
-            :append-to="$refs['app-container']"
-            draggable
-            :close-on-click-modal="!saving"
-            :close-on-press-escape="!saving"
-            :show-close="!saving"
-        >
-            <template #header>
-                <span role="heading" aria-level="2" class="el-dialog__title">
-                    {{ title }}
-                </span>
-            </template>
-            <el-form
-                ref="daDatasourceRef"
-                :model="form"
-                :rules="rules"
-                label-width="110px"
-                @submit.prevent
-                v-loading="formLoading"
-                :disabled="saving || formLoading"
-            >
-                <el-row :gutter="20">
-                    <el-col :span="twoColumnForm ? 12 : 24" :xs="24">
-                        <el-form-item label="数据连接名称" prop="datasourceName">
-                            <el-input
-                                v-model="form.datasourceName"
-                                placeholder="请输入数据连接名称"
-                            />
-                        </el-form-item>
-                    </el-col>
-
-                    <el-col :span="twoColumnForm ? 12 : 24" :xs="24">
-                        <el-form-item label="数据连接类型" prop="datasourceType">
-                            <el-select
-                                v-model="form.datasourceType"
-                                placeholder="请选择数据连接类型"
-                            >
-                                <el-option
-                                    v-for="dict in datasource_type"
-                                    :key="dict.value"
-                                    :label="dict.label"
-                                    :value="dict.value"
-                                ></el-option>
-                            </el-select>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-                <el-row :gutter="20">
-                    <el-col :span="twoColumnForm ? 12 : 24" :xs="24">
-                        <el-form-item label="IP" prop="ip">
-                            <el-input v-model="form.ip" placeholder="请输入IP" />
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="twoColumnForm ? 12 : 24" :xs="24">
-                        <el-form-item label="端口号" prop="port">
-                            <el-input v-model="form.port" placeholder="请输入端口号" />
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-
-                <el-row :gutter="20">
-                    <el-col :span="twoColumnForm ? 12 : 24" :xs="24">
-                        <el-form-item label="账号" prop="username">
-                            <el-input v-model="form.username" placeholder="请输入账号" />
-                        </el-form-item>
-                    </el-col>
-                    <el-col :span="twoColumnForm ? 12 : 24" :xs="24">
-                        <el-form-item label="密码" prop="password">
-                            <el-input
-                                v-if="title === '新增数据连接'"
-                                v-model="form.password"
-                                placeholder="请输入密码"
-                            />
-                            <el-input
-                                v-if="title !== '新增数据连接'"
-                                type="password"
-                                v-model="form.password"
-                                placeholder="请输入密码"
-                            />
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-                <el-row :gutter="20">
-                    <el-col
-                        v-if="form.datasourceType !== null"
-                        :span="twoColumnForm ? 12 : 24"
-                        :xs="24"
-                    >
-                        <el-form-item label="数据库名称" prop="dbname">
-                            <el-input v-model="form.dbname" placeholder="请输入数据库名称" />
-                        </el-form-item>
-                    </el-col>
-                    <el-col
-                        v-if="
-                            form.datasourceType !== null &&
-                            form.datasourceType !== 'DM8' &&
-                            form.datasourceType !== 'MySql'
-                        "
-                        :span="twoColumnForm ? 12 : 24"
-                        :xs="24"
-                    >
-                        <el-form-item label="模式" prop="sid">
-                            <el-input v-model="form.sid" placeholder="请输入模式" />
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-
-                <el-row :gutter="20">
-                    <el-col :span="24">
-                        <el-form-item label="状态" prop="validFlag">
-                            <el-radio-group v-model="form.validFlag">
-                                <el-radio :label="true">启用</el-radio>
-                                <el-radio :label="false">禁用</el-radio>
-                            </el-radio-group>
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-
-                <el-row :gutter="20">
-                    <el-col :span="24">
-                        <el-form-item label="描述" prop="description">
-                            <el-input
-                                type="textarea"
-                                :min-height="192"
-                                v-model="form.description"
-                                placeholder="请输入描述"
-                                :maxlength="256"
-                                show-word-limit
-                                :rows="4"
-                            />
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-
-                <el-row :gutter="20">
-                    <el-col :span="24">
-                        <el-form-item label="备注">
-                            <el-input
-                                type="textarea"
-                                v-model="form.remark"
-                                placeholder="请输入备注"
-                                :min-height="192"
-                                :maxlength="256"
-                                show-word-limit
-                                :rows="4"
-                            />
-                        </el-form-item>
-                    </el-col>
-                </el-row>
-            </el-form>
-            <template #footer>
-                <div class="dialog-footer">
-                    <el-button type="primary" @click="handleTestConnection(form.value, 'dialog')">
-                        测试连接
-                    </el-button>
-                    <el-button @click="cancel" :disabled="saving">取 消</el-button>
-                    <el-button
-                        type="primary"
-                        @click="submitForm"
-                        :loading="saving"
-                        :disabled="formLoading"
-                    >
-                        确 定
-                    </el-button>
-                </div>
-            </template>
-        </el-dialog>
-
-        <!-- 数据源详情对话框 -->
-        <QtRecordDetail
-            ref="recordDetailRef"
-            title="数据连接详情"
-            :fields="detailFields"
-            permission="dm:datasource:datasource:query"
-        />
-
-        <!-- 用户导入对话框 -->
-        <el-dialog
-            :title="upload.title"
-            v-model="upload.open"
-            width="800px"
-            :append-to="$refs['app-container']"
-            draggable
-            destroy-on-close
-        >
-            <el-upload
-                ref="uploadRef"
-                :limit="1"
-                accept=".xlsx, .xls"
-                :headers="upload.headers"
-                :action="upload.url + '?updateSupport=' + upload.updateSupport"
-                :disabled="upload.isUploading"
-                :on-progress="handleFileUploadProgress"
-                :on-success="handleFileSuccess"
-                :auto-upload="false"
-                drag
-            >
-                <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-                <div class="el-upload__text">
-                    将文件拖到此处，或
-                    <em>点击上传</em>
-                </div>
-                <template #tip>
-                    <div class="el-upload__tip text-center">
-                        <div class="el-upload__tip">
-                            <el-checkbox v-model="upload.updateSupport" />
-                            是否更新已经存在的数据源数据
-                        </div>
-                        <span>仅允许导入xls、xlsx格式文件。</span>
-                        <el-link
-                            type="primary"
-                            :underline="false"
-                            @click="importTemplate"
-                            class="link-text"
-                        >
-                            下载模板
-                        </el-link>
-                    </div>
-                </template>
-            </el-upload>
-            <template #footer>
-                <div class="dialog-footer">
-                    <el-button @click="upload.open = false">取 消</el-button>
-                    <el-button type="primary" @click="submitFileForm">确 定</el-button>
-                </div>
-            </template>
-        </el-dialog>
-    </div>
+    <!-- 详情沿用新增和修改的宽度、双列布局及字段顺序，仅将输入控件替换为只读内容。 -->
+    <el-dialog
+      :title="title"
+      v-model="openDetail"
+      class="qt-record-detail-dialog datasource-detail-dialog"
+      width="1000px"
+      :append-to="$refs['app-container']"
+      draggable
+    >
+      <template #header>
+        <span role="heading" aria-level="2" class="el-dialog__title">{{
+          title
+        }}</span>
+      </template>
+      <el-form v-loading="formLoading" ref="datasourceDetailRef" :model="form" label-width="110px">
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="数据源名称" prop="datasourceName">
+              <div class="form-readonly">{{ form.datasourceName || "-" }}</div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="数据源类型" prop="datasourceType">
+              <div class="form-readonly option-content">
+                <img
+                  v-if="getDatasourceIcon(form.datasourceType)"
+                  :src="getDatasourceIcon(form.datasourceType)"
+                  class="option-icon"
+                  alt=""
+                />
+                <span>{{
+                  datasourceTypeMap[form.datasourceType] ||
+                  form.datasourceType ||
+                  "-"
+                }}</span>
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="数据源地址" prop="ip">
+              <div class="form-readonly">{{ form.ip || "-" }}</div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="端口号" prop="port">
+              <div class="form-readonly">{{ form.port ?? "-" }}</div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="账号" prop="username">
+              <div class="form-readonly">{{ form.username || "-" }}</div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="密码" prop="password">
+              <div class="form-readonly">
+                {{ form.password ? "***********" : "-" }}
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row v-if="form.datasourceType" :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="数据库名称" prop="dbname">
+              <div class="form-readonly">{{ form.dbname || "-" }}</div>
+            </el-form-item>
+          </el-col>
+          <!-- 与编辑表单共用模式显隐条件，避免同一类型的详情与编辑字段不一致。 -->
+          <el-col v-if="showSchema" :span="12">
+            <el-form-item label="模式" prop="sid">
+              <div class="form-readonly">{{ form.sid || "-" }}</div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="状态" prop="validFlag">
+              <qt-dict-tag :options="sys_normal_disable" :value="form.status" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="24">
+            <el-form-item label="描述" prop="description">
+              <div class="form-readonly textarea">
+                {{ form.description || "-" }}
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <div class="form-readonly textarea">{{ form.remark || "-" }}</div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <!-- 详情补齐审计信息，创建人展示规则与枚举详情一致。 -->
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="创建人" prop="createBy">
+              <div class="form-readonly">{{ form.createBy || "-" }}</div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="联系方式" prop="creatorPhone">
+              <div class="form-readonly">{{ getPhoneNum(form) || "-" }}</div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="创建时间" prop="createTime">
+              <div class="form-readonly">
+                {{ parseTime(form.createTime, "{y}-{m}-{d} {h}:{i}") || "-" }}
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="cancel">关 闭</el-button>
+        </div>
+      </template>
+    </el-dialog>
+  </div>
 </template>
 
 <script setup name="DaDatasource">
-    import { useRecordDelete } from '@/composables/useRecordDelete';
-    import QtRecordDetail from '@/components/QtRecordDetail/index.vue';
-    import QtRowActions from '@/components/QtRowActions/index.vue';
-    import { checkPermi } from '@/utils/permission';
-    import { useQtTableParams } from '@/composables/useQtTableParams';
+import {
+  addDaDatasource,
+  clientsTest,
+  clientsTestWithForm as clientsTestStatus,
+  delDaDatasource,
+  getDaDatasource,
+  listDaDatasource,
+  updateDaDatasource,
+} from "@/api/da/datasource/daDatasource";
+import { useRecordDelete } from "@/composables/useRecordDelete";
+import { checkPermi } from "@/utils/permission";
+import { useRoute } from "vue-router";
+import { getDatasourceIcon, getDatasourceTagType } from "@/utils/datasource.js";
+import { useSystemUsers } from "@/composables/useSystemUsers";
 
-    import {
-        listDaDatasource,
-        getDaDatasource,
-        clientsTest,
-        clientsTestWithForm,
-        delDaDatasource,
-        addDaDatasource,
-        updateDaDatasource
-    } from '@/api/da/datasource/daDatasource';
-    import { getToken } from '@/utils/auth.js';
+const { proxy } = getCurrentInstance();
+const { datasource_type, sys_normal_disable } = proxy.useDict(
+  "datasource_type",
+  "sys_normal_disable"
+);
+const route = useRoute();
+const tableRef = ref(null);
+const { creatorPhones } = useSystemUsers();
 
-    const { proxy } = getCurrentInstance();
-    const { datasource_type } = proxy.useDict('datasource_type');
-    const tableRef = ref(null);
-    const queryRef = ref(null);
-    const searchItems = computed(() => [
-        {
-            label: '数据连接名称',
-            prop: 'datasourceName',
-            component: { is: 'input', class: 'el-form-input-width' }
-        },
-        {
-            label: '数据连接类型',
-            prop: 'datasourceType',
-            component: {
-                is: 'select',
-                options: datasource_type.value,
-                class: 'el-form-input-width'
-            }
-        }
-    ]);
+function getPhoneNum(record) {
+  const phone = creatorPhones.value[record.creatorId];
+  return phone ? `${phone}` : "-";
+}
 
-    // 列显隐信息
-    const columns = ref([
-        { prop: 1, label: '编号', hide: false },
-        { prop: 2, label: '数据连接名称', hide: false },
-        { prop: 3, label: '描述', hide: false },
-        { prop: 4, label: '数据连接类型', hide: false },
-        { prop: 5, label: '状态', hide: false },
-        { prop: 6, label: '备注', hide: false },
-        { prop: 7, label: '创建人', hide: false },
-        { prop: 8, label: '创建时间', hide: false },
-        { prop: 9, label: '操作', hide: false }
-    ]);
+const datasourceTypeMap = computed(() =>
+  (datasource_type.value || []).reduce((map, dict) => {
+    map[dict.value] = dict.label;
+    return map;
+  }, {})
+);
 
-    const getColumnVisibility = (key) => {
-        const column = columns.value.find((col) => col.prop === key);
-        // 如果没有找到对应列配置，默认显示
-        if (!column) return true;
-        return !column.hide;
+// 搜索项配置
+const searchStore = reactive({
+  items: [
+    { label: "数据源名称", prop: "datasourceName", component: { is: "input" } },
+    {
+      label: "数据源类型",
+      prop: "datasourceType",
+      component: {
+        is: "select",
+        options: datasource_type,
+      },
+    },
+  ],
+});
+
+// 表格配置
+const tableStore = reactive({
+  config: {
+    sort: { prop: "orderByColumn", order: "isAsc" },
+    table: {
+      stripe: true,
+      rowKey: "id",
+      defaultSort: { prop: "createTime", order: "descending" },
+      onSelectionChange: handleSelectionChange,
+    },
+  },
+  params: {
+    graphId: route.params.kgId,
+    datasourceName: null,
+    datasourceType: null,
+  },
+  func: params => listDaDatasource(params).then(response => {
+    const rows = response.data?.rows || response.data?.list || (Array.isArray(response.data) ? response.data : []);
+    return { ...response, data: { rows: rows.map(normalizeDatasource), total: response.data?.total ?? rows.length } };
+  }),
+  columns: [
+    { type: "selection", width: 55 },
+    {
+      label: "编号",
+      prop: "id",
+      width: 60,
+      align: "center",
+      sortable: "custom",
+      sortOrders: ["descending", "ascending"],
+    },
+    {
+      label: "数据源名称",
+      prop: "datasourceName",
+      width: 200,
+      align: "left",
+      showOverflowTooltip: { effect: "light" },
+    },
+    {
+      label: "描述",
+      prop: "description",
+      minWidth: 180,
+      align: "left",
+      showOverflowTooltip: { effect: "light" },
+    },
+    {
+      label: "数据源地址",
+      prop: "ip",
+      width: 250,
+      align: "left",
+      showOverflowTooltip: { effect: "light" },
+    },
+    { label: "数据源类型", slot: "datasourceType", width: 120 },
+    {
+      label: "状态",
+      prop: "status",
+      slot: "status",
+      width: 100,
+      minWidth: 100,
+    },
+    {
+      label: "创建人",
+      slot: "creator",
+      width: 130,
+      align: "left",
+      headerAlign: "left",
+      showOverflowTooltip: { effect: "light" },
+    },
+    {
+      label: "创建时间",
+      prop: "createTime",
+      date: true,
+      width: 160,
+      align: "center",
+      sortable: "custom",
+      sortOrders: ["descending", "ascending"],
+    },
+    {
+      label: "操作",
+      slot: "handle",
+      width: 240,
+      minWidth: 240,
+      align: "center",
+      fixed: "right",
+    },
+  ],
+});
+
+const open = ref(false);
+const openDetail = ref(false);
+const testLoading = ref(false);
+const saving = ref(false);
+const formLoading = ref(false);
+const formReady = ref(true);
+const changingStatus = ref(new Set());
+const testingIds = ref(new Set());
+let formVersion = 0;
+const testResult = ref(null);
+let testRequest = 0;
+const ids = ref([]);
+const multiple = ref(true);
+const selectedRows = ref([]);
+const title = ref("");
+
+const data = reactive({
+  form: {},
+  rules: {
+    datasourceName: [
+      { required: true, message: "数据源名称不能为空", trigger: "blur" },
+    ],
+    datasourceType: [
+      { required: true, message: "数据源类型不能为空", trigger: "change" },
+    ],
+    datasourceConfig: [
+      {
+        required: true,
+        message: "数据源配置(json字符串)不能为空",
+        trigger: "blur",
+      },
+    ],
+    ip: [{ required: true, message: "数据源地址不能为空", trigger: "blur" }],
+    port: [{ required: true, message: "端口号不能为空", trigger: "blur" }],
+    username: [{ required: true, message: "账号不能为空", trigger: "blur" }],
+    password: [{ required: true, message: "密码不能为空", trigger: "blur" }],
+    dbname: [
+      { required: true, message: "数据库名称不能为空", trigger: "blur" },
+    ],
+    sid: [{ required: true, message: "模式不能为空", trigger: "blur" }],
+    // 展示状态使用数值，保存时转换为后端的 validFlag。
+    status: [{ type: 'number', required: true, message: '请选择状态', trigger: 'change' }],
+  },
+});
+
+const { form, rules } = toRefs(data);
+
+// 与参考页一致，仅 Oracle、金仓及相关数据库显示模式配置。
+const showSchema = computed(() =>
+  [
+    "Oracle",
+    "Oracle11",
+    "Kingbase8",
+    "SQL_Server",
+    "SQL_Server2008",
+    "PostgreSQL",
+  ].includes(form.value.datasourceType)
+);
+
+/** 切换新增连接类型后清理旧模式和校验状态，避免隐藏字段保留其他类型的值。 */
+function handleDatasourceChange() {
+  if (!showSchema.value) form.value.sid = null;
+  nextTick(() => proxy.$refs.daDatasourceRef?.clearValidate());
+}
+
+/** 端口仅保留数字，沿用参考页的输入处理方式。 */
+function handlePortInput(value) {
+  form.value.port = String(value).replace(/\D/g, "");
+}
+
+// 取消按钮
+function cancel() {
+  open.value = false;
+  openDetail.value = false;
+  reset();
+}
+
+// 表单重置
+function reset() {
+  // 关闭或切换记录时使旧测试失效，防止结果回写到新弹窗。
+  ++testRequest;
+  formVersion++;
+  formLoading.value = false;
+  formReady.value = true;
+  testLoading.value = false;
+  testResult.value = null;
+  form.value = {
+    id: null,
+    graphId: route.params.kgId,
+    datasourceName: null,
+    datasourceType: null,
+    datasourceConfig: null,
+    username: null,
+    password: null,
+    dbname: null,
+    sid: null,
+    ip: null,
+    port: null,
+    listCount: null,
+    syncCount: null,
+    dataSize: null,
+    description: null,
+    validFlag: true,
+    createBy: null,
+    creatorId: null,
+    createTime: null,
+    updateBy: null,
+    updaterId: null,
+    updateTime: null,
+    remark: null,
+    status: 0,
+  };
+  nextTick(() => proxy.$refs.daDatasourceRef?.clearValidate());
+}
+
+// 多选框选中数据
+function handleSelectionChange(selection) {
+  ids.value = selection.map((item) => item.id);
+  selectedRows.value = selection;
+  multiple.value = !selection.length;
+}
+
+/** 新增按钮操作 */
+function handleAdd() {
+  reset();
+  open.value = true;
+  title.value = "新增数据源";
+}
+
+/** 修改按钮操作 */
+async function handleUpdate(row) {
+  if (!checkPermi(['dm:datasource:datasource:edit']) || row.status !== 1) return;
+  reset();
+  const version = formVersion;
+  title.value = '修改数据源';
+  open.value = true;
+  formLoading.value = true;
+  formReady.value = false;
+  try {
+    const response = await getDaDatasource(row.id);
+    if (version !== formVersion || !open.value) return;
+    form.value = decodeDatasource(response.data);
+    formReady.value = true;
+  } catch {
+    // 请求层提示错误，加载失败时保持禁止提交。
+  } finally { if (version === formVersion) formLoading.value = false; }
+}
+
+/** 详情按钮操作 */
+async function handleDetail(row) {
+  if (!checkPermi(['dm:datasource:datasource:query'])) return;
+  reset();
+  const version = formVersion;
+  title.value = '数据源详情';
+  openDetail.value = true;
+  formLoading.value = true;
+  try {
+    const response = await getDaDatasource(row.id);
+    if (version !== formVersion || !openDetail.value) return;
+    form.value = decodeDatasource(response.data);
+  } catch {
+    // 请求层提示错误，详情保持空态。
+  } finally { if (version === formVersion) formLoading.value = false; }
+}
+
+/** 测试已保存的数据源。 */
+async function handleTestConnection(row) {
+  const key = String(row.id);
+  if (!checkPermi(['dm:datasource:datasource:edit']) || testingIds.value.has(key)) return;
+  testingIds.value.add(key);
+  try {
+    const response = await clientsTest(row.id);
+    proxy.$modal.msgSuccess(response.msg || '数据库连接成功');
+  } finally { testingIds.value.delete(key); }
+}
+
+/** 将当前连接字段组装成独立请求，不覆盖表单中的原始配置或先行保存记录。 */
+function buildTestPayload() {
+  return {
+    datasourceType: form.value.datasourceType,
+    ip: form.value.ip,
+    port: form.value.port,
+    datasourceConfig: JSON.stringify({
+      username: form.value.username,
+      password: form.value.password,
+      dbname: form.value.dbname,
+      sid: form.value.sid,
+    }),
+  };
+}
+
+/** 与参考页面一致，校验表单后测试当前配置；处理失败并始终恢复按钮状态。 */
+async function handleTestFormConnection() {
+  if (testLoading.value || !open.value) return;
+  const request = ++testRequest;
+  testLoading.value = true;
+  testResult.value = null;
+  let payload;
+  try {
+    const valid = await proxy.$refs.daDatasourceRef
+      .validate()
+      .catch(() => false);
+    if (!valid || request !== testRequest || !open.value) return;
+    payload = buildTestPayload();
+    const response = await clientsTestStatus(payload);
+    // 用户修改参数、关闭弹窗或切换记录后，不再展示原配置的测试结果。
+    if (
+      request !== testRequest ||
+      !open.value ||
+      JSON.stringify(payload) !== JSON.stringify(buildTestPayload())
+    )
+      return;
+    testResult.value = {
+      success: true,
+      message: response.msg || "数据库连接成功",
     };
-
-    const open = ref(false);
-    const openDetail = ref(false);
-    const ids = ref([]);
-    const single = ref(true);
-    const multiple = ref(true);
-    const title = ref('');
-    const router = useRouter();
-
-    /*** 用户导入参数 */
-    const upload = reactive({
-        // 是否显示弹出层（用户导入）
-        open: false,
-        // 弹出层标题（用户导入）
-        title: '',
-        // 是否禁用上传
-        isUploading: false,
-        // 是否更新已经存在的用户数据
-        updateSupport: 0,
-        // 设置上传的请求头部
-        headers: { Authorization: 'Bearer ' + getToken() },
-        // 上传的地址
-        url: import.meta.env.VITE_APP_BASE_API + '/da/daDatasource/importData'
-    });
-
-    const data = reactive({
-        form: {},
-        queryParams: {
-            pageNum: 1,
-            pageSize: 10,
-            datasourceName: null,
-            datasourceType: null,
-            datasourceConfig: null,
-            ip: null,
-            port: null,
-            listCount: null,
-            syncCount: null,
-            dataSize: null,
-            description: null,
-            createTime: null,
-            orderByColumn: 'createTime',
-            isAsc: 'descending'
-        },
-        rules: {
-            datasourceName: [{ required: true, message: '数据连接名称不能为空', trigger: 'blur' }],
-            datasourceType: [
-                { required: true, message: '数据连接类型不能为空', trigger: 'change' }
-            ],
-            datasourceConfig: [
-                { required: true, message: '数据源配置(json字符串)不能为空', trigger: 'blur' }
-            ],
-            ip: [{ required: true, message: 'IP不能为空', trigger: 'blur' }],
-            port: [{ required: true, message: '端口号不能为空', trigger: 'blur' }],
-            username: [{ required: true, message: '账号不能为空', trigger: 'blur' }],
-            password: [{ required: true, message: '密码不能为空', trigger: 'blur' }],
-            dbname: [{ required: true, message: '数据库名称不能为空', trigger: 'blur' }],
-            validFlag: [{ required: true, message: '模式不能为空', trigger: 'blur' }]
-        }
-    });
-
-    const { queryParams, form, rules } = toRefs(data);
-
-    /** 查询数据源列表 */
-    const tableStore = reactive({
-        config: {
-            sort: { prop: 'orderByColumn', order: 'isAsc' },
-            table: {
-                stripe: true,
-                defaultSort: { prop: 'createTime', order: 'descending' },
-                onSelectionChange: handleSelectionChange
-            },
-            pagination: { pageSizes: [10, 20, 30, 50] }
-        },
-        columns,
-        func: (params) =>
-            listDaDatasource(params).then((response) => ({
-                data: { rows: response.data.rows, total: response.data.total }
-            })),
-        params: useQtTableParams(() => queryParams, true),
-        events: {
-            onPageCurrentChange: syncTableParams,
-            onPageSizeChange: syncTableParams,
-            onSortChange: syncTableParams
-        }
-    });
-
-    function syncTableParams(params) {
-        queryParams.value.pageNum = params.pageNum;
-        queryParams.value.pageSize = params.pageSize;
-        queryParams.value.orderByColumn = params.orderByColumn;
-        queryParams.value.isAsc = params.isAsc;
-    }
-
-    // 取消按钮
-    function cancel() {
-        open.value = false;
-        openDetail.value = false;
-        reset();
-    }
-
-    // 表单重置
-    function reset() {
-        form.value = {
-            id: null,
-            datasourceName: null,
-            datasourceType: null,
-            datasourceConfig: null,
-            ip: null,
-            port: null,
-            listCount: null,
-            syncCount: null,
-            dataSize: null,
-            description: null,
-            validFlag: false,
-            createBy: null,
-            creatorId: null,
-            createTime: null,
-            updateBy: null,
-            updaterId: null,
-            updateTime: null,
-            remark: null
-        };
-        proxy.resetForm('daDatasourceRef');
-    }
-
-    /** 搜索按钮操作 */
-    function handleQuery() {
-        queryParams.value.pageNum = 1;
-        tableStore.config.pagination = {
-            ...tableStore.config.pagination,
-            params: { pageNum: 1, pageSize: queryParams.value.pageSize || 10 }
-        };
-        tableRef.value?.resetQuery();
-    }
-
-    /** 重置按钮操作 */
-    function resetQuery() {
-        queryRef.value?.resetFields();
-        handleQuery();
-    }
-
-    // 多选框选中数据
-    function handleSelectionChange(selection) {
-        ids.value = selection.map((item) => item.id);
-        single.value = selection.length != 1;
-        multiple.value = !selection.length;
-    }
-
-    /** 新增按钮操作 */
-    function handleAdd() {
-        if (!checkPermi(['dm:datasource:datasource:add'])) return;
-        formVersion++;
-        formLoading.value = false;
-        reset();
-
-        open.value = true;
-        title.value = '新增数据连接';
-    }
-
-    /** 修改按钮操作 */
-    async function handleUpdate(row) {
-        if (row.validFlag !== false) return;
-        if (!checkPermi(['dm:datasource:datasource:edit'])) return;
-        reset();
-        const version = ++formVersion;
-        open.value = true;
-        title.value = '修改数据连接';
-        formLoading.value = true;
-        try {
-            const response = await getDaDatasource(row.id);
-            if (version !== formVersion) return;
-            form.value = { ...response.data };
-            const config = form.value.datasourceConfig
-                ? JSON.parse(form.value.datasourceConfig)
-                : {};
-            Object.assign(form.value, {
-                username: config.username,
-                password: config.password,
-                dbname: config.dbname,
-                sid: config.sid
-            });
-        } catch {
-            if (version === formVersion) open.value = false;
-        } finally {
-            if (version === formVersion) formLoading.value = false;
-        }
-    }
-
-    /** 详情按钮操作 */
-    function handleDetail(row) {
-        recordDetailRef.value?.show(row, async (id) => {
-            const response = await getDaDatasource(id);
-            const config = response.data.datasourceConfig
-                ? JSON.parse(response.data.datasourceConfig)
-                : {};
-            return {
-                ...response,
-                data: {
-                    ...response.data,
-                    username: config.username,
-                    dbname: config.dbname,
-                    sid: config.sid
-                }
-            };
-        });
-    }
-
-    /** 测试连接按钮操作 */
-    function handleTestConnection(row, type) {
-        if (type == 'dialog') {
-            proxy.$refs['daDatasourceRef'].validate((valid) => {
-                if (valid) {
-                    form.value.datasourceConfig = JSON.stringify({
-                        username: form.value.username,
-                        password: form.value.password,
-                        dbname: form.value.dbname,
-                        sid: form.value.sid
-                    });
-                    clientsTestWithForm(form.value).then((response) => {
-                        console.log(response);
-                        proxy.$modal.msgSuccess(response.msg);
-                    });
-                }
-            });
-        } else {
-            const _id = row.id;
-            clientsTest(_id).then((response) => {
-                console.log(response);
-                proxy.$modal.msgSuccess(response.msg);
-            });
-        }
-    }
-
-    /** 提交按钮 */
-    async function submitForm() {
-        if (saving.value || formLoading.value || !open.value) return;
-        if (!checkPermi(['dm:datasource:datasource:' + (form.value.id != null ? 'edit' : 'add')]))
-            return;
-        saving.value = true;
-        try {
-            if (!(await proxy.$refs['daDatasourceRef'].validate().catch(() => false))) return;
-
-            const payload = {
-                ...form.value,
-                datasourceConfig: JSON.stringify({
-                    username: form.value.username,
-                    password: form.value.password,
-                    dbname: form.value.dbname,
-                    sid: form.value.sid
-                })
-            };
-            const editing = payload.id != null;
-            await (editing ? updateDaDatasource(payload) : addDaDatasource(payload));
-            proxy.$modal.msgSuccess(editing ? '修改成功' : '新增成功');
-            open.value = false;
-            tableRef.value?.getList();
-        } catch {
-            /* 接口异常由统一拦截器提示，保留表单输入。 */
-        } finally {
-            saving.value = false;
-        }
-    }
-
-    /** 状态切换操作 */
-    async function handleStatusChange(row) {
-        const target = row.validFlag,
-            previous = !target;
-        if (!checkPermi(['dm:datasource:datasource:edit']) || changingStatus.value.has(row.id)) {
-            row.validFlag = previous;
-            return;
-        }
-        changingStatus.value.add(row.id);
-        try {
-            await proxy.$modal.confirm(
-                '确认要' + (target ? '启用' : '禁用') + '「' + row.datasourceName + '」数据连接吗？'
-            );
-            await updateDaDatasource({ ...row, validFlag: target });
-            proxy.$modal.msgSuccess(target ? '启用成功' : '禁用成功');
-        } catch {
-            row.validFlag = previous;
-        } finally {
-            changingStatus.value.delete(row.id);
-        }
-    }
-
-    /** 删除按钮操作 */
-    function handleDelete(row) {
-        return removeRows([row]);
-    }
-
-    /** 导出按钮操作 */
-    function handleExport() {
-        proxy.download(
-            'da/daDatasource/export',
-            {
-                ...queryParams.value
-            },
-            `daDatasource_${new Date().getTime()}.xlsx`
-        );
-    }
-
-    /** ---------------- 导入相关操作 -----------------**/
-    /** 导入按钮操作 */
-    function handleImport() {
-        upload.title = '数据源导入';
-        upload.open = true;
-    }
-
-    /** 下载模板操作 */
-    function importTemplate() {
-        proxy.download(
-            'system/user/importTemplate',
-            {},
-            `daDatasource_template_${new Date().getTime()}.xlsx`
-        );
-    }
-
-    /** 提交上传文件 */
-    function submitFileForm() {
-        proxy.$refs['uploadRef'].submit();
-    }
-
-    /**文件上传中处理 */
-    const handleFileUploadProgress = (event, file, fileList) => {
-        upload.isUploading = true;
+    proxy.$modal.msgSuccess(testResult.value.message);
+  } catch (error) {
+    if (
+      request !== testRequest ||
+      !open.value ||
+      !payload ||
+      JSON.stringify(payload) !== JSON.stringify(buildTestPayload())
+    )
+      return;
+    // 请求层统一弹出错误，弹窗内保留失败信息便于修改后重试。
+    testResult.value = {
+      success: false,
+      message: error?.message || error?.msg || "数据库连接失败，请检查连接信息",
     };
+  } finally {
+    if (request === testRequest) testLoading.value = false;
+  }
+}
 
-    /** 文件上传成功处理 */
-    const handleFileSuccess = (response, file, fileList) => {
-        upload.open = false;
-        upload.isUploading = false;
-        proxy.$refs['uploadRef'].handleRemove(file);
-        proxy.$alert(
-            "<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" +
-                response.msg +
-                '</div>',
-            '导入结果',
-            { dangerouslyUseHTMLString: true }
-        );
-        tableRef.value?.getList();
-    };
-    /** ---------------------------------**/
+// 修改连接参数后清空旧结论，下一次测试会重新读取当前表单。
+watch(
+  () => [
+    form.value.datasourceType,
+    form.value.ip,
+    form.value.port,
+    form.value.username,
+    form.value.password,
+    form.value.dbname,
+    form.value.sid,
+  ],
+  () => {
+    testResult.value = null;
+  }
+);
 
-    function routeTo(link, row) {
-        if (link !== '' && link.indexOf('http') !== -1) {
-            window.location.href = link;
-            return;
-        }
-        if (link !== '') {
-            if (link === router.currentRoute.value.path) {
-                window.location.reload();
-            } else {
-                router.push({
-                    path: link,
-                    query: {
-                        id: row.id
-                    }
-                });
-            }
-        }
-    }
+// 离开页面后忽略尚未完成的连接测试。
+onBeforeUnmount(() => {
+  ++testRequest;
+  formVersion++;
+});
 
-    // 排序列顺序与实际显示的自定义列一致。
-    const tableSortColumns = computed(() => [
-        ...(getColumnVisibility(1) ? [{ prop: 'id' }] : []),
-        ...(getColumnVisibility(2) ? [{ prop: 'datasourceName' }] : []),
-        ...(getColumnVisibility(3) ? [{ prop: 'description' }] : []),
-        ...(getColumnVisibility(4) ? [{ prop: 'datasourceType' }] : []),
-        ...(getColumnVisibility(5) ? [{ prop: 'validFlag' }] : []),
-        ...(getColumnVisibility(6) ? [{ prop: 'remark' }] : []),
-        ...(getColumnVisibility(7) ? [{ prop: 'createBy' }] : []),
-        ...(getColumnVisibility(8) ? [{ prop: 'createTime' }] : []),
-        ...(getColumnVisibility(9) ? [{}] : [])
-    ]);
+/** 提交按钮 */
+async function submitForm() {
+  if (saving.value || testLoading.value || formLoading.value || !formReady.value) return;
+  if (!checkPermi([form.value.id == null ? 'dm:datasource:datasource:add' : 'dm:datasource:datasource:edit'])) return;
+  saving.value = true;
+  try {
+    const valid = await proxy.$refs.daDatasourceRef?.validate().catch(() => false);
+    if (!valid) return;
+    const payload = { ...form.value, datasourceConfig: buildTestPayload().datasourceConfig,
+      validFlag: form.value.status === 0 };
+    await (payload.id == null ? addDaDatasource(payload) : updateDaDatasource(payload));
+    proxy.$modal.msgSuccess(payload.id == null ? '新增成功' : '修改成功');
+    open.value = false;
+    tableRef.value?.getList();
+  } catch {
+    // 请求层提示错误，失败时保留草稿。
+  } finally { saving.value = false; }
+}
 
-    const recordDetailRef = ref(null);
+async function handleStatusChange(row, value) {
+  const previous = value === 0 ? 1 : 0;
+  const key = String(row.id);
+  if (!checkPermi(['dm:datasource:datasource:edit']) || changingStatus.value.has(key)) { row.status = previous; return; }
+  changingStatus.value.add(key);
+  try {
+    await proxy.$modal.confirm('确认要' + (value === 0 ? '启用' : '停用') + '数据源“' + row.datasourceName + '”吗？');
+    await updateDaDatasource({ ...row, status: value, validFlag: value === 0 });
+    row.validFlag = value === 0;
+    proxy.$modal.msgSuccess('操作成功');
+  } catch { row.status = previous; }
+  finally { changingStatus.value.delete(key); }
+}
+/** 删除按钮操作 */
+function handleDelete(row) {
+  const rows = row?.id != null ? [row] : selectedRows.value;
+  if (!rows.some(item => item.status === 1)) { proxy.$modal.msgWarning('无可删除的数据'); return; }
+  return removeRows(rows);
+}
+function normalizeDatasource(row) {
+  const status = row.status != null && row.status !== '' ? Number(row.status)
+    : row.validFlag == null ? null : row.validFlag === true || row.validFlag === 1 || row.validFlag === '1' || row.validFlag === 'true' ? 0 : 1;
+  return { ...row, status };
+}
 
-    const saving = ref(false);
-    const formLoading = ref(false);
-    let formVersion = 0;
-    watch(
-        open,
-        (value) => {
-            if (!value) formVersion++;
-        },
-        { flush: 'sync' }
-    );
+function decodeDatasource(row) {
+  const result = normalizeDatasource(row);
+  let config = {};
+  if (row.datasourceConfig) {
+    try { config = typeof row.datasourceConfig === 'string' ? JSON.parse(row.datasourceConfig) : row.datasourceConfig; }
+    catch { proxy.$modal.msgWarning('数据源配置格式异常，请重新检查连接字段'); }
+  }
+  return { ...result, username: config.username ?? row.username, password: config.password ?? row.password,
+    dbname: config.dbname ?? row.dbname, sid: config.sid ?? row.sid };
+}
 
-    const { deleting, removeRows } = useRecordDelete({
-        proxy,
-        permission: 'dm:datasource:datasource:remove',
-        noun: '数据连接',
-        remove: (ids) => delDaDatasource(ids),
-        loadRecord: async (row) => {
-            const result = await listDaDatasource({ ...queryParams.value });
-            return result.data.rows.find((item) => String(item.id) === String(row.id));
-        },
-        canDelete: (row) => row.validFlag === false,
-
-        refresh: () => handleQuery()
-    });
-
-    const detailFields = computed(() => [
-        { key: 'id', label: '编号' },
-        { key: 'datasourceName', label: '数据连接名称' },
-        { key: 'datasourceType', label: '数据连接类型', options: datasource_type.value },
-        { key: 'ip', label: 'IP' },
-        { key: 'port', label: '端口号' },
-        { key: 'username', label: '账号' },
-        { key: 'dbname', label: '数据库名称' },
-        { key: 'sid', label: '模式' },
-        {
-            key: 'validFlag',
-            label: '状态',
-            format: (value) => (value == null ? '-' : value ? '启用' : '禁用')
-        },
-        { key: 'description', label: '描述', multiline: true },
-        { key: 'remark', label: '备注', multiline: true }
-    ]);
-    const changingStatus = ref(new Set());
-    function rowActions(row) {
-        return [
-            {
-                key: 'test',
-                label: '测试连接',
-                icon: 'Connection',
-                permission: 'dm:datasource:datasource:edit',
-                run: () => handleTestConnection(row, 'table')
-            },
-            {
-                key: 'detail',
-                label: '详情',
-                icon: 'View',
-                permission: 'dm:datasource:datasource:query',
-                run: () => handleDetail(row)
-            },
-            {
-                key: 'edit',
-                label: '修改',
-                icon: 'Edit',
-                permission: 'dm:datasource:datasource:edit',
-                disabled: row.validFlag !== false,
-                run: () => handleUpdate(row)
-            },
-            {
-                key: 'remove',
-                label: '删除',
-                icon: 'Delete',
-                permission: 'dm:datasource:datasource:remove',
-                disabled: deleting.value || row.validFlag !== false,
-                reason: row.validFlag ? '启用的数据连接不可删除' : '',
-                run: () => handleDelete(row)
-            }
-        ];
-    }
-    const twoColumnForm = computed(
-        () => !!form.value.datasourceType && !['DM8', 'MySql'].includes(form.value.datasourceType)
-    );
+watch([open, openDetail], ([editing, detail]) => { if (!editing && !detail) formVersion++; });
+const { deleting, removeRows } = useRecordDelete({ proxy, permission: 'dm:datasource:datasource:remove', noun: '数据源',
+  canDelete: row => row.status === 1,
+  remove: values => delDaDatasource(values.join(',')),
+  refresh: () => { selectedRows.value = []; ids.value = []; multiple.value = true; tableRef.value?.elTableRef?.clearSelection(); tableRef.value?.getList(); }
+});
 </script>
-
 <style scoped lang="scss">
-    .card-button-group {
-        width: 100px;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-    }
+.prefix-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: block;
+}
 
-    :deep(.el-dialog__body) {
-        height: auto !important;
-    }
+.option-content {
+  display: flex;
+  align-items: center;
 
-    :deep(.no-resize-textarea textarea) {
-        resize: none !important;
-    }
+  .option-icon {
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
 
-    /* 表格单元格悬浮提示样式 - 多行显示 */
-    :deep(.el-table .cell.el-tooltip) {
-        display: -webkit-box !important;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        word-break: break-all;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical !important;
-        white-space: normal;
-    }
+  .option-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 
-    :deep(.el-popper.is-light) {
-        box-shadow: 0px 2px 8px 1px rgba(0, 0, 0, 0.15);
-        max-width: 600px;
-        font-size: var(--qt-font-size-base);
-        padding: var(--qt-space-4);
-        line-height: 22px;
-    }
-</style>
-
-<style scoped>
-    .el-button.button-spacing {
-        margin-left: 28px;
-    }
-
-    .div-layout {
-        display: flex;
-        align-items: center;
-        border: 1px solid var(--el-input-border-color, #e4e7ed);
-        border-radius: 2px;
-        padding: 1px 11px;
-        background-color: var(--el-fill-color-light, #f5f7fa);
-        height: 32px;
-        width: 100%;
-    }
-
-    .link-text {
-        font-size: 12px;
-        vertical-align: baseline;
-    }
+/* 对齐对象类型新增页的间隔：新增/修改弹窗中带描述提示的表单项底部留白，避免说明文字贴到下一字段。 */
+.datasource-form :deep(.el-form-item.has-tip) {
+  margin-bottom: 25px;
+}
 </style>

@@ -1,0 +1,24 @@
+/* 抽取任务列表：与 qOntology 的最近执行信息保持一致。 */
+.extraction-task-list {
+  .last-execute-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--qt-text-primary);
+    font-size: 14px;
+  }
+
+  .last-execute-info__row {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .last-execute-info__value {
+    min-width: 0;
+    overflow: hidden;
+    color: #64748b;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

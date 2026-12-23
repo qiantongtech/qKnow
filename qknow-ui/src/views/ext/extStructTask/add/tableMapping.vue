@@ -30,136 +30,101 @@
 -->
 
 <!-- TableMapping.vue -->
+
+
+
+<!-- TableMapping.vue -->
 <template>
-    <div>
-        <div class="h2-titles">表映射</div>
-        <div class="justify-between mb15">
-            <el-row :gutter="15">
-                <el-col :span="1.5" class="header-actions">
-                    <el-button type="primary" plain @click="onImportTable"> 导入表 </el-button>
-                    <el-icon size="20" class="tip-icon">
-                        <info-filled />
-                    </el-icon>
-                    <span class="tip-text">注：导入表之前需确保数据库连接信息正确</span>
-                </el-col>
-            </el-row>
-        </div>
-        <el-table :data="tableData" max-height="410">
-            <el-table-column prop="tableName" label="表名"></el-table-column>
-            <el-table-column prop="tableComment" label="表显示名称">
-                <template #default="scope">
-                    {{ scope.row.tableComment || '-' }}
-                </template>
-            </el-table-column>
-            <el-table-column prop="operate" label="对应概念">
-                <template #default="scope">
-                    {{ scope.row.operate || '-' }}
-                </template>
-            </el-table-column>
-            <el-table-column
-              prop="status"
-              label="状态"
-              align="center"
-              width="180"
-            >
-                <template #default="scope">
-                    <qt-dict-tag :options="ext_mapping_status" :value="scope.row.status" />
-                </template>
-            </el-table-column>
-            <el-table-column
-              prop="operate"
-              align="center"
-              label="操作"
-              width="180"
-            >
-                <template #default="scope">
-                    <el-button
-                      link
-                      type="primary"
-                      icon="Edit"
-                      @click="onMappingClick(scope.row)"
-                    >
-                        映射
-                    </el-button>
-                    <el-button
-                      link
-                      type="danger"
-                      icon="Delete"
-                      @click="onDeleteClick(scope.row)"
-                    >
-                        删除
-                    </el-button>
-                </template>
-            </el-table-column>
-        </el-table>
+  <div>
+    <div class="h2-titles mb15">
+      表映射
+      <!-- <qt-guide-tip-panel
+        type="plain"
+        title="导入表之前需确保数据库连接信息正确"
+      /> -->
     </div>
+    <div class="justify-between mb15">
+      <el-row :gutter="15">
+        <el-col :span="1.5" class="header-actions">
+          <el-button type="primary" plain @click="onImportTable" icon="Upload">
+            导入表
+          </el-button>
+        </el-col>
+      </el-row>
+    </div>
+    <qt-table v-bind="tableStore" ref="tableRef">
+      <template #status="{ row }">
+        <qt-dict-tag :options="ext_mapping_status" :value="row.status" />
+      </template>
+      <template #handle="{ row }">
+        <el-button link type="primary" icon="Edit" @click="onMappingClick(row)">映射</el-button>
+        <el-button link type="danger" icon="Delete" @click="onDeleteClick(row)">删除</el-button>
+      </template>
+    </qt-table>
+  </div>
 </template>
 
 <script setup>
-    import { InfoFilled } from '@element-plus/icons-vue';
-    const { proxy } = getCurrentInstance();
-    const { ext_mapping_status, ext_update_type } = proxy.useDict(
-        'ext_mapping_status',
-        'ext_update_type'
-    );
+const { proxy } = getCurrentInstance();
+const { ext_mapping_status } = proxy.useDict("ext_mapping_status");
 
-    const props = defineProps({
-        tableData: {
-            type: Array,
-            default: () => []
-        },
-        mappingStatusOptions: {
-            type: Array,
-            default: () => []
-        }
-    });
+const props = defineProps({
+  tableData: {
+    type: Array,
+    default: () => [],
+  },
+  mappingStatusOptions: {
+    type: Array,
+    default: () => [],
+  },
+});
 
-    const emit = defineEmits(['import-table', 'mapping-click', 'delete-click']);
+const tableRef = ref();
+const tableStore = reactive({
+  config: {
+    notPagination: true,
+    table: { maxHeight: 410, rowKey: "tableName", stripe: true },
+  },
+  columns: [
+    { label: "表名", prop: "tableName", minWidth: 220, align: "left" },
+    { label: "表显示名称", prop: "tableComment", minWidth: 260, align: "left" },
+    { label: "对应对象类型", prop: "operate", minWidth: 260, align: "left" },
+    { label: "状态", prop: "status", slot: "status", width: 180 },
+    { label: "操作", slot: "handle", width: 180, fixed: "right" },
+  ],
+  func: () => Promise.resolve({ data: props.tableData || [] }),
+  params: {},
+});
 
-    const onImportTable = () => {
-        emit('import-table');
-    };
+watch(
+  () => props.tableData,
+  () => nextTick(() => tableRef.value?.getList()),
+  { deep: true }
+);
 
-    const onMappingClick = (row) => {
-        emit('mapping-click', row);
-    };
+const emit = defineEmits(["importTable", "mappingClick", "deleteClick"]);
 
-    const onDeleteClick = (row) => {
-        emit('delete-click', row);
-    };
+const onImportTable = () => {
+  emit("importTable");
+};
+
+const onMappingClick = (row) => {
+  emit("mappingClick", row);
+};
+
+const onDeleteClick = (row) => {
+  emit("deleteClick", row);
+};
 </script>
 
 <style scoped lang="scss">
-    .h2-titles {
-        font-size: 16px;
-        color: rgba(0, 0, 0, 0.85);
-        display: flex;
-        align-items: center;
-        font-weight: var(--qt-font-weight-medium);
-        margin: var(--qt-space-2) 0;
-    }
-    .h2-titles::before {
-        display: inline-block;
-        content: '';
-        width: var(--qt-title-marker-width);
-        height: var(--qt-title-marker-height);
-        border-radius: var(--qt-title-marker-radius);
-        background: var(--el-color-primary);
-        margin-right: var(--qt-title-marker-gap);
-    }
-
-    .header-actions {
-        display: flex;
-        align-items: center;
-    }
-    .tip-icon {
-        color: var(--qt-text-secondary);
-        font-size: 16px;
-        margin-left: var(--qt-space-3);
-        margin-right: 2px;
-    }
-    .tip-text {
-        color: var(--qt-text-secondary);
-        font-size: 12px;
-    }
+.header-actions {
+  display: flex;
+  align-items: center;
+}
+.tip-text {
+  margin-left: var(--qt-space-4);
+  color: var(--qt-text-secondary);
+  font-size: var(--qt-font-size-small);
+}
 </style>

@@ -83,7 +83,7 @@
             <span class="head-title">记录</span>
             <el-link type="primary" :underline="false" @click="goRecallLog">查看更多</el-link>
           </div>
-          <div class="border-item-body">
+          <div class="border-item-body record-body">
             <el-table
               stripe
               :data="recallLogList"
@@ -112,6 +112,12 @@
                   <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d} {h}:{i}") }}</span>
                 </template>
               </el-table-column>
+              <template #empty>
+                <div class="empty-bg">
+                    <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
+                    <p>暂无记录</p>
+                </div>
+              </template>
             </el-table>
           </div>
         </div>
@@ -142,7 +148,10 @@
                 <span></span>
               </div>
             </el-card>
-            <el-empty v-if="recallList.length <= 0"></el-empty>
+            <div class="empty-bg">
+                <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
+                <p>暂无记录</p>
+            </div>
           </div>
         </div>
       </div>
@@ -1618,6 +1627,17 @@ init();
   height: calc(100% - 50px);
   position: relative;
   margin: var(--qt-space-5);
+}
+.record-body{
+  .empty-bg {
+    img{
+      width: 180px;
+      margin-top: 0px;
+    }
+    p{
+      line-height: 1;
+    }
+  }
 }
 
 .module-1 {

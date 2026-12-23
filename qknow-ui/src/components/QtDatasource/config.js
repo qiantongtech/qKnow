@@ -485,13 +485,14 @@ export const getDatasourceIcon = (type) => {
 /**
  * 获取数据源标签类型
  * @param {string} type 数据源类型
- * @returns {string} 标签类型 (info, warning, success, etc.)
+ * @returns {string} 标签类型，未配置时返回 primary
  */
 export const getDatasourceTagType = (type) => {
-  if (!type) return 'success'; // 默认返回 success
-  const key = type.toUpperCase();
+  if (!type) return 'primary';
+  const key = String(type).toUpperCase();
   const config = TYPE_MAP[key];
-  return (config && config.tagType) || 'success';
+  // 兼容已有 tagType 覆盖，并读取类型配置中的标准 type，避免误用默认绿色。
+  return config?.tagType || config?.type || 'primary';
 };
 
 /**

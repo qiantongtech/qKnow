@@ -30,187 +30,127 @@
 -->
 
 <template>
-    <!-- 导入表 -->
-    <el-dialog
-        title="导入表"
-        v-model="visible"
-        width="1000px"
-        style="max-width: calc(100% - 32px)"
-        top="5vh"
-        :append-to="$refs['app-container']"
-        draggable
-        destroy-on-close
-        @close="handleClose"
-    >
-        <qt-wrap
-            :table-ref="tableRef"
-            :columns="tableStore.columns"
-            :config="{
-                fullContent: false,
-                search: true,
-                searchShadow: false
-            }"
-        >
-            <template #search>
-                <qt-search-bar
-                    v-bind="searchStore"
-                    v-model:params="queryParams"
-                    :config="{ form: { class: 'btn-style' } }"
-                    @query="handleQuery"
-                    @reset="resetQuery"
-                    :visible-count="4"
-                />
-            </template>
-            <qt-table ref="tableRef" v-bind="tableStore" />
-        </qt-wrap>
-        <template #footer>
-            <div class="dialog-footer">
-                <el-button @click="visible = false">取 消</el-button>
-                <el-button type="primary" @click="handleImportTable">确 定</el-button>
-            </div>
-        </template>
-    </el-dialog>
+  <!-- 导入表 -->
+  <el-dialog
+    title="导入表"
+    v-model="visible"
+    width="1000px"
+    top="5vh"
+    draggable
+    destroy-on-close
+    @close="handleClose"
+  >
+    <qt-search-bar :items="searchItems" :params="queryParams" :table-ref="tableRef" />
+    <qt-table v-bind="tableStore" ref="tableRef" />
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="visible = false">取 消</el-button>
+        <el-button type="primary" @click="handleImportTable">确 定</el-button>
+      </div>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup>
-    import { useQtTableParams } from '@/composables/useQtTableParams';
+import { getDaDatasourceTableList } from "@/api/da/datasource/daDatasource";
+const visible = ref(false);
+const tables = ref([]);
+const { proxy } = getCurrentInstance();
+const tableRef = ref();
 
-    import { nextTick } from 'vue';
+const queryParams = reactive({
+  tableName: undefined,
+});
+const searchItems = [{ label: "表名称", prop: "tableName", component: { is: "input" } }];
 
-    import { getDaDatasourceTableList } from '@/api/da/datasource/daDatasource';
-    const visible = ref(false);
-    const tables = ref([]);
-    const { proxy } = getCurrentInstance();
-    const tableRef = ref(null);
-    const searchStore = reactive({
-        items: [
-            { label: '表名称', prop: 'tableName', component: { is: 'input' } },
-            { label: '表描述', prop: 'tableComment', component: { is: 'input' } }
-        ]
-    });
-    const queryParams = reactive({
-        pageNum: 1,
-        pageSize: 10,
-        tableName: undefined,
-        tableComment: undefined
-    });
-    const dataSourceId = ref(null);
-    const allDataList = ref([]);
-    let loadedDataSourceId;
-    const tableStore = reactive({
-        config: {
-            initResquest: false,
-            autoPagination: true,
-            table: {
-                height: '480px',
-                rowKey: 'tableName',
-                onRowClick: clickRow,
-                onSelectionChange: handleSelectionChange
-            }
-        },
-        columns: [
-            { type: 'selection', width: 55, minWidth: 55, reserveSelection: true, align: 'center' },
-            {
-                prop: 'tableName',
-                label: '表名称',
-                minWidth: 250,
-                align: 'left',
-                showOverflowTooltip: true
-            },
-            {
-                prop: 'tableComment',
-                label: '表描述',
-                minWidth: 250,
-                align: 'left',
-                showOverflowTooltip: true
-            }
-        ],
-        func: async (params) => {
-            const sourceId = dataSourceId.value;
-            let rows = allDataList.value;
-            if (loadedDataSourceId !== sourceId) {
-                const response = await getDaDatasourceTableList(sourceId);
-                rows = response.data || [];
-                if (sourceId === dataSourceId.value) {
-                    allDataList.value = rows;
-                    loadedDataSourceId = sourceId;
-                }
-            }
-            return {
-                data: rows.filter(
-                    (item) =>
-                        (!params.tableName || item.tableName.includes(params.tableName)) &&
-                        (!params.tableComment ||
-                            (item.tableComment || '').includes(params.tableComment))
-                )
-            };
-        },
-        params: useQtTableParams(() => queryParams)
-    });
+const tableStore = reactive({
+  config: {
+    initResquest: false,
+    autoPagination: true,
+    table: {
+      height: 480,
+      stripe: true,
+      rowKey: "tableName",
+      onRowClick: clickRow,
+      onSelectionChange: handleSelectionChange,
+    },
+    pagination: { notAutoScroll: true },
+  },
+  columns: [
+    { type: "selection", width: 55, minWidth: 55 },
+    {
+      label: "表名称",
+      prop: "tableName",
+      minWidth: 320,
+      align: "left",
+      showOverflowTooltip: { effect: "light" },
+    },
+    {
+      label: "表描述",
+      prop: "tableComment",
+      minWidth: 320,
+      align: "left",
+      showOverflowTooltip: { effect: "light" },
+    },
+  ],
+  func: loadTableData,
+  params: queryParams,
+});
 
-    const emit = defineEmits(['ok', 'importDataTable', 'close-dialog']);
+const emit = defineEmits(["ok", "importDataTable", "closeDialog"]);
 
-    const handleClose = () => {
-        emit('close-dialog');
-    };
+const handleClose = () => {
+  emit("closeDialog");
+};
 
-    /** 查询参数列表 */
-    async function show(val) {
-        dataSourceId.value = val.dataSourceId;
-        loadedDataSourceId = undefined;
-        queryParams.tableName = undefined;
-        queryParams.tableComment = undefined;
-        tables.value = [];
-        visible.value = true;
-        await nextTick();
-        tableRef.value?.resetQuery();
-    }
+const dataSourceId = ref(null);
+/** 查询参数列表 */
+function show(val) {
+  tables.value = [];
+  queryParams.tableName = undefined;
+  dataSourceId.value = val.dataSourceId;
+  visible.value = true;
+  nextTick(() => tableRef.value?.resetQuery());
+}
 
-    /** 单击选择行 */
-    function clickRow(row) {
-        tableRef.value?.elTableRef?.toggleRowSelection(row);
-    }
+/** 单击选择行 */
+function clickRow(row) {
+  tableRef.value?.elTableRef?.toggleRowSelection(row);
+}
 
-    /** 多选框选中数据 */
-    function handleSelectionChange(selection) {
-        tables.value = selection.map((item) => item.tableName);
-    }
+/** 多选框选中数据 */
+function handleSelectionChange(selection) {
+  tables.value = selection.map((item) => item.tableName);
+}
 
-    /** 搜索按钮操作 */
-    function handleQuery() {
-        tableRef.value?.resetQuery();
-    }
+/** 查询表数据并交给 qt-table 统一分页、加载和空状态。 */
+async function loadTableData(params) {
+  const res = await getDaDatasourceTableList({
+    dataSourceId: dataSourceId.value,
+    tableName: params.tableName,
+  });
+  const rows = Array.isArray(res.data) ? res.data : res.data?.rows || res.data?.list || [];
+  const keyword = String(params.tableName || '').toLowerCase();
+  return { data: rows.filter(row => !keyword || String(row.tableName).toLowerCase().includes(keyword)) };
+}
 
-    /** 重置按钮操作 */
-    function resetQuery() {
-        queryParams.tableName = undefined;
-        queryParams.tableComment = undefined;
-        tableRef.value?.resetQuery();
-    }
+/** 导入按钮操作 */
+function handleImportTable() {
+  const tableNames = tables.value.join(",");
+  if (tableNames == "") {
+    proxy.$modal.msgError("请选择要导入的表");
+    return;
+  }
+  const dataTableList =
+    tableRef.value?.elTableRef
+      ?.getSelectionRows()
+      ?.filter((item) => tables.value.includes(item.tableName)) || [];
+  emit("importDataTable", dataTableList);
+  visible.value = false;
+  emit("ok");
+}
 
-    /** 导入按钮操作 */
-    function handleImportTable() {
-        console.log('---导入表----tables----', tables);
-        const tableNames = tables.value.join(',');
-        if (tableNames == '') {
-            proxy.$modal.msgError('请选择要导入的表');
-            return;
-        }
-        const dataTableList = allDataList.value.filter((item) =>
-            tables.value.includes(item.tableName)
-        );
-        emit('importDataTable', dataTableList);
-        visible.value = false;
-        emit('ok');
-    }
-
-    defineExpose({
-        show
-    });
+defineExpose({
+  show,
+});
 </script>
-
-<style scoped>
-    .import-table-search {
-        width: 240px;
-    }
-</style>

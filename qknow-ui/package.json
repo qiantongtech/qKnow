@@ -47,6 +47,7 @@
     "anivia-components": "^1.0.0",
     "axios": "0.28.1",
     "codemirror": "^5.65.21",
+    "cronstrue": "2.59.0",
     "crypto-js": "^4.2.0",
     "echarts": "5.5.1",
     "element-plus": "2.7.6",
