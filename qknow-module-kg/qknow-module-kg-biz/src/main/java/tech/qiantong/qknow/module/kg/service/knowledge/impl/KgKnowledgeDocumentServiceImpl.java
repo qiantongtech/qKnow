@@ -31,6 +31,7 @@ import com.google.common.collect.Maps;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tech.qiantong.qknow.common.config.AniviaConfig;
 import tech.qiantong.qknow.common.core.page.PageResult;
 import tech.qiantong.qknow.common.enums.DocumentTrackEnum;
 import tech.qiantong.qknow.common.exception.ServiceException;
@@ -48,6 +49,11 @@ import tech.qiantong.qknow.module.kg.service.knowledge.IKgKnowledgeDocumentLogSe
 import tech.qiantong.qknow.module.kg.service.knowledge.IKgKnowledgeDocumentService;
 
 import jakarta.annotation.Resource;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.*;
 import java.util.stream.Collectors;
 /**
@@ -69,7 +75,9 @@ public class KgKnowledgeDocumentServiceImpl  extends ServiceImpl<KgKnowledgeDocu
 
     @Override
     public PageResult<KgKnowledgeDocumentDO> getKgKnowledgeDocumentPage(KgKnowledgeDocumentPageReqVO pageReqVO) {
-        return kgKnowledgeDocumentMapper.selectPage(pageReqVO);
+        PageResult<KgKnowledgeDocumentDO> page = kgKnowledgeDocumentMapper.selectPage(pageReqVO);
+        fillFileSizes(page.getList());
+        return page;
     }
 
     @Override
@@ -145,7 +153,44 @@ public class KgKnowledgeDocumentServiceImpl  extends ServiceImpl<KgKnowledgeDocu
 
     @Override
     public KgKnowledgeDocumentDO getKgKnowledgeDocumentById(Long id) {
-        return kgKnowledgeDocumentMapper.selectById(id);
+        KgKnowledgeDocumentDO document = kgKnowledgeDocumentMapper.selectById(id);
+        if (document != null) {
+            fillFileSizes(List.of(document));
+        }
+        return document;
+    }
+
+    private void fillFileSizes(List<KgKnowledgeDocumentDO> documents) {
+        if (documents.isEmpty() || StringUtils.isEmpty(AniviaConfig.getProfile())) {
+            return;
+        }
+        Path storageRoot;
+        try {
+            storageRoot = Path.of(AniviaConfig.getProfile()).toRealPath();
+        } catch (IOException | InvalidPathException e) {
+            return;
+        }
+        documents.forEach(document -> document.setFileSize(getFileSize(storageRoot, document.getPath())));
+    }
+
+    private Long getFileSize(Path storageRoot, String filePath) {
+        if (StringUtils.isEmpty(filePath)) {
+            return null;
+        }
+        try {
+            Path file = storageRoot.resolve(filePath.replaceFirst("^/+", "")).normalize();
+            if (!file.startsWith(storageRoot)) {
+                return null;
+            }
+            Path realFile = file.toRealPath();
+            if (!realFile.startsWith(storageRoot)) {
+                return null;
+            }
+            BasicFileAttributes attributes = Files.readAttributes(realFile, BasicFileAttributes.class);
+            return attributes.isRegularFile() ? attributes.size() : null;
+        } catch (IOException | InvalidPathException e) {
+            return null;
+        }
     }
 
     @Override

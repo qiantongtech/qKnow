@@ -65,12 +65,7 @@ public class KbBotController extends BaseController {
     public CommonResult<PageResult<KbBotRespVO>> list(KbBotPageReqVO kbBot) {
         kbBot.setWorkspaceId(super.getWorkSpaceId());
         PageResult<KbBotDO> page = kbBotService.getKbBotPage(kbBot);
-        PageResult<KbBotRespVO> kbBotRespVOPageResult = BeanUtils.toBean(page, KbBotRespVO.class);
-        kbBotRespVOPageResult.getList().forEach(item -> {
-            item.setNodeNum((int) (item.getId()+item.getBuiltinFlag())/3 +1);
-            item.setApiKeyNum(2);
-        });
-        return CommonResult.success(kbBotRespVOPageResult);
+        return CommonResult.success(BeanUtils.toBean(page, KbBotRespVO.class));
     }
 
     @Operation(summary = "获取bot 管理详细信息")

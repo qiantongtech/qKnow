@@ -74,7 +74,7 @@ public class UpdaterController extends BaseController {
         // 是否需要更新
         boolean needUpdate = false;
         try {
-            String remoteUrl = "https://qknow-demo.qiantong.tech/demo-api/updater/getLocalVersion";
+            String remoteUrl = "https://qknow-pro3.qiantong.tech/demo-api/updater/getLocalVersion";
             HttpUtils.ResponseObject response = HttpUtils.sendGet(remoteUrl, null);
             if (response.getStatus() == 200) {
                 // 直接将body转换为Map处理

@@ -53,7 +53,9 @@ import tech.qiantong.qknow.module.kmc.dal.dataobject.document.enums.DocumentSync
 import tech.qiantong.qknow.module.kmc.dal.dataobject.kmcCategory.KmcCategoryDO;
 import tech.qiantong.qknow.module.kmc.dal.dataobject.kmcDocumentLog.KmcDocumentLogDO;
 import tech.qiantong.qknow.module.kmc.dal.dataobject.sync.KmcSyncDO;
+import tech.qiantong.qknow.module.kmc.dal.dataobject.knowledgeSegment.KmcDocumentSegmentDO;
 import tech.qiantong.qknow.module.kmc.dal.mapper.kmcDocument.KmcDocumentMapper;
+import tech.qiantong.qknow.module.kmc.dal.mapper.knowledgeSegment.KmcDocumentSegmentMapper;
 import tech.qiantong.qknow.module.kmc.service.kmcCategory.IKmcCategoryService;
 import tech.qiantong.qknow.module.kmc.service.kmcDocument.IKmcDocumentService;
 import tech.qiantong.qknow.module.kmc.service.kmcDocumentLog.IKmcDocumentLogService;
@@ -81,6 +83,8 @@ public class KmcDocumentServiceImpl  extends ServiceImpl<KmcDocumentMapper, KmcD
     @Resource
     private KmcDocumentMapper kmcDocumentMapper;
     @Resource
+    private KmcDocumentSegmentMapper kmcDocumentSegmentMapper;
+    @Resource
     private IKmcDocumentLogService kmcDocumentLogService;
     @Resource
     private IKmcSyncService kmcSyncService;
@@ -91,7 +95,9 @@ public class KmcDocumentServiceImpl  extends ServiceImpl<KmcDocumentMapper, KmcD
 
     @Override
     public PageResult<KmcDocumentDO> getKmcDocumentPage(KmcDocumentPageReqVO pageReqVO) {
-        return kmcDocumentMapper.selectPage(pageReqVO);
+        PageResult<KmcDocumentDO> page = kmcDocumentMapper.selectPage(pageReqVO);
+        fillParseResultCounts(page.getList());
+        return page;
     }
 
     @Override
@@ -178,7 +184,27 @@ public class KmcDocumentServiceImpl  extends ServiceImpl<KmcDocumentMapper, KmcD
 
     @Override
     public KmcDocumentDO getKmcDocumentById(Long id) {
-        return kmcDocumentMapper.selectById(id);
+        KmcDocumentDO document = kmcDocumentMapper.selectById(id);
+        if (document != null) {
+            fillParseResultCounts(List.of(document));
+        }
+        return document;
+    }
+
+    private void fillParseResultCounts(List<KmcDocumentDO> documents) {
+        if (documents.isEmpty()) {
+            return;
+        }
+        List<Long> documentIds = documents.stream().map(KmcDocumentDO::getId).toList();
+        List<Map<String, Object>> rows = kmcDocumentSegmentMapper.selectMaps(
+                new QueryWrapper<KmcDocumentSegmentDO>()
+                        .select("document_id", "COUNT(*) AS result_count")
+                        .in("document_id", documentIds)
+                        .groupBy("document_id"));
+        Map<Long, Integer> counts = rows.stream().collect(Collectors.toMap(
+                row -> ((Number) row.get("document_id")).longValue(),
+                row -> ((Number) row.get("result_count")).intValue()));
+        documents.forEach(document -> document.setParseResultCount(counts.getOrDefault(document.getId(), 0)));
     }
 
     @Override

@@ -216,6 +216,7 @@
         }
     });
 
+    const emit = defineEmits(['changed']);
     let listVersion = 0;
     // 监听父组件传递的Bot列表变化
     watch(
@@ -290,7 +291,10 @@
             if (parentId !== props.botId) return;
             await genBotApiKey(parentId);
             proxy.$modal.msgSuccess('生成成功');
-            if (parentId === props.botId) await handleQuery();
+            if (parentId === props.botId) {
+                emit('changed', parentId);
+                await handleQuery();
+            }
         } catch {
             /* 取消不提交，接口异常由统一拦截器提示。 */
         } finally {
@@ -318,7 +322,10 @@
             (await apiKeyPage({ ...queryParams.value, botId: props.botId })).data.rows,
         canDelete: (row) => String(row.botId) === String(props.botId),
         remove: (ids) => delBotApiKey(ids.join(',')),
-        refresh: () => handleQuery()
+        refresh: () => {
+            emit('changed', props.botId);
+            return handleQuery();
+        }
     });
     function rowActions(row) {
         return [

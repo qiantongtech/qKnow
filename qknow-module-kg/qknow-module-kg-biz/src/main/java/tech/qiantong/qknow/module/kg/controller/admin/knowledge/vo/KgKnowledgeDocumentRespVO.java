@@ -67,6 +67,9 @@ public class KgKnowledgeDocumentRespVO implements Serializable {
     @Schema(description = "文件路径", example = "")
     private String path;
 
+    @Schema(description = "文件大小（字节）")
+    private Long fileSize;
+
     @Excel(name = "文件描述")
     @Schema(description = "文件描述", example = "")
     private String description;

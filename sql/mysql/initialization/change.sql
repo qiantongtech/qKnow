@@ -22,12 +22,22 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
--- 系统配置：扩展字段保存版权网址、登录页 banner 和两种侧栏 Logo。
-ALTER TABLE `system_content`  ADD COLUMN `config_json` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '系统品牌扩展配置JSON' AFTER `record_number`;
-
--- 系统管理下的系统配置菜单及保存权限；按组件和权限标识判断，便于重复执行菜单部分。
-INSERT INTO `system_menu` VALUES (2487, '系统配置', 1, 12, 'content', 'system/system/content/index', NULL, '', 1, 0, 'C', '0', '0', '', '系统设置', 'system', '2026-12-02 16:11:19', '', NULL, '系统配置菜单');
-INSERT INTO `system_menu` VALUES (2488, '系统配置修改', 2487, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'system:system:content:edit', '#', 'system', '2026-12-02 16:11:19', '', NULL, '系统配置保存权限');
-
-
-UPDATE `system_content` SET `sys_name` = 'qKnow智能体构建平台', `logo` = '', `login_logo` = '', `carousel_image` = '', `contact_number` = '400-660-8208', `email` = 'support@qiantong.tech', `copyright` = 'Copyright© 2025 江苏千桐科技有限公司 版权所有', `record_number` = '苏ICP备2022008519号-3', `config_json` = '{\"copyrightHttp\":\"https://qiantong.tech\",\"loginBanner\":\"\",\"systemMenuFullLogo\":\"\",\"systemMenuLogo\":\"\"}', `del_flag` = 0, `status` = NULL, `create_by` = NULL, `creator_id` = NULL, `create_time` = NULL, `update_by` = '超级管理员', `updater_id` = 1, `update_time` = '2026-12-02 16:19:14', `remark` = NULL WHERE `id` = 1;
+-- 按 SVG 文件名重命名对照更新菜单图标（qKnow v2.4.5）。
+UPDATE `system_menu` SET `icon` = 'system-center' WHERE `menu_id` = 1 AND CAST(`icon` AS BINARY) = CAST('系统中心' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'knowledge-base' WHERE `menu_id` = 2000 AND CAST(`icon` AS BINARY) = CAST('知识库' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'knowledge-application' WHERE `menu_id` = 2044 AND CAST(`icon` AS BINARY) = CAST('知识应用' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'ai-workbench' WHERE `menu_id` = 2057 AND CAST(`icon` AS BINARY) = CAST('ai工作台' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'knowledge-graph' WHERE `menu_id` = 2058 AND CAST(`icon` AS BINARY) = CAST('知识图谱' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'home' WHERE `menu_id` = 2061 AND CAST(`icon` AS BINARY) = CAST('首页' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'home' WHERE `menu_id` = 2062 AND CAST(`icon` AS BINARY) = CAST('首页' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'application-center' WHERE `menu_id` = 2063 AND CAST(`icon` AS BINARY) = CAST('应用中心' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'plugin' WHERE `menu_id` = 2064 AND CAST(`icon` AS BINARY) = CAST('插件' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'knowledge-base' WHERE `menu_id` = 2262 AND CAST(`icon` AS BINARY) = CAST('知识库' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'bot-management' WHERE `menu_id` = 2335 AND CAST(`icon` AS BINARY) = CAST('bot管理' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'overview' WHERE `menu_id` = 2405 AND CAST(`icon` AS BINARY) = CAST('概览' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'horizontal' WHERE `menu_id` = 2407 AND CAST(`icon` AS BINARY) = CAST('横向' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'vertical' WHERE `menu_id` = 2408 AND CAST(`icon` AS BINARY) = CAST('纵向' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'my-applications' WHERE `menu_id` = 2410 AND CAST(`icon` AS BINARY) = CAST('我的应用' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'plugin-management' WHERE `menu_id` = 2411 AND CAST(`icon` AS BINARY) = CAST('插件管理' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'tool-new-icon' WHERE `menu_id` = 2472 AND CAST(`icon` AS BINARY) = CAST('tool_new_icon' AS BINARY);
+UPDATE `system_menu` SET `icon` = 'system-settings' WHERE `menu_id` = 2487 AND CAST(`icon` AS BINARY) = CAST('系统设置' AS BINARY);

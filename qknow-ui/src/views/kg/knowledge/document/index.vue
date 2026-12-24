@@ -164,7 +164,7 @@
                 width="100"
               >
                 <template #default="scope">
-                  {{ scope.row.fileSize == null ? "-" : scope.row.fileSize + " MB" }}
+                  {{ formatFileSize(scope.row.fileSize) }}
                 </template>
               </el-table-column>
               <el-table-column
@@ -439,6 +439,14 @@ const columns = ref([
   { key: 8, prop: "createTime", label: "创建时间", hide: false },
   { key: 9, prop: "actions", label: "操作", hide: false },
 ]);
+
+/** 将接口返回的字节数转换为可读的文件大小。 */
+function formatFileSize(bytes) {
+  if (bytes == null) return "-";
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 ** 2) return (bytes / 1024).toFixed(2) + " KB";
+  return (bytes / 1024 ** 2).toFixed(2) + " MB";
+}
 
 const getColumnVisibility = (key) => {
   const column = columns.value.find((col) => col.key === key);

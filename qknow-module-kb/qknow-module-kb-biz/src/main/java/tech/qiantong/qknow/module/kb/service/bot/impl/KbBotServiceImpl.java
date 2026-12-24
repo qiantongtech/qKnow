@@ -24,6 +24,7 @@
 
 package tech.qiantong.qknow.module.kb.service.bot.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -35,16 +36,26 @@ import tech.qiantong.qknow.common.core.utils.object.BeanUtils;
 import tech.qiantong.qknow.module.kb.controller.admin.bot.vo.KbBotPageReqVO;
 import tech.qiantong.qknow.module.kb.controller.admin.bot.vo.KbBotSaveReqVO;
 import tech.qiantong.qknow.module.kb.controller.admin.flow.vo.KbFlowVO;
+import tech.qiantong.qknow.module.kb.dal.dataobject.agent.KbAgentConfigDO;
+import tech.qiantong.qknow.module.kb.dal.dataobject.bot.KbBotApikeyDO;
 import tech.qiantong.qknow.module.kb.dal.dataobject.bot.KbBotDO;
+import tech.qiantong.qknow.module.kb.dal.dataobject.flow.KbFlowNodeDO;
 import tech.qiantong.qknow.module.kb.dal.enums.BotTypeEnums;
+import tech.qiantong.qknow.module.kb.dal.mapper.agent.KbAgentConfigMapper;
+import tech.qiantong.qknow.module.kb.dal.mapper.bot.KbBotApikeyMapper;
 import tech.qiantong.qknow.module.kb.dal.mapper.bot.KbBotMapper;
+import tech.qiantong.qknow.module.kb.dal.mapper.flow.KbFlowNodeMapper;
 import tech.qiantong.qknow.module.kb.service.bot.IKbBotService;
 import tech.qiantong.qknow.module.kb.service.flow.IKbFlowEdgeService;
 import tech.qiantong.qknow.module.kb.service.flow.IKbFlowNodeService;
 import tech.qiantong.qknow.module.kb.service.flow.IKbFlowService;
 
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * bot 管理Service业务层处理
@@ -64,6 +75,12 @@ public class KbBotServiceImpl extends ServiceImpl<KbBotMapper, KbBotDO> implemen
     private IKbFlowNodeService flowNodeService;
     @Resource
     private IKbFlowEdgeService flowEdgeService;
+    @Resource
+    private KbFlowNodeMapper flowNodeMapper;
+    @Resource
+    private KbBotApikeyMapper botApikeyMapper;
+    @Resource
+    private KbAgentConfigMapper agentConfigMapper;
 
     /**
      * 获得bot 管理分页列表
@@ -73,7 +90,9 @@ public class KbBotServiceImpl extends ServiceImpl<KbBotMapper, KbBotDO> implemen
      */
     @Override
     public PageResult<KbBotDO> getKbBotPage(KbBotPageReqVO pageReqVO) {
-        return baseMapper.selectPage(pageReqVO);
+        PageResult<KbBotDO> page = baseMapper.selectPage(pageReqVO);
+        fillBotCounts(page.getList());
+        return page;
     }
 
     /**
@@ -126,7 +145,74 @@ public class KbBotServiceImpl extends ServiceImpl<KbBotMapper, KbBotDO> implemen
      */
     @Override
     public KbBotDO getKbBotById(Long id) {
-        return baseMapper.selectById(id);
+        KbBotDO bot = baseMapper.selectById(id);
+        if (bot != null) {
+            fillBotCounts(List.of(bot));
+        }
+        return bot;
+    }
+
+    private void fillBotCounts(List<KbBotDO> bots) {
+        if (bots.isEmpty()) {
+            return;
+        }
+
+        List<Long> botIds = bots.stream().map(KbBotDO::getId).toList();
+        Map<Long, Integer> keyCounts = mapBotCounts(botApikeyMapper.selectMaps(new QueryWrapper<KbBotApikeyDO>()
+                .select("bot_id", "COUNT(*) AS record_count")
+                .in("bot_id", botIds)
+                .groupBy("bot_id")));
+
+        List<Long> flowIds = bots.stream()
+                .filter(bot -> isFlow(bot.getType()))
+                .map(KbBotDO::getId)
+                .toList();
+        Map<Long, Integer> nodeCounts = flowIds.isEmpty() ? Map.of()
+                : mapBotCounts(flowNodeMapper.selectMaps(new QueryWrapper<KbFlowNodeDO>()
+                        .select("bot_id", "COUNT(*) AS record_count")
+                        .in("bot_id", flowIds)
+                        .groupBy("bot_id")));
+
+        List<Long> agentIds = bots.stream()
+                .filter(bot -> BotTypeEnums.get(bot.getType()) == BotTypeEnums.AGENT)
+                .map(KbBotDO::getId)
+                .toList();
+        Map<Long, Integer> toolCounts = agentIds.isEmpty() ? Map.of()
+                : agentConfigMapper.selectList(new QueryWrapper<KbAgentConfigDO>()
+                        .select("bot_id", "tool_method_ids")
+                        .in("bot_id", agentIds))
+                .stream()
+                .collect(Collectors.toMap(KbAgentConfigDO::getBotId,
+                        config -> countToolMethods(config.getToolMethodIds()), Integer::max));
+
+        for (KbBotDO bot : bots) {
+            bot.setApiKeyNum(keyCounts.getOrDefault(bot.getId(), 0));
+            Map<Long, Integer> counts = BotTypeEnums.get(bot.getType()) == BotTypeEnums.AGENT
+                    ? toolCounts : nodeCounts;
+            bot.setNodeNum(counts.getOrDefault(bot.getId(), 0));
+        }
+    }
+
+    private boolean isFlow(Integer type) {
+        BotTypeEnums botType = BotTypeEnums.get(type);
+        return botType == BotTypeEnums.WORK_FLOW || botType == BotTypeEnums.CHAT_FLOW;
+    }
+
+    private Map<Long, Integer> mapBotCounts(List<Map<String, Object>> rows) {
+        return rows.stream().collect(Collectors.toMap(
+                row -> ((Number) row.get("bot_id")).longValue(),
+                row -> ((Number) row.get("record_count")).intValue()));
+    }
+
+    private int countToolMethods(String toolMethodIds) {
+        if (toolMethodIds == null) {
+            return 0;
+        }
+        return (int) Arrays.stream(toolMethodIds.split(","))
+                .map(String::trim)
+                .filter(id -> !id.isEmpty())
+                .distinct()
+                .count();
     }
 
     /**
