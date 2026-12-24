@@ -98,7 +98,9 @@
                                 导出
                             </el-button>
                         </template>
+                        <!-- 普通表等文件和列就绪后再挂载，确保默认排序能匹配创建时间列。 -->
                         <qt-table
+                            v-if="model === 'hierarchical_model' || document.id"
                             ref="tableRef"
                             :columns="columns"
                             :data="segmentList"
@@ -335,6 +337,8 @@
                 minWidth: 300,
                 align: 'left',
                 showOverflowTooltip: tree || !checkPermi(['kmc:knowledgeSegment:knowledgesegment:query'])
+                    ? { effect: 'light' }
+                    : false
             },
             ...(model.value === 'qa_model'
                 ? [
@@ -343,7 +347,7 @@
                           prop: 'answer',
                           minWidth: 300,
                           align: 'left',
-                          showOverflowTooltip: true
+                          showOverflowTooltip: { effect: 'light' }
                       }
                   ]
                 : []),
@@ -352,7 +356,7 @@
                 prop: 'remark',
                 minWidth: 300,
                 align: 'left',
-                showOverflowTooltip: true
+                showOverflowTooltip: { effect: 'light' }
             },
             { label: '创建人', prop: 'createBy', width: 80, minWidth: 80, align: 'center' },
             {

@@ -555,7 +555,6 @@ const sourceFileTableStore = reactive({
     {
       label: "文件描述",
       prop: "description",
-      width: 300,
       slot: "description",
       minWidth: 300,
       align: 'left',

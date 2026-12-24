@@ -192,7 +192,7 @@
                 {{ item.noticeTitle }}
               </div>
               <div class="time">
-                {{ parseTime(item.createTime, "{y}-{m}-{d}") }}
+                {{ parseTime(item.createTime, "{y}-{m}-{d} {h}:{i}") }}
               </div>
             </div>
           </div>

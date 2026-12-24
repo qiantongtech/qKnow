@@ -394,7 +394,7 @@
                                                     </span>
                                                     <span class="span-alignment">
                                                         {{
-                                                            parseTime(doc.createTime, '{y}-{m}-{d}')
+                                                            parseTime(doc.createTime, '{y}-{m}-{d} {h}:{i}')
                                                         }}
                                                     </span>
                                                 </div>

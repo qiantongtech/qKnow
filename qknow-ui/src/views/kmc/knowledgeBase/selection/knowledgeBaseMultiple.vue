@@ -133,11 +133,10 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
             { type: 'selection', width: 55, minWidth: 55 },
             { label: '编号', prop: 'id', sortable: 'custom', width: 60, minWidth: 60, align: 'center' },
             { label: '知识库名称', prop: 'name', align: 'left', width: 300, minWidth: 300 },
-            { label: '描述', prop: 'description', align: 'left', width: 300, minWidth: 300 },
+            { label: '描述', prop: 'description', align: 'left', minWidth: 300 },
             { label: '索引方式', prop: 'indexingTechnique', dict: 'kmc_know_index', minWidth: 120 },
-            { label: '备注', prop: 'remark', align: 'left' },
             { label: '创建人', prop: 'createBy' },
-            { label: '创建时间', prop: 'createTime', sortable: 'custom', minWidth: 150, date: '{y}-{m}-{d}' }
+            { label: '创建时间', prop: 'createTime', sortable: 'custom', minWidth: 150, date: true }
         ],
         func: requestKnowledgeBase,
         params: useQtTableParams(() => queryParams.value),

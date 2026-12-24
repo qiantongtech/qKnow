@@ -73,7 +73,7 @@
           label="挂载说明"
           align="left"
           prop="description"
-          width="300"
+          min-width="300"
         >
             <template #default="scope">
                 {{ scope.row.description || '-' }}
@@ -205,8 +205,8 @@
               label="描述"
               prop="description"
               align="left"
-              :show-overflow-tooltip="true"
-              width="300"
+              :show-overflow-tooltip="{ effect: 'light' }"
+              min-width="300"
             />
             <el-table-column
               v-if="isColumnVisible(botTableStore.columns, 'type')"
@@ -422,7 +422,7 @@ import { listBot } from '@/api/kb/bot/bot.js';
     const botPickerColumns = [
         { label: '编号', prop: 'id', width: 60, minWidth: 60, sortable: 'custom' },
         { label: 'Bot名称', prop: 'name', align: 'left', width: 300, minWidth: 300 },
-        { label: '描述', prop: 'description', align: 'left', width: 300, minWidth: 300 },
+        { label: '描述', prop: 'description', align: 'left', minWidth: 300 },
         { label: '类型', prop: 'type', width: 100, minWidth: 100 },
         { label: '是否内置', prop: 'builtinFlag', width: 100, minWidth: 100 },
         { label: '创建人', prop: 'createBy', width: 100, minWidth: 100 },

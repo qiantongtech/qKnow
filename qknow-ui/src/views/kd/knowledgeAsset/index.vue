@@ -232,8 +232,8 @@
                           align="left"
                           prop="issue"
                           label="诊断问题描述"
-                          width="300"
-                          show-overflow-tooltip
+                          min-width="300"
+                          :show-overflow-tooltip="{ effect: 'light' }"
                         />
 
                         <el-table-column label="严重级别" width="140" align="center">

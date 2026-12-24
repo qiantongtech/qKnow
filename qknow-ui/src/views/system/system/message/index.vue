@@ -129,6 +129,7 @@
                   label="创建时间"
                   align="center"
                   prop="createTime"
+                  :formatter="row => parseTime(row.createTime, '{y}-{m}-{d} {h}:{i}') || '-'"
                 />
 
                 <el-table-column
@@ -206,7 +207,7 @@
                     <el-col :span="24">
                         <el-form-item label="创建时间：">
                             <div class="form-value-ifon">
-                                {{ viewData.createTime }}
+                                {{ parseTime(viewData.createTime, '{y}-{m}-{d} {h}:{i}') || '-' }}
                             </div>
                         </el-form-item>
                     </el-col>

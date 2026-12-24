@@ -8,7 +8,6 @@
     v-bind="$attrs"
     :label="label"
     :prop="prop"
-    :width="hasPhone ? 130 : 80"
     :min-width="hasPhone ? 130 : 80"
     :align="hasPhone ? 'left' : 'center'"
     :header-align="hasPhone ? 'left' : 'center'"

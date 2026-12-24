@@ -72,7 +72,7 @@
                                     />
                                 </template>
                             </el-table-column>
-                            <el-table-column label="描述" min-width="180">
+                            <el-table-column label="描述" min-width="300">
                                 <template #default="scope">
                                     <el-input
                                         v-model="scope.row.dec"

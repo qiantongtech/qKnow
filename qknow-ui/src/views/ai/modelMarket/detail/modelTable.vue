@@ -96,7 +96,7 @@
           sortable="custom"
           :sort-orders="['descending', 'ascending']"
         >
-            <template #default="{ row }">{{ parseTime(row.createTime) || '-' }}</template>
+            <template #default="{ row }">{{ parseTime(row.createTime, '{y}-{m}-{d} {h}:{i}') || '-' }}</template>
         </el-table-column>
         <el-table-column
           label="操作"

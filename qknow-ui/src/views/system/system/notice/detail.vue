@@ -33,7 +33,7 @@
   <div id="top" class="container">
     <p class="title">{{ notice.noticeTitle }}</p>
     <p class="time">
-      时间：{{ notice.createTime }}<span class="separator">丨</span>作者：{{
+      时间：{{ parseTime(notice.createTime, '{y}-{m}-{d} {h}:{i}') || '-' }}<span class="separator">丨</span>作者：{{
         formatCreator(notice)
       }}
     </p>
@@ -57,8 +57,6 @@
 </template>
 
 <script setup name="NoticeDetail">
-import moment from "moment";
-
 import { getNotice } from "@/api/system/system/notice.js";
 import { useCreatorPhones } from "@/utils/useCreatorPhones";
 
@@ -84,11 +82,6 @@ watch(
 function loadNotice(noticeId) {
   getNotice(noticeId).then((response) => {
     notice.value = response.data || {};
-    if (notice.value.createTime) {
-      notice.value.createTime = moment(notice.value.createTime).format(
-        "YYYY-MM-DD"
-      );
-    }
   });
 }
 </script>

@@ -265,7 +265,7 @@ import heatFlameIcon from '@/assets/modules/app/images/overview/heat-flame.svg';
     }
 
     function getDisplayDate(value) {
-        return value ? String(value).slice(0, 10) : '';
+        return proxy.parseTime(value, '{y}-{m}-{d} {h}:{i}') || '';
     }
 
     function formatCount(value) {

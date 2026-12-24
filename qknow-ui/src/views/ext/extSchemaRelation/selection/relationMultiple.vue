@@ -150,24 +150,24 @@
                 label: '起点',
                 prop: 'startSchemaId',
                 slot: 'startSchemaId',
-                minWidth: 250,
-                align: 'left',
-                showOverflowTooltip: true
+                minWidth: 150,
+                align: 'center',
+                showOverflowTooltip: { effect: 'light' }
             },
             {
                 label: '关系',
                 prop: 'relation',
-                minWidth: 250,
-                align: 'left',
-                showOverflowTooltip: true
+                minWidth: 150,
+                align: 'center',
+                showOverflowTooltip: { effect: 'light' }
             },
             {
                 label: '终点',
                 prop: 'endSchemaId',
                 slot: 'endSchemaId',
-                minWidth: 250,
-                align: 'left',
-                showOverflowTooltip: true
+                minWidth: 150,
+                align: 'center',
+                showOverflowTooltip: { effect: 'light' }
             },
             { label: '是否可逆', prop: 'inverseFlag', slot: 'inverseFlag' },
             { label: '创建人', prop: 'createBy', width: 80, minWidth: 80, align: 'center' },

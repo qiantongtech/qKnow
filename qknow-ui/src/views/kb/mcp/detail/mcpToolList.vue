@@ -87,7 +87,7 @@
                 </el-table-column>
                 <el-table-column
                   :show-overflow-tooltip="{ effect: 'light' }"
-                  width="300"
+                  min-width="300"
                   label="描述"
                   align="left"
                   prop="description"
@@ -102,7 +102,7 @@
                     v-if="isColumnVisible(columns, 'createTime')"
                     label="创建时间"
                     prop="createTime"
-                    min-width="150"
+                    width="150"
                     align="center"
                     sortable="custom"
                     :sort-orders="['descending', 'ascending']"

@@ -20,6 +20,9 @@
       <template #categoryName="{ row }">
         <qt-category-tag :name="row.categoryName" />
       </template>
+      <template #fileType="{ row }">
+        <qt-dict-tag :options="kmc_file_type" :value="row.fileType || 'text'" />
+      </template>
       <template #fileSize="{ row }">{{ formatSize(row.fileSize) }}</template>
       <template #creator="{ row }">
         <div class="flex-column overflow-hidden">
@@ -39,10 +42,12 @@
 
 <script setup name="AppFileMultiple">
 import { listDocument } from "@/api/kg/knowledge/document";
+import { getFileIcon } from "@/utils/fileIcon";
 import { formatSize } from "@/views/ext/components/taskFormat";
 import { useSystemUsers } from "@/composables/useSystemUsers";
 
 const { proxy } = getCurrentInstance();
+const { kmc_file_type } = proxy.useDict("kmc_file_type");
 const { creatorPhones } = useSystemUsers();
 defineProps({
   appendTo: {
@@ -82,26 +87,43 @@ const tableStore = reactive({
     {
       label: "文件名称",
       prop: "fileName",
-      width: 300,
-      minWidth: 300,
-      align: 'left',
-      showOverflowTooltip: { effect: "light" },
+      minWidth: 400,
+      align: "left",
+      showOverflowTooltip: false,
+      info: {
+        icon: (row) => getFileIcon(row.fileName),
+        title: "fileName",
+        desc: "description",
+      },
     },
     {
-      label: "文件描述",
-      prop: "description",
-      width: 300,
-      minWidth: 300,
-      align: 'left',
-      showOverflowTooltip: { effect: "light" },
+      label: "文件分类",
+      prop: "categoryName",
+      slot: "categoryName",
+      width: 120,
+      align: "left",
+      showOverflowTooltip: false,
     },
-    { label: '文件分类', prop: 'categoryName', slot: 'categoryName', minWidth: 150, align: 'left', showOverflowTooltip: false },
+    {
+      label: "文件类型",
+      prop: "fileType",
+      slot: "fileType",
+      width: 140,
+      align: "center",
+    },
     {
       label: "文件大小",
       prop: "fileSize",
       slot: "fileSize",
-      width: 110,
-      minWidth: 110,
+      width: 100,
+      align: "center",
+    },
+    {
+      label: "备注",
+      prop: "remark",
+      minWidth: 250,
+      align: "left",
+      showOverflowTooltip: { effect: "light" },
     },
     { label: "创建人", slot: "creator", minWidth: 100, align: "left" },
     {

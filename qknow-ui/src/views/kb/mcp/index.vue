@@ -98,7 +98,7 @@
             </el-table-column>
             <el-table-column
               :show-overflow-tooltip="{ effect: 'light' }"
-              width="300"
+              min-width="300"
               v-if="getColumnVisibility('description')"
               label="描述"
               align="left"

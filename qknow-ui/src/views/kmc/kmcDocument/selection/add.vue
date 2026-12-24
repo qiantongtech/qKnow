@@ -172,7 +172,12 @@
                         </el-form-item>
                     </el-col>
                 </el-row>
-                <qt-file-names :key="formVersion" v-model="form.name" :paths="form.path" />
+                <qt-file-names
+                    :key="formVersion"
+                    v-model="form.name"
+                    :paths="form.path"
+                    class="file-names"
+                />
                 <el-row :gutter="20">
                     <el-col :span="24">
                         <el-form-item label="文件描述" prop="description">
@@ -823,8 +828,13 @@
 </style>
 
 <style scoped>
-    .select-size {
+    .select-size,
+    .file-names :deep(.el-form-item__content) {
         width: 755px;
+    }
+
+    .file-names :deep(.el-form-item__content) {
+        flex: 0 1 auto;
     }
 
     .div-appearance {

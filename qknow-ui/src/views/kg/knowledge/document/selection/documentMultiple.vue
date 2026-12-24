@@ -153,7 +153,7 @@
                 prop: 'remark',
                 minWidth: 250,
                 align: 'left',
-                showOverflowTooltip: true
+                showOverflowTooltip: { effect: 'light' }
             },
             { label: '创建人', prop: 'createBy', width: 80, minWidth: 80, align: 'center' },
             {

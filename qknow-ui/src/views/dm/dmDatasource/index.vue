@@ -600,7 +600,6 @@ const tableStore = reactive({
     {
       label: "描述",
       prop: "description",
-      width: 300,
       minWidth: 300,
       align: "left",
       showOverflowTooltip: { effect: "light" },

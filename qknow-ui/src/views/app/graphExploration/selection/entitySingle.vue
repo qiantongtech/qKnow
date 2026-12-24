@@ -135,15 +135,14 @@
                 width: 300,
                 minWidth: 300,
                 align: 'left',
-                showOverflowTooltip: true
+                showOverflowTooltip: { effect: 'light' }
             },
             {
                 label: '描述',
                 prop: 'description',
-                width: 300,
                 minWidth: 300,
                 align: 'left',
-                showOverflowTooltip: true
+                showOverflowTooltip: { effect: 'light' }
             },
             {
                 label: '创建时间',

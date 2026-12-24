@@ -258,7 +258,7 @@
           <el-col :offset="4">
             <el-form-item label="创建时间：">
               <div class="form-value-ifon">
-                {{ viewData.createTime }}
+                {{ parseTime(viewData.createTime, '{y}-{m}-{d} {h}:{i}') || '-' }}
               </div>
             </el-form-item>
           </el-col>
@@ -396,7 +396,7 @@ function clickViewMessage(msg) {
   openView.value = true;
   viewData.value.title = msg.title;
   viewData.value.content = msg.noticeContent;
-  viewData.value.createTime = msg.time;
+  viewData.value.createTime = msg.createTime ?? msg.time;
 }
 
 /**
@@ -450,7 +450,7 @@ const initWebSocket = () => {
       item.time =
         item.updateTime != undefined && item.updateTime != null
           ? formatTimestamp(item.updateTime)
-          : formatTimestamp(item.createTime);
+          : proxy.parseTime(item.createTime, '{y}-{m}-{d} {h}:{i}');
     });
     noticeList.value = response.rows;
     console.log("----------noticeList-------------", noticeList.value);
@@ -465,7 +465,7 @@ const initWebSocket = () => {
     pageSize: 1000,
   }).then((response) => {
     response.data.rows.forEach((item) => {
-      item.time = item.updateTime;
+      item.time = item.updateTime ?? proxy.parseTime(item.createTime, '{y}-{m}-{d} {h}:{i}');
       item.entityType = item.category;
       // item.title = item.title
     });
@@ -482,7 +482,7 @@ const initWebSocket = () => {
       messageData.time =
         messageData.updateTime != undefined && messageData.updateTime != null
           ? formatTimestamp(messageData.updateTime)
-          : formatTimestamp(messageData.createTime);
+          : proxy.parseTime(messageData.createTime, '{y}-{m}-{d} {h}:{i}');
       // messages.value.push(messageData)
       messages.value = [messageData, ...messages.value];
     }

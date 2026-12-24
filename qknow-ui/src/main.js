@@ -89,6 +89,7 @@ import QtTreeSelect from "@/components/QtTreeSelect";
 import QtWrap from "@/components/QtWrap";
 import QtSearchBar from "@/components/QtSearchBar";
 import QtTableName from "@/components/QtTableName";
+import QtTableDescription from "@/components/QtTableDescription";
 import QtCategoryTag from "@/components/QtCategoryTag";
 import QtTable from "@/components/QtTable";
 import QtCreatorColumn from "@/components/QtCreatorColumn";
@@ -128,6 +129,7 @@ const setupAll = async () => {
   app.component("QtWrap", QtWrap);
   app.component("QtSearchBar", QtSearchBar);
   app.component("QtTableName", QtTableName);
+  app.component("QtTableDescription", QtTableDescription);
   app.component("QtCategoryTag", QtCategoryTag);
   app.component("QtTable", QtTable);
   app.component("QtCreatorColumn", QtCreatorColumn);

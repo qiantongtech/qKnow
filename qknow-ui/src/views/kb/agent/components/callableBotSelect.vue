@@ -69,7 +69,7 @@
               align="left"
               label="描述"
               prop="description"
-              width="300"
+              min-width="300"
               :show-overflow-tooltip="{ effect: 'light' }"
             >
               <template #default="{ row }">
@@ -169,7 +169,7 @@ const tableStore = reactive({
     { type: "selection", width: 55, minWidth: 55, reserveSelection: false },
     { label: "编号", prop: "id", width: 60, minWidth: 60, sortable: true },
     { label: "Agent / 工作流名称", prop: "name", align: 'left', width: 300, minWidth: 300 },
-    { label: "描述", prop: "description", align: 'left', width: 300, minWidth: 300, showOverflowTooltip: { effect: "light" } },
+    { label: "描述", prop: "description", align: 'left', minWidth: 300, showOverflowTooltip: { effect: "light" } },
     { label: "类型", prop: "type", width: 100, minWidth: 100, dict: "kg_bot_type" },
     { label: "创建人", prop: "createBy", width: 80, minWidth: 80, align: "center" },
     {

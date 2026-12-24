@@ -68,7 +68,7 @@
                           label="备注"
                           align="center"
                           prop="remark"
-                          :show-overflow-tooltip="true"
+                          :show-overflow-tooltip="{ effect: 'light' }"
                         />
                         <el-table-column
                           label="操作"

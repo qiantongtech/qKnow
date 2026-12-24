@@ -51,12 +51,14 @@
                 <el-button
                   type="danger"
                   plain
-                  :disabled="multiple"
+                  icon="Delete"
+                  :disabled="!selectedRows.length || deleting"
+                  :loading="deleting"
                   v-hasPermi="['kac:plugin:plugin:remove']"
-                  @click="handleDelete"
+                  @click="removeRows(selectedRows)"
                   @mousedown="(e) => e.preventDefault()"
                 >
-                    <i class="iconfont-mini icon-shanchu-huise mr5"></i>删除
+                    批量删除
                 </el-button>
                 <div class="search-desc">
                     <qt-svg-icon iconClass="remind" class="desc-icon" />
@@ -94,7 +96,7 @@
                 </el-table-column>
                 <el-table-column
                   v-if="getColumnVisibility(2)"
-                  label="插件管理名称"
+                  label="插件名称"
                   align="left"
                   prop="name"
                   width="300"
@@ -109,7 +111,7 @@
                   label="描述"
                   align="left"
                   prop="description"
-                  width="300"
+                  min-width="300"
                   :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
@@ -197,7 +199,7 @@
                 >
                     <template #default="scope">
                         <span>{{
-                            parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}')
+                            parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}')
                         }}</span>
                     </template>
                 </el-table-column>
@@ -216,7 +218,8 @@
                           type="danger"
                           icon="Delete"
                           v-hasPermi="['kac:plugin:plugin:remove']"
-                          @click="handleDelete(scope.row)"
+                          :disabled="deleting || !canDeletePlugin(scope.row)"
+                          @click="removeRows([scope.row])"
                         >删除</el-button>
                     </template>
                 </el-table-column>
@@ -351,6 +354,7 @@
     //   addPlugin,
     //   updatePlugin,
     // } from "@/api/kac/plugin/plugin";
+    import { useRecordDelete } from '@/composables/useRecordDelete';
     import { getToken } from '@/utils/auth.js';
     import QtFileUploadPlugin from '@/components/QtFileUploadPlugin/index.vue';
     import GraphCover from '@/assets/modules/app/images/wzbx.png';
@@ -829,7 +833,7 @@
     const queryRef = ref(null);
     const searchItems = [
         {
-            label: '插件管理名称',
+            label: '插件名称',
             prop: 'name',
             component: { is: 'input', class: 'el-form-input-width' }
         }
@@ -838,7 +842,7 @@
     // 列显隐信息
     const columns = ref([
         { prop: 1, label: '编号', hide: false },
-        { prop: 2, label: '插件管理名称', hide: false },
+        { prop: 2, label: '插件名称', hide: false },
         { prop: 3, label: '描述', hide: false },
         { prop: 4, label: '状态', hide: false },
         { prop: 5, label: '创建人', hide: false },
@@ -879,9 +883,7 @@
     const openDetail = ref(false);
     const loading = ref(false);
     const showSearch = ref(true);
-    const ids = ref([]);
-    const single = ref(true);
-    const multiple = ref(true);
+    const selectedRows = ref([]);
     const total = ref(0);
     const title = ref('');
     const defaultSort = ref({ prop: 'createTime', order: 'descending' });
@@ -925,7 +927,7 @@
             isAsc: 'descending'
         },
         rules: {
-            name: [{ required: true, message: '插件管理名称不能为空', trigger: 'blur' }],
+            name: [{ required: true, message: '插件名称不能为空', trigger: 'blur' }],
             pluginKey: [{ required: true, message: '插件标识不能为空', trigger: 'blur' }],
             version: [{ required: true, message: '版本不能为空', trigger: 'blur' }],
             status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
@@ -962,8 +964,10 @@
         }
 
         total.value = list.length;
-        const pageNum = Number(queryParams.value.pageNum) || 1;
         const pageSize = Number(queryParams.value.pageSize) || 10;
+        const lastPage = Math.max(1, Math.ceil(total.value / pageSize));
+        const pageNum = Math.min(Number(queryParams.value.pageNum) || 1, lastPage);
+        queryParams.value.pageNum = pageNum;
         const start = (pageNum - 1) * pageSize;
         pluginList.value = list.slice(start, start + pageSize);
         loading.value = false;
@@ -1020,9 +1024,7 @@
 
     // 多选框选中数据
     function handleSelectionChange(selection) {
-        ids.value = selection.map((item) => item.id);
-        single.value = selection.length != 1;
-        multiple.value = !selection.length;
+        selectedRows.value = selection;
     }
 
     /** 排序触发事件 */
@@ -1042,7 +1044,7 @@
     /** 修改按钮操作 */
     function handleUpdate(row) {
         reset();
-        const _id = row.id || ids.value;
+        const _id = row.id ?? selectedRows.value[0]?.id;
         const current = mockPluginList.value.find((item) => item.id === _id);
         if (current) {
             form.value = { ...current };
@@ -1059,7 +1061,7 @@
     /** 详情按钮操作 */
     function handleDetail(row) {
         reset();
-        const _id = row.id || ids.value;
+        const _id = row.id ?? selectedRows.value[0]?.id;
         const current = mockPluginList.value.find((item) => item.id === _id);
         if (current) {
             form.value = { ...current };
@@ -1163,10 +1165,27 @@
             });
     }
 
-    /** 删除按钮操作 */
-    function handleDelete(row) {
-        proxy.$modal.msgWarning('演示数据，不可删除！');
+    function canDeletePlugin(row) {
+        return row.status === 0;
     }
+
+    // 插件列表使用演示数据，单删和批删都只更新当前列表。
+    const { deleting, removeRows } = useRecordDelete({
+        proxy,
+        permission: 'kac:plugin:plugin:remove',
+        noun: '插件',
+        canDelete: canDeletePlugin,
+        loadRecord: (row) => mockPluginList.value.find((item) => item.id === row.id),
+        remove: (ids) => {
+            const deletedIds = new Set(ids);
+            mockPluginList.value = mockPluginList.value.filter((item) => !deletedIds.has(item.id));
+        },
+        refresh: () => {
+            tableRef.value?.elTableRef?.clearSelection();
+            selectedRows.value = [];
+            getList();
+        }
+    });
 
     /** 导出按钮操作 */
     function handleExport() {

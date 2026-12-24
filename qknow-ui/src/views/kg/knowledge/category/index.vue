@@ -262,7 +262,7 @@
                 slot: 'name',
                 minWidth: 300,
                 align: 'left',
-                showOverflowTooltip: true
+                showOverflowTooltip: { effect: 'light' }
             },
             { label: '显示顺序', prop: 'orderNum', sortable: 'custom', width: 100, minWidth: 100 },
             {

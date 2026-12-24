@@ -119,12 +119,7 @@
                         {{ scope.row.name || "-" }}
                       </span>
                     </div>
-                    <div
-                      :title="scope.row.description || '-'"
-                      class="info-desc text-ellipsis"
-                    >
-                      {{ scope.row.description || "-" }}
-                    </div>
+                    <qt-table-description :text="scope.row.description" />
                   </div>
                 </template>
               </el-table-column>

@@ -89,7 +89,6 @@ const tableStore = reactive({
     {
       label: "表描述",
       prop: "tableComment",
-      width: 300,
       minWidth: 300,
       align: 'left',
       showOverflowTooltip: { effect: "light" },

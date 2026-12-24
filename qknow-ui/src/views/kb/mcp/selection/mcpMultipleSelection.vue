@@ -128,7 +128,7 @@ const tableStore = reactive({
     { type: "selection", width: 55, minWidth: 55 },
     { label: "编号", prop: "id", sortable: 'custom', width: 60, minWidth: 60 },
     { label: "MCP名称", prop: "name", width: 300, align: 'left', minWidth: 300 },
-    { label: "描述", prop: "description", width: 300, align: 'left', minWidth: 300 },
+    { label: "描述", prop: "description", align: 'left', minWidth: 300 },
     { label: "类型", prop: "type", dict: "bot_mcp_type", minWidth: 120 },
     { label: "工具数量", prop: "toolNum", slot: "toolNum" },
     { label: "状态", prop: "status", dict: "bot_mcp_status", minWidth: 120 },

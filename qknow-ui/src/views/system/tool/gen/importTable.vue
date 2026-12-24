@@ -83,13 +83,21 @@
             ></el-table-column>
             <el-table-column
               align="left"
-              width="300"
+              min-width="300"
               v-if="isColumnVisible(tableStore.columns, 'tableComment')"
               prop="tableComment"
               label="表描述"
-              :show-overflow-tooltip="true"
+              :show-overflow-tooltip="{ effect: 'light' }"
             ></el-table-column>
-            <el-table-column align="center" min-width="150" sortable="custom" prop="createTime" label="创建时间" v-if="isColumnVisible(tableStore.columns, 'createTime')"></el-table-column>
+            <el-table-column
+              v-if="isColumnVisible(tableStore.columns, 'createTime')"
+              label="创建时间"
+              prop="createTime"
+              align="center"
+              min-width="150"
+              sortable="custom"
+              :formatter="row => parseTime(row.createTime, '{y}-{m}-{d} {h}:{i}') || '-'"
+            />
             <el-table-column prop="updateTime" label="更新时间" v-if="isColumnVisible(tableStore.columns, 'updateTime')"></el-table-column>
                 </template>
             </qt-table>
@@ -135,8 +143,8 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
         },
         columns: [
             { type: 'selection', width: 55, minWidth: 55 },
-            { label: '表名称', prop: 'tableName', align: 'left', width: 300, minWidth: 300, showOverflowTooltip: true },
-            { label: '表描述', prop: 'tableComment', align: 'left', width: 300, minWidth: 300, showOverflowTooltip: true },
+            { label: '表名称', prop: 'tableName', align: 'left', width: 300, minWidth: 300, showOverflowTooltip: { effect: 'light' } },
+            { label: '表描述', prop: 'tableComment', align: 'left', minWidth: 300, showOverflowTooltip: { effect: 'light' } },
             { label: '创建时间', prop: 'createTime', minWidth: 150, sortable: 'custom' },
             { label: '更新时间', prop: 'updateTime' }
         ],

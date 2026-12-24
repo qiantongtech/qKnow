@@ -102,7 +102,7 @@
                             label="概念描述"
                             prop="description"
                             :show-overflow-tooltip="{ effect: 'light' }"
-                            width="300"
+                            min-width="300"
                             align="left"
                         >
                             <template #default="scope">
@@ -342,7 +342,6 @@
         {
             key: 3,
             prop: 'description',
-            width: 300,
             label: '概念描述',
             hide: false,
             minWidth: 300,

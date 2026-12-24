@@ -176,7 +176,7 @@
                             label="描述"
                             prop="description"
                             :show-overflow-tooltip="{ effect: 'light' }"
-                            width="300"
+                            min-width="300"
                             align="left"
                         >
                             <template #default="scope">

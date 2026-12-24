@@ -150,7 +150,7 @@
                                         label="属性名称"
                                         prop="name"
                                         :show-overflow-tooltip="false"
-                                        width="300"
+                                        min-width="400"
                                         align="left"
                                     >
                                         <template #default="scope">
@@ -161,9 +161,7 @@
                                                         @click="handleDetail(scope.row)"
                                                     />
                                                 </div>
-                                                <div :title="scope.row.description" class="info-desc text-ellipsis">
-                                                    {{ scope.row.description || '-' }}
-                                                </div>
+                                                <qt-table-description :text="scope.row.description" />
                                             </div>
                                         </template>
                                     </el-table-column>

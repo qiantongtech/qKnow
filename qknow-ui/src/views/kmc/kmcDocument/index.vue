@@ -124,9 +124,7 @@
                     {{ row.name || "-" }}
                   </span>
                 </div>
-                <div :title="row.description || '-'" class="info-desc text-ellipsis">
-                  {{ row.description || "-" }}
-                </div>
+                <qt-table-description :text="row.description" />
               </div>
             </template>
             <template #operation="{ row }">

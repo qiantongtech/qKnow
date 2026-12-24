@@ -122,7 +122,7 @@
             prop: 'roleKey',
             minWidth: 180,
             align: 'left',
-            showOverflowTooltip: true
+            showOverflowTooltip: { effect: 'light' }
         },
         { label: '显示顺序', prop: 'roleSort', width: 100, minWidth: 100, align: 'center' },
         { label: '已授权', slot: 'authorized', width: 100, minWidth: 100, align: 'center' },

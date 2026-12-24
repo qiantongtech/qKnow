@@ -93,7 +93,7 @@
                   label="工具名称"
                   prop="name"
                   align="left"
-                  min-width="300"
+                  min-width="400"
                   :show-overflow-tooltip="false"
                 >
                   <template #default="scope">
@@ -108,9 +108,7 @@
                           {{ scope.row.name || '-' }}
                         </span>
                       </div>
-                      <div :title="scope.row.description" class="info-desc text-ellipsis">
-                        {{ scope.row.description || '-' }}
-                      </div>
+                      <qt-table-description :text="scope.row.description" />
                     </div>
                   </template>
                 </el-table-column>
@@ -330,7 +328,7 @@
                       </el-select>
                     </template>
                   </el-table-column>
-                  <el-table-column width="300" label="描述" align="left" prop="description">
+                  <el-table-column min-width="300" label="描述" align="left" prop="description">
                     <template #default="scope">
                       <el-input
                         v-model="scope.row.description"

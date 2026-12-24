@@ -171,7 +171,7 @@ const attributeTableStore = reactive({
   config: { initResquest: false, notPagination: true, table: { height: 360, stripe: true } },
   columns: [
     { label: "数据表字段", prop: "field", width: 300, minWidth: 300, align: "left", showOverflowTooltip: { effect: "light" } },
-    { label: "字段描述", prop: "fieldDescription", width: 300, minWidth: 300, align: "left", showOverflowTooltip: { effect: "light" } },
+    { label: "字段描述", prop: "fieldDescription", minWidth: 300, align: "left", showOverflowTooltip: { effect: "light" } },
     { label: "对象类型属性", slot: "conceptId", align: "left" },
   ],
   func: () => Promise.resolve({ data: attributeMappingList.value }),

@@ -407,7 +407,7 @@
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="创建时间：">
-                            <div class="form-value-ifon">{{ form.createTime }}</div>
+                            <div class="form-value-ifon">{{ parseTime(form.createTime, '{y}-{m}-{d} {h}:{i}') || '-' }}</div>
                         </el-form-item>
                     </el-col>
                     <el-col :span="12">

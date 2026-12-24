@@ -144,7 +144,7 @@
                                     </span>
                                     <span class="scene-card-date">
                                         <el-icon class="scene-card-date-icon"><clock /></el-icon>
-                                        <span>{{ item.createTime }}</span>
+                                        <span>{{ parseTime(item.createTime, '{y}-{m}-{d} {h}:{i}') || '-' }}</span>
                                     </span>
                                 </div>
                             </div>

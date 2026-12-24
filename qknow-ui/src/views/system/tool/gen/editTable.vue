@@ -53,7 +53,7 @@
                           width="150"
                           :show-overflow-tooltip="true"
                         />
-                        <el-table-column label="字段描述" min-width="150" align="center">
+                        <el-table-column label="字段描述" min-width="300" align="center">
                             <template #default="scope">
                                 <el-input v-model="scope.row.columnComment"></el-input>
                             </template>

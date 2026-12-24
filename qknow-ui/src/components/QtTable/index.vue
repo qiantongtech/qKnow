@@ -256,13 +256,10 @@
                       }}
                     </el-tag>
                   </div>
-                  <div
+                  <qt-table-description
                     v-if="column.info.desc"
-                    :title="getPropValue(column.info.desc, scope.row)"
-                    class="info-desc text-ellipsis"
-                  >
-                    {{ getPropValue(column.info.desc, scope.row) || "-" }}
-                  </div>
+                    :text="getPropValue(column.info.desc, scope.row)"
+                  />
                 </div>
 
                 <!-- Custom slot -->
@@ -568,9 +565,12 @@ function getElColumnData(column) {
   // 标签列缩略悬浮提示由 dict-tag 原生 title 实现, 剔除 el-table 气泡避免双重提示
   if (otherData.tag) {
     delete otherData.showOverflowTooltip;
+  } else if (otherData.info?.desc) {
+    // 名称与描述分别判断溢出，关闭整格提示。
+    otherData.showOverflowTooltip = false;
   } else if (
-    otherData.prop &&
-    otherData.showOverflowTooltip === undefined
+    otherData.showOverflowTooltip === true ||
+    (otherData.prop && otherData.showOverflowTooltip === undefined)
   ) {
     // 数据列默认开启超出省略 + 悬浮展示全部, 页面显式配 false 可关闭
     otherData.showOverflowTooltip = { effect: 'light' };

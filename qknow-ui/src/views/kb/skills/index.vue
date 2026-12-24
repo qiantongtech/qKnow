@@ -111,7 +111,7 @@
               </template>
             </el-table-column>
             <el-table-column
-              width="300"
+              min-width="300"
               v-if="getColumnVisibility('description')"
               label="描述"
               align="left"
@@ -228,6 +228,19 @@
             </el-col>
           </el-row>
           <el-row :gutter="20">
+            <el-col :span="24" class="cu-html-text">
+              <el-form-item label="指令" prop="prompt">
+                <el-input
+                  v-model="form.prompt"
+                  type="textarea"
+                  :rows="8"
+                  :placeholder="promptPlaceholder"
+                  show-word-limit
+                />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
             <el-col :span="24">
               <el-form-item label="描述" prop="description">
                 <div class="default-wrap">
@@ -246,19 +259,6 @@
                     <span>用一句话说明该技能的用途和触发场景，这决定了 AI 能否准确调用它。</span>
                   </div>
                 </div>
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="24" class="cu-html-text">
-              <el-form-item label="指令" prop="prompt">
-                <el-input
-                  v-model="form.prompt"
-                  type="textarea"
-                  :rows="8"
-                  :placeholder="promptPlaceholder"
-                  show-word-limit
-                />
               </el-form-item>
             </el-col>
           </el-row>
@@ -281,8 +281,8 @@
       :fields="[
         { key: 'name', label: 'Skills名称' },
         { key: 'status', label: '状态', options: sys_normal_disable },
-        { key: 'description', label: '描述', multiline: true },
         { key: 'prompt', label: '指令', multiline: true, height: '300px' },
+        { key: 'description', label: '描述', multiline: true },
       ]"
     />
 

@@ -112,7 +112,7 @@
                     label="描述"
                     align="left"
                     prop="description"
-                    width="300"
+                    min-width="300"
                     :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">

@@ -48,7 +48,7 @@
         </div>
         <div class="message">
           <div>
-            <el-text class="time">{{ parseTime(item.createTime) }}</el-text>
+            <el-text class="time">{{ parseTime(item.createTime, '{y}-{m}-{d} {h}:{i}') }}</el-text>
           </div>
           <div
             class="left-text-container"
@@ -93,7 +93,7 @@
         </div>
         <div class="message">
           <div>
-            <el-text class="time">{{ parseTime(item.createTime) }}</el-text>
+            <el-text class="time">{{ parseTime(item.createTime, '{y}-{m}-{d} {h}:{i}') }}</el-text>
           </div>
           <div class="right-text-container">
             <div class="right-text">{{ item.content }}</div>
