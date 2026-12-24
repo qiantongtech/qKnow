@@ -306,7 +306,7 @@ const columns = ref([
     dict: "kmc_file_type",
     align: "center",
   },
-  { label: "分段数量", prop: "segmentNum", width: 90, minWidth: 90, align: "center" },
+  { label: "解析结果数量", prop: "parseResultCount", width: 110, minWidth: 110, align: "center" },
   {
     label: "解析状态",
     prop: "syncStatus",
@@ -329,7 +329,7 @@ const columns = ref([
 const detailFields = computed(() => [
   { key: "categoryName", label: "分类", category: true },
   { key: "fileType", label: "文件类型", options: kmc_file_type.value },
-  { key: "segmentNum", label: "分段数量" },
+  { key: "parseResultCount", label: "解析结果数量" },
   { key: "syncStatus", label: "解析状态", options: document_sync_status.value },
   { key: "path", label: "附件", multiline: true },
   { key: "name", label: "文件名称" },

@@ -54,6 +54,7 @@
                         :key="bot.id"
                         :botId="bot.id"
                         ref="botApuKeyTable"
+                        @changed="refreshBot"
                     ></bot-api-key-table>
                 </el-tab-pane>
                 <el-tab-pane label="执行日志" name="log">
@@ -92,19 +93,24 @@
     let requestVersion = 0;
     watch(
         () => route.query.botId,
-        async (id) => {
-            const version = ++requestVersion;
+        (id) => {
             bot.value = {};
-            if (!id) return;
-            try {
-                const response = await getBot(id);
-                if (version === requestVersion) bot.value = response.data;
-            } catch {
-                /* Errors are displayed by the shared request handler. */
-            }
+            refreshBot(id);
         },
         { immediate: true }
     );
+    /** 加载详情，并在密钥新增或删除后更新统计。 */
+    async function refreshBot(id) {
+        const version = ++requestVersion;
+        if (!id) return;
+        try {
+            const response = await getBot(id);
+            if (version === requestVersion) bot.value = response.data ?? {};
+        } catch {
+            /* 接口异常由统一拦截器提示。 */
+        }
+    }
+
     function handleReturn() {
         const storedType = Number(bot.value.type);
         const type =

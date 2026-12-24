@@ -169,6 +169,9 @@ public class KmcDocumentRespVO implements Serializable {
     @Schema(description = "分段数量", example = "")
     private Integer segmentNum;
 
+    @Schema(description = "解析结果数量")
+    private Integer parseResultCount;
+
     @Schema(description = "文件类型", example = "")
     private String fileType;
 

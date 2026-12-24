@@ -92,5 +92,11 @@ public class KbBotDO extends BaseEntity {
     @TableLogic
     private Boolean delFlag;
 
+    @TableField(exist = false)
+    private Integer nodeNum;
+
+    @TableField(exist = false)
+    private Integer apiKeyNum;
+
 
 }

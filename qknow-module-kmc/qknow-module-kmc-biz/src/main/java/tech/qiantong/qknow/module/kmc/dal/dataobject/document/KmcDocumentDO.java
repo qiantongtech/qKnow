@@ -152,6 +152,9 @@ public class KmcDocumentDO extends BaseEntity {
     /** 分段数量 */
     private Integer segmentNum;
 
+    @TableField(exist = false)
+    private Integer parseResultCount;
+
     /** 文件类型 */
     private String fileType;
 

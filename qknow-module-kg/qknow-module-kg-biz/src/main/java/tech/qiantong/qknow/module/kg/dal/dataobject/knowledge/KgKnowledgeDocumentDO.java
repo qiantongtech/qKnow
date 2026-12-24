@@ -69,6 +69,9 @@ public class KgKnowledgeDocumentDO extends BaseEntity {
     /** 文件路径 */
     private String path;
 
+    @TableField(exist = false)
+    private Long fileSize;
+
     /** 文件描述 */
     private String description;
 
