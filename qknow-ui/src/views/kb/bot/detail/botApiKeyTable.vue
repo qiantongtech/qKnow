@@ -84,7 +84,7 @@
                     prop="origin"
                 >
                     <template #default>
-                        {{ origin + '/v1' }}
+                        {{ accessUrl }}
                     </template>
                 </el-table-column>
                 <el-table-column
@@ -138,7 +138,7 @@
         ref="detailRef"
         title="访问密钥详情"
         :fields="[
-            { key: 'id', label: '编号' },
+            { key: 'origin', label: '访问地址', format: () => accessUrl },
             { key: 'apiKey', label: '访问密钥', multiline: true }
         ]"
     />
@@ -148,6 +148,7 @@
     import { useRecordDelete } from '@/composables/useRecordDelete';
     import QtRowActions from '@/components/QtRowActions/index.vue';
     import QtRecordDetail from '@/components/QtRecordDetail/index.vue';
+    import { createTimeSearchItem, formatCreateTimeRange } from '@/utils/createTimeRange';
     import { apiKeyPage, delBotApiKey } from '@/api/kb/bot/botApikey.js';
     import { genBotApiKey } from '@/api/kb/bot/botApikey.js';
 
@@ -159,18 +160,7 @@
             prop: 'apiKey',
             component: { is: 'input', placeholder: '请输入完整访问密钥' }
         },
-        {
-            label: '创建时间',
-            prop: 'createTime',
-            component: {
-                is: 'date-picker',
-                type: 'datetime',
-                format: 'YYYY-MM-DD HH:mm:ss',
-                valueFormat: 'YYYY-MM-DD HH:mm:ss'
-            },
-            minWidth: 150,
-            align: 'center'
-        }
+        createTimeSearchItem()
     ];
     const columns = ref([
         { prop: 'id', label: '编号' },
@@ -191,7 +181,7 @@
 
     const botApiKeyList = ref([]);
     const sortOrders = ['descending', 'ascending'];
-    const origin = window.location.origin;
+    const accessUrl = window.location.origin + '/v1';
 
     const loading = ref(true);
     const total = ref(0);
@@ -238,7 +228,7 @@
         loading.value = true;
         queryParams.value.botId = props.botId;
         try {
-            const response = await apiKeyPage({ ...queryParams.value });
+            const response = await apiKeyPage(formatCreateTimeRange(queryParams.value));
             if (version !== listVersion) return;
             botApiKeyList.value = response.data.rows;
             total.value = response.data.total;
@@ -315,7 +305,7 @@
         proxy,
         noun: '访问密钥',
         loadRecords: async () =>
-            (await apiKeyPage({ ...queryParams.value, botId: props.botId })).data.rows,
+            (await apiKeyPage(formatCreateTimeRange({ ...queryParams.value, botId: props.botId }))).data.rows,
         canDelete: (row) => String(row.botId) === String(props.botId),
         remove: (ids) => delBotApiKey(ids.join(',')),
         refresh: () => handleQuery()

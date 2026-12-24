@@ -51,30 +51,29 @@
         <el-table-column
           v-if="getColumnVisibility(1)"
           label="编号"
+          prop="id"
           align="center"
-          width="55"
-        >
-            <template #default="scope">
-                <span>{{ scope.$index + 1 }}</span>
-            </template>
-        </el-table-column>
+          width="60"
+          sortable="custom"
+        />
         <el-table-column
           v-if="getColumnVisibility(2)"
           label="Bot名称"
-          align="center"
+          align="left"
           prop="botId"
-          width="250"
+          width="300"
         >
             <template #default="scope">
                 {{ getBotInfo(scope.row.botId, 'name') }}
             </template>
         </el-table-column>
         <el-table-column
+          :show-overflow-tooltip="{ effect: 'light' }"
           v-if="getColumnVisibility(3)"
           label="挂载说明"
           align="left"
           prop="description"
-          width="350"
+          width="300"
         >
             <template #default="scope">
                 {{ scope.row.description || '-' }}
@@ -109,6 +108,7 @@
         </el-table-column>
         <qt-creator-column v-if="getColumnVisibility(7)" />
         <el-table-column
+          min-width="150"
           v-if="getColumnVisibility(8)"
           label="创建时间"
           align="center"
@@ -175,7 +175,7 @@
         <qt-wrap
           :table-ref="botTableRef"
           :columns="botTableStore.columns"
-          :config="{ fullContent: false }"
+          :config="{ fullContent: false, actions: false }"
         >
         <template #search>
             <qt-search-bar
@@ -191,13 +191,14 @@
           v-bind="botTableStore"
         >
             <template #columns="{ isColumnVisible }">
+            <el-table-column label="编号" prop="id" width="60" align="center" sortable="custom" />
             <el-table-column
               v-if="isColumnVisible(botTableStore.columns, 'name')"
               label="Bot名称"
               prop="name"
-              align="center"
+              align="left"
               :show-overflow-tooltip="true"
-              width="200"
+              width="300"
             />
             <el-table-column
               v-if="isColumnVisible(botTableStore.columns, 'description')"
@@ -205,7 +206,7 @@
               prop="description"
               align="left"
               :show-overflow-tooltip="true"
-              width="280"
+              width="300"
             />
             <el-table-column
               v-if="isColumnVisible(botTableStore.columns, 'type')"
@@ -236,11 +237,12 @@
             </el-table-column>
             <qt-creator-column v-if="isColumnVisible(botTableStore.columns, 'createBy')" />
             <el-table-column
+              sortable="custom"
               v-if="isColumnVisible(botTableStore.columns, 'createTime')"
               label="创建时间"
               align="center"
               prop="createTime"
-              width="180"
+              min-width="150"
             >
                 <template #default="scope">
                     <span>{{
@@ -418,12 +420,13 @@ import { listBot } from '@/api/kb/bot/bot.js';
         ]
     });
     const botPickerColumns = [
-        { label: 'Bot名称', prop: 'name', width: 200, minWidth: 200 },
-        { label: '描述', prop: 'description', width: 280, minWidth: 280 },
+        { label: '编号', prop: 'id', width: 60, minWidth: 60, sortable: 'custom' },
+        { label: 'Bot名称', prop: 'name', align: 'left', width: 300, minWidth: 300 },
+        { label: '描述', prop: 'description', align: 'left', width: 300, minWidth: 300 },
         { label: '类型', prop: 'type', width: 100, minWidth: 100 },
         { label: '是否内置', prop: 'builtinFlag', width: 100, minWidth: 100 },
         { label: '创建人', prop: 'createBy', width: 100, minWidth: 100 },
-        { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180 },
+        { label: '创建时间', prop: 'createTime', sortable: 'custom', minWidth: 150 },
         { label: '最后更新时间', prop: 'updateTime', width: 180, minWidth: 180 }
     ];
 
@@ -451,6 +454,7 @@ import { listBot } from '@/api/kb/bot/bot.js';
 
     const botTableStore = reactive({
         config: {
+            sort: true,
             initResquest: false,
             table: {
                 stripe: true,
@@ -702,7 +706,7 @@ import { listBot } from '@/api/kb/bot/bot.js';
 
 // 排序列顺序与实际显示的自定义列一致。
 const tableSortColumns = computed(() => [
-  ...(getColumnVisibility(1) ? [{}] : []),
+  ...(getColumnVisibility(1) ? [{ prop: "id" }] : []),
   ...(getColumnVisibility(2) ? [{ prop: "botId" }] : []),
   ...(getColumnVisibility(3) ? [{ prop: "description" }] : []),
   ...(getColumnVisibility(5) ? [{ prop: "botId" }] : []),

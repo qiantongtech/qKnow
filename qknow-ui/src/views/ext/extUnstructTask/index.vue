@@ -183,9 +183,9 @@
       :append-to="appContainer"
       draggable
       width="900px"
-      :close-on-click-modal="!submitting && !fileUploading"
-      :close-on-press-escape="!submitting && !fileUploading"
-      :show-close="!submitting && !fileUploading"
+      :close-on-click-modal="!submitting"
+      :close-on-press-escape="!submitting"
+      :show-close="!submitting"
       top="5vh"
       class="unstruct-task-dialog"
       @closed="resetTaskForm"
@@ -246,18 +246,6 @@
                 placeholder="请输入描述"
               />
             </qt-form-item>
-            <qt-form-item label="本体文件" prop="ttlFilePath">
-              <FileUpload
-                v-model="form.ttlFilePath"
-                v-model:file-name="form.ttlFileName"
-                @update:model-value="handleOntologyChange"
-                :file-size="20"
-                :file-type="['ttl']"
-                :limit="1"
-                :disabled="submitting || formLoading || !formReady"
-                @uploading="fileUploading = $event"
-              />
-            </qt-form-item>
           </section>
           <section class="unstruct-task-dialog__section">
             <div class="h2-titles mb15">导入文件</div>
@@ -301,10 +289,48 @@
               </qt-table>
             </div></qt-form-item>
           </section>
+          <section class="unstruct-task-dialog__section">
+            <div class="h2-titles mb15">三元组</div>
+            <div class="toolbar-with-tip">
+              <el-button
+                :disabled="form.status && form.status !== 0"
+                plain
+                type="primary"
+                @click="relationMultipleRef.open(form.relations)"
+              >
+                <i class="iconfont icon-upload-cloud-line mr5" />导入三元组
+              </el-button>
+              <qt-guide-tip-panel
+                type="plain"
+                title="点击导入三元组，选中结果将在下方列表中回显。"
+              />
+            </div>
+            <qt-form-item prop="relations" label-width="0" class="unstruct-task__source-file-field">
+              <div class="unstruct-task__source-files">
+                <qt-table ref="relationTableRef" v-bind="relationTableStore">
+                  <template #startSchemaId="{ row }">
+                    {{ relationMultipleRef?.getLabelByValue(row.startSchemaId) || '-' }}
+                  </template>
+                  <template #endSchemaId="{ row }">
+                    {{ relationMultipleRef?.getLabelByValue(row.endSchemaId) || '-' }}
+                  </template>
+                  <template #action="{ row }">
+                    <el-button
+                      :disabled="form.status && form.status !== 0"
+                      icon="Delete"
+                      link
+                      type="danger"
+                      @click="removeRelation(row)"
+                    >删除</el-button>
+                  </template>
+                </qt-table>
+              </div>
+            </qt-form-item>
+          </section>
         </div>
       </el-form>
       <template #footer><div class="dialog-footer">
-          <el-button @click="open = false" :disabled="submitting || fileUploading">取 消</el-button><el-button :loading="submitting" :disabled="formLoading || fileUploading || !formReady" type="primary" @click="submitForm">确 定</el-button>
+          <el-button @click="open = false" :disabled="submitting">取 消</el-button><el-button :loading="submitting" :disabled="formLoading || !formReady" type="primary" @click="submitForm">确 定</el-button>
         </div></template>
     </el-dialog>
 
@@ -313,6 +339,11 @@
       :append-to="appContainer"
       @confirm="confirmFiles"
     />
+    <RelationMultiple
+      ref="relationMultipleRef"
+      :append-to="appContainer"
+      @confirm="confirmRelations"
+    />
     <TaskLogDialog ref="taskLogDialogRef" :append-to="appContainer" />
   </div>
 </template>
@@ -320,6 +351,7 @@
 <script setup name="AppUnstructTask">
 import "@/views/ext/components/taskList.scss";
 import { useRecordDelete } from "@/composables/useRecordDelete";
+import { createTimeSearchItem, formatCreateTimeRange } from "@/utils/createTimeRange";
 import { checkPermi } from "@/utils/permission";
 import {
   addUnstructTask,
@@ -332,7 +364,8 @@ import {
   updateUnstructTask,
 } from "@/api/ext/extUnstructTask/unstructTask";
 import FileMultiple from "./fileMultiple.vue";
-import FileUpload from "./ontologyFileUpload.vue";
+import RelationMultiple from "@/views/ext/extSchemaRelation/selection/relationMultiple.vue";
+import { listByIds } from "@/api/ext/extSchemaRelation/relation";
 import { getDocument } from "@/api/kg/knowledge/document";
 import { formatSize } from "@/views/ext/components/taskFormat";
 import TaskLogDialog from "@/views/ext/extTaskLog/taskLogDialog.vue";
@@ -353,11 +386,12 @@ const tableRef = ref();
 const sourceFileTableRef = ref();
 const taskRef = ref();
 const fileMultipleRef = ref();
+const relationMultipleRef = ref();
+const relationTableRef = ref();
 const taskLogDialogRef = ref();
 const submitting = ref(false);
 const formLoading = ref(false);
 const formReady = ref(true);
-const fileUploading = ref(false);
 let formVersion = 0;
 const open = ref(false);
 watch(open, value => { if (!value) formVersion++; }, { flush: 'sync' });
@@ -370,6 +404,7 @@ const publishingIds = ref(new Set());
 const form = ref({});
 
 const rules = {
+  relations: [{ required: true, type: "array", min: 1, message: "请导入三元组", trigger: "change" }],
   name: [{ required: true, message: "请输入任务名称", trigger: "blur" }],
   responsibleUserId: [
     { required: true, message: "请选择责任人", trigger: "change" },
@@ -385,9 +420,6 @@ const rules = {
       message: "请选择导入文件",
       trigger: "change",
     },
-  ],
-  ttlFilePath: [
-    { required: true, message: "请上传本体文件", trigger: "change" },
   ],
 };
 
@@ -417,6 +449,7 @@ const tableStore = reactive({
     {
       label: "编号",
       prop: "id",
+      minWidth: 60,
       width: 60,
       sortable: "custom",
       sortableKey: "id",
@@ -424,7 +457,7 @@ const tableStore = reactive({
     },
     {
       label: "任务信息",
-      minWidth: 300,
+      minWidth: 400,
       align: "left",
       info: {
         iconSlot: "taskIcon",
@@ -480,11 +513,25 @@ const tableStore = reactive({
     createTime: null,
   },
   events: {
-    formatParams,
+    formatParams: formatCreateTimeRange,
     formatData,
     onPageCurrentChange: rememberPage,
     onPageSizeChange: rememberPage,
   },
+});
+const relationTableStore = reactive({
+  config: {
+    notPagination: true,
+    initResquest: false,
+    table: { stripe: true, rowKey: "id" },
+  },
+  columns: [
+    { label: "起点", prop: "startSchemaId", slot: "startSchemaId", align: "left", minWidth: 180 },
+    { label: "关系", prop: "relation", align: "left", minWidth: 220 },
+    { label: "终点", prop: "endSchemaId", slot: "endSchemaId", align: "left", minWidth: 180 },
+    { label: "操作", slot: "action", align: "center", width: 100, minWidth: 100 },
+  ],
+  func: () => Promise.resolve({ data: form.value.relations || [] }),
 });
 const sourceFileTableStore = reactive({
   config: {
@@ -499,17 +546,19 @@ const sourceFileTableStore = reactive({
     {
       label: "文件名称",
       prop: "fileName",
+      width: 300,
       slot: "fileName",
-      minWidth: 280,
-      align: "left",
+      minWidth: 300,
+      align: 'left',
       showOverflowTooltip: { effect: "light" },
     },
     {
       label: "文件描述",
       prop: "description",
+      width: 300,
       slot: "description",
       minWidth: 300,
-      align: "left",
+      align: 'left',
       showOverflowTooltip: { effect: "light" },
     },
     { label: "文件大小", prop: "fileSize", slot: "fileSize", width: 110 },
@@ -530,18 +579,7 @@ const searchStore = reactive({
       prop: "publishStatus",
       component: { is: "select", options: publish_status },
     },
-    {
-      label: "创建时间",
-      prop: "createTime",
-      component: {
-        is: "date-picker",
-        type: "daterange",
-        rangeSeparator: "-",
-        startPlaceholder: "开始日期",
-        endPlaceholder: "结束日期",
-        clearable: false,
-      },
-    },
+    createTimeSearchItem(),
   ],
 });
 
@@ -550,20 +588,6 @@ function rememberPage(params) {
     pageNum: params.pageNum,
     pageSize: params.pageSize,
   });
-}
-
-/** 创建时间区间转换为后端约定的 params.beginCreateTime / endCreateTime。 */
-function formatParams(params) {
-  const { createTime, ...query } = params;
-  const [begin, end] = Array.isArray(createTime) ? createTime : [];
-  const filters = { ...(query.params || {}) };
-  delete filters.beginCreateTime;
-  delete filters.endCreateTime;
-  if (begin && end) {
-    filters.beginCreateTime = begin + ' 00:00:00';
-    filters.endCreateTime = end + ' 23:59:59';
-  }
-  return { ...query, params: filters };
 }
 
 // 负责人选择变化时更新电话（按字符串比对，兼容数字/字符串类型）
@@ -635,7 +659,7 @@ function resetTaskForm() {
   formVersion++;
   formLoading.value = false;
   formReady.value = true;
-  form.value = { id: null, name: '', ttlFileName: '', ttlFilePath: '', remark: '', status: 0,
+  form.value = { id: null, name: '', relations: [], remark: '', status: 0,
     responsibleUserId: null, responsiblePersonName: '', responsiblePhone: '', sourceFiles: [] };
   nextTick(() => taskRef.value?.clearValidate());
 }
@@ -645,6 +669,7 @@ function handleAdd() {
   resetTaskForm();
   title.value = "新增非结构化抽取任务";
   open.value = true;
+  nextTick(() => relationTableRef.value?.getList());
   refreshSourceFileTable();
 }
 
@@ -661,18 +686,29 @@ async function handleEdit(row) {
     const [{ data }, users] = await Promise.all([getUnstructTask(row.id), userOptions.value.length ? userOptions.value : loadUsers()]);
     if (version !== formVersion || !open.value) return;
     const user = users.find(item => String(item.value) === String(data.responsibleUserId));
+    const relationIds = (data.relRelationDOList || []).map(item => item.relationId);
+    let relations = [];
+    if (relationIds.length) {
+      const [result] = await Promise.all([
+        listByIds(relationIds),
+        relationMultipleRef.value.getAllList(),
+      ]);
+      if (version !== formVersion || !open.value) return;
+      relations = result.data || [];
+    }
     const sourceFiles = await Promise.all((data.relPageReqVOS || []).map(async item => {
       const detail = await getDocument(item.docId).then(response => response.data || {}).catch(() => ({}));
       return { id: item.docId, fileName: item.docName || detail.fileName || detail.name,
         description: detail.description || item.description, fileSize: detail.fileSize ?? detail.size ?? item.fileSize };
     }));
     if (version !== formVersion || !open.value) return;
-    form.value = { ...data, status: Number(data.status ?? 0),
+    form.value = { ...data, relations, status: Number(data.status ?? 0),
       responsibleUserId: user?.value ?? data.responsibleUserId ?? null,
       responsiblePersonName: data.responsiblePersonName || user?.label || '',
       responsiblePhone: data.responsiblePhone || user?.phone || '', sourceFiles };
     formReady.value = true;
     refreshSourceFileTable();
+    nextTick(() => relationTableRef.value?.getList());
   } catch {
     // 请求层提示错误，加载失败时禁止提交空的修改草稿。
   } finally {
@@ -683,6 +719,18 @@ async function handleEdit(row) {
 /** 打开文件选择弹框。 */
 function selectFiles() {
   fileMultipleRef.value.open(form.value.sourceFiles);
+}
+
+/** 同步关系多选结果和三元组校验状态。 */
+function confirmRelations(rows) {
+  form.value.relations = rows;
+  taskRef.value?.validateField("relations").catch(() => {});
+  relationTableRef.value?.getList();
+}
+
+/** 仅从当前任务移除关系。 */
+function removeRelation(row) {
+  confirmRelations(form.value.relations.filter(item => item.id !== row.id));
 }
 
 /** 接收文件选择结果。 */
@@ -704,23 +752,21 @@ function removeSourceFile(index) {
   refreshSourceFileTable();
 }
 
-/** 上传和删除文件后刷新校验；回填详情时保留初始无错误状态。 */
-function handleOntologyChange() {
-  nextTick(() => taskRef.value?.validateField("ttlFilePath").catch(() => {}));
-}
-
 /** 提交新增或修改任务。 */
 async function submitForm() {
-  if (submitting.value || formLoading.value || fileUploading.value || !formReady.value) return;
+  if (submitting.value || formLoading.value || !formReady.value) return;
   submitting.value = true;
   try {
     const valid = await taskRef.value?.validate().catch(() => false);
     if (!valid) return;
-    const data = { id: form.value.id, name: form.value.name, ttlFileName: form.value.ttlFileName,
-      ttlFilePath: form.value.ttlFilePath, remark: form.value.remark,
+    const data = { id: form.value.id, name: form.value.name, remark: form.value.remark,
       responsiblePersonName: form.value.responsiblePersonName,
       responsibleUserId: form.value.responsibleUserId,
-      params: { docIds: form.value.sourceFiles.map(item => item.id).join(',') } };
+      params: {
+        docIds: form.value.sourceFiles.map(item => item.id).join(','),
+        relationIds: form.value.relations.map(item => item.id).join(','),
+      },
+    };
     await (data.id != null ? updateUnstructTask(data) : addUnstructTask(data));
     proxy.$modal.msgSuccess(data.id != null ? '修改成功' : '新增成功');
     open.value = false;

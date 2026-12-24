@@ -153,13 +153,13 @@
         <el-row :gutter="24">
           <el-col :span="24">
             <el-form-item
-              label="名称"
+              label="知识库名称"
               prop="name"
               class="name-form-item"
             >
               <el-input
                 v-model="form.name"
-                placeholder="请输入名称"
+                placeholder="请输入知识库名称"
               />
             </el-form-item>
           </el-col>

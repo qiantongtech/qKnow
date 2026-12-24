@@ -69,6 +69,7 @@
 </template>
 
 <script setup name="AuthRole">
+import { sortTableRows } from '@/utils/tableSort';
 import { getAuthRole, updateAuthRole } from '@/api/system/system/user.js';
 
 const route = useRoute();
@@ -123,7 +124,7 @@ const pagination = reactive({
  */
 const tableStore = reactive({
   config: {
-    sort: false,
+    sort: true,
     autoPagination: true,
     table: {
       stripe: true,
@@ -142,15 +143,15 @@ const tableStore = reactive({
       reserveSelection: true
     },
     { label: '序号', width: 55, minWidth: 55, align: 'center', slot: 'index' },
-    { label: '编号', prop: 'roleId', align: 'center' },
-    { label: '角色名称', prop: 'roleName', align: 'center' },
+    { label: '编号', prop: 'roleId', width: 60, minWidth: 60, sortable: 'custom', align: 'center' },
+    { label: '角色名称', prop: 'roleName', width: 300, minWidth: 300, align: 'left' },
     { label: '权限字符', prop: 'roleKey', align: 'center' },
     {
       label: '创建时间',
       prop: 'createTime',
+      sortable: 'custom',
       align: 'center',
-      width: 180,
-      minWidth: 180,
+      minWidth: 150,
       date: true
     }
   ],
@@ -169,7 +170,7 @@ const tableStore = reactive({
  * 接口一次返回用户与该用户全部角色，基本信息在此一并回填
  * @returns {Promise<{ data: { rows: Array, total: number } }>}
  */
-async function requestTableData() {
+async function requestTableData(params) {
   if (!userId) {
     return { data: { rows: [], total: 0 } };
   }
@@ -181,7 +182,7 @@ async function requestTableData() {
 
   return {
     data: {
-      rows: rolesCache,
+      rows: sortTableRows(rolesCache, params),
       total: rolesCache.length
     }
   };

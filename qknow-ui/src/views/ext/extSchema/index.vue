@@ -84,19 +84,16 @@
                             v-if="getColumnVisibility(2)"
                             label="概念名称"
                             prop="name"
-                            :show-overflow-tooltip="{ effect: 'light' }"
-                            width="260"
+                            :show-overflow-tooltip="!checkPermi(['ext:extSchema:schema:query']) && { effect: 'light' }"
+                            width="300"
                             align="left"
                         >
                             <template #default="scope">
-                                <el-link
-                                    v-if="checkPermi(['ext:extSchema:schema:query'])"
-                                    type="primary"
-                                    :underline="false"
-                                    @click="handleDetail(scope.row)"
-                                >
-                                    {{ scope.row.name ?? '-' }}
-                                </el-link>
+                                <qt-table-name
+                                  v-if="checkPermi(['ext:extSchema:schema:query'])"
+                                  :name="scope.row.name ?? '-'"
+                                  @click="handleDetail(scope.row)"
+                                />
                                 <span v-else>{{ scope.row.name ?? '-' }}</span>
                             </template>
                         </el-table-column>
@@ -105,7 +102,7 @@
                             label="概念描述"
                             prop="description"
                             :show-overflow-tooltip="{ effect: 'light' }"
-                            min-width="250"
+                            width="300"
                             align="left"
                         >
                             <template #default="scope">
@@ -341,13 +338,14 @@
             minWidth: 60,
             align: 'center'
         },
-        { key: 2, prop: 'name', label: '概念名称', hide: false, minWidth: 250, align: 'left' },
+        { key: 2, prop: 'name', width: 300, label: '概念名称', hide: false, minWidth: 300, align: 'left' },
         {
             key: 3,
             prop: 'description',
+            width: 300,
             label: '概念描述',
             hide: false,
-            minWidth: 250,
+            minWidth: 300,
             align: 'left'
         },
         {

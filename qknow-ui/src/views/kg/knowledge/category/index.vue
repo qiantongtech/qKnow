@@ -175,6 +175,7 @@
 </template>
 
 <script setup name="Category">
+    import { sortTableRows } from '@/utils/tableSort';
     import { useRecordDelete } from '@/composables/useRecordDelete';
     import QtRecordDetail from '@/components/QtRecordDetail/index.vue';
     import QtRowActions from '@/components/QtRowActions/index.vue';
@@ -232,9 +233,7 @@
             name: null,
             orderNum: null,
             ancestors: null,
-            createTime: null,
-            orderByColumn: 'orderNum',
-            isAsc: 'ascending'
+            createTime: null
         },
         rules: {
             name: [{ required: true, message: '知识分类名称不能为空', trigger: 'blur' }]
@@ -247,8 +246,9 @@
         config: {
             notPagination: true,
             initResquest: true,
-            sort: false,
+            sort: true,
             table: {
+                defaultSort: { prop: 'orderNum', order: 'ascending' },
                 rowKey: 'id',
                 treeProps: { children: 'children', hasChildren: 'hasChildren' },
                 defaultExpandAll: isExpandAll.value
@@ -258,12 +258,13 @@
             {
                 label: '知识分类名称',
                 prop: 'name',
+                width: 300,
                 slot: 'name',
                 minWidth: 300,
                 align: 'left',
                 showOverflowTooltip: true
             },
-            { label: '显示顺序', prop: 'orderNum', width: 100, minWidth: 100 },
+            { label: '显示顺序', prop: 'orderNum', sortable: 'custom', width: 100, minWidth: 100 },
             {
                 label: '备注',
                 prop: 'remark',
@@ -275,6 +276,7 @@
             {
                 label: '创建时间',
                 prop: 'createTime',
+                sortable: 'custom',
                 minWidth: 150,
                 align: 'center',
                 date: '{y}-{m}-{d} {h}:{i}'
@@ -289,9 +291,9 @@
             }
         ],
         func: getAllList,
-        params: useQtTableParams(() => queryParams.value),
+        params: useQtTableParams(() => queryParams.value, true),
         events: {
-            formatData: (rows) => proxy.handleTree(rows, 'id')
+            formatData: (rows, params) => sortTableRows(proxy.handleTree(rows, 'id'), params)
         }
     });
 
@@ -427,7 +429,6 @@
     const recordDetailRef = ref(null);
 
     const detailFields = [
-        { key: 'id', label: '编号' },
         { key: 'name', label: '知识分类名称' },
         { key: 'parentId', label: '上级分类', format: (value) => categoryName(value) },
         { key: 'orderNum', label: '显示顺序' },
@@ -465,7 +466,7 @@
             },
             {
                 key: 'addChild',
-                label: '新增下级',
+                label: '新增子级',
                 icon: 'Plus',
                 permission: 'kg:knowledge:category:add',
                 run: () => handleAdd(row)

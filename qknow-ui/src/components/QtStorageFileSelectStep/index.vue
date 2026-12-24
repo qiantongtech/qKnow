@@ -62,7 +62,7 @@
       >
         <el-table-column
           type="index"
-          label="编号"
+          label="序号"
           width="70"
           align="center"
         >

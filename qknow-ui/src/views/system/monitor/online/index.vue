@@ -84,13 +84,15 @@
                   v-if="isColumnVisible(tableStore.columns, 'tokenId')"
                   label="会话编号"
                   align="center"
+                  sortable="custom"
                   prop="tokenId"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  width="300"
                   v-if="isColumnVisible(tableStore.columns, 'userName')"
                   label="登录名称"
-                  align="center"
+                  align="left"
                   prop="userName"
                   :show-overflow-tooltip="true"
                 />
@@ -166,6 +168,7 @@
 </template>
 
 <script setup name="Online">
+import { sortTableRows } from '@/utils/tableSort';
 import { useQtTableParams } from '@/composables/useQtTableParams';
 
     import { forceLogout, list as initData } from '@/api/system/monitor/online.js';
@@ -183,7 +186,7 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
     });
 
     const tableStore = reactive({
-        config: { table: { stripe: true } },
+        config: { autoPagination: true, table: { stripe: true } },
         columns: [
             { prop: 'tokenId', label: '会话编号' },
             { prop: 'userName', label: '登录名称' },
@@ -203,6 +206,7 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
         })),
         params: useQtTableParams(() => queryParams),
         events: {
+            formatData: sortTableRows,
             onPageCurrentChange: syncPagination,
             onPageSizeChange: syncPagination
         }

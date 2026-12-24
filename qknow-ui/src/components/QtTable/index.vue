@@ -194,19 +194,14 @@
                       class="info-icon"
                     />
                     <template v-if="column.info.title">
-                      <el-link
+                      <qt-table-name
                         v-if="column.info.click"
-                        type="primary"
-                        :underline="false"
-                        :title="getPropValue(column.info.title, scope.row)"
+                        :name="getPropValue(column.info.title, scope.row) || '-'"
                         @click="
                           column.info.click &&
                             column.info.click(scope.row, scope.$index)
                         "
-                        class="info-title text-ellipsis"
-                      >
-                        {{ getPropValue(column.info.title, scope.row) || "-" }}
-                      </el-link>
+                      />
                       <span
                         v-else
                         :title="getPropValue(column.info.title, scope.row)"
@@ -548,7 +543,7 @@ function handleSortChange({ column, order, prop }) {
     ? columns[index]
     : columns.find((item) => item.prop === prop);
   const sort = store.sort;
-  store.params[sort.prop] = data?.sortableKey || prop;
+  store.params[sort.prop] = order ? data?.sortableKey || prop : undefined;
   store.params[sort.order] = order;
   onSortChange &&
   onSortChange({

@@ -43,7 +43,7 @@
     <qt-wrap
       :columns="tableStore.columns"
       :table-ref="tableRef"
-      :config="{ fullContent: false, searchShadow: false }"
+      :config="{ actions: false, fullContent: false, searchShadow: false }"
     >
       <template #search>
         <qt-search-bar
@@ -126,12 +126,12 @@ const tableStore = reactive({
   },
   columns: [
     { type: "selection", width: 55, minWidth: 55 },
-    { label: "编号", prop: "id", width: 60, minWidth: 60 },
-    { label: "MCP名称", prop: "name", align: "left", minWidth: 250 },
-    { label: "描述", prop: "description", align: "left", minWidth: 250 },
-    { label: "类型", prop: "type", dict: "bot_mcp_type" },
+    { label: "编号", prop: "id", sortable: 'custom', width: 60, minWidth: 60 },
+    { label: "MCP名称", prop: "name", width: 300, align: 'left', minWidth: 300 },
+    { label: "描述", prop: "description", width: 300, align: 'left', minWidth: 300 },
+    { label: "类型", prop: "type", dict: "bot_mcp_type", minWidth: 120 },
     { label: "工具数量", prop: "toolNum", slot: "toolNum" },
-    { label: "状态", prop: "status", dict: "bot_mcp_status" },
+    { label: "状态", prop: "status", dict: "bot_mcp_status", minWidth: 120 },
     { label: "创建人", prop: "createBy", width: 80, minWidth: 80, align: "center" },
     {
       label: "创建时间",

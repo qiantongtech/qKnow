@@ -204,7 +204,7 @@
                             </div>
                             <el-select
                               v-model="deleteReason"
-                              placeholder="请选择"
+                              placeholder="请选择删除原因"
                               class="check-input"
                             >
                                 <el-option label="业务下线" value="business_offline" />

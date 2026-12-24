@@ -43,14 +43,9 @@
           @query="handleQuery"
           @reset="resetQuery"
         />
-        <div class="recallLog-back qt-actions-sm">
-          <el-button
-            icon="Back"
-            @click="back"
-          >
-            返回
-          </el-button>
-        </div>
+      </template>
+      <template #actions-data>
+          <el-button type="warning" plain icon="Close" @click="back">关闭</el-button>
       </template>
       <qt-table
         ref="tableRef"
@@ -68,13 +63,7 @@
         @sort-change="handleSortChange"
       >
         <template #query="{ row }">
-          <el-button
-            link
-            type="primary"
-            @click="detailRef.show(row)"
-          >
-            {{ row.query || "-" }}
-          </el-button>
+          <qt-table-name :name="row.query || '-'" @click="detailRef.show(row)" />
         </template>
         <template #operation="{ row }">
           <el-button
@@ -100,6 +89,7 @@
 <script setup name="RecallLog">
 import { getCurrentInstance, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
+import { createTimeSearchItem, formatCreateTimeRange } from "@/utils/createTimeRange";
 import { listLog } from "@/api/kmc/knowledgeBase/log";
 import QtRecordDetail from "@/components/QtRecordDetail/index.vue";
 
@@ -114,21 +104,16 @@ let version = 0;
 const queryParams = reactive({ pageNum: 1, pageSize: 10, query: null, createTime: null, orderByColumn: "createTime", isAsc: "descending" });
 const searchItems = [
   { label: "问题", prop: "query", component: { is: "input", placeholder: "请输入问题", class: "el-form-input-width" } },
-  {
-    label: "创建时间",
-    prop: "createTime",
-    component: { is: "date-picker", type: "datetime", format: "YYYY-MM-DD HH:mm:ss", valueFormat: "YYYY-MM-DD HH:mm:ss", placeholder: "请选择创建时间（精确匹配）", class: "el-form-input-width" },
-  },
+  createTimeSearchItem(),
 ];
 const columns = ref([
   { label: "编号", prop: "id", width: 60, minWidth: 60, align: "center", sortable: "custom" },
-  { label: "问题", prop: "query", slot: "query", minWidth: 300, align: "left", showOverflowTooltip: true },
+  { label: "问题", prop: "query", slot: "query", minWidth: 300, align: "left", showOverflowTooltip: false },
   { label: "创建人", prop: "createBy", width: 80, minWidth: 80, align: "center" },
   { label: "创建时间", prop: "createTime", minWidth: 150, align: "center", date: "{y}-{m}-{d} {h}:{i}", sortable: "custom" },
   { label: "操作", slot: "operation", width: 90, minWidth: 90, align: "center", fixed: "right" },
 ]);
 const detailFields = [
-  { key: "id", label: "编号" },
   { key: "query", label: "问题", multiline: true },
 ];
 async function getList() {
@@ -137,7 +122,7 @@ async function getList() {
   if (!knowledgeId) return;
   loading.value = true;
   try {
-    const response = await listLog({ ...queryParams, knowledgeId });
+    const response = await listLog(formatCreateTimeRange({ ...queryParams, knowledgeId }));
     if (current !== version) return;
     rows.value = response.data.rows;
     total.value = response.data.total;

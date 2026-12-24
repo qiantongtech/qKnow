@@ -229,9 +229,10 @@
                         </el-table-column>
 
                         <el-table-column
+                          align="left"
                           prop="issue"
                           label="诊断问题描述"
-                          min-width="340"
+                          width="300"
                           show-overflow-tooltip
                         />
 

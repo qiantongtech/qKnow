@@ -77,7 +77,7 @@
               label="工具分类名称"
               prop="name"
               align="left"
-              min-width="300"
+              width="300"
               :show-overflow-tooltip="true"
             >
               <template #default="scope">
@@ -85,6 +85,7 @@
               </template>
             </el-table-column>
             <el-table-column
+              sortable="custom"
               v-if="getColumnVisibility(2)"
               label="显示顺序"
               align="center"
@@ -109,6 +110,7 @@
             </el-table-column>
             <qt-creator-column v-if="getColumnVisibility(4)" />
             <el-table-column
+              sortable="custom"
               min-width="150"
               align="center"
               v-if="getColumnVisibility(5)"
@@ -241,6 +243,7 @@
 </template>
 
 <script setup name="kbToolCategory">
+import { sortTableRows } from '@/utils/tableSort';
 import { useQtTableParams } from '@/composables/useQtTableParams';
 import { useRecordDelete } from '@/composables/useRecordDelete';
 import QtRowActions from '@/components/QtRowActions/index.vue';
@@ -278,7 +281,7 @@ function rowActions(row) {
     },
     {
       key: 'addChild',
-      label: '新增下级',
+      label: '新增子级',
       icon: 'Plus',
       permission: 'kmc:kmcCategory:kmcCategory:add',
       run: () => handleAdd(row)
@@ -380,7 +383,7 @@ const tableStore = reactive({
   columns: columns.value,
   func: (params) =>
     getAllList(params).then((response) => ({
-      data: proxy.handleTree(response.data, 'id')
+      data: sortTableRows(proxy.handleTree(response.data, 'id'), params)
     })),
   params: useQtTableParams(() => queryParams)
 });

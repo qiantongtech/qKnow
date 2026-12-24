@@ -44,6 +44,7 @@
             :table-ref="tableRef"
             :columns="tableStore.columns"
             :config="{
+                actions: false,
                 fullContent: false,
                 search: true,
                 searchShadow: false
@@ -117,7 +118,7 @@
     const tableStore = reactive({
         config: {
             initResquest: false,
-            sort: false,
+            sort: true,
             table: {
                 stripe: true,
                 height: '400px',
@@ -127,9 +128,11 @@
             }
         },
         columns: [
+            { label: '编号', prop: 'id', width: 60, minWidth: 60, align: 'center', sortable: 'custom' },
             {
                 label: '实体名称',
                 prop: 'name',
+                width: 300,
                 minWidth: 300,
                 align: 'left',
                 showOverflowTooltip: true
@@ -137,6 +140,7 @@
             {
                 label: '描述',
                 prop: 'description',
+                width: 300,
                 minWidth: 300,
                 align: 'left',
                 showOverflowTooltip: true
@@ -144,6 +148,7 @@
             {
                 label: '创建时间',
                 prop: 'createTime',
+                sortable: 'custom',
                 minWidth: 150,
                 align: 'center',
                 date: '{y}-{m}-{d} {h}:{i}'

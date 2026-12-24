@@ -80,26 +80,25 @@
               :sort-orders="['descending', 'ascending']"
             />
             <el-table-column
+              :show-overflow-tooltip="!checkPermi(['kb:mcp:mcpconfig:query']) && { effect: 'light' }"
               v-if="getColumnVisibility('name')"
               label="MCP名称"
-              min-width="250"
+              width="300"
               align="left"
               prop="name"
             >
               <template #default="scope">
-                <el-link
+                <qt-table-name
                   v-if="checkPermi(['kb:mcp:mcpconfig:query'])"
-                  type="primary"
-                  :underline="false"
+                  :name="scope.row.name || '-'"
                   @click="routeTo('/kb/mcp/mcpConfigDetail', scope.row)"
-                >
-                  {{ scope.row.name || "-" }}
-                </el-link>
+                />
                 <span v-else>{{ scope.row.name || "-" }}</span>
               </template>
             </el-table-column>
             <el-table-column
-              min-width="250"
+              :show-overflow-tooltip="{ effect: 'light' }"
+              width="300"
               v-if="getColumnVisibility('description')"
               label="描述"
               align="left"
@@ -225,18 +224,6 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="描述" prop="description">
-                <el-input
-                  v-model="form.description"
-                  type="textarea"
-                  :rows="4"
-                  placeholder="请输入描述"
-                  :maxlength="256"
-                  show-word-limit
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="24">
               <el-form-item label="类型" prop="type">
                 <el-select
                   v-model="form.type"
@@ -252,6 +239,18 @@
                     :disabled="dict.value !== '1'"
                   />
                 </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="描述" prop="description">
+                <el-input
+                  v-model="form.description"
+                  type="textarea"
+                  :rows="4"
+                  placeholder="请输入描述"
+                  :maxlength="256"
+                  show-word-limit
+                />
               </el-form-item>
             </el-col>
           </el-row>

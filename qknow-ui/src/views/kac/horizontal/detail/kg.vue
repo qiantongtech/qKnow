@@ -44,30 +44,29 @@
         <el-table-column
           v-if="getColumnVisibility(1)"
           label="编号"
+          prop="id"
           align="center"
-          width="55"
-        >
-            <template #default="scope">
-                <span>{{ scope.$index + 1 }}</span>
-            </template>
-        </el-table-column>
+          width="60"
+          sortable="custom"
+        />
         <el-table-column
           v-if="getColumnVisibility(2)"
           label="知识图谱名称"
-          align="center"
+          align="left"
           prop="graphId"
-          width="250"
+          width="300"
         >
             <template #default="scope">
                 {{ getGraphInfo(scope.row.graphId, 'name') }}
             </template>
         </el-table-column>
         <el-table-column
+          :show-overflow-tooltip="{ effect: 'light' }"
           v-if="getColumnVisibility(3)"
           label="挂载说明"
           align="left"
           prop="description"
-          width="350"
+          width="300"
         >
             <template #default="scope">
                 {{ scope.row.description || '-' }}
@@ -96,6 +95,7 @@
         </el-table-column>
         <qt-creator-column v-if="getColumnVisibility(7)" />
         <el-table-column
+          min-width="150"
           v-if="getColumnVisibility(8)"
           label="创建时间"
           align="center"
@@ -162,7 +162,7 @@
         <qt-wrap
           :table-ref="graphTableRef"
           :columns="graphTableStore.columns"
-          :config="{ fullContent: false }"
+          :config="{ fullContent: false, actions: false }"
         >
         <template #search>
             <qt-search-bar
@@ -178,21 +178,22 @@
           v-bind="graphTableStore"
         >
             <template #columns="{ isColumnVisible }">
+            <el-table-column label="编号" prop="id" width="60" align="center" sortable="custom" />
             <el-table-column
               v-if="isColumnVisible(graphTableStore.columns, 'name')"
               label="知识图谱名称"
               prop="name"
-              align="center"
+              align="left"
               :show-overflow-tooltip="true"
-              width="200"
+              width="300"
             />
             <el-table-column
               v-if="isColumnVisible(graphTableStore.columns, 'description')"
               label="描述"
               prop="description"
-              align="center"
+              align="left"
               :show-overflow-tooltip="true"
-              width="280"
+              width="300"
             />
             <el-table-column
               v-if="isColumnVisible(graphTableStore.columns, 'tags')"
@@ -213,11 +214,12 @@
                 </template>
             </el-table-column>
             <el-table-column
+              sortable="custom"
               v-if="isColumnVisible(graphTableStore.columns, 'createTime')"
               label="创建时间"
               align="center"
               prop="createTime"
-              width="180"
+              min-width="150"
             >
                 <template #default="scope">
                     <span>{{
@@ -255,6 +257,7 @@
 </template>
 
 <script setup name="Method">
+import { sortTableRows } from '@/utils/tableSort';
 import { useQtTableParams } from '@/composables/useQtTableParams';
 
     import { listKacGraph, getKacGraph, updateKacGraph } from '@/api/kac/applyGraph/applyGraph.js';
@@ -339,10 +342,11 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
         ]
     });
     const graphPickerColumns = [
-        { label: '知识图谱名称', prop: 'name', width: 200, minWidth: 200 },
-        { label: '描述', prop: 'description', width: 280, minWidth: 280 },
+        { label: '编号', prop: 'id', width: 60, minWidth: 60, sortable: 'custom' },
+        { label: '知识图谱名称', prop: 'name', align: 'left', width: 300, minWidth: 300 },
+        { label: '描述', prop: 'description', align: 'left', width: 300, minWidth: 300 },
         { label: '标签', prop: 'tags', width: 180, minWidth: 180 },
-        { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180 },
+        { label: '创建时间', prop: 'createTime', sortable: 'custom', minWidth: 150 },
         { label: '最后更新时间', prop: 'updateTime', width: 180, minWidth: 180 }
     ];
 
@@ -370,6 +374,7 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
 
     const graphTableStore = reactive({
         config: {
+            sort: true,
             initResquest: false,
             table: {
                 stripe: true,
@@ -392,7 +397,7 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
             const pageSize = Number(params.pageSize) || 10;
             const start = (pageNum - 1) * pageSize;
             return Promise.resolve({
-                data: { rows: rows.slice(start, start + pageSize), total: rows.length }
+                data: { rows: sortTableRows(rows, params).slice(start, start + pageSize), total: rows.length }
             });
         },
         params: useQtTableParams(() => queryParamsGraph),
@@ -575,7 +580,7 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
 
 // 排序列顺序与实际显示的自定义列一致。
 const tableSortColumns = computed(() => [
-  ...(getColumnVisibility(1) ? [{}] : []),
+  ...(getColumnVisibility(1) ? [{ prop: "id" }] : []),
   ...(getColumnVisibility(2) ? [{ prop: "graphId" }] : []),
   ...(getColumnVisibility(3) ? [{ prop: "description" }] : []),
   ...(getColumnVisibility(4) ? [{ prop: "graphId" }] : []),

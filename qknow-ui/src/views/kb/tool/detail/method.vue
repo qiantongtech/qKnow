@@ -93,20 +93,18 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                    :show-overflow-tooltip="false"
                     v-if="getColumnVisibility(4)"
                     label="工具方法名称"
                     align="left"
                     prop="name"
-                    min-width="250"
+                    width="300"
                 >
                     <template #default="scope">
-                        <el-link
-                            type="primary"
-                            :underline="false"
-                            @click="detailRef.show(scope.row, getMethod)"
-                        >
-                            {{ scope.row.name || '-' }}
-                        </el-link>
+                        <qt-table-name
+                          :name="scope.row.name || '-'"
+                          @click="detailRef.show(scope.row, getMethod)"
+                        />
                     </template>
                 </el-table-column>
                 <el-table-column
@@ -114,7 +112,7 @@
                     label="描述"
                     align="left"
                     prop="description"
-                    min-width="250"
+                    width="300"
                     :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">

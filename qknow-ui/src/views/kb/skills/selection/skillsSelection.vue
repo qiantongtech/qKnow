@@ -43,7 +43,7 @@
     <qt-wrap
       :columns="tableStore.columns"
       :table-ref="tableRef"
-      :config="{ fullContent: false, searchShadow: false }"
+      :config="{ actions: false, fullContent: false, searchShadow: false }"
     >
       <template #search>
         <qt-search-bar
@@ -124,13 +124,14 @@ const tableStore = reactive({
   },
   columns: [
     { type: "selection", width: 55, minWidth: 55 },
-    { label: "编号", prop: "id", width: 60, minWidth: 60 },
-    { label: "Skills名称", prop: "name", align: "left", minWidth: 250 },
+    { label: "编号", prop: "id", sortable: 'custom', width: 60, minWidth: 60 },
+    { label: "Skills名称", prop: "name", width: 300, align: 'left', minWidth: 300 },
     {
       label: "描述",
       prop: "description",
-      align: "left",
-      minWidth: 250,
+      width: 300,
+      align: 'left',
+      minWidth: 300,
       showOverflowTooltip: { effect: "light" },
     },
     { label: "创建人", prop: "createBy", width: 80, minWidth: 80, align: "center" },

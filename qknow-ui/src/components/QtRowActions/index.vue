@@ -1,5 +1,6 @@
 <template>
   <div class="qt-row-actions">
+    <slot />
     <template v-for="action in arranged.direct" :key="action.key">
       <el-button
         link

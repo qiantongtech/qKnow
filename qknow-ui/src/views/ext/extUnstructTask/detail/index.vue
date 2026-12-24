@@ -122,7 +122,6 @@ const stepsVisible = ref(false);
 const errorVisible = ref(false);
 const errorMessage = ref("");
 const detailItems = [
-  { label: "本体文件", key: "ttlFileName" },
   { label: "任务状态", slot: "taskStatus" },
   {
     label: "负责人",
@@ -132,6 +131,7 @@ const detailItems = [
       return phone ? `${name || "-"} / ${phone}` : name || "-";
     },
   },
+  { label: "导入文件", slot: "sourceFiles" },
   { label: "描述", key: "remark", span: 24, className: "mt2 mb2" },
   { label: "最近执行时间", key: "lastExecuteTime", type: "time" },
   {
@@ -139,17 +139,17 @@ const detailItems = [
     formatter: (_, record) => formatDuration(record.executeDuration),
   },
   { label: "发布人", key: "publishBy" },
-  { label: "导入文件", slot: "sourceFiles", span: 24, className: "mt2 mb2" },
-  { label: "发布时间", key: "publishTime", type: "time" },
+  { label: "发布时间", key: "publishTime", type: "time", className: "mt2" },
   {
     label: "创建人",
     key: "createBy",
+    className: "mt2",
     formatter: (name, record) => {
       const phone = creatorPhones.value[record.creatorId];
       return phone ? `${name || "-"} / ${phone}` : name || "-";
     },
   },
-  { label: "创建时间", key: "createTime", type: "time" },
+  { label: "创建时间", key: "createTime", type: "time", className: "mt2" },
   // { label: "修改人", key: "updateBy", className: "mt2 mb2" },
   // {
   //   label: "修改时间",
@@ -171,7 +171,7 @@ const logTableStore = reactive({
     },
   },
   columns: [
-    { label: "编号", prop: "id", width: 60, sortable: "custom" },
+    { label: "编号", prop: "id", minWidth: 60, width: 60, sortable: "custom" },
     { label: "执行状态", prop: "status", slot: "status", width: 130 },
     {
       label: "开始时间",
@@ -200,7 +200,7 @@ const stepTableStore = reactive({
     table: { stripe: true, rowKey: "id" },
   },
   columns: [
-    { label: "编号", prop: "id", width: 60, sortable: "custom" },
+    { label: "编号", prop: "id", minWidth: 60, width: 60, sortable: "custom" },
     {
       label: "执行步骤",
       prop: "step",

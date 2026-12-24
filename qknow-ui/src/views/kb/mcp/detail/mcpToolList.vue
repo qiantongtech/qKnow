@@ -63,6 +63,7 @@
         >
             <template #columns="{ isColumnVisible }">
                 <el-table-column
+                  sortable="custom"
                   label="编号"
                   align="center"
                   prop="id"
@@ -74,21 +75,19 @@
                     label="MCP工具名称"
                     align="left"
                     prop="name"
-                    min-width="300"
-                    show-overflow-tooltip
+                    width="300"
+                    :show-overflow-tooltip="false"
                 >
                     <template #default="scope">
-                        <el-link
-                            type="primary"
-                            :underline="false"
-                            @click="detailRef.show(scope.row)"
-                        >
-                            {{ scope.row.name || '-' }}
-                        </el-link>
+                        <qt-table-name
+                          :name="scope.row.name || '-'"
+                          @click="detailRef.show(scope.row)"
+                        />
                     </template>
                 </el-table-column>
                 <el-table-column
-                  min-width="300"
+                  :show-overflow-tooltip="{ effect: 'light' }"
+                  width="300"
                   label="描述"
                   align="left"
                   prop="description"
@@ -164,7 +163,7 @@
         {
             label: '描述',
             prop: 'description',
-            component: { is: 'input', placeholder: '请输入完整描述' }
+            component: { is: 'input', placeholder: '请输入描述' }
         }
     ];
 

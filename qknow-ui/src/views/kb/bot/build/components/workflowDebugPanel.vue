@@ -52,7 +52,7 @@
                             </template>
                             <el-input
                               v-model="formData[getFieldKey(field)]"
-                              :placeholder="`请输入`"
+                              :placeholder="`请输入${getFieldLabel(field)}`"
                             />
                         </el-form-item>
                     </template>

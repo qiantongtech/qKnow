@@ -69,13 +69,13 @@
 
                 <el-row :gutter="20">
                     <el-col :span="24">
-                        <el-form-item label="所属分类" prop="categoryId">
+                        <el-form-item label="知识分类" prop="categoryId">
                             <el-tree-select
                                 v-model="form.categoryId"
                                 :data="KcOptions"
                                 :props="{ value: 'id', label: 'label', children: 'children' }"
                                 value-key="id"
-                                placeholder="请选择所属分类"
+                                placeholder="请选择知识分类"
                                 check-strictly
                                 @change="handleTypeChange"
                                 class="select-size"
@@ -84,21 +84,6 @@
                     </el-col>
                 </el-row>
 
-                <el-row :gutter="20">
-                    <el-col :span="24">
-                        <el-form-item label="文件描述" prop="description">
-                            <el-input
-                                v-model="form.description"
-                                type="textarea"
-                                :rows="4"
-                                :maxlength="256"
-                                show-word-limit
-                                placeholder="请输入文件描述"
-                                class="select-size"
-                            />
-                        </el-form-item>
-                    </el-col>
-                </el-row>
                 <el-row :gutter="20">
                     <el-col :span="24">
                         <el-form-item label="文件类型" prop="fileType">
@@ -145,9 +130,10 @@
                 </el-row>
                 <el-row v-if="form.fileType === 'json'" :gutter="20">
                     <el-col :span="24">
-                        <el-form-item label="文件路径" prop="path">
+                        <el-form-item label="上传文件" prop="path">
                             <div class="select-size">
                                 <big-file-import
+                                    :key="formVersion"
                                     ref="bigFileImportRef"
                                     v-model="form.path"
                                     v-model:fileName="form.name"
@@ -158,9 +144,10 @@
                 </el-row>
                 <el-row v-else :gutter="20">
                     <el-col :span="24">
-                        <el-form-item label="文件路径" prop="path">
+                        <el-form-item label="上传文件" prop="path">
                             <div class="select-size">
                                 <qt-file-drag-upload
+                                    :key="formVersion"
                                     v-model="form.path"
                                     :fileName="form.name"
                                     :fileSize="15"
@@ -179,9 +166,25 @@
                                         'markdown'
                                     ]"
                                     @update:fileName="updateFormFileName"
-                                    @delete:index="handleDeleteFile"
+                                    @remove-file="handleDeleteFile"
                                 ></qt-file-drag-upload>
                             </div>
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+                <qt-file-names :key="formVersion" v-model="form.name" :paths="form.path" />
+                <el-row :gutter="20">
+                    <el-col :span="24">
+                        <el-form-item label="文件描述" prop="description">
+                            <el-input
+                                v-model="form.description"
+                                type="textarea"
+                                :rows="4"
+                                :maxlength="256"
+                                show-word-limit
+                                placeholder="请输入文件描述"
+                                class="select-size"
+                            />
                         </el-form-item>
                     </el-col>
                 </el-row>
@@ -304,6 +307,7 @@
 </template>
 
 <script setup>
+    import QtFileNames from '@/components/QtFileNames/index.vue';
     import moment from 'moment/moment.js';
     import { checkPermi } from '@/utils/permission';
 
@@ -324,9 +328,8 @@
         form: {},
         rules: {
             knowledgeBaseId: [{ required: true, message: '所属知识库不能为空', trigger: 'blur' }],
-            categoryId: [{ required: true, message: '所属分类不能为空', trigger: 'blur' }],
-            // name: [{ required: true, message: '文件名称不能为空', trigger: 'blur' }],
-            path: [{ required: true, message: '文件路径不能为空', trigger: 'blur' }],
+            categoryId: [{ required: true, message: '知识分类不能为空', trigger: 'blur' }],
+            path: [{ required: true, message: '请上传文件', trigger: 'blur' }],
             fileType: [{ required: true, message: '文件类型不能为空', trigger: 'change' }],
             jsonStyle: [
                 {
@@ -539,6 +542,7 @@
                         return;
                     }
                     form.value = { ...form.value, ...response.data };
+                    form.value.name = response.data.name ? String(response.data.name).split(',') : [];
                     checkedyy.value = response.data.docForm === 'qa_model';
                     form.value.separator = (form.value.separator || '').replace(/\n/g, '\\n');
                     form.value.subchunkSeparator = (form.value.subchunkSeparator || '').replace(

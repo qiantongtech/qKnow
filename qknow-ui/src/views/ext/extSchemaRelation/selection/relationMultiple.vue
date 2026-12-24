@@ -34,7 +34,7 @@
         title="关系配置-多选"
         v-model="visible"
         width="1200px"
-        :append-to="$refs['app-container']"
+        :append-to="appendTo"
         draggable
         destroy-on-close
         @close="cancel"
@@ -43,6 +43,7 @@
             :table-ref="tableRef"
             :columns="tableStore.columns"
             :config="{
+                actions: false,
                 fullContent: false,
                 search: true,
                 searchShadow: false
@@ -84,6 +85,7 @@
 
     import { listRelation } from '@/api/ext/extSchemaRelation/relation';
     import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
+    defineProps({ appendTo: { type: [Object, String], default: undefined } });
     const { proxy } = getCurrentInstance();
 
     const data = reactive({
@@ -143,6 +145,7 @@
         },
         columns: [
             { type: 'selection', width: 55, minWidth: 55, align: 'center' },
+            { label: '编号', prop: 'id', width: 60, minWidth: 60, align: 'center', sortable: 'custom' },
             {
                 label: '起点',
                 prop: 'startSchemaId',
@@ -206,7 +209,7 @@
 
     /** 查询概念全部数据 */
     function getAllList() {
-        getExtSchemaAllList().then((response) => {
+        return getExtSchemaAllList().then((response) => {
             selectOptions.value = response.data.map((item) => ({
                 value: item.id,
                 label: item.name
@@ -215,7 +218,7 @@
     }
 
     const getLabelByValue = (value) => {
-        const selectedOption = selectOptions.value.find((item) => item.value === value);
+        const selectedOption = selectOptions.value.find((item) => String(item.value) === String(value));
         return selectedOption ? selectedOption.label : '';
     };
 
@@ -307,5 +310,5 @@
         handleQuery();
     }
 
-    defineExpose({ open });
+    defineExpose({ open, getAllList, getLabelByValue });
 </script>

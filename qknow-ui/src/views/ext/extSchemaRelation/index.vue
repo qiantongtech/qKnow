@@ -45,7 +45,7 @@
                     <template #startSchemaId="{ params }">
                         <el-select
                             v-model="params.startSchemaId"
-                            placeholder="请选择"
+                            placeholder="请选择起点"
                             clearable
                             filterable
                             class="select-size"
@@ -61,7 +61,7 @@
                     <template #endSchemaId="{ params }">
                         <el-select
                             v-model="params.endSchemaId"
-                            placeholder="请选择"
+                            placeholder="请选择终点"
                             clearable
                             filterable
                             class="select-size"
@@ -144,7 +144,7 @@
                             v-if="getColumnVisibility(2)"
                             label="起点"
                             prop="startSchemaId"
-                            align="center"
+                            align="left"
                             min-width="140"
                         >
                             <template #default="scope">
@@ -156,7 +156,7 @@
                             label="关系"
                             prop="relation"
                             :show-overflow-tooltip="{ effect: 'light' }"
-                            align="center"
+                            align="left"
                             min-width="140"
                         >
                         </el-table-column>
@@ -164,7 +164,7 @@
                             v-if="getColumnVisibility(4)"
                             label="终点"
                             prop="endSchemaId"
-                            align="center"
+                            align="left"
                             min-width="140"
                         >
                             <template #default="scope">
@@ -176,7 +176,7 @@
                             label="描述"
                             prop="description"
                             :show-overflow-tooltip="{ effect: 'light' }"
-                            min-width="250"
+                            width="300"
                             align="left"
                         >
                             <template #default="scope">
@@ -336,11 +336,11 @@
                 </el-row>
                 <el-row :gutter="20">
                     <el-col :span="24">
-                        <el-form-item label="备注" prop="remark">
+                        <el-form-item label="描述" prop="description">
                             <el-input
-                                v-model="form.remark"
+                                v-model="form.description"
                                 type="textarea"
-                                placeholder="请输入备注"
+                                placeholder="请输入描述"
                                 :maxlength="256"
                                 show-word-limit
                                 :rows="4"
@@ -350,11 +350,11 @@
                 </el-row>
                 <el-row :gutter="20">
                     <el-col :span="24">
-                        <el-form-item label="描述" prop="description">
+                        <el-form-item label="备注" prop="remark">
                             <el-input
-                                v-model="form.description"
+                                v-model="form.remark"
                                 type="textarea"
-                                placeholder="请输入描述"
+                                placeholder="请输入备注"
                                 :maxlength="256"
                                 show-word-limit
                                 :rows="4"
@@ -833,16 +833,15 @@
     });
 
     const detailFields = [
-        { key: 'id', label: '编号' },
         { key: 'startSchemaId', label: '起点', format: getLabelByValue },
         { key: 'relation', label: '关系' },
         { key: 'endSchemaId', label: '终点', format: getLabelByValue },
-        { key: 'description', label: '描述', multiline: true },
         {
             key: 'inverseFlag',
             label: '是否可逆',
             format: (value) => (value == null ? '-' : Number(value) === 1 ? '是' : '否')
         },
+        { key: 'description', label: '描述', multiline: true },
         { key: 'remark', label: '备注', multiline: true }
     ];
     function rowActions(row) {

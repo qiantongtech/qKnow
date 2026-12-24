@@ -126,8 +126,9 @@ const tableStore = reactive({
     {
       label: "任务名称",
       prop: "taskName",
+      width: 300,
       minWidth: 300,
-      align: "left",
+      align: 'left',
       showOverflowTooltip: { effect: "light" },
     },
     { label: "执行类型", prop: "taskType", slot: "taskType", width: 150 },
@@ -203,7 +204,7 @@ const detailTableStore = reactive({
     pagination: { notAutoScroll: true },
   },
   columns: [
-    { label: "编号", prop: "id", width: 60, sortable: "custom" },
+    { label: "编号", prop: "id", minWidth: 60, width: 60, sortable: "custom" },
     {
       label: "执行步骤",
       prop: "step",

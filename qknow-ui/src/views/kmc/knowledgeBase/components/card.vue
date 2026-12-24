@@ -104,7 +104,7 @@
                                     {{ parseTime(item.createTime, '{y}-{m}-{d}') }}
                                 </span>
                             </div>
-                            <div v-if="isColumnVisible(columns, 'createBy')" class="card-bottom-text card-creator">
+                            <div v-if="isColumnVisible(columns, 'createBy')" class="card-bottom-text">
                                 <el-tooltip
                                     effect="dark"
                                     content="创建人"
@@ -117,13 +117,8 @@
                                         class="stat-icon"
                                     />
                                 </el-tooltip>
-                                <div class="card-creator__info">
-                                    <span class="card-creator__name" :title="item.createBy || ''">
-                                        {{ item.createBy || '-' }}
-                                    </span>
-                                    <span v-if="creatorPhones[item.creatorId]" class="card-creator__phone">
-                                        {{ creatorPhones[item.creatorId] }}
-                                    </span>
+                                <div class="card-bottom-text-name">
+                                    {{ item.createBy || '-' }}
                                 </div>
                             </div>
                         </div>
@@ -149,10 +144,8 @@
 
 <script setup>
     import KnowledgeCover from '@/assets/modules/kmc/images/knowledge-cover.png';
-    import { useCreatorPhones } from '@/utils/useCreatorPhones';
     import { isColumnVisible } from '@/utils/tableColumns';
 
-    const { creatorPhones } = useCreatorPhones();
     const { proxy } = getCurrentInstance();
     const router = useRouter();
 

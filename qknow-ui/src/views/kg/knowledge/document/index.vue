@@ -103,23 +103,18 @@
                 label="文件名称"
                 prop="name"
                 :show-overflow-tooltip="false"
-                min-width="390"
+                min-width="400"
                 align="left"
               >
                 <template #default="scope">
                   <div class="qt-table-info">
                     <div class="qt-table-info__main">
                       <img :src="getFileIcon(scope.row.name)" class="info-icon" alt="" />
-                      <el-link
+                      <qt-table-name
                         v-if="checkPermi(['kg:knowledge:document:query'])"
-                        :underline="false"
-                        :title="scope.row.name || '-'"
-                        type="primary"
+                        :name="scope.row.name || '-'"
                         @click="handleDetail(scope.row)"
-                        class="info-title text-ellipsis"
-                      >
-                        {{ scope.row.name || "-" }}
-                      </el-link>
+                      />
                       <span v-else :title="scope.row.name || '-'" class="info-title text-ellipsis">
                         {{ scope.row.name || "-" }}
                       </span>
@@ -139,10 +134,10 @@
                 align="left"
                 prop="categoryName"
                 width="120px"
-                :show-overflow-tooltip="{ effect: 'light' }"
+                :show-overflow-tooltip="false"
               >
                 <template #default="scope">
-                  {{ scope.row.categoryName || "-" }}
+                  <qt-category-tag :name="scope.row.categoryName" />
                 </template>
               </el-table-column>
               <el-table-column
@@ -197,38 +192,39 @@
                 v-if="getColumnVisibility(9)"
                 label="操作"
                 align="center"
-                class-name="small-padding fixed-width"
+                class-name="fixed-width"
                 fixed="right"
                 width="240"
               >
                 <template #default="scope">
-                  <el-button
-                    v-track="{
-                      type: 'preview',
-                      documentId: scope.row.id,
-                      module: 'kg',
-                    }"
-                    link
-                    type="primary"
-                    icon="view"
-                    @click="previewRefactoring(scope.row)"
-                  >
-                    预览
-                  </el-button>
-                  <el-button
-                    v-track="{
-                      type: 'download',
-                      documentId: scope.row.id,
-                      module: 'kg',
-                    }"
-                    link
-                    type="primary"
-                    icon="download"
-                    @click="handleDownload(scope.row)"
-                  >
-                    下载
-                  </el-button>
-                  <QtRowActions :actions="rowActions(scope.row)" menu-only />
+                  <QtRowActions :actions="rowActions(scope.row)" menu-only>
+                    <el-button
+                      v-track="{
+                        type: 'preview',
+                        documentId: scope.row.id,
+                        module: 'kg',
+                      }"
+                      link
+                      type="primary"
+                      icon="view"
+                      @click="previewRefactoring(scope.row)"
+                    >
+                      预览
+                    </el-button>
+                    <el-button
+                      v-track="{
+                        type: 'download',
+                        documentId: scope.row.id,
+                        module: 'kg',
+                      }"
+                      link
+                      type="primary"
+                      icon="download"
+                      @click="handleDownload(scope.row)"
+                    >
+                      下载
+                    </el-button>
+                  </QtRowActions>
                 </template>
               </el-table-column>
             </template>
@@ -250,6 +246,7 @@
       width="800px"
       :append-to="$refs['app-container']"
       draggable
+      destroy-on-close
       :close-on-click-modal="!saving"
       :close-on-press-escape="!saving"
       :show-close="!saving"
@@ -295,14 +292,10 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
-          <!--            <el-col :span="12">-->
-          <!--              <el-form-item label="文件名称" prop="name">-->
-          <!--                <el-input v-model="form.name" placeholder="请输入文件名称" />-->
-          <!--              </el-form-item>-->
-          <!--            </el-col>-->
           <el-col :span="24">
-            <el-form-item label="文件路径" prop="path">
+            <el-form-item label="上传文件" prop="path">
               <qt-file-drag-upload
+                :key="formVersion"
                 v-model="form.path"
                 :fileName="form.name"
                 :fileSize="15"
@@ -324,11 +317,12 @@
                       ]
                 "
                 @update:fileName="updateFormFileName"
-                @delete:index="handleDeleteFile"
+                @remove-file="handleDeleteFile"
               ></qt-file-drag-upload>
             </el-form-item>
           </el-col>
         </el-row>
+        <qt-file-names v-model="form.name" :paths="form.path" />
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="文件描述" prop="description">
@@ -377,6 +371,7 @@
 </template>
 
 <script setup name="Document">
+import QtFileNames from '@/components/QtFileNames/index.vue';
 import { useRecordDelete } from "@/composables/useRecordDelete";
 import QtRecordDetail from "@/components/QtRecordDetail/index.vue";
 import QtRowActions from "@/components/QtRowActions/index.vue";
@@ -477,8 +472,7 @@ const data = reactive({
   },
   rules: {
     categoryId: [{ required: true, message: "知识分类不能为空", trigger: "blur" }],
-    name: [{ required: true, message: "文件名称不能为空", trigger: "blur" }],
-    path: [{ required: true, message: "文件路径不能为空", trigger: "blur" }],
+    path: [{ required: true, message: "请上传文件", trigger: "blur" }],
     fileType: [{ required: true, message: "文件类型不能为空", trigger: "blur" }],
   },
 });
@@ -571,7 +565,6 @@ function reset() {
     categoryId: null,
     categoryName: null,
     name: [],
-    // name: null,
     path: null,
     description: null,
     fileType: "text",
@@ -653,7 +646,7 @@ async function handleUpdate(row) {
     if (version !== formVersion) return;
     form.value = { ...response.data };
     form.value.fileType = response.data.fileType || "text";
-    form.value.name = String(response.data.name || "").split(",");
+    form.value.name = response.data.name ? String(response.data.name).split(",") : [];
   } catch {
     if (version === formVersion) open.value = false;
   } finally {
@@ -789,12 +782,11 @@ const selectedRows = ref([]);
 const recordDetailRef = ref(null);
 
 const detailFields = computed(() => [
-  { key: "id", label: "编号" },
+  { key: "categoryName", label: "文件分类", category: true },
+  { key: "fileType", label: "文件类型", options: kmc_file_type.value },
+  { key: "path", label: "附件", multiline: true },
   { key: "name", label: "文件名称" },
   { key: "description", label: "文件描述", multiline: true },
-  { key: "categoryName", label: "知识分类" },
-  { key: "fileType", label: "文件类型", options: kmc_file_type.value },
-  { key: "path", label: "文件路径", multiline: true },
   { key: "remark", label: "备注", multiline: true },
 ]);
 function handleDetail(row) {

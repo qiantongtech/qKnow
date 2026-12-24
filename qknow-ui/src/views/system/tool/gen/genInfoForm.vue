@@ -205,7 +205,7 @@
                                 ><info-filled /></el-icon>
                             </el-tooltip>
                         </template>
-                        <el-select v-model="info.treeCode" placeholder="请选择">
+                        <el-select v-model="info.treeCode" placeholder="请选择树编码字段">
                             <el-option
                               v-for="column in info.columns"
                               :key="column.columnName"
@@ -228,7 +228,7 @@
                                 ><info-filled /></el-icon>
                             </el-tooltip>
                         </template>
-                        <el-select v-model="info.treeParentCode" placeholder="请选择">
+                        <el-select v-model="info.treeParentCode" placeholder="请选择树父编码字段">
                             <el-option
                               v-for="column in info.columns"
                               :key="column.columnName"
@@ -251,7 +251,7 @@
                                 ><info-filled /></el-icon>
                             </el-tooltip>
                         </template>
-                        <el-select v-model="info.treeName" placeholder="请选择">
+                        <el-select v-model="info.treeName" placeholder="请选择树名称字段">
                             <el-option
                               v-for="column in info.columns"
                               :key="column.columnName"
@@ -279,7 +279,7 @@
                         </template>
                         <el-select
                           v-model="info.subTableName"
-                          placeholder="请选择"
+                          placeholder="请选择关联子表的表名"
                           @change="subSelectChange"
                         >
                             <el-option
@@ -301,7 +301,7 @@
                                 ><info-filled /></el-icon>
                             </el-tooltip>
                         </template>
-                        <el-select v-model="info.subTableFkName" placeholder="请选择">
+                        <el-select v-model="info.subTableFkName" placeholder="请选择子表关联的外键名">
                             <el-option
                               v-for="column in subColumns"
                               :key="column.columnName"

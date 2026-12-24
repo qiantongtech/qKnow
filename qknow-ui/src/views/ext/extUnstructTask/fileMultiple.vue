@@ -17,6 +17,9 @@
     />
 
     <qt-table v-bind="tableStore" ref="multipleTableRef">
+      <template #categoryName="{ row }">
+        <qt-category-tag :name="row.categoryName" />
+      </template>
       <template #fileSize="{ row }">{{ formatSize(row.fileSize) }}</template>
       <template #creator="{ row }">
         <div class="flex-column overflow-hidden">
@@ -56,14 +59,13 @@ const multipleTableRef = ref();
 const queryParams = reactive({
   fileName: undefined,
   syncStatus: 2,
-  orderByColumn: "createTime",
-  isAsc: "descending",
 });
 const searchItems = [
   { label: "文件名称", prop: "fileName", component: { is: "input" } },
 ];
 const tableStore = reactive({
   config: {
+    sort: true,
     initResquest: false,
     table: {
       height: 420,
@@ -76,29 +78,24 @@ const tableStore = reactive({
   },
   columns: [
     { type: "selection", width: 55, minWidth: 55 },
-    { label: "编号", prop: "id", width: 60, minWidth: 60 },
-    {
-      label: "知识分类名称",
-      prop: "categoryName",
-      width: 150,
-      minWidth: 150,
-      align: "left",
-      showOverflowTooltip: { effect: "light" },
-    },
+    { label: "编号", prop: "id", sortable: 'custom', width: 60, minWidth: 60 },
     {
       label: "文件名称",
       prop: "fileName",
-      minWidth: 220,
-      align: "left",
+      width: 300,
+      minWidth: 300,
+      align: 'left',
       showOverflowTooltip: { effect: "light" },
     },
     {
       label: "文件描述",
       prop: "description",
-      minWidth: 220,
-      align: "left",
+      width: 300,
+      minWidth: 300,
+      align: 'left',
       showOverflowTooltip: { effect: "light" },
     },
+    { label: '文件分类', prop: 'categoryName', slot: 'categoryName', minWidth: 150, align: 'left', showOverflowTooltip: false },
     {
       label: "文件大小",
       prop: "fileSize",
@@ -110,8 +107,8 @@ const tableStore = reactive({
     {
       label: "创建时间",
       prop: "createTime",
+      sortable: 'custom',
       slot: "createTime",
-      width: 150,
       minWidth: 150,
     },
   ],

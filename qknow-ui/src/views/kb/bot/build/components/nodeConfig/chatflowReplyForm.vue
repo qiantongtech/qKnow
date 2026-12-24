@@ -103,7 +103,7 @@
                       ref="editorRef"
                       contenteditable="true"
                       spellcheck="false"
-                      data-placeholder="请输入"
+                      data-placeholder="请输入返回结果"
                       @focus="handleEditorFocus"
                       @blur="handleEditorBlur"
                       @compositionstart="handleEditorCompositionStart"

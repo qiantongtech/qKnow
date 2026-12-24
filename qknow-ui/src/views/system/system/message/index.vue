@@ -122,6 +122,8 @@
                 />
 
                 <el-table-column
+                  min-width="150"
+                  sortable="custom"
                   v-if="isColumnVisible(tableStore.columns, 'createTime')"
                   key="createTime"
                   label="创建时间"
@@ -247,18 +249,20 @@ import {
     const { message_category } = proxy.useDict('message_category');
 
     const tableStore = reactive({
-        config: { table: { stripe: true } },
+        config: { sort: true, table: { stripe: true } },
         columns: [
             { prop: 'title', label: '消息标题' },
             { prop: 'category', label: '消息类型', slot: 'category' },
             { prop: 'hasRead', label: '是否已读', slot: 'hasRead' },
             { prop: 'content', label: '消息内容' },
-            { prop: 'createTime', label: '创建时间' },
+            { prop: 'createTime', sortable: 'custom', label: '创建时间' },
             { prop: 'actions', label: '操作', width: 240, minWidth: 240 }
         ],
         func: (params) => {
             const { dateRange, ...query } = params;
             const requestParams = {
+                orderByColumn: query.orderByColumn,
+                isAsc: query.isAsc,
                 category: query.category,
                 receiverId: userStore.userId,
                 pageNum: query.pageNum,

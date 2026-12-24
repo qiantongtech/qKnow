@@ -272,7 +272,7 @@
                 prop="id"
                 label="编号"
                 align="center"
-                width="80"
+                width="60"
                 sortable
               >
                 <template #default="scope">
@@ -280,6 +280,7 @@
                 </template>
               </el-table-column>
               <el-table-column
+                align="left"
                 prop="name"
                 label="任务名称"
                 width="300"

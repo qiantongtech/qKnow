@@ -160,7 +160,7 @@
                                   v-model="scope.row.dictType"
                                   clearable
                                   filterable
-                                  placeholder="请选择"
+                                  placeholder="请选择字典类型"
                                 >
                                     <el-option
                                       v-for="dict in dictOptions"

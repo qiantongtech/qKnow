@@ -112,9 +112,12 @@ const stepsVisible = ref(false);
 const errorVisible = ref(false);
 const errorMessage = ref("");
 const detailItems = [
-  { label: "项目版本", key: "projectVersionName" },
   { label: "数据源", key: "datasourceName" },
   { label: "更新策略", slot: "updateType" },
+  {
+    label: "更新频率",
+    formatter: (_, record) => cronToZh(record.updateFrequency) || "-",
+  },
   { label: "描述", key: "description", span: 24, className: "mt2 mb2" },
   {
     label: "负责人",
@@ -124,28 +127,14 @@ const detailItems = [
       return phone ? `${name || "-"} / ${phone}` : name || "-";
     },
   },
-  {
-    label: "更新频率",
-    formatter: (_, record) => cronToZh(record.updateFrequency) || "-",
-  },
   { label: "最近执行时间", key: "lastExecuteTime", type: "time" },
   {
     label: "执行耗时",
-    className: "mt2 mb2",
     formatter: (_, record) => formatDuration(record.executeDuration),
   },
-  { label: "发布人", key: "publishBy", className: "mt2 mb2" },
-  { label: "发布时间", key: "publishTime", type: "time", className: "mt2 mb2" },
-  // {
-  //   label: "创建人",
-  //   key: "createBy",
-  //   formatter: (name, record) => {
-  //     const phone = creatorPhones.value[record.creatorId];
-  //     return phone ? `${name || "-"} / ${phone}` : name || "-";
-  //   },
-  // },
-  // { label: "创建时间", key: "createTime", type: "time" },
-  // { label: "更新时间", key: "updateTime", type: "time" },
+  { label: "发布人", key: "publishBy", className: "mt2" },
+  { label: "发布时间", key: "publishTime", type: "time", className: "mt2" },
+  { label: "更新时间", key: "updateTime", type: "time", className: "mt2" },
 ];
 
 const logTableStore = reactive({
@@ -159,7 +148,7 @@ const logTableStore = reactive({
     },
   },
   columns: [
-    { label: "编号", prop: "id", width: 60, sortable: "custom" },
+    { label: "编号", prop: "id", minWidth: 60, width: 60, sortable: "custom" },
     { label: "执行状态", prop: "status", slot: "status", width: 130 },
     {
       label: "开始时间",
@@ -188,7 +177,7 @@ const stepTableStore = reactive({
     table: { stripe: true, rowKey: "id" },
   },
   columns: [
-    { label: "编号", prop: "id", width: 60, sortable: "custom" },
+    { label: "编号", prop: "id", minWidth: 60, width: 60, sortable: "custom" },
     {
       label: "执行步骤",
       prop: "step",

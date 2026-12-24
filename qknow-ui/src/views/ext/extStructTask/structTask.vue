@@ -67,7 +67,7 @@
                             <el-select
                                 :disabled="structTaskStatus && structTaskStatus != 0"
                                 v-model="form.dataSourceId"
-                                placeholder="请选择"
+                                placeholder="请选择数据源"
                                 @change="changeDataSource"
                             >
                                 <el-option
@@ -133,7 +133,7 @@
                         </div>
                         <el-table :data="tableData" max-height="410">
                             <el-table-column prop="tableName" label="表名"></el-table-column>
-                            <el-table-column prop="tableComment" label="表显示名称">
+                            <el-table-column align="left" width="300" prop="tableComment" label="表显示名称">
                                 <template #default="scope">
                                     {{ scope.row.tableComment ? scope.row.tableComment : '-' }}
                                 </template>

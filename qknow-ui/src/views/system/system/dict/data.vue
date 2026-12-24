@@ -403,7 +403,7 @@ const tableStore = reactive({
   },
   columns: [
     { type: "selection", width: 55, minWidth: 55, align: "center" },
-    { label: "编号", prop: "dictCode", slot: "text", width: 80, minWidth: 80, sortable: true },
+    { label: "编号", prop: "dictCode", slot: "text", width: 60, minWidth: 60, sortable: "custom" },
     {
       label: "字典标签",
       prop: "dictLabel",
@@ -445,7 +445,7 @@ const tableStore = reactive({
       slot: "createTime",
       width: 160,
       minWidth: 160,
-      sortable: true
+      sortable: "custom"
     },
     { label: "操作", slot: "handle", width: 240, minWidth: 240, fixed: "right" }
   ],

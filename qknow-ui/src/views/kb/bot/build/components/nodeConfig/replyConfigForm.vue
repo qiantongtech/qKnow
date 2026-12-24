@@ -53,7 +53,7 @@
                     <template #default="{ row }">
                         <el-input
                           :model-value="row.name"
-                          placeholder="变量名"
+                          placeholder="请输入变量名"
                           @update:model-value="updateOutput(row.id, { name: $event })"
                           class="reply-output-field"
                         />
@@ -67,7 +67,7 @@
                           popper-class="dydome-square-popper"
                           filterable
                           clearable
-                          placeholder="变量值"
+                          placeholder="请选择变量值"
                           @update:model-value="handleBindingChange(row.id, $event)"
                           class="reply-output-select"
                         >

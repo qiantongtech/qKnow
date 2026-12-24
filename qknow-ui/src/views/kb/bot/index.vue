@@ -98,23 +98,20 @@
               :label="botNameLabel"
               align="left"
               prop="name"
-              min-width="250"
-              :show-overflow-tooltip="{ effect: 'light' }"
+              width="300"
+              :show-overflow-tooltip="!checkPermi(['kb:bot:bot:query']) && { effect: 'light' }"
             >
               <template #default="scope">
-                <el-link
+                <qt-table-name
                   v-if="checkPermi(['kb:bot:bot:query'])"
-                  type="primary"
-                  :underline="false"
+                  :name="scope.row.name || '-'"
                   @click="handleDetail(scope.row)"
-                >
-                  {{ scope.row.name || "-" }}
-                </el-link>
+                />
                 <span v-else>{{ scope.row.name || "-" }}</span>
               </template>
             </el-table-column>
             <el-table-column
-              min-width="250"
+              width="300"
               v-if="getColumnVisibility('description')"
               label="描述"
               align="left"

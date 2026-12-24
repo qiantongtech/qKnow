@@ -46,38 +46,6 @@
     <div class="h2-titles mb15">基础信息</div>
     <el-row :gutter="20">
       <el-col :span="12">
-        <el-form-item label="项目" prop="projectId">
-          <el-select
-            v-model="localForm.projectId"
-            placeholder="请选择项目"
-            @change="onProjectChange"
-          >
-            <el-option
-              v-for="item in projectList"
-              :key="item.dictValue"
-              :label="item.dictLabel || item.label || item.name"
-              :value="String(item.dictValue)"
-            />
-          </el-select>
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item label="项目版本" prop="projectVersionId">
-          <el-select
-            v-model="localForm.projectVersionId"
-            placeholder="请选择项目版本"
-            @change="onProjectVersionChange"
-          >
-            <el-option
-              v-for="item in projectVersionList"
-              :key="getOptionValue(item)"
-              :label="item.dictLabel"
-              :value="getOptionValue(item)"
-            />
-          </el-select>
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
         <qt-form-item label="责任人" prop="responsibleUserId" class="row-full">
           <el-select
             v-model="localForm.responsibleUserId"
@@ -118,7 +86,7 @@
               class="data-source-select"
               v-model="localForm.dataSourceId"
               @change="onDataSourceChange"
-              placeholder="请选择"
+              placeholder="请选择数据源"
             >
               <el-option
                 v-for="item in dataSourceList"
@@ -206,8 +174,6 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
-  projectList: { type: Array, default: () => [] },
-  projectVersionList: { type: Array, default: () => [] },
   disabled: {
     type: Boolean,
     default: false,
@@ -221,19 +187,12 @@ const emit = defineEmits([
   "testConnection",
   "showCronDialog",
   "update:formData",
-  "projectChange",
-  "projectVersionChange",
 ]);
 
 const { userOptions } = useSystemUsers();
 const formRef = ref();
 const localForm = reactive({});
 let syncingFromParent = false;
-
-function getOptionValue(item) {
-  const value = item?.dictValue ?? item?.value ?? item?.id;
-  return value == null ? "" : String(value);
-}
 
 // 父组件数据变化时同步本地草稿，避免子组件直接修改 prop。
 watch(
@@ -251,10 +210,7 @@ watch(
 );
 
 // 本地草稿变化时通过标准 update 事件同步父组件。
-// 必须同步 flush：el-select 先 update:modelValue 再触发 change，
-// 父组件在 change 里会同步修改 form（如清空 projectVersionId），
-// 若异步回传，props 深度监听会先于回传执行，用父组件旧对象覆盖
-// localForm，导致刚点选的值被回滚（第一次点不中、第二次才生效）。
+// 同步回传，避免父组件响应 change 时用旧值覆盖刚选中的数据。
 watch(
   localForm,
   (value) => {
@@ -276,12 +232,6 @@ function handleResponsibleUserChange(value) {
   localForm.responsiblePhone = user?.phone || "";
   localForm.responsiblePersonName = user?.label || "";
 }
-// 切换项目。
-const onProjectChange = (value) => emit("projectChange", value);
-
-// 切换项目版本。
-const onProjectVersionChange = (value) => emit("projectVersionChange", value);
-
 // 通知父组件测试数据源连接。
 const onTestConnection = () => {
   emit("testConnection");

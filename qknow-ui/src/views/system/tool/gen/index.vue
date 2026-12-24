@@ -141,16 +141,18 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  width="300"
                   v-if="isColumnVisible(tableStore.columns, 'tableName')"
                   label="表名称"
-                  align="center"
+                  align="left"
                   prop="tableName"
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  width="300"
                   v-if="isColumnVisible(tableStore.columns, 'tableComment')"
                   label="表描述"
-                  align="center"
+                  align="left"
                   prop="tableComment"
                   :show-overflow-tooltip="true"
                 />
@@ -162,11 +164,12 @@
                   :show-overflow-tooltip="true"
                 />
                 <el-table-column
+                  sortable="custom"
                   v-if="isColumnVisible(tableStore.columns, 'createTime')"
                   label="创建时间"
                   align="center"
                   prop="createTime"
-                  width="160"
+                  min-width="150"
                 />
                 <el-table-column
                   v-if="isColumnVisible(tableStore.columns, 'updateTime')"
@@ -312,6 +315,7 @@ import createTable from './createTable.vue';
 
     const tableStore = reactive({
         config: {
+            sort: true,
             table: {
                 stripe: true,
                 onSelectionChange: handleSelectionChange
@@ -320,10 +324,10 @@ import createTable from './createTable.vue';
         columns: [
             { type: 'selection', width: 55, minWidth: 55 },
             { prop: 'index', label: '序号', width: 55, minWidth: 55 },
-            { prop: 'tableName', label: '表名称', showOverflowTooltip: true },
-            { prop: 'tableComment', label: '表描述', showOverflowTooltip: true },
+            { prop: 'tableName', align: 'left', width: 300, minWidth: 300, label: '表名称', showOverflowTooltip: true },
+            { prop: 'tableComment', align: 'left', width: 300, minWidth: 300, label: '表描述', showOverflowTooltip: true },
             { prop: 'className', label: '实体', showOverflowTooltip: true },
-            { prop: 'createTime', label: '创建时间', width: 160, minWidth: 160 },
+            { prop: 'createTime', sortable: 'custom', label: '创建时间', minWidth: 150 },
             { prop: 'updateTime', label: '更新时间', width: 160, minWidth: 160 },
             { prop: 'actions', label: '操作', width: 240, minWidth: 240, fixed: 'right' }
         ],

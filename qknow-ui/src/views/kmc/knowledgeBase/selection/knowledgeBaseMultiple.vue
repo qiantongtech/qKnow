@@ -43,7 +43,7 @@
         <qt-wrap
           :table-ref="tableRef"
           :columns="tableStore.columns"
-          :config="{ fullContent: false, searchShadow: false }"
+          :config="{ actions: false, fullContent: false, searchShadow: false }"
         >
             <template #search>
                 <qt-search-bar
@@ -119,7 +119,7 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
     const tableStore = reactive({
         config: {
             initResquest: false,
-            sort: false,
+            sort: true,
             table: {
                 stripe: true,
                 height: '300px',
@@ -131,13 +131,13 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
         },
         columns: [
             { type: 'selection', width: 55, minWidth: 55 },
-            { label: '编码', prop: 'id' },
-            { label: '知识库名称', prop: 'name' },
-            { label: '描述', prop: 'description', minWidth: 250 },
-            { label: '索引方式', prop: 'indexingTechnique', dict: 'kmc_know_index' },
-            { label: '备注', prop: 'remark' },
+            { label: '编号', prop: 'id', sortable: 'custom', width: 60, minWidth: 60, align: 'center' },
+            { label: '知识库名称', prop: 'name', align: 'left', width: 300, minWidth: 300 },
+            { label: '描述', prop: 'description', align: 'left', width: 300, minWidth: 300 },
+            { label: '索引方式', prop: 'indexingTechnique', dict: 'kmc_know_index', minWidth: 120 },
+            { label: '备注', prop: 'remark', align: 'left' },
             { label: '创建人', prop: 'createBy' },
-            { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180, date: '{y}-{m}-{d}' }
+            { label: '创建时间', prop: 'createTime', sortable: 'custom', minWidth: 150, date: '{y}-{m}-{d}' }
         ],
         func: requestKnowledgeBase,
         params: useQtTableParams(() => queryParams.value),

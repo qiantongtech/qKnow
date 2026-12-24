@@ -52,15 +52,17 @@
                     <i class="iconfont-mini icon-xinzeng mr5"></i>
                     新增
                 </el-button>
-                <el-button type="primary" plain @click="toggleExpandAll">
-                    <qt-svg-icon :icon-class="isExpandAll ? 'toggle' : 'expand'" />
-                    {{ isExpandAll ? '折叠' : '展开' }}
+                <el-button type="primary" plain @click="toggleExpandAll" class="toggle-expand-all">
+                    <qt-svg-icon v-if="isExpandAll" icon-class="toggle" />
+                    <qt-svg-icon v-else icon-class="expand" />
+                    <span>{{ isExpandAll ? '折叠' : '展开' }}</span>
                 </el-button>
             </template>
             <qt-table
                 v-bind="tableStore"
                 ref="tableRef"
-                :data="rows"
+                @sort-change="handleSortChange"
+                :data="sortedRows"
                 :loading="loading"
                 :refresh="refreshCategory"
                 stripe
@@ -158,6 +160,7 @@
 </template>
 
 <script setup name="KmcCategory">
+    import { sortTableRows } from '@/utils/tableSort';
     import { computed, getCurrentInstance, nextTick, reactive, ref, watch } from 'vue';
     import { useRoute } from 'vue-router';
     import QtRowActions from '@/components/QtRowActions/index.vue';
@@ -179,6 +182,11 @@
     const tableRef = ref(null);
     const detailRef = ref(null);
     const rows = ref([]);
+    const tableSort = ref({});
+    const sortedRows = computed(() => sortTableRows(rows.value, tableSort.value));
+    function handleSortChange({ prop, order }) {
+      tableSort.value = { orderByColumn: prop, isAsc: order };
+    }
     const allCategories = ref([]);
     const fileCategoryIds = ref(new Set());
     const knowledgeBaseList = ref([]);
@@ -250,7 +258,7 @@
             }
         },
         columns: [
-            { label: '知识分类名称', prop: 'name', slot: 'name', minWidth: 300, align: 'left' },
+            { label: '知识分类名称', prop: 'name', width: 300, slot: 'name', minWidth: 300, align: 'left' },
             {
                 label: '备注',
                 prop: 'remark',
@@ -258,11 +266,12 @@
                 align: 'left',
                 showOverflowTooltip: true
             },
-            { label: '显示顺序', prop: 'orderNum', width: 100, minWidth: 100, align: 'center' },
+            { label: '显示顺序', prop: 'orderNum', sortable: 'custom', width: 100, minWidth: 100, align: 'center' },
             { label: '创建人', prop: 'createBy', width: 80, minWidth: 80, align: 'center' },
             {
                 label: '创建时间',
                 prop: 'createTime',
+                sortable: 'custom',
                 minWidth: 150,
                 align: 'center',
                 date: '{y}-{m}-{d} {h}:{i}'
@@ -278,7 +287,6 @@
         ]
     });
     const detailFields = [
-        { key: 'id', label: '编号' },
         { key: 'name', label: '知识分类名称' },
         {
             key: 'knowledgeBaseId',
@@ -349,7 +357,7 @@
             },
             {
                 key: 'addChild',
-                label: '新增下级',
+                label: '新增子级',
                 icon: 'Plus',
                 permission: 'kmc:kmcCategory:kmcCategory:add',
                 run: () => handleAdd(row)

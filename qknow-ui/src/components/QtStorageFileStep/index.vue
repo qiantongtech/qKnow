@@ -140,7 +140,7 @@
           <el-table-column
             v-if="getColumnVisibility(1)"
             type="index"
-            label="编号"
+            label="序号"
             width="62"
             align="center"
           />
@@ -299,7 +299,7 @@ const total = ref(0);
 const showSearch = ref(true);
 const loadedItemCounts = ref(new Map());
 const columns = ref([
-  { key: 1, label: '编号', visible: true },
+  { key: 1, label: '序号', visible: true },
   { key: 2, label: '文件名', visible: true },
   { key: 3, label: '文件类型', visible: true },
   { key: 4, label: '文件大小', visible: true },

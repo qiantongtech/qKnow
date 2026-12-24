@@ -7,7 +7,8 @@
   >
     <el-form v-loading="loading" label-width="110px" @submit.prevent>
       <el-form-item v-for="field in fields" :key="field.key" :label="field.label">
-        <template v-if="field.options">
+        <qt-category-tag v-if="field.category" :name="record[field.key]" />
+        <template v-else-if="field.options">
           <qt-dict-tag
             v-if="record[field.key] != null && record[field.key] !== ''"
             :options="field.options"
@@ -29,7 +30,7 @@
       <el-form-item label="创建人">
         <div class="form-readonly">{{ display(record.createBy) }}</div>
       </el-form-item>
-      <el-form-item label="联系方式">
+      <el-form-item :label="phoneLabel">
         <div class="form-readonly">{{ display(creatorPhone) }}</div>
       </el-form-item>
       <el-form-item label="创建时间">
@@ -55,6 +56,7 @@ const props = defineProps({
   // 字段可通过 height 指定只读内容的固定高度，例如 '300px'。
   fields: { type: Array, default: () => [] },
   permission: { type: [String, Array], default: '' },
+  phoneLabel: { type: String, default: '联系方式' },
   phoneOf: { type: Function, default: () => '' }
 });
 const visible = ref(false);

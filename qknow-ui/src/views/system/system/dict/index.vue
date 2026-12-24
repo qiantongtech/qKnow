@@ -339,11 +339,13 @@ const tableStore = reactive({
   },
   columns: [
     { type: "selection", width: 55, minWidth: 55, align: "center" },
-    { label: "编号",width: 80, minWidth: 80, prop: "dictId", align: "center", sortable: true },
+    { label: "编号", width: 60, minWidth: 60, prop: "dictId", align: "center", sortable: "custom" },
     {
       label: "字典名称",
       prop: "dictName",
-      align: "left",
+      width: 300,
+      minWidth: 300,
+      align: 'left',
       showOverflowTooltip: { effect: "light" }
     },
     {
@@ -368,7 +370,7 @@ const tableStore = reactive({
       minWidth: 180,
       align: "center",
       date: true,
-      sortable: true
+      sortable: "custom"
     },
     {
       label: "操作",

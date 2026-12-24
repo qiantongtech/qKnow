@@ -39,8 +39,6 @@
                 nameKey: 'name',
                 statusKey: 'syncStatus',
                 statusOptions: document_sync_status,
-                typeKey: 'fileType',
-                typeOptions: kmc_file_type,
                 routerBack: false
             }"
             :items="documentItems"
@@ -52,6 +50,7 @@
             <el-tabs v-model="activeTab">
                 <el-tab-pane label="文件分段" name="segments">
                     <qt-wrap
+                        :key="model"
                         :columns="columns"
                         :table-ref="tableRef"
                         :config="{ fullContent: false, searchShadow: false }"
@@ -121,16 +120,11 @@
                             @pagination="getList"
                         >
                             <template #content="{ row }">
-                                <el-button
-                                    v-if="
-                                        checkPermi(['kmc:knowledgeSegment:knowledgesegment:query'])
-                                    "
-                                    link
-                                    type="primary"
-                                    @click="handleDetail(row)"
-                                >
-                                    {{ row.content || '-' }}
-                                </el-button>
+                                <qt-table-name
+                                  v-if="model !== 'hierarchical_model' && checkPermi(['kmc:knowledgeSegment:knowledgesegment:query'])"
+                                  :name="row.content || '-'"
+                                  @click="handleDetail(row)"
+                                />
                                 <span v-else>{{ row.content || '-' }}</span>
                             </template>
                             <template #operation="{ row }">
@@ -209,6 +203,14 @@
                 </div>
             </template>
         </el-dialog>
+        <qt-record-detail
+            :key="document.id"
+            ref="segmentDetailRef"
+            :fields="segmentDetailFields"
+            title="文件分段详情"
+            phone-label="手机号"
+            permission="kmc:knowledgeSegment:knowledgesegment:query"
+        />
         <segment-export-dialog
             ref="segmentExportDialogRef"
             idType="segment"
@@ -218,8 +220,10 @@
 </template>
 
 <script setup name="KnowledgeSegment">
+    import { sortTableRows } from '@/utils/tableSort';
     import { computed, getCurrentInstance, nextTick, reactive, ref, watch } from 'vue';
     import { useRoute } from 'vue-router';
+    import QtRecordDetail from '@/components/QtRecordDetail/index.vue';
     import QtRowActions from '@/components/QtRowActions/index.vue';
     import { useRecordDelete } from '@/composables/useRecordDelete';
     import { checkPermi } from '@/utils/permission';
@@ -237,13 +241,17 @@
 
     const route = useRoute();
     const { proxy } = getCurrentInstance();
-    const { sync_status, document_sync_status, kmc_file_type } = proxy.useDict(
-        'sync_status',
+    const { document_sync_status, kmc_file_type } = proxy.useDict(
         'document_sync_status',
         'kmc_file_type'
     );
     const activeTab = ref('segments');
     const tableRef = ref(null);
+    const segmentDetailRef = ref(null);
+    const segmentDetailFields = [
+        { key: 'content', label: '分段内容', multiline: true, height: '300px' },
+        { key: 'remark', label: '备注', multiline: true }
+    ];
     const segmentExportDialogRef = ref(null);
     const document = ref({});
     const documentLoading = ref(false);
@@ -264,7 +272,6 @@
         pageSize: 10,
         content: null,
         answer: null,
-        syncStatus: null,
         orderByColumn: 'createTime',
         isAsc: 'descending'
     });
@@ -276,9 +283,9 @@
         answer: [{ required: true, message: '答案不能为空', trigger: 'blur' }]
     };
     const documentItems = computed(() => [
-        { label: '分类', key: 'categoryName' },
+        { label: '知识分类', key: 'categoryName' },
+        { label: '文件类型', key: 'fileType', dictOptions: kmc_file_type.value },
         { label: '分段数量', key: 'segmentNum' },
-        { label: '预览次数', key: 'previewCount' },
         { label: '文件描述', key: 'description', span: 24, className: 'mt2 mb2' },
         { label: '创建人', key: 'createBy', span: 8 },
         { label: '创建时间', key: 'createTime', type: 'time', span: 8 },
@@ -306,17 +313,7 @@
                       }
                   }
               ]
-            : []),
-        {
-            label: '同步状态',
-            prop: 'syncStatus',
-            component: {
-                is: 'select',
-                options: sync_status.value,
-                placeholder: '请选择同步状态',
-                class: 'el-form-input-width'
-            }
-        }
+            : [])
     ]);
     const columns = ref([]);
     function setColumns() {
@@ -329,7 +326,7 @@
                 width: 60,
                 minWidth: 60,
                 align: 'center',
-                sortable: tree ? false : 'custom'
+                sortable: 'custom'
             },
             {
                 label: model.value === 'qa_model' ? '问题' : '分段内容',
@@ -337,7 +334,7 @@
                 slot: 'content',
                 minWidth: 300,
                 align: 'left',
-                showOverflowTooltip: true
+                showOverflowTooltip: tree || !checkPermi(['kmc:knowledgeSegment:knowledgesegment:query'])
             },
             ...(model.value === 'qa_model'
                 ? [
@@ -357,14 +354,6 @@
                 align: 'left',
                 showOverflowTooltip: true
             },
-            {
-                label: '同步状态',
-                prop: 'syncStatus',
-                width: 100,
-                minWidth: 100,
-                align: 'center',
-                dict: 'sync_status'
-            },
             { label: '创建人', prop: 'createBy', width: 80, minWidth: 80, align: 'center' },
             {
                 label: '创建时间',
@@ -372,7 +361,7 @@
                 minWidth: 150,
                 align: 'center',
                 date: '{y}-{m}-{d} {h}:{i}',
-                sortable: tree ? false : 'custom'
+                sortable: 'custom'
             },
             {
                 label: '操作',
@@ -395,9 +384,9 @@
         if (!tree) return response;
         return {
             data: {
-                rows: proxy.handleTree(
-                    response.data.rows.map((row) => ({ ...row })),
-                    'qmSegmentId'
+                rows: sortTableRows(
+                    proxy.handleTree(response.data.rows.map((row) => ({ ...row })), 'qmSegmentId'),
+                    params
                 ),
                 total: response.data.total
             }
@@ -413,10 +402,6 @@
             documentId: route.query.id,
             parent: model.value === 'hierarchical_model'
         };
-        if (params.parent) {
-            delete params.orderByColumn;
-            delete params.isAsc;
-        }
         try {
             let response = await requestSegments(params);
             if (current !== listVersion) return;
@@ -503,7 +488,7 @@
                 ? [
                       {
                           key: 'addChild',
-                          label: '新增下级',
+                          label: '新增子级',
                           icon: 'Plus',
                           permission: ['kmc:knowledgeSegment:knowledgesegment:add'],
                           run: () => handleAdd(row)
@@ -527,13 +512,12 @@
     function resetQuery() {
         queryParams.content = null;
         queryParams.answer = null;
-        queryParams.syncStatus = null;
         return handleQuery();
     }
     function handleSortChange({ prop, order }) {
-        if (model.value === 'hierarchical_model') return;
-        queryParams.orderByColumn = order ? prop : 'createTime';
-        queryParams.isAsc = order || 'descending';
+        const tree = model.value === 'hierarchical_model';
+        queryParams.orderByColumn = order ? prop : tree ? undefined : 'createTime';
+        queryParams.isAsc = order || (tree ? undefined : 'descending');
         handleQuery();
     }
     function handleSelectionChange(rows) {
@@ -585,12 +569,19 @@
             if (current === formVersion) formLoading.value = false;
         }
     }
+    /** 仅展示当前知识文件下的分段。 */
+    async function fetchSegmentDetail(id) {
+        const current = contextVersion;
+        const response = await getKnowledgeSegment(id);
+        if (current !== contextVersion) throw new Error('知识文件已切换');
+        if (String(response.data?.documentId) !== String(document.value.id)) {
+            proxy.$modal.msgWarning('分段不属于当前文件或已不存在');
+            throw new Error('分段所属文件不匹配');
+        }
+        return response;
+    }
     function handleDetail(row) {
-        if (!checkPermi(['kmc:knowledgeSegment:knowledgesegment:query'])) return;
-        proxy.$tab.openPage({
-            path: '/kmc/' + route.params.kbId + '/knowledgeSegment/detail',
-            query: { id: row.id, documentId: route.query.id, mode: model.value }
-        });
+        segmentDetailRef.value?.show(row, fetchSegmentDetail);
     }
     async function submitForm() {
         const permission = form.value.id != null ? 'edit' : 'add';
@@ -644,7 +635,6 @@
             total.value = 0;
             queryParams.content = null;
             queryParams.answer = null;
-            queryParams.syncStatus = null;
             queryParams.pageNum = 1;
             if (!kbId || !documentId) return;
             documentLoading.value = true;
@@ -662,6 +652,9 @@
                     return;
                 }
                 document.value = { ...matched };
+                const tree = model.value === 'hierarchical_model';
+                queryParams.orderByColumn = tree ? undefined : 'createTime';
+                queryParams.isAsc = tree ? undefined : 'descending';
                 setColumns();
                 await nextTick();
                 await Promise.all([getList(), loadParents()]);

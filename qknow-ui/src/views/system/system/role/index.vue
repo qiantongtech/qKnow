@@ -462,11 +462,13 @@ const tableStore = reactive({
   },
   columns: [
     { type: 'selection', width: 55, minWidth: 55, align: 'center' },
-    { label: '编号',width: 80, minWidth: 80, prop: 'roleId', align: 'center', sortable: true },
+    { label: '编号', width: 60, minWidth: 60, prop: 'roleId', align: 'center', sortable: 'custom' },
     {
       label: '角色名称',
       prop: 'roleName',
-      align: 'center',
+      width: 300,
+      minWidth: 300,
+      align: 'left',
       showOverflowTooltip: { effect: 'light' }
     },
     {
@@ -484,7 +486,7 @@ const tableStore = reactive({
       width: 160,
       minWidth: 160,
       date: true,
-      sortable: true
+      sortable: 'custom'
     },
     {
       label: '操作',

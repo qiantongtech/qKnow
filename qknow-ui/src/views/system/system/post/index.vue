@@ -305,13 +305,15 @@ const tableStore = reactive({
       label: "编号",
       prop: "postId",
       align: "center",
-      width: 80, minWidth: 80,
-      sortable: true
+      width: 60, minWidth: 60,
+      sortable: "custom"
     },
     {
       label: "岗位名称",
       prop: "postName",
-      align: "left",
+      width: 300,
+      minWidth: 300,
+      align: 'left',
       showOverflowTooltip: {
         effect: "light"
       }
@@ -338,7 +340,7 @@ const tableStore = reactive({
       minWidth: 180,
       align: "center",
       date: true,
-      sortable: true
+      sortable: "custom"
     },
     {
       label: "操作",

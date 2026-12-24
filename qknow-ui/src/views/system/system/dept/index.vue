@@ -179,6 +179,7 @@
 </template>
 
 <script setup name="Dept">
+import { sortTableRows } from '@/utils/tableSort';
 import {computed, getCurrentInstance, onMounted, reactive, ref} from "vue";
 import {delDept, getDept, listDept, listDeptExcludeChild, updateDept} from "@/api/system/system/dept.js";
 
@@ -212,6 +213,7 @@ const tableStore = reactive({
     notPagination: true,
     sort: true,
     table: {
+      defaultSort: { prop: 'orderNum', order: 'ascending' },
       rowKey: 'deptId',
       stripe: true,
       defaultExpandAll: false,
@@ -223,8 +225,9 @@ const tableStore = reactive({
     {
       label: '部门名称',
       prop: 'deptName',
+      width: 300,
       slot: 'text',
-      minWidth: 250,
+      minWidth: 300,
       align: 'left',
       showOverflowTooltip: {effect: 'light'}
     },
@@ -232,8 +235,8 @@ const tableStore = reactive({
     {label: '联系电话', prop: 'phone', slot: 'text', minWidth: 130, align: 'left', showOverflowTooltip: {effect: 'light'}},
     {label: '邮箱', prop: 'email', slot: 'text', minWidth: 160, align: 'left', showOverflowTooltip: {effect: 'light'}},
     {label: '状态', prop: 'status', slot: 'status', width: 80, minWidth: 80, align: 'center'},
-    {label: '排序', prop: 'orderNum', slot: 'text', width: 150, minWidth: 150, sortable: true},
-    {label: '创建时间', prop: 'createTime', date: true, width: 160, minWidth: 160, sortable: true},
+    {label: '排序', prop: 'orderNum', slot: 'text', width: 150, minWidth: 150, sortable: 'custom'},
+    {label: '创建时间', prop: 'createTime', date: true, width: 160, minWidth: 160, sortable: 'custom'},
     {label: '操作', slot: 'handle', width: 240, minWidth: 240, align: 'center', fixed: 'right'}
   ],
   func: listDept,
@@ -261,6 +264,8 @@ function applyFilters() {
 function formatListParams(params) {
   return {
     ...params,
+    orderByColumn: params.isAsc ? params.orderByColumn : 'orderNum',
+    isAsc: params.isAsc || 'ascending',
     deptName: appliedName,
     status: appliedStatus,
     pageNum: 1,
@@ -269,9 +274,9 @@ function formatListParams(params) {
 }
 
 /** 平铺部门列表转换为父子树结构，供表格树形展示；保留平铺副本用于详情回查上级名称。 */
-function formatListData(rows) {
+function formatListData(rows, params) {
   deptFlatList.value = rows;
-  deptList.value = proxy.handleTree(rows, 'deptId');
+  deptList.value = sortTableRows(proxy.handleTree(rows, 'deptId'), params);
   return deptList.value;
 }
 

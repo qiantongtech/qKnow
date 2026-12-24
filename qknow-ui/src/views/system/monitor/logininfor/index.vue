@@ -258,15 +258,15 @@ const tableStore = reactive({
       label: "编号",
       prop: "infoId",
       align: "center",
-      width: 80, minWidth: 80,
-      sortable: true
+      width: 60, minWidth: 60,
+      sortable: "custom"
     },
     {
       label: "用户名称",
       prop: "userName",
-      width: 120,
-      minWidth: 120,
-      align: "center",
+      width: 300,
+      minWidth: 300,
+      align: "left",
       showOverflowTooltip: {
         effect: "light"
       },
@@ -308,7 +308,9 @@ const tableStore = reactive({
     {
       label: "描述",
       prop: "msg",
-      align: "center",
+      width: 300,
+      minWidth: 300,
+      align: "left",
       showOverflowTooltip: {
         effect: "light"
       }

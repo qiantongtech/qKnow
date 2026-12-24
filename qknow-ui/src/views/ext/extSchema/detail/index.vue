@@ -39,7 +39,19 @@
             mode="free"
             :default-span="8"
             @back="close"
-        />
+        >
+            <template #color="{ data }">
+                <svg
+                    :aria-label="data.color || '#000000'"
+                    role="img"
+                    width="25"
+                    height="25"
+                    viewBox="0 0 25 25"
+                >
+                    <circle :fill="data.color || '#000000'" cx="12.5" cy="12.5" r="12" />
+                </svg>
+            </template>
+        </qt-detail-info>
         <div class="pagecont-bottom">
             <el-tabs v-model="activeTab">
                 <el-tab-pane label="概念配置属性" name="attributes">
@@ -137,18 +149,22 @@
                                         v-if="getColumnVisibility(4)"
                                         label="属性名称"
                                         prop="name"
-                                        :show-overflow-tooltip="{ effect: 'light' }"
-                                        min-width="250"
+                                        :show-overflow-tooltip="false"
+                                        width="300"
                                         align="left"
                                     >
                                         <template #default="scope">
-                                            <el-link
-                                                type="primary"
-                                                :underline="false"
-                                                @click="handleDetail(scope.row)"
-                                            >
-                                                {{ scope.row.name ?? '-' }}
-                                            </el-link>
+                                            <div class="qt-table-info">
+                                                <div class="qt-table-info__main">
+                                                    <qt-table-name
+                                                        :name="scope.row.name ?? '-'"
+                                                        @click="handleDetail(scope.row)"
+                                                    />
+                                                </div>
+                                                <div :title="scope.row.description" class="info-desc text-ellipsis">
+                                                    {{ scope.row.description || '-' }}
+                                                </div>
+                                            </div>
                                         </template>
                                     </el-table-column>
                                     <el-table-column
@@ -161,18 +177,6 @@
                                     >
                                         <template #default="scope">
                                             {{ scope.row.nameCode || '-' }}
-                                        </template>
-                                    </el-table-column>
-                                    <el-table-column
-                                        v-if="getColumnVisibility(21)"
-                                        label="描述"
-                                        prop="description"
-                                        :show-overflow-tooltip="{ effect: 'light' }"
-                                        min-width="250"
-                                        align="left"
-                                    >
-                                        <template #default="scope">
-                                            {{ scope.row.description }}
                                         </template>
                                     </el-table-column>
                                     <el-table-column
@@ -196,6 +200,7 @@
                                         label="数据类型"
                                         align="center"
                                         prop="dataType"
+                                        width="120"
                                     >
                                         <template #default="scope">
                                             <qt-dict-tag
@@ -225,6 +230,7 @@
                                         label="校验方式"
                                         align="center"
                                         prop="validateType"
+                                        width="120"
                                     >
                                         <template #default="scope">
                                             <qt-dict-tag
@@ -244,6 +250,7 @@
                                         align="center"
                                         prop="id"
                                         :show-overflow-tooltip="{ effect: 'light' }"
+                                        min-width="150"
                                     >
                                         <template #default="scope">
                                             <span v-if="scope.row.validateType === 0">不可重复</span>
@@ -445,11 +452,11 @@
                 </el-row>
                 <el-row :gutter="20">
                     <el-col :span="24">
-                        <el-form-item label="备注" prop="remark">
+                        <el-form-item label="描述" prop="description">
                             <el-input
-                                v-model="form.remark"
+                                v-model="form.description"
                                 type="textarea"
-                                placeholder="请输入备注"
+                                placeholder="请输入描述"
                                 :maxlength="256"
                                 show-word-limit
                                 :rows="4"
@@ -459,11 +466,11 @@
                 </el-row>
                 <el-row :gutter="20">
                     <el-col :span="24">
-                        <el-form-item label="描述" prop="description">
+                        <el-form-item label="备注" prop="remark">
                             <el-input
-                                v-model="form.description"
+                                v-model="form.remark"
                                 type="textarea"
-                                placeholder="请输入描述"
+                                placeholder="请输入备注"
                                 :maxlength="256"
                                 show-word-limit
                                 :rows="4"
@@ -592,7 +599,6 @@
         { prop: 0, label: '编号', hide: false },
         { prop: 4, label: '属性名称', hide: false },
         { prop: 5, label: '属性代码', hide: false },
-        { prop: 21, label: '描述', hide: false },
         { prop: 6, label: '是否必填', hide: false },
         { prop: 7, label: '数据类型', hide: false },
         { prop: 8, label: '单/多值', hide: false },
@@ -952,9 +958,8 @@
     const activeTab = ref('attributes');
     let schemaVersion = 0;
     const schemaItems = [
-        { key: 'color', label: '概念颜色' },
-        { key: 'remark', label: '备注', span: 16 },
-        { key: 'description', label: '概念描述', span: 24 },
+        { key: 'color', label: '概念颜色', slot: 'color', span: 8, className: 'mb2' },
+        { key: 'description', label: '概念描述', span: 16, className: 'mb2' },
         { key: 'createBy', label: '创建人', span: 8 },
         { key: 'createTime', label: '创建时间', type: 'time', span: 8 },
         { key: 'updateTime', label: '更新时间', type: 'time', span: 8 }
@@ -981,10 +986,8 @@
         { immediate: true }
     );
     const detailFields = computed(() => [
-        { key: 'id', label: '编号' },
         { key: 'name', label: '属性名称' },
         { key: 'nameCode', label: '属性代码' },
-        { key: 'description', label: '描述', multiline: true },
         {
             key: 'requireFlag',
             label: '是否必填',
@@ -999,6 +1002,7 @@
         { key: 'validateType', label: '校验方式', options: ext_data_check.value },
         { key: 'minValue', label: '最小值' },
         { key: 'maxValue', label: '最大值' },
+        { key: 'description', label: '描述', multiline: true },
         { key: 'remark', label: '备注', multiline: true }
     ]);
     function rowActions(row) {
@@ -1020,7 +1024,6 @@
         ...(getColumnVisibility(0) ? [{ prop: 'id' }] : []),
         ...(getColumnVisibility(4) ? [{ prop: 'name' }] : []),
         ...(getColumnVisibility(5) ? [{ prop: 'nameCode' }] : []),
-        ...(getColumnVisibility(21) ? [{ prop: 'description' }] : []),
         ...(getColumnVisibility(6) ? [{ prop: 'requireFlag' }] : []),
         ...(getColumnVisibility(7) ? [{ prop: 'dataType' }] : []),
         ...(getColumnVisibility(8) ? [{ prop: 'multipleFlag' }] : []),

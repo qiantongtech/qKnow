@@ -112,7 +112,7 @@ const searchStore = reactive({
  */
 const tableStore = reactive({
   config: {
-    sort: false,
+    sort: true,
     initResquest: false,
     table: {
       stripe: true,
@@ -124,9 +124,12 @@ const tableStore = reactive({
   },
   columns: [
     { type: 'selection', width: 55, minWidth: 55, align: 'center' },
+    { label: '编号', prop: 'userId', width: 60, minWidth: 60, align: 'center', sortable: 'custom' },
     {
       label: '用户名称',
       prop: 'userName',
+      width: 300,
+      minWidth: 300,
       align: 'left',
       showOverflowTooltip: { effect: 'light' }
     },
@@ -152,9 +155,9 @@ const tableStore = reactive({
     {
       label: '创建时间',
       prop: 'createTime',
+      sortable: 'custom',
       align: 'center',
-      width: 180,
-      minWidth: 180,
+      minWidth: 150,
       date: true
     }
   ],

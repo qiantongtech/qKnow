@@ -32,14 +32,12 @@
 <template>
     <div ref="app-container" class="app-container complex-detail-page">
         <qt-detail-info
-            :data="modelDetail"
+            :data="detailData"
             :header="{
                 idKey: 'id',
                 nameKey: 'name',
                 statusKey: modelDetail.status == null ? undefined : 'status',
-                statusOptions: ai_apikey_status,
-                typeKey: 'platformTag',
-                typeOptions: ai_model_tag,
+                statusOptions,
                 routerBack: false
             }"
             :items="detailItems"
@@ -68,27 +66,32 @@
     import { useRoute } from 'vue-router';
 
     import { listByPlatform, getByPlatform } from '@/api/ai/modelMarket/key.js';
+    import { modelPlatforms, statusOptions } from '../modelOptions';
     import ModelTable from './modelTable.vue';
 
     const { proxy } = getCurrentInstance();
-    const { ai_apikey_status, ai_model_platform, ai_model_tag, ai_deploy_type } = proxy.useDict(
-        'ai_apikey_status',
-        'ai_model_platform',
-        'ai_model_tag',
-        'ai_deploy_type'
-    );
+    const { ai_model_platform } = proxy.useDict('ai_model_platform');
 
     const activeName = ref('');
     const platformKeyList = ref([]);
     const modelDetail = ref({});
     const route = useRoute();
+    const detailData = computed(() => {
+        const detail = { ...modelDetail.value };
+        const firstKey = platformKeyList.value[0];
+        for (const field of ['id', 'createBy', 'creatorId', 'createTime', 'updateBy', 'updateTime']) {
+            detail[field] ??= firstKey?.[field];
+        }
+        return detail;
+    });
     const detailItems = computed(() => [
-        { key: 'platform', label: '模型提供方', dictOptions: ai_model_platform.value },
-        { key: 'deployType', label: '部署方式', dictOptions: ai_deploy_type.value, span: 16 },
-        { key: 'description', label: '描述', span: 24, className: 'mt2 mb2' },
-        { key: 'createBy', label: '创建人', span: 8 },
-        { key: 'createTime', label: '创建时间', type: 'time', span: 8 },
-        { key: 'updateTime', label: '更新时间', type: 'time', span: 8 }
+        { key: 'platform', label: '模型提供方', dictOptions: modelPlatforms(ai_model_platform.value) },
+        { label: '支持语言', value: modelDetail.value.language || '中/英文' },
+        { key: 'createBy', label: '创建人' },
+        { key: 'description', label: '描述', span: 24, className: 'mt2' },
+        { key: 'createTime', label: '创建时间', type: 'time', className: 'mt2' },
+        { key: 'updateBy', label: '更新人', className: 'mt2' },
+        { key: 'updateTime', label: '更新时间', type: 'time', className: 'mt2' }
     ]);
     let requestVersion = 0;
 

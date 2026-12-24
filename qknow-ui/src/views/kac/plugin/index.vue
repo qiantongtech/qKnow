@@ -84,7 +84,7 @@
                   v-if="getColumnVisibility(1)"
                   label="编号"
                   align="center"
-                  width="80"
+                  width="60"
                   prop="id"
                   sortable="custom"
                 >
@@ -97,7 +97,7 @@
                   label="插件管理名称"
                   align="left"
                   prop="name"
-                  width="200px"
+                  width="300"
                   :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
@@ -109,7 +109,7 @@
                   label="描述"
                   align="left"
                   prop="description"
-                  width="280px"
+                  width="300"
                   :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
@@ -128,12 +128,13 @@
                 </el-table-column>
                 <el-table-column
                   label="文件名称"
-                  align="center"
-                  prop="path"
-                  width="250"
+                  align="left"
+                  prop="fileName"
+                  width="300"
+                  :show-overflow-tooltip="{ effect: 'light' }"
                 >
                     <template #default="scope">
-                        {{ scope.row.path.replaceAll('/', '') || '-' }}
+                        {{ scope.row.fileName || scope.row.path?.split('/').pop() || '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
@@ -233,6 +234,7 @@
         <!-- 添加或修改插件管理对话框 -->
         <el-dialog
           :title="title"
+          destroy-on-close
           v-model="open"
           width="800px"
           :append-to="$refs['app-container']"
@@ -252,7 +254,7 @@
             >
                 <el-row :gutter="20">
                     <el-col :span="24">
-                        <el-form-item label="插件路径" prop="path">
+                        <el-form-item label="上传文件" prop="path">
                             <qt-file-upload-plugin
                               v-model="form.path"
                               :fileName="form.fileName"
@@ -260,6 +262,7 @@
                               :limit="1"
                               :fileType="['jar']"
                               :platForm="platForm"
+                              @delete:index="form.fileName = ''"
                               @update:fileName="updateFormFileName"
                             ></qt-file-upload-plugin>
                         </el-form-item>
@@ -267,6 +270,9 @@
                 </el-row>
                 <el-row :gutter="20">
                     <el-col :span="24">
+                        <el-form-item label="文件名称" prop="fileName">
+                            <el-input v-model="form.fileName" :disabled="!form.path" placeholder="请输入文件名称" />
+                        </el-form-item>
                         <el-form-item label="图标" prop="coverImage" class="image-form-item">
                             <qt-image-upload
                               v-model="form.coverImage"
@@ -878,7 +884,7 @@
     const multiple = ref(true);
     const total = ref(0);
     const title = ref('');
-    const defaultSort = ref({ prop: 'createTime', order: 'desc' });
+    const defaultSort = ref({ prop: 'createTime', order: 'descending' });
     const router = useRouter();
 
     const updateFormFileName = (newValue) => {
@@ -915,14 +921,15 @@
             version: null,
             status: null,
             createTime: null,
-            orderByColumn: null,
-            isAsc: null
+            orderByColumn: 'createTime',
+            isAsc: 'descending'
         },
         rules: {
             name: [{ required: true, message: '插件管理名称不能为空', trigger: 'blur' }],
             pluginKey: [{ required: true, message: '插件标识不能为空', trigger: 'blur' }],
             version: [{ required: true, message: '版本不能为空', trigger: 'blur' }],
             status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
+            fileName: [{ required: true, whitespace: true, message: '请输入文件名称', trigger: 'blur' }],
             path: [{ required: true, message: '插件路径不能为空', trigger: 'blur' }]
             // coverImage: [{ required: true, message: "图标不能为空", trigger: "blur" }],
         }

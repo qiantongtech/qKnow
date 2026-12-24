@@ -170,8 +170,8 @@ const attributeTableRef = ref();
 const attributeTableStore = reactive({
   config: { initResquest: false, notPagination: true, table: { height: 360, stripe: true } },
   columns: [
-    { label: "数据表字段", prop: "field", align: "left", showOverflowTooltip: { effect: "light" } },
-    { label: "字段描述", prop: "fieldDescription", align: "left", showOverflowTooltip: { effect: "light" } },
+    { label: "数据表字段", prop: "field", width: 300, minWidth: 300, align: "left", showOverflowTooltip: { effect: "light" } },
+    { label: "字段描述", prop: "fieldDescription", width: 300, minWidth: 300, align: "left", showOverflowTooltip: { effect: "light" } },
     { label: "对象类型属性", slot: "conceptId", align: "left" },
   ],
   func: () => Promise.resolve({ data: attributeMappingList.value }),
@@ -292,7 +292,7 @@ async function show(val) {
  * 获取对象类型列表
  */
 const getSchemaList = async () => {
-  await getExtSchemaAllList({ versionId: queryParams.value.versionId }).then(
+  await getExtSchemaAllList().then(
     (res) => {
       if (res && res.code === 200) {
         conceptList.value = res.data;
@@ -386,7 +386,6 @@ const conceptChange = async () => {
   //根据对象类型获取对应属性
   const res = await listAttribute({
     schemaId: form.concept,
-    versionId: queryParams.value.versionId,
   });
   if (res && res.code == 200) {
     conceptualAttributeList.value = res.data.list;
@@ -394,7 +393,6 @@ const conceptChange = async () => {
   //根据对象类型获取对应关系
   const result = await listRelation({
     startSchemaId: form.concept,
-    versionId: queryParams.value.versionId,
   });
   if (result && result.code == 200) {
     let temp = [];

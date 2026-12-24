@@ -45,6 +45,9 @@
             mode="free"
             @back="handleReturn"
         >
+            <template #categoryName>
+                <qt-category-tag :name="toolDetail.categoryName" />
+            </template>
             <template #tags>
                 <qt-tag-group :items="toolTags" type="none" align="left" />
             </template>
@@ -79,7 +82,7 @@
         { label: '停用', value: 0 }
     ];
     const detailItems = [
-        { key: 'categoryName', label: '分类' },
+        { key: 'categoryName', label: '工具分类', slot: 'categoryName' },
         { key: 'tags', label: '标签', slot: 'tags', span: 16 },
         { key: 'description', label: '描述', span: 24, className: 'mt2 mb2' },
         { key: 'createBy', label: '创建人', span: 8 },
@@ -88,11 +91,13 @@
     ];
     const toolTags = computed(() => {
         const value = toolDetail.value.tags;
-        if (Array.isArray(value)) return value;
         if (!value) return [];
         try {
-            const tags = JSON.parse(value);
-            return Array.isArray(tags) ? tags : [];
+            const tags = Array.isArray(value) ? value : JSON.parse(value);
+            if (!Array.isArray(tags)) return [];
+            return tags
+                .map((tag) => (typeof tag === 'string' ? tag : tag?.name || tag?.label))
+                .filter(Boolean);
         } catch {
             return [];
         }

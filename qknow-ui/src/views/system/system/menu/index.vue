@@ -214,6 +214,7 @@
 </template>
 
 <script setup name="Menu">
+import { sortTableRows } from '@/utils/tableSort';
 import { computed, getCurrentInstance, onMounted, reactive, ref } from "vue";
 
 import { delMenu, getMenu, listMenu, updateMenu } from "@/api/system/system/menu.js";
@@ -267,8 +268,9 @@ const tableStore = reactive({
     {
       label: '菜单名称',
       prop: 'menuName',
+      width: 300,
       slot: 'text',
-      minWidth: 250,
+      minWidth: 300,
       align: 'left',
       showOverflowTooltip: { effect: 'light' }
     },
@@ -277,8 +279,8 @@ const tableStore = reactive({
     { label: '权限标识', prop: 'perms', slot: 'text', minWidth: 160, align: 'left', showOverflowTooltip: { effect: 'light' } },
     { label: '组件路径', prop: 'component', slot: 'text', minWidth: 180, align: 'left', showOverflowTooltip: { effect: 'light' } },
     { label: '状态', prop: 'status', slot: 'status', width: 80, minWidth: 80, align: 'center' },
-    { label: '排序', prop: 'orderNum', slot: 'text', width: 150, minWidth: 150, align: 'center', sortable: true },
-    { label: '创建时间', prop: 'createTime', width: 160, minWidth: 160, align: 'center', date: true, sortable: true },
+    { label: '排序', prop: 'orderNum', slot: 'text', width: 150, minWidth: 150, align: 'center', sortable: 'custom' },
+    { label: '创建时间', prop: 'createTime', width: 160, minWidth: 160, align: 'center', date: true, sortable: 'custom' },
     { label: '操作', slot: 'handle', width: 240, minWidth: 240, align: 'center', fixed: 'right' }
   ],
   func: listMenu,
@@ -320,8 +322,8 @@ function formatListParams(params) {
 }
 
 /** 接口返回扁平菜单数组（response.data），转换为父子树结构后交给表格展示。 */
-function formatListData(rows) {
-  menuList.value = proxy.handleTree(rows || [], 'menuId');
+function formatListData(rows, params) {
+  menuList.value = sortTableRows(proxy.handleTree(rows || [], 'menuId'), params);
   return menuList.value;
 }
 

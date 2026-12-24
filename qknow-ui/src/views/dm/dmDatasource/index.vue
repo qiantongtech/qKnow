@@ -583,6 +583,7 @@ const tableStore = reactive({
     {
       label: "编号",
       prop: "id",
+      minWidth: 60,
       width: 60,
       align: "center",
       sortable: "custom",
@@ -591,14 +592,16 @@ const tableStore = reactive({
     {
       label: "数据源名称",
       prop: "datasourceName",
-      width: 200,
+      minWidth: 300,
+      width: 300,
       align: "left",
       showOverflowTooltip: { effect: "light" },
     },
     {
       label: "描述",
       prop: "description",
-      minWidth: 180,
+      width: 300,
+      minWidth: 300,
       align: "left",
       showOverflowTooltip: { effect: "light" },
     },

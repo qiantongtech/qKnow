@@ -48,7 +48,7 @@
 
         <div class="pagecont-bottom">
             <el-tabs v-model="activeName" class="demo-tabs">
-                <el-tab-pane label="工具" name="1">
+                <el-tab-pane label="MCP工具" name="1">
                     <mcp-tool-list
                         v-if="mcpConfigDetail.id"
                         :key="mcpConfigDetail.id"

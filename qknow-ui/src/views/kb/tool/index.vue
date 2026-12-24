@@ -93,43 +93,37 @@
                   label="工具名称"
                   prop="name"
                   align="left"
-                  min-width="250"
-                  :show-overflow-tooltip="{ effect: 'light' }"
+                  min-width="300"
+                  :show-overflow-tooltip="false"
                 >
                   <template #default="scope">
-                    <el-link
-                      v-if="checkPermi(['kb:tool:tool:query'])"
-                      type="primary"
-                      :underline="false"
-                      @click="routeTo('/kb/tool/toolDetail', scope.row)"
-                    >
-                      {{ scope.row.name || '-' }}
-                    </el-link>
-                    <span v-else>{{ scope.row.name || '-' }}</span>
-                  </template>
-                </el-table-column>
-                <el-table-column
-                  v-if="getColumnVisibility('description')"
-                  label="描述"
-                  prop="description"
-                  min-width="250"
-                  align="left"
-                  :show-overflow-tooltip="{ effect: 'light' }"
-                >
-                  <template #default="scope">
-                    {{ scope.row.description || '-' }}
+                    <div class="qt-table-info">
+                      <div class="qt-table-info__main">
+                        <qt-table-name
+                          v-if="checkPermi(['kb:tool:tool:query'])"
+                          :name="scope.row.name || '-'"
+                          @click="routeTo('/kb/tool/toolDetail', scope.row)"
+                        />
+                        <span v-else :title="scope.row.name" class="info-title text-ellipsis">
+                          {{ scope.row.name || '-' }}
+                        </span>
+                      </div>
+                      <div :title="scope.row.description" class="info-desc text-ellipsis">
+                        {{ scope.row.description || '-' }}
+                      </div>
+                    </div>
                   </template>
                 </el-table-column>
                 <el-table-column
                   v-if="getColumnVisibility('categoryName')"
-                  label="分类"
+                  label="工具分类"
                   prop="categoryName"
                   width="160"
                   align="left"
-                  :show-overflow-tooltip="{ effect: 'light' }"
+                  :show-overflow-tooltip="false"
                 >
                   <template #default="scope">
-                    {{ scope.row.categoryName || '-' }}
+                    <qt-category-tag :name="scope.row.categoryName" />
                   </template>
                 </el-table-column>
                 <el-table-column
@@ -144,7 +138,6 @@
                       <el-tag
                         v-for="(tag, tagIndex) in getTags(scope.row)"
                         :key="tagIndex"
-                        size="medium"
                         class="card-tag"
                       >
                         {{ tag.name }}
@@ -250,6 +243,21 @@
           </el-row>
           <el-row :gutter="20">
             <el-col :span="24">
+              <el-form-item label="工具分类" prop="categoryId">
+                <el-tree-select
+                  v-model="form.categoryId"
+                  :data="categoryOptions"
+                  :props="{ value: 'id', label: 'name', children: 'children' }"
+                  value-key="id"
+                  placeholder="请选择工具分类"
+                  check-strictly
+                  clearable
+                />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row :gutter="20">
+            <el-col :span="24">
               <el-form-item label="标签" prop="tags">
                 <div class="flex gap-2">
                   <el-tag
@@ -275,21 +283,6 @@
                   </el-button>
                 </div>
                 <!--                <el-input v-model="form.tags" placeholder="请输入标签" />-->
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="24">
-              <el-form-item label="分类" prop="categoryId">
-                <el-tree-select
-                  v-model="form.categoryId"
-                  :data="categoryOptions"
-                  :props="{ value: 'id', label: 'name', children: 'children' }"
-                  value-key="id"
-                  placeholder="选择分类"
-                  check-strictly
-                  clearable
-                />
               </el-form-item>
             </el-col>
           </el-row>
@@ -337,7 +330,7 @@
                       </el-select>
                     </template>
                   </el-table-column>
-                  <el-table-column min-width="300" label="描述" align="left" prop="description">
+                  <el-table-column width="300" label="描述" align="left" prop="description">
                     <template #default="scope">
                       <el-input
                         v-model="scope.row.description"
@@ -477,8 +470,7 @@ const tableRef = ref(null);
 const columns = ref([
   { prop: 'id', label: '编号', hide: false },
   { prop: 'name', label: '工具名称', hide: false },
-  { prop: 'description', label: '描述', hide: false },
-  { prop: 'categoryName', label: '分类', hide: false },
+  { prop: 'categoryName', label: '工具分类', hide: false },
   { prop: 'tags', label: '标签', hide: false },
   { prop: 'status', label: '状态', hide: false },
   { prop: 'createBy', label: '创建人', hide: false, width: 80, minWidth: 80, align: 'center' },
@@ -554,7 +546,7 @@ const data = reactive({
   },
   rules: {
     name: [{ required: true, message: '工具名称不能为空', trigger: 'blur' }],
-    categoryId: [{ required: true, message: '分类不能为空', trigger: 'blur' }]
+    categoryId: [{ required: true, message: '工具分类不能为空', trigger: 'blur' }]
   }
 });
 
@@ -923,7 +915,6 @@ const tableSortColumns = computed(() => [
   {},
   ...(getColumnVisibility('id') ? [{ prop: 'id' }] : []),
   ...(getColumnVisibility('name') ? [{ prop: 'name' }] : []),
-  ...(getColumnVisibility('description') ? [{ prop: 'description' }] : []),
   ...(getColumnVisibility('categoryName') ? [{ prop: 'categoryName' }] : []),
   ...(getColumnVisibility('tags') ? [{ prop: 'tags' }] : []),
   ...(getColumnVisibility('status') ? [{ prop: 'status' }] : []),

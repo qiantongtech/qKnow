@@ -303,8 +303,8 @@ const tableStore = reactive({
       label: "编号",
       prop: "operId",
       align: "center",
-      width: 80, minWidth: 80,
-      sortable: true
+      width: 60, minWidth: 60,
+      sortable: "custom"
     },
     {
       label: "系统模块",

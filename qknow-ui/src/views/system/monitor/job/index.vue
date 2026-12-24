@@ -133,16 +133,18 @@
                 <template #columns="{ isColumnVisible }">
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column
+                  sortable="custom"
                   v-if="isColumnVisible(tableStore.columns, 'jobId')"
-                  label="任务编号"
-                  width="100"
+                  label="编号"
+                  width="60"
                   align="center"
                   prop="jobId"
                 />
                 <el-table-column
+                  width="300"
                   v-if="isColumnVisible(tableStore.columns, 'jobName')"
                   label="任务名称"
-                  align="center"
+                  align="left"
                   prop="jobName"
                   :show-overflow-tooltip="true"
                 />
@@ -281,7 +283,7 @@
                     </el-col>
                     <el-col :span="12">
                         <el-form-item label="任务分组" prop="jobGroup">
-                            <el-select v-model="form.jobGroup" placeholder="请选择">
+                            <el-select v-model="form.jobGroup" placeholder="请选择任务分组">
                                 <el-option
                                   v-for="dict in sys_job_group"
                                   :key="dict.value"
@@ -393,11 +395,6 @@
         >
             <el-form :model="form" label-width="120px">
                 <el-row :gutter="20">
-                    <el-col :span="12">
-                        <el-form-item label="任务编号：">
-                            <div class="form-value-ifon">{{ form.jobId }}</div>
-                        </el-form-item>
-                    </el-col>
                     <el-col :span="12">
                         <el-form-item label="任务名称：">
                             <div class="form-value-ifon">{{ form.jobName }}</div>
@@ -518,7 +515,7 @@ import QtCronEditor from '@/components/QtCronEditor/index.vue';
 
     const tableStore = reactive({
         columns: [
-            { prop: 'jobId', label: '任务编号', hide: false },
+            { prop: 'jobId', label: '编号', hide: false },
             { prop: 'jobName', label: '任务名称', hide: false },
             { prop: 'jobGroup', label: '任务组名', hide: false },
             { prop: 'invokeTarget', label: '调用目标字符串', hide: false },

@@ -168,6 +168,8 @@ const tableStore = reactive({
     {
       label: '用户名称',
       prop: 'userName',
+      width: 300,
+      minWidth: 300,
       align: 'left',
       showOverflowTooltip: { effect: 'light' }
     },
@@ -197,7 +199,7 @@ const tableStore = reactive({
       width: 180,
       minWidth: 180,
       date: true,
-      sortable: true
+      sortable: 'custom'
     },
     {
       label: '操作',

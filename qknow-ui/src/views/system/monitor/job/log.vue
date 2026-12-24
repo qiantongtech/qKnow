@@ -130,16 +130,18 @@
                 <template #columns="{ isColumnVisible }">
                 <el-table-column type="selection" width="55" align="center" />
                 <el-table-column
+                  sortable="custom"
                   v-if="isColumnVisible(tableStore.columns, 'jobLogId')"
-                  label="日志编号"
-                  width="80"
+                  label="编号"
+                  width="60"
                   align="center"
                   prop="jobLogId"
                 />
                 <el-table-column
+                  width="300"
                   v-if="isColumnVisible(tableStore.columns, 'jobName')"
                   label="任务名称"
-                  align="center"
+                  align="left"
                   prop="jobName"
                   :show-overflow-tooltip="true"
                 />
@@ -179,6 +181,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                  sortable="custom"
                   v-if="isColumnVisible(tableStore.columns, 'createTime')"
                   label="执行时间"
                   align="center"
@@ -221,11 +224,6 @@
         >
             <el-form :model="form" label-width="80px">
                 <el-row :gutter="20">
-                    <el-col :span="12">
-                        <el-form-item label="日志序号">
-                            <div class="form-value-ifon">{{ form.jobLogId }}</div>
-                        </el-form-item>
-                    </el-col>
                     <el-col :span="12">
                         <el-form-item label="任务名称">
                             <div class="form-value-ifon">{{ form.jobName }}</div>
@@ -307,7 +305,7 @@ import { listJobLog, delJobLog, cleanJobLog } from '@/api/system/monitor/jobLog.
 
     const tableStore = reactive({
         columns: [
-            { prop: 'jobLogId', label: '日志编号', hide: false },
+            { prop: 'jobLogId', label: '编号', hide: false },
             { prop: 'jobName', label: '任务名称', hide: false },
             { prop: 'jobGroup', label: '任务组名', hide: false },
             { prop: 'invokeTarget', label: '调用目标字符串', hide: false },

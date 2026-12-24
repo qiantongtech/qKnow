@@ -88,7 +88,7 @@
                     <template #default="{ row }">
                         <el-input
                           :model-value="row.variableKey"
-                          placeholder="变量名"
+                          placeholder="请输入变量名"
                           @update:model-value="
                                 updateOutput(row.id, {
                                     variableKey: $event,
@@ -104,7 +104,7 @@
                     <template #default="{ row }">
                         <el-input
                           :model-value="row.variableLabel"
-                          placeholder="显示名称"
+                          placeholder="请输入显示名称"
                           @update:model-value="updateOutput(row.id, { variableLabel: $event })"
                           class="tool-output-field"
                         />

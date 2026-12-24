@@ -255,7 +255,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <qt-form-item label="用户性别">
-              <el-select v-model="form.sex" placeholder="请选择">
+              <el-select v-model="form.sex" placeholder="请选择用户性别">
                 <el-option
                   v-for="dict in sys_user_sex"
                   :key="dict.value"
@@ -285,7 +285,7 @@
               <el-select
                 v-model="form.postIds"
                 multiple
-                placeholder="请选择"
+                placeholder="请选择岗位"
                 class="selectlist"
               >
                 <el-option
@@ -303,7 +303,7 @@
               <el-select
                 v-model="form.roleIds"
                 multiple
-                placeholder="请选择"
+                placeholder="请选择角色"
                 class="selectlist"
               >
                 <el-option
@@ -566,11 +566,13 @@ const tableStore = reactive({
   },
   columns: [
     { type: "selection", width: 50, minWidth: 50, align: "center" },
-    { label: "编号", prop: "userId", width: 80, minWidth: 80, align: "center", sortable: true },
+    { label: "编号", prop: "userId", width: 60, minWidth: 60, align: "center", sortable: "custom" },
     {
       label: "用户名称",
       prop: "userName",
-      align: "left",
+      width: 300,
+      minWidth: 300,
+      align: 'left',
       showOverflowTooltip: { effect: "light" }
     },
     {
@@ -602,7 +604,7 @@ const tableStore = reactive({
       minWidth: 160,
       align: "center",
       date: true,
-      sortable: true
+      sortable: "custom"
     },
     {
       label: "操作",

@@ -51,30 +51,29 @@
         <el-table-column
           v-if="getColumnVisibility(1)"
           label="编号"
+          prop="id"
           align="center"
-          width="55"
-        >
-            <template #default="scope">
-                <span>{{ scope.$index + 1 }}</span>
-            </template>
-        </el-table-column>
+          width="60"
+          sortable="custom"
+        />
         <el-table-column
           v-if="getColumnVisibility(2)"
           label="知识库名称"
-          align="center"
+          align="left"
           prop="knowledgeId"
-          width="250"
+          width="300"
         >
             <template #default="scope">
                 {{ getKnowledgeInfo(scope.row.knowledgeId, 'name') }}
             </template>
         </el-table-column>
         <el-table-column
+          :show-overflow-tooltip="{ effect: 'light' }"
           v-if="getColumnVisibility(3)"
           label="挂载说明"
           align="left"
           prop="description"
-          width="350"
+          width="300"
         >
             <template #default="scope">
                 {{ scope.row.description || '-' }}
@@ -105,6 +104,7 @@
         </el-table-column>
         <qt-creator-column v-if="getColumnVisibility(7)" />
         <el-table-column
+          min-width="150"
           v-if="getColumnVisibility(8)"
           label="创建时间"
           align="center"
@@ -171,7 +171,7 @@
         <qt-wrap
           :table-ref="knowledgeTableRef"
           :columns="knowledgeTableStore.columns"
-          :config="{ fullContent: false }"
+          :config="{ fullContent: false, actions: false }"
         >
         <template #search>
             <qt-search-bar
@@ -187,13 +187,14 @@
           v-bind="knowledgeTableStore"
         >
             <template #columns="{ isColumnVisible }">
+            <el-table-column label="编号" prop="id" width="60" align="center" sortable="custom" />
             <el-table-column
               v-if="isColumnVisible(knowledgeTableStore.columns, 'name')"
               label="知识库名称"
               prop="name"
-              align="center"
+              align="left"
               :show-overflow-tooltip="true"
-              width="200"
+              width="300"
             />
             <el-table-column
               v-if="isColumnVisible(knowledgeTableStore.columns, 'description')"
@@ -201,7 +202,7 @@
               prop="description"
               align="left"
               :show-overflow-tooltip="true"
-              width="280"
+              width="300"
             />
             <el-table-column
               v-if="isColumnVisible(knowledgeTableStore.columns, 'tags')"
@@ -223,11 +224,12 @@
             </el-table-column>
             <qt-creator-column v-if="isColumnVisible(knowledgeTableStore.columns, 'createBy')" />
             <el-table-column
+              sortable="custom"
               v-if="isColumnVisible(knowledgeTableStore.columns, 'createTime')"
               label="创建时间"
               align="center"
               prop="createTime"
-              width="180"
+              min-width="150"
             >
                 <template #default="scope">
                     <span>{{
@@ -357,11 +359,12 @@ import { listKnowledgeBase } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
         ]
     });
     const knowledgePickerColumns = [
-        { label: '知识库名称', prop: 'name', width: 200, minWidth: 200 },
-        { label: '描述', prop: 'description', width: 280, minWidth: 280 },
+        { label: '编号', prop: 'id', width: 60, minWidth: 60, sortable: 'custom' },
+        { label: '知识库名称', prop: 'name', align: 'left', width: 300, minWidth: 300 },
+        { label: '描述', prop: 'description', align: 'left', width: 300, minWidth: 300 },
         { label: '标签', prop: 'tags', width: 180, minWidth: 180 },
         { label: '创建人', prop: 'createBy', width: 100, minWidth: 100 },
-        { label: '创建时间', prop: 'createTime', width: 180, minWidth: 180 },
+        { label: '创建时间', prop: 'createTime', sortable: 'custom', minWidth: 150 },
         { label: '最后更新时间', prop: 'updateTime', width: 180, minWidth: 180 }
     ];
 
@@ -388,6 +391,7 @@ import { listKnowledgeBase } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
 
     const knowledgeTableStore = reactive({
         config: {
+            sort: true,
             initResquest: false,
             table: {
                 stripe: true,
@@ -571,7 +575,7 @@ import { listKnowledgeBase } from '@/api/kmc/knowledgeBase/knowledgeBase.js';
 
 // 排序列顺序与实际显示的自定义列一致。
 const tableSortColumns = computed(() => [
-  ...(getColumnVisibility(1) ? [{}] : []),
+  ...(getColumnVisibility(1) ? [{ prop: "id" }] : []),
   ...(getColumnVisibility(2) ? [{ prop: "knowledgeId" }] : []),
   ...(getColumnVisibility(3) ? [{ prop: "description" }] : []),
   ...(getColumnVisibility(4) ? [{ prop: "knowledgeId" }] : []),

@@ -47,7 +47,7 @@
           label="编号"
           align="center"
           prop="id"
-          width="85"
+          width="60"
           sortable="custom"
           :sort-orders="['descending', 'ascending']"
         >
@@ -56,22 +56,24 @@
             </template>
         </el-table-column>
         <el-table-column
+          min-width="220"
           label="模型名称"
-          align="center"
+          align="left"
           prop="name"
           sortable="custom"
           :sort-orders="['descending', 'ascending']"
         >
             <template #default="scope">
                 {{ scope.row.name || '-' }}
+                <el-tag v-if="scope.row.defaultModel" class="ml5" size="small">系统默认</el-tag>
             </template>
         </el-table-column>
         <el-table-column label="模型类型" align="center" prop="type">
             <template #default="scope">
-                <qt-dict-tag :options="ai_model_tag" :value="scope.row.type" />
+                <qt-dict-tag :options="tags" :value="scope.row.type" />
             </template>
         </el-table-column>
-        <el-table-column label="启用/禁用" align="center" prop="isEnable">
+        <el-table-column label="启用/禁用" align="center" prop="status">
             <template #default="scope">
                 <el-switch
                   v-model="scope.row.status"
@@ -80,6 +82,21 @@
                   @change="changeModel(scope.row.status, scope.row)"
                 />
             </template>
+        </el-table-column>
+        <el-table-column
+          label="创建人" prop="createBy" align="left" width="120" show-overflow-tooltip
+        >
+            <template #default="{ row }">{{ row.createBy || '-' }}</template>
+        </el-table-column>
+        <el-table-column
+          label="创建时间"
+          prop="createTime"
+          align="center"
+          width="180"
+          sortable="custom"
+          :sort-orders="['descending', 'ascending']"
+        >
+            <template #default="{ row }">{{ parseTime(row.createTime) || '-' }}</template>
         </el-table-column>
         <el-table-column
           label="操作"
@@ -115,6 +132,7 @@
 </template>
 
 <script setup>
+    import { modelTags } from '../modelOptions';
     import { changeModelEnable, getModelPage } from '@/api/ai/myModel/myModel';
 
     const loading = ref(true);
@@ -140,11 +158,12 @@
     const { proxy } = getCurrentInstance();
     const { ai_model_tag } = proxy.useDict('ai_model_tag');
 
+    const tags = computed(() => modelTags(ai_model_tag.value));
     const { modelList } = toRefs(data);
     const total = ref(0);
     const { queryParams, form, rules } = toRefs(data);
     const keyId = ref(0);
-    const defaultSort = ref({ prop: 'createTime', order: 'desc' });
+    const defaultSort = ref({ prop: 'createTime', order: 'descending' });
 
     const props = defineProps({
         keyId: {

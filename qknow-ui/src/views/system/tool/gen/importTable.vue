@@ -44,6 +44,7 @@
           :table-ref="tableRef"
           :columns="tableStore.columns"
           :config="{
+            actions: false,
             searchShadow: false,
             searchPadding: false
           }"
@@ -73,18 +74,22 @@
                 <template #columns="{ isColumnVisible }">
             <el-table-column type="selection" width="55"></el-table-column>
             <el-table-column
+              align="left"
+              width="300"
               v-if="isColumnVisible(tableStore.columns, 'tableName')"
               prop="tableName"
               label="表名称"
               :show-overflow-tooltip="true"
             ></el-table-column>
             <el-table-column
+              align="left"
+              width="300"
               v-if="isColumnVisible(tableStore.columns, 'tableComment')"
               prop="tableComment"
               label="表描述"
               :show-overflow-tooltip="true"
             ></el-table-column>
-            <el-table-column prop="createTime" label="创建时间" v-if="isColumnVisible(tableStore.columns, 'createTime')"></el-table-column>
+            <el-table-column align="center" min-width="150" sortable="custom" prop="createTime" label="创建时间" v-if="isColumnVisible(tableStore.columns, 'createTime')"></el-table-column>
             <el-table-column prop="updateTime" label="更新时间" v-if="isColumnVisible(tableStore.columns, 'updateTime')"></el-table-column>
                 </template>
             </qt-table>
@@ -121,7 +126,7 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
     const tableStore = reactive({
         config: {
             initResquest: false,
-            sort: false,
+            sort: true,
             table: {
                 height: '380px',
                 onRowClick: clickRow,
@@ -130,9 +135,9 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
         },
         columns: [
             { type: 'selection', width: 55, minWidth: 55 },
-            { label: '表名称', prop: 'tableName', showOverflowTooltip: true },
-            { label: '表描述', prop: 'tableComment', showOverflowTooltip: true },
-            { label: '创建时间', prop: 'createTime' },
+            { label: '表名称', prop: 'tableName', align: 'left', width: 300, minWidth: 300, showOverflowTooltip: true },
+            { label: '表描述', prop: 'tableComment', align: 'left', width: 300, minWidth: 300, showOverflowTooltip: true },
+            { label: '创建时间', prop: 'createTime', minWidth: 150, sortable: 'custom' },
             { label: '更新时间', prop: 'updateTime' }
         ],
         func: requestDbTableList,

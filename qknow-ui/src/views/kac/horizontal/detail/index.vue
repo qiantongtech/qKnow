@@ -996,8 +996,8 @@ const valueBackground = `url("${valueBg}")`;
         { key: 'tags', label: '标签', slot: 'tags' },
         { key: 'useCount', label: '使用次数' },
         { key: 'description', label: '描述', span: 24, className: 'mt2 mb2' },
-        { key: 'source', label: '来源' },
-        { key: 'remark', label: '备注', span: 16 },
+        { key: 'remark', label: '备注', span: 24 },
+        { key: 'source', label: '来源', span: 24 },
         { key: 'createBy', label: '创建人', span: 8 },
         { key: 'createTime', label: '创建时间', type: 'time', span: 8 },
         { key: 'updateTime', label: '更新时间', type: 'time', span: 8 }

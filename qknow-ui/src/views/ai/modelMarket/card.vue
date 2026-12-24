@@ -31,7 +31,7 @@
 
 <template>
     <div class="card-container">
-        <div v-for="(item, index) in data" :key="item.id" class="card">
+        <div v-for="(item, index) in data" :key="item.id ?? item.platform" class="card">
             <!-- 头部 -->
             <div class="card-top">
                 <div class="card-top-left">
@@ -59,7 +59,6 @@
                                     <el-tag
                                       v-for="tag in getTags(item)"
                                       :key="tag"
-                                      size="medium"
                                       class="card-tag"
                                     >
                                         {{ tag }}
@@ -71,7 +70,7 @@
                 </div>
 
                 <div class="card-status">
-                    <qt-dict-tag :options="ai_apikey_status" :value="item.status" />
+                    <qt-dict-tag :options="statusOptions" :value="item.status" />
                 </div>
             </div>
             <el-divider class="card-divider"></el-divider>
@@ -129,16 +128,16 @@
 
 <script setup>
     import ollama from '@/assets/modules/ai/icons/ollama.svg';
-import tongyi from '@/assets/modules/ai/icons/tongyi.svg';
-import deepseek from '@/assets/modules/ai/icons/deepseek.svg';
-import openai from '@/assets/modules/ai/icons/chatgpt.svg';
+    import tongyi from '@/assets/modules/ai/icons/tongyi.svg';
+    import deepseek from '@/assets/modules/ai/icons/deepseek.svg';
+    import openai from '@/assets/modules/ai/icons/chatgpt.svg';
 
-    const { proxy } = getCurrentInstance();
+    import { statusOptions } from './modelOptions';
 
     const emit = defineEmits(['handleUpdate', 'routeTo']);
-    const { ai_apikey_status, ai_model_tag } = proxy.useDict('ai_apikey_status', 'ai_model_tag');
 
     const props = defineProps({
+        tags: { type: Array, required: true },
         data: {
             type: Array,
             required: true
@@ -204,7 +203,7 @@ import openai from '@/assets/modules/ai/icons/chatgpt.svg';
             .filter((item, idx, arr) => arr.indexOf(item) === idx); // 去重
 
         return keyArray.map((key) => {
-            const dictItem = ai_model_tag.value.find((t) => t.value === key);
+            const dictItem = props.tags.find((t) => t.value === key);
             return dictItem ? dictItem.label : key;
         });
     }
@@ -267,6 +266,11 @@ import openai from '@/assets/modules/ai/icons/chatgpt.svg';
                     min-width: 0; // 允许收缩
                 }
 
+                .card-img img {
+                    width: 64px;
+                    height: 64px;
+                }
+
                 .card-img {
                     margin: 0px 14px var(--qt-space-2) 0px;
                     object-fit: cover;
@@ -285,6 +289,7 @@ import openai from '@/assets/modules/ai/icons/chatgpt.svg';
                     min-width: 0; // 允许收缩
 
                     .card-title {
+                        padding-right: 76px;
                         margin-bottom: 5px;
                         font-family: PingFang SC-Heavy;
                         font-size: 20px;
@@ -400,21 +405,6 @@ import openai from '@/assets/modules/ai/icons/chatgpt.svg';
         }
     }
 
-    :deep(.el-tag.el-tag--primary.diy) {
-        background: #bbbbbb !important;
-        color: var(--qt-text-inverse) !important;
-        font-family: PingFang SC-Regular;
-        font-size: var(--qt-font-size-base);
-        border-radius: var(--qt-radius-medium);
-    }
-
-    :deep(.el-tag.el-tag--success) {
-        background: #0baa84 !important;
-        color: var(--qt-text-inverse) !important;
-        font-family: PingFang SC-Regular;
-        font-size: var(--qt-font-size-base);
-        border-radius: var(--qt-radius-medium);
-    }
 </style>
 
 <!-- Tooltip 挂载到 body，通过 popper-class 应用此样式。 -->

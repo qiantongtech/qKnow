@@ -219,6 +219,7 @@
 <script setup name="ExtStruct">
 import "@/views/ext/components/taskList.scss";
 import { useRecordDelete } from "@/composables/useRecordDelete";
+import { createTimeSearchItem, formatCreateTimeRange } from "@/utils/createTimeRange";
 import { checkPermi } from "@/utils/permission";
 import {
   listExtStruct,
@@ -252,20 +253,6 @@ const publishingIds = ref(new Set());
 const schedulingIds = ref(new Set());
 const router = useRouter();
 
-/** 创建时间区间转换为后端约定的 params.beginCreateTime / endCreateTime */
-function formatParams(params) {
-  const { createTime, ...query } = params;
-  const [begin, end] = Array.isArray(createTime) ? createTime : [];
-  const filters = { ...(query.params || {}) };
-  delete filters.beginCreateTime;
-  delete filters.endCreateTime;
-  if (begin && end) {
-    filters.beginCreateTime = begin + ' 00:00:00';
-    filters.endCreateTime = end + ' 23:59:59';
-  }
-  return { ...query, params: filters };
-}
-
 const route = useRoute();
 const currentPage = reactive({ pageNum: Math.max(1, Number(route.query.pageNum) || 1), pageSize: Math.max(1, Number(route.query.pageSize) || 10) });
 
@@ -289,6 +276,7 @@ const tableStore = reactive({
     {
       label: "编号",
       prop: "id",
+      minWidth: 60,
       width: 60,
       sortable: "custom",
       sortableKey: "id",
@@ -296,7 +284,7 @@ const tableStore = reactive({
     },
     {
       label: "任务信息",
-      minWidth: 250,
+      minWidth: 400,
       align: "left",
       info: {
         iconSlot: "taskIcon",
@@ -365,7 +353,7 @@ const tableStore = reactive({
     createTime: null,
   },
   events: {
-    formatParams,
+    formatParams: formatCreateTimeRange,
     formatData,
     onPageCurrentChange: rememberPage,
     onPageSizeChange: rememberPage,
@@ -394,18 +382,7 @@ const searchStore = reactive({
       prop: "publishStatus",
       component: { is: "select", options: publish_status },
     },
-    {
-      label: "创建时间",
-      prop: "createTime",
-      component: {
-        is: "date-picker",
-        type: "daterange",
-        rangeSeparator: "-",
-        startPlaceholder: "开始日期",
-        endPlaceholder: "结束日期",
-        clearable: false,
-      },
-    },
+    createTimeSearchItem(),
   ],
 });
 

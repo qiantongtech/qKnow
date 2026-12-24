@@ -94,26 +94,24 @@
               </template>
             </el-table-column>
             <el-table-column
+              :show-overflow-tooltip="!checkPermi(['kb:skills:skills:query']) && { effect: 'light' }"
               v-if="getColumnVisibility('name')"
               label="Skills名称"
               align="left"
               prop="name"
-              min-width="250"
+              width="300"
             >
               <template #default="scope">
-                <el-link
+                <qt-table-name
                   v-if="checkPermi(['kb:skills:skills:query'])"
-                  type="primary"
-                  :underline="false"
+                  :name="scope.row.name || '-'"
                   @click="detailRef?.show(scope.row, getSkills)"
-                >
-                  {{ scope.row.name || "-" }}
-                </el-link>
+                />
                 <span v-else>{{ scope.row.name || "-" }}</span>
               </template>
             </el-table-column>
             <el-table-column
-              min-width="250"
+              width="300"
               v-if="getColumnVisibility('description')"
               label="描述"
               align="left"
@@ -278,13 +276,13 @@
 
     <qt-record-detail
       ref="detailRef"
-      title="技能详情"
+      title="Skills 详情"
       permission="kb:skills:skills:query"
       :fields="[
         { key: 'name', label: 'Skills名称' },
+        { key: 'status', label: '状态', options: sys_normal_disable },
         { key: 'description', label: '描述', multiline: true },
         { key: 'prompt', label: '指令', multiline: true, height: '300px' },
-        { key: 'status', label: '状态', options: sys_normal_disable },
       ]"
     />
 
@@ -634,7 +632,7 @@ function handleAdd() {
   formLoading.value = false;
   reset();
   open.value = true;
-  title.value = "新增 skills";
+  title.value = "新增 Skills";
 }
 
 /** 修改按钮操作 */

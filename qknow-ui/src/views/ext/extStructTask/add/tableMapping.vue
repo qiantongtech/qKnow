@@ -87,7 +87,7 @@ const tableStore = reactive({
   },
   columns: [
     { label: "表名", prop: "tableName", minWidth: 220, align: "left" },
-    { label: "表显示名称", prop: "tableComment", minWidth: 260, align: "left" },
+    { label: "表显示名称", prop: "tableComment", width: 300, minWidth: 300, align: 'left' },
     { label: "对应对象类型", prop: "operate", minWidth: 260, align: "left" },
     { label: "状态", prop: "status", slot: "status", width: 180 },
     { label: "操作", slot: "handle", width: 180, fixed: "right" },

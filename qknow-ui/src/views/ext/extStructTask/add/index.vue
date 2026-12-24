@@ -75,15 +75,11 @@
             :form-data="form"
             :rules="rules"
             :data-source-list="dataSourceList"
-            :project-list="projectList"
-            :project-version-list="projectVersionList"
             :update-type-options="app_update_type"
             :disabled="!!route.query.info || formLoading || loadingOptions.loading || !formReady"
             :connection-success="connectionSuccess"
             :connection-error="connectionError"
             @data-source-change="changeDataSource"
-            @project-change="handleProjectChange"
-            @project-version-change="handleProjectVersionChange"
             @test-connection="testConnection"
             @show-cron-dialog="handleShowCron"
             @update:form-data="(value) => (form = value)"
@@ -185,8 +181,6 @@ import {
 } from "@/api/ext/extStructTask/extStruct";
 import { getColumnsList } from "@/api/da/datasource/daDatasource";
 import { listRelation } from "@/api/ext/taskMapping";
-import { projectDict } from "@/api/ext/taskProject";
-import { getProjectVersionDict } from "@/api/ext/taskProject";
 
 // 导入子组件
 import BasicInfoForm from "./basicInfoForm.vue";
@@ -212,8 +206,6 @@ let loadingInstance = ref(null); // 全局 loading 实例
 const extStructRef = ref();
 const relationFormRef = ref();
 const dataSourceList = ref([]); //数据源列表
-const projectList = ref([]);
-const projectVersionList = ref([]);
 const updateFrequency = ref("");
 const connectionSuccess = ref(false);
 const connectionError = ref(false);
@@ -224,14 +216,11 @@ const structTaskStatus = ref(null);
 const formLoading = ref(false);
 const formReady = ref(true);
 let formLoadVersion = 0;
-let projectRequest = 0;
 
 const data = reactive({
   //基本信息
   form: {
     dataSourceId: null,
-    projectId: null,
-    projectVersionId: null,
     updateType: 0,
   },
   //对象类型关系映射
@@ -252,10 +241,6 @@ const data = reactive({
       { required: true, message: "请选择责任人", trigger: "change" },
     ],
     name: [{ required: true, message: "任务名称不能为空", trigger: "blur" }],
-    projectId: [{ required: true, message: "项目不能为空", trigger: "change" }],
-    projectVersionId: [
-      { required: true, message: "项目版本不能为空", trigger: "change" },
-    ],
     dataSourceId: [
       { required: true, message: "数据源不能为空", trigger: "blur" },
     ],
@@ -312,46 +297,11 @@ const {
 
 onMounted(() => {
   getDataSourceList().catch(() => {});
-  getProjectList().catch(() => {});
 });
 
 onBeforeUnmount(() => {
   formLoadVersion++;
-  projectRequest++;
 });
-
-/** 获取项目下拉数据。 */
-async function getProjectList() {
-  const res = await projectDict();
-  projectList.value = res?.data || [];
-}
-
-/** 切换项目并刷新版本。 */
-async function handleProjectChange(projectId) {
-  const request = ++projectRequest;
-  tableData.value = [];
-  relationForm.value.dataList = [];
-  projectVersionList.value = [];
-  const project = projectList.value.find(item => String(item.dictValue) === String(projectId));
-  form.value.projectName = project?.dictLabel;
-  form.value.projectVersionId = null;
-  form.value.projectVersionName = null;
-  if (projectId == null || projectId === '') return;
-  const response = await getProjectVersionDict(projectId);
-  if (request !== projectRequest || String(form.value.projectId) !== String(projectId)) return;
-  projectVersionList.value = (response.data || []).map(item => ({ ...item,
-    dictValue: String(item.dictValue ?? item.value ?? item.id), dictLabel: item.dictLabel || item.label || item.name }));
-}
-
-/** 记录当前项目版本名称。 */
-function handleProjectVersionChange(versionId) {
-  tableData.value = [];
-  relationForm.value.dataList = [];
-  const version = projectVersionList.value.find(
-    (item) => String(item.dictValue) === String(versionId)
-  );
-  form.value.projectVersionName = version?.dictLabel;
-}
 
 // 监听 id 变化
 watch(
@@ -401,14 +351,12 @@ const shouldShowFormLabels = computed(() => {
  */
 function getOpenPage(id) {
   formLoadVersion++;
-  projectRequest++;
-  projectVersionList.value = [];
   formLoading.value = false;
   formReady.value = !id;
   activeReult.value = 0;
   relationForm.value.dataList = [];
   structTaskStatus.value = null;
-  form.value = { updateType: 0, projectId: null, projectVersionId: null, responsibleUserId: null,
+  form.value = { updateType: 0, responsibleUserId: null,
     responsiblePersonName: '', responsiblePhone: '', description: '', dataSourceId: null };
   tableData.value = [];
   dbTableList.value = [];
@@ -432,18 +380,14 @@ async function getExtStructInfo(taskId) {
     const detail = response.data || {};
     const task = detail.structTask || detail;
     const datasourceId = task.datasourceId ?? task.dataSourceId;
-    const [versions, tables] = await Promise.all([
-      task.projectId != null ? getProjectVersionDict(task.projectId).then(res => res.data || []) : [],
-      datasourceId != null ? getDaDatasourceTableList(datasourceId).then(res => res.data || []) : []
-    ]);
+    const tables = datasourceId == null
+      ? []
+      : (await getDaDatasourceTableList(datasourceId)).data || [];
     if (version !== formLoadVersion) return;
-    projectVersionList.value = versions.map(item => ({ ...item, dictValue: String(item.dictValue ?? item.value ?? item.id), dictLabel: item.dictLabel || item.label || item.name }));
     dbTableList.value = tables;
     structTaskStatus.value = task.status;
     form.value = { ...task, id: taskId, dataSourceId: datasourceId,
       updateType: task.updateType == null ? null : Number(task.updateType),
-      projectId: task.projectId == null ? null : String(task.projectId),
-      projectVersionId: task.projectVersionId == null ? null : String(task.projectVersionId),
       description: task.description ?? task.remark ?? '',
       responsibleUserId: task.responsibleUserId ?? null };
     const schemas = detail.schemaMappingList || [];
@@ -586,7 +530,6 @@ function mappingClick(row) {
   proxy.$refs["MappingRef"].show({
     title: `数据映射 - ${row.tableName} (${row.tableComment})`,
     dataSourceId: form.value.dataSourceId,
-    versionId: form.value.projectVersionId,
     tableName: row.tableName,
     tableComment: row.tableComment,
     status: row.status,
@@ -755,7 +698,6 @@ async function getConceptList(startSchemaId) {
   //根据对象类型获取对应关系
   const result = await listRelation({
     startSchemaId: startSchemaId,
-    versionId: form.value.projectVersionId,
   });
   if (result && result.code == 200) {
     result.data.list.forEach((e) => {
@@ -1044,8 +986,6 @@ async function submitForm() {
     const connection = await clientsTest(form.value.dataSourceId);
     if (connection.code !== 200) return;
     const payload = { taskId: form.value.id, taskName: form.value.name,
-      projectId: form.value.projectId, projectName: form.value.projectName,
-      projectVersionId: form.value.projectVersionId, projectVersionName: form.value.projectVersionName,
       description: form.value.description, remark: form.value.description,
       dataSourceId: form.value.dataSourceId, updateType: form.value.updateType,
       updateFrequency: form.value.updateFrequency, responsibleUserId: form.value.responsibleUserId,

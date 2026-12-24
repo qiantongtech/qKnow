@@ -64,6 +64,8 @@
         >
             <template #columns="{ isColumnVisible }">
                 <el-table-column
+                  sortable="custom"
+                  prop="id"
                   label="编号"
                   align="center"
                   width="60"
@@ -74,16 +76,27 @@
                     </template>
                 </el-table-column>
                 <el-table-column
-                    v-if="isColumnVisible(columns, 'createTime')"
-                    min-width="150"
-                    align="center"
-                    label="开始时间"
-                    sortable="custom"
-                    :sort-orders="sortOrders"
-                    prop="createTime"
+                    v-if="isColumnVisible(columns, 'input')"
+                    :show-overflow-tooltip="{ effect: 'light' }"
+                    prop="input"
+                    label="输入参数"
+                    align="left"
+                    min-width="240"
                 >
                     <template #default="scope">
-                        {{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}') }}
+                        {{ scope.row.input ?? '-' }}
+                    </template>
+                </el-table-column>
+                <el-table-column
+                    v-if="isColumnVisible(columns, 'output')"
+                    :show-overflow-tooltip="{ effect: 'light' }"
+                    prop="output"
+                    label="输出结果"
+                    align="left"
+                    min-width="240"
+                >
+                    <template #default="scope">
+                        {{ scope.row.output ?? '-' }}
                     </template>
                 </el-table-column>
                 <el-table-column
@@ -111,6 +124,20 @@
                     </template>
                 </el-table-column>
                 <qt-creator-column v-if="isColumnVisible(columns, 'createBy')" />
+                <el-table-column
+                    v-if="isColumnVisible(columns, 'createTime')"
+                    :sort-orders="sortOrders"
+                    prop="createTime"
+                    label="开始时间"
+                    sortable="custom"
+                    align="center"
+                    width="180"
+                    min-width="180"
+                >
+                    <template #default="scope">
+                        {{ parseTime(scope.row.createTime, '{y}-{m}-{d} {h}:{i}:{s}') }}
+                    </template>
+                </el-table-column>
                 <el-table-column
                     v-if="isColumnVisible(columns, 'actions')"
                     fixed="right"
@@ -145,8 +172,8 @@
                 label: '运行时间',
                 format: (value) => (value == null ? '-' : `${value} ms`)
             },
-            { key: 'input', label: '输入参数', multiline: true },
-            { key: 'output', label: '输出结果', multiline: true }
+            { key: 'input', label: '输入参数', multiline: true, height: '200px' },
+            { key: 'output', label: '输出结果', multiline: true, height: '200px' }
         ]"
     />
 </template>
@@ -157,10 +184,12 @@
 
     const columns = ref([
         { prop: 'id', label: '编号', hide: false },
-        { prop: 'createTime', label: '开始时间', hide: false },
+        { prop: 'input', label: '输入参数', hide: false },
+        { prop: 'output', label: '输出结果', hide: false },
         { prop: 'status', label: '执行状态', hide: false },
         { prop: 'runtime', label: '运行时间', hide: false },
         { prop: 'createBy', label: '创建人', hide: false },
+        { prop: 'createTime', label: '开始时间', hide: false },
         { prop: 'actions', label: '操作', hide: false }
     ]);
 

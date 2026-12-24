@@ -158,7 +158,7 @@
               </el-form-item>
               <div class="div-spacing">
                 <el-table :data="form.knowledges" border class="select-size">
-                  <el-table-column prop="name" label="知识库名称">
+                  <el-table-column align="left" width="300" prop="name" label="知识库名称">
                     <template #default="{ row }">
                       {{ row.name }}
                     </template>
@@ -193,7 +193,7 @@
               </el-form-item>
               <div class="div-spacing">
                 <el-table :data="form.callableBots" border class="select-size">
-                  <el-table-column prop="name" label="Agent / 工作流名称" />
+                  <el-table-column align="left" width="300" prop="name" label="Agent / 工作流名称" />
                   <el-table-column label="类型" width="100" align="center">
                     <template #default="scope">
                       <div>
@@ -234,7 +234,7 @@
               </el-form-item>
               <div class="div-spacing">
                 <el-table :data="form.tools" border class="select-size">
-                  <el-table-column prop="name" label="工具管理名称">
+                  <el-table-column align="left" width="300" prop="name" label="工具管理名称">
                     <template #default="{ row }">
                       {{ row.name }}
                     </template>
@@ -267,7 +267,7 @@
               </el-form-item>
               <div class="div-spacing">
                 <el-table :data="form.mcp" border class="select-size">
-                  <el-table-column prop="name" label="MCP名称">
+                  <el-table-column align="left" width="300" prop="name" label="MCP名称">
                     <template #default="{ row }">
                       {{ row.name }}
                     </template>
@@ -300,7 +300,7 @@
               </el-form-item>
               <div class="div-spacing">
                 <el-table :data="form.skills" border class="select-size">
-                  <el-table-column prop="name" label="Skills名称">
+                  <el-table-column align="left" width="300" prop="name" label="Skills名称">
                     <template #default="{ row }">
                       {{ row.name }}
                     </template>

@@ -219,7 +219,9 @@
     }
 
     // 上传失败
-    function handleUploadError(err) {
+    function handleUploadError() {
+        number.value--;
+        uploadedSuccessfully();
         proxy.$modal.msgError('上传文件失败');
     }
 
@@ -227,9 +229,8 @@
     function handleUploadSuccess(res, file) {
         if (res.url) {
             const fileName = getFileName(file.name);
-            console.log('fileName', fileName);
             uploadList.value.push({
-                name: '/profile/' + res.path + res.filename,
+                name: fileName,
                 url: res.url
             });
             emit('update:fileName', fileName);
@@ -252,6 +253,7 @@
     // 删除文件
     function handleDelete(index) {
         fileList.value.splice(index, 1);
+        emit('removeFile', index);
         emit('update:modelValue', listToString(fileList.value));
         emit('update:fileExt', null); // 更新文件后缀名
         emit('update:fileSize', null); // 更新文件大小
@@ -259,7 +261,11 @@
 
     // 上传结束处理
     function uploadedSuccessfully() {
-        if (number.value > 0 && uploadList.value.length === number.value) {
+        if (number.value === 0) {
+            proxy.$modal.closeLoading();
+            return;
+        }
+        if (uploadList.value.length === number.value) {
             fileList.value = fileList.value
                 .filter((f) => f.url !== undefined)
                 .concat(uploadList.value);

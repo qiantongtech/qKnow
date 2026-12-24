@@ -39,7 +39,7 @@
         destroy-on-close
         @close="handleClose"
     >
-        <qt-wrap :config="{ fullContent: false, searchShadow: false }" :columns="tableStore.columns" :table-ref="tableRef">
+        <qt-wrap :config="{ actions: false, fullContent: false, searchShadow: false }" :columns="tableStore.columns" :table-ref="tableRef">
             <template #search>
                 <qt-search-bar
                     v-bind="searchStore"
@@ -50,7 +50,11 @@
                     :visible-count="4"
                 />
             </template>
-            <qt-table v-bind="tableStore" ref="tableRef" />
+            <qt-table v-bind="tableStore" ref="tableRef">
+              <template #categoryName="{ row }">
+                <qt-category-tag :name="row.categoryName" />
+              </template>
+            </qt-table>
         </qt-wrap>
         <template #footer>
             <div class="dialog-footer">
@@ -130,17 +134,11 @@
         },
         columns: [
             { type: 'selection', width: 55, minWidth: 55, align: 'center' },
-            {
-                label: '知识分类名称',
-                prop: 'categoryName',
-                minWidth: 250,
-                align: 'left',
-                showOverflowTooltip: true
-            },
+            { label: '编号', prop: 'id', width: 60, minWidth: 60, align: 'center', sortable: 'custom' },
             {
                 label: '文件名称',
                 prop: 'name',
-                minWidth: 390,
+                minWidth: 400,
                 align: 'left',
                 showOverflowTooltip: false,
                 info: {
@@ -148,6 +146,14 @@
                     title: 'name',
                     desc: 'description'
                 }
+            },
+            { label: '文件分类', prop: 'categoryName', slot: 'categoryName', minWidth: 150, align: 'left', showOverflowTooltip: false },
+            {
+                label: '备注',
+                prop: 'remark',
+                minWidth: 250,
+                align: 'left',
+                showOverflowTooltip: true
             },
             { label: '创建人', prop: 'createBy', width: 80, minWidth: 80, align: 'center' },
             {
@@ -158,13 +164,6 @@
                 date: '{y}-{m}-{d} {h}:{i}',
                 sortable: 'custom',
                 sortOrders: ['descending', 'ascending']
-            },
-            {
-                label: '备注',
-                prop: 'remark',
-                minWidth: 250,
-                align: 'left',
-                showOverflowTooltip: true
             }
         ],
         func: requestDocumentList,

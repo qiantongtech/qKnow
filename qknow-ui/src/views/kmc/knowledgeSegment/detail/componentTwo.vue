@@ -50,12 +50,13 @@
     <el-table
       v-if="refreshTable"
       v-loading="loading"
-      :data="detailsList"
+      @sort-change="handleSortChange"
+      :data="sortedRows"
       row-key="id"
       :default-expand-all="isExpandAll"
       :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
     >
-        <el-table-column label="ID" align="center" prop="parentId">
+        <el-table-column width="60" label="编号" align="center" prop="id" sortable="custom">
             <template #default="scope">
                 {{ scope.row.id || '-' }}
             </template>
@@ -70,6 +71,7 @@
         <el-table-column
           label="创建时间"
           align="center"
+          sortable="custom"
           prop="createTime"
           width="180"
         >
@@ -94,9 +96,15 @@
 </template>
 
 <script setup name="ComponentTwo">
+    import { sortTableRows } from '@/utils/tableSort';
     const { proxy } = getCurrentInstance();
 
     const detailsList = ref([]);
+    const tableSort = ref({});
+    const sortedRows = computed(() => sortTableRows(detailsList.value, tableSort.value));
+    function handleSortChange({ prop, order }) {
+      tableSort.value = { orderByColumn: prop, isAsc: order };
+    }
     const open = ref(false);
     const loading = ref(true);
     const showSearch = ref(true);

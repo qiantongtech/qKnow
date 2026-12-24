@@ -741,7 +741,7 @@
                                 <el-input
                                   v-if="selectedNode"
                                   :model-value="getNodeLabel(selectedNode.data)"
-                                  placeholder="输入节点名称"
+                                  placeholder="请输入节点名称"
                                   @update:model-value="
                                         handleSelectedNodeFieldUpdate({
                                             field: 'label',
@@ -916,11 +916,11 @@
               status-icon
             >
                 <el-form-item prop="name" label="变量名称">
-                    <el-input v-model="startFieldDraft.name" placeholder="请输入" />
+                    <el-input v-model="startFieldDraft.name" placeholder="请输入变量名称" />
                 </el-form-item>
 
                 <el-form-item prop="label" label="显示名称">
-                    <el-input v-model="startFieldDraft.label" placeholder="请输入" />
+                    <el-input v-model="startFieldDraft.label" placeholder="请输入显示名称" />
                 </el-form-item>
                 <el-form-item label="字段类型">
                     <el-select

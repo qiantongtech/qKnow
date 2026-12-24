@@ -44,7 +44,7 @@ export default [
                 path: 'tool/toolDetail',
                 component: () => import('@/views/kb/tool/detail/index.vue'),
                 name: 'Method',
-                meta: { title: '工具管理详情', activeMenu: '/kb/tool' }
+                meta: { title: '工具管理详情', activeMenu: '/kb/tool/tool' }
             }
         ]
     },

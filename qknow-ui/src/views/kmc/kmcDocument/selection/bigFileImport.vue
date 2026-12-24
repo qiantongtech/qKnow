@@ -108,8 +108,9 @@ const props = defineProps({
  * 本地已有待上传文件时不覆盖，避免多文件并行上传过程中丢失状态。
  */
 watch(
-  () => [props.modelValue, props.fileName],
-  ([modelValue, fileName]) => {
+  () => props.modelValue,
+  (modelValue) => {
+    const fileName = props.fileName;
     if (fileList.value.some(item => !item.existingFile)) {
       return;
     }
@@ -121,10 +122,10 @@ watch(
       ? fileName
       : String(fileName || '').split(',').filter(Boolean);
 
-    fileList.value = nameList.map((name, index) => ({
-      name,
-      url: pathList[index] || pathList[0] || '',
-      uid: `existing-${index}-${name}`,
+    fileList.value = pathList.map((url, index) => ({
+      name: nameList[index] || url.split('/').pop(),
+      url,
+      uid: 'existing-' + index,
       status: 'success',
       existingFile: true
     }));
@@ -204,7 +205,6 @@ const handleUpload = async (uploadFileObj) => {
     }
     await mergeChunk(fileMd5, file, totalChunks);
     uploadProgressMap.value[file.uid] = {status: 'success', msg: "上传完成"}
-    uploadRef.value.clearFiles()
   } catch (err) {
     uploadProgressMap.value[file.uid] = {status: 'danger', msg: "上传失败"}
   }
@@ -243,6 +243,8 @@ async function mergeChunk(fileMd5, file, totalChunks) {
   }
   const mergeRes = await uploadMerge(mergeData);
   const item = fileList.value.find(row => row.uid === file.uid)
+  if (!item || !mergeRes.data) return;
+  rememberNames();
   item.url = mergeRes.data;
   const fileInfo = getFileString();
   emit('update:modelValue', fileInfo.pathList);
@@ -270,7 +272,7 @@ function handleChange(uploadFile, uploadFiles) {
 // 删除文件
 function handleDelete(index) {
   // 删除前获取文件名用于父组件同步更新
-  const deletedFileName = fileList.value[index]?.name;
+  rememberNames();
   fileList.value.splice(index, 1);
   const fileInfo = getFileString();
   // todo： 还应该停止上传操作
@@ -279,6 +281,14 @@ function handleDelete(index) {
 }
 
 // 对象转成指定字符串分隔
+// 分片可能乱序完成。增删文件前先按已完成的文件保存用户修改的名称。
+function rememberNames() {
+  if (!Array.isArray(props.fileName)) return;
+  fileList.value.filter(file => file.url).forEach((file, index) => {
+    file.displayName = props.fileName[index] ?? file.name;
+  });
+}
+
 function getFileString() {
   let pathList = [];
   let nameList = [];
@@ -286,10 +296,10 @@ function getFileString() {
     let file = fileList.value[i];
     if (file.name && file.url) {
       pathList.push(file.url)
-      nameList.push(file.name)
+      nameList.push(file.displayName ?? file.name)
     }
   }
-  return {"pathList": pathList.join(','), "nameList": nameList.join(',')};
+  return { pathList: pathList.join(','), nameList: Array.isArray(props.fileName) ? nameList : nameList.join(',') };
 }
 
 /**

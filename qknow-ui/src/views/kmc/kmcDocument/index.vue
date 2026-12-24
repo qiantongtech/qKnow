@@ -108,20 +108,18 @@
             @sort-change="handleSortChange"
             @pagination="getList"
           >
+            <template #categoryName="{ row }">
+              <qt-category-tag :name="row.categoryName" />
+            </template>
             <template #name="{ row }">
               <div class="qt-table-info">
                 <div class="qt-table-info__main">
                   <img :src="getFileIcon(row.name)" class="info-icon" alt="" />
-                  <el-link
+                  <qt-table-name
                     v-if="checkPermi(['kmcDocument:kmcDocument:document:query'])"
-                    :underline="false"
-                    :title="row.name || '-'"
-                    type="primary"
+                    :name="row.name || '-'"
                     @click="handleDetail(row)"
-                    class="info-title text-ellipsis"
-                  >
-                    {{ row.name || "-" }}
-                  </el-link>
+                  />
                   <span v-else :title="row.name || '-'" class="info-title text-ellipsis">
                     {{ row.name || "-" }}
                   </span>
@@ -295,11 +293,11 @@ const columns = ref([
     label: "文件名称",
     prop: "name",
     slot: "name",
-    minWidth: 390,
+    minWidth: 400,
     align: "left",
     showOverflowTooltip: false,
   },
-  { label: "分类", prop: "categoryName", minWidth: 120, align: "left", showOverflowTooltip: true },
+  { label: "知识分类", prop: "categoryName", slot: "categoryName", minWidth: 220, align: "left", showOverflowTooltip: false },
   {
     label: "文件类型",
     prop: "fileType",
@@ -329,13 +327,13 @@ const columns = ref([
   { label: "操作", slot: "operation", width: 260, minWidth: 260, fixed: "right", align: "center" },
 ]);
 const detailFields = computed(() => [
-  { key: "id", label: "编号" },
-  { key: "name", label: "文件名称" },
-  { key: "description", label: "文件描述", multiline: true },
-  { key: "categoryName", label: "分类" },
+  { key: "categoryName", label: "分类", category: true },
   { key: "fileType", label: "文件类型", options: kmc_file_type.value },
   { key: "segmentNum", label: "分段数量" },
   { key: "syncStatus", label: "解析状态", options: document_sync_status.value },
+  { key: "path", label: "附件", multiline: true },
+  { key: "name", label: "文件名称" },
+  { key: "description", label: "文件描述", multiline: true },
 ]);
 const { deleting, removeRows } = useRecordDelete({
   proxy,

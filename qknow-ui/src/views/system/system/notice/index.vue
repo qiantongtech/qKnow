@@ -260,10 +260,10 @@ const tableStore = reactive({
     {
       label: "编号",
       prop: "noticeId",
-      width: 100,
-      minWidth: 100,
+      width: 60,
+      minWidth: 60,
       align: "center",
-      sortable: true,
+      sortable: "custom",
       sortOrders: ["descending", "ascending"]
     },
     {
@@ -298,7 +298,7 @@ const tableStore = reactive({
       minWidth: 180,
       align: "center",
       date: true,
-      sortable: true,
+      sortable: "custom",
       sortOrders: ["descending", "ascending"]
     },
     {

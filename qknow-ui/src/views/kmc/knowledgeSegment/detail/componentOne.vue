@@ -63,8 +63,10 @@
         <template #columns>
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column
+          width="60"
+          sortable="custom"
           v-if="getColumnVisibility(0)"
-          label="ID"
+          label="编号"
           align="center"
           prop="id"
         />
@@ -335,7 +337,7 @@ import { useQtTableParams } from '@/composables/useQtTableParams';
 
     // 列显隐信息
     const columns = ref([
-        { key: 0, label: 'ID', visible: true },
+        { key: 0, label: '编号', visible: true },
         { key: 1, label: '工作空间id', visible: true },
         { key: 2, label: '文件名称', visible: true },
         { key: 3, label: '文件id', visible: true },

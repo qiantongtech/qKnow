@@ -56,13 +56,7 @@
                 @sort-change="handleSortChange"
             >
                 <template #roleName="{ row }">
-                    <el-button
-                        type="primary"
-                        link
-                        @click="detailRef.show({ ...row, id: row.roleId })"
-                    >
-                        {{ row.roleName || '-' }}
-                    </el-button>
+                    <qt-table-name :name="row.roleName || '-'" @click="detailRef.show({ ...row, id: row.roleId })" />
                 </template>
                 <template #authorized="{ row }">
                     <el-switch
@@ -122,7 +116,7 @@
             align: 'center',
             sortable: 'custom'
         },
-        { label: '角色名称', prop: 'roleName', slot: 'roleName', minWidth: 300, align: 'left' },
+        { label: '角色名称', prop: 'roleName', width: 300, slot: 'roleName', minWidth: 300, align: 'left', showOverflowTooltip: false },
         {
             label: '权限字符',
             prop: 'roleKey',
@@ -143,7 +137,6 @@
         }
     ]);
     const detailFields = [
-        { key: 'roleId', label: '编号' },
         { key: 'roleName', label: '角色名称' },
         { key: 'roleKey', label: '权限字符' },
         { key: 'roleSort', label: '显示顺序' }
