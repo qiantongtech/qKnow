@@ -517,12 +517,18 @@ function submitForm() {
     form.value.vectorWeight = mixData.value.vectorWeight;
     form.value.rerankingMode = mixData.value.rerankingMode;
   }
-  const matchedItem = embeddingModel.value.find((item) => item.models.some((modelObj) => modelObj.model === form.value.embeddingModel));
-  form.value.rerankingProviderName = matchedItem ? matchedItem.provider : null;
-
   // 表单验证与提交
   proxy.$refs["knowledgeBaseRef"].validate((valid) => {
     if (valid) {
+      const provider = embeddingModel.value.find((group) =>
+        group.models.some((model) => model.model === form.value.embeddingModel)
+      )?.provider;
+      if (provider == null || provider === "") {
+        proxy.$modal.msgError("未找到所选 Embedding 模型的服务商，请重新选择模型");
+        return;
+      }
+      form.value.embeddingModelProvider = provider;
+
       // 区分修改和新增场景
       if (form.value.id) {
         // 修改场景：已有ID，先更新基础信息，再更新权限
