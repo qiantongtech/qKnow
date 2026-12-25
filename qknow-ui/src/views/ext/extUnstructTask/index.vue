@@ -58,6 +58,15 @@
           @click="handleDelete()"
           @mousedown="(event) => event.preventDefault()"
           ><i class="iconfont-mini icon-shanchu-huise mr5" />批量删除</el-button>
+          <div v-if="isDemo" class="hint-style">
+          <el-icon class="icon">
+            <info-filled />
+          </el-icon>
+          <span class="text">
+            当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
+            Key）来开启使用。
+          </span>
+        </div>
       </template>
 
       <qt-table v-bind="tableStore" ref="tableRef">
@@ -373,8 +382,10 @@ import unstructuredTaskIcon from "@/assets/modules/ext/icons/unstructured-extrac
 import { useSystemUsers } from "@/composables/useSystemUsers.js";
 import { useRouter } from "vue-router";
 import { ref } from "vue";
+import useDemoMode from "@/composables/useDemoMode";
 
 const { proxy } = getCurrentInstance();
+const isDemo = useDemoMode();
 const router = useRouter();
 const { creatorPhones, userOptions, loadUsers } = useSystemUsers();
 const { ext_task_status, publish_status } = proxy.useDict(
@@ -624,7 +635,7 @@ function formatData(rows) {
   }));
 }
 
-/** 任务状态（启用/停用）开关，后端启用/停用接口待提供。 */
+/** 切换任务发布状态。 */
 async function handleValidFlagChange(row, value) {
   const previous = value === 1 ? 0 : 1;
   const key = String(row.id);
@@ -636,8 +647,8 @@ async function handleValidFlagChange(row, value) {
   try {
     await proxy.$modal.confirm(value === 1 ? '是否确认发布？' : '是否确认取消发布？');
     await (value === 1
-      ? strutReleaseByTaskId({ id: row.id })
-      : strutCancelReleaseByTaskId({ id: row.id }));
+      ? strutReleaseByTaskId({ taskId: row.id })
+      : strutCancelReleaseByTaskId({ taskId: row.id }));
     proxy.$modal.msgSuccess(value === 1 ? '发布成功' : '取消发布成功');
     tableRef.value?.getList();
   } catch {
@@ -887,5 +898,18 @@ const { deleting, removeRows } = useRecordDelete({
   width: 100%;
   margin-left: 0;
   justify-content: center;
+}
+.hint-style {
+  display: flex;
+  align-items: center;
+  .icon {
+    color: #efbd47;
+    cursor: pointer;
+  }
+  .text {
+    color: #efbd47;
+    cursor: pointer;
+    font-size: 12px;
+  }
 }
 </style>

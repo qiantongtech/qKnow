@@ -52,6 +52,7 @@ public interface KmcKnowledgeRecallLogMapper extends BaseMapperX<KmcKnowledgeRec
                 .eqIfPresent(KmcKnowledgeRecallLogDO::getKnowledgeId, reqVO.getKnowledgeId())
                 .likeIfPresent(KmcKnowledgeRecallLogDO::getQuery, reqVO.getQuery())
                 .eqIfPresent(KmcKnowledgeRecallLogDO::getCreateTime, reqVO.getCreateTime())
+                .betweenIfPresent(KmcKnowledgeRecallLogDO::getCreateTime, reqVO.getBeginCreateTime(), reqVO.getEndCreateTime())
                 .eqIfPresent(KmcKnowledgeRecallLogDO::getCreatorId, reqVO.getCreatorId())
                 // 如果 reqVO.getName() 不为空，则添加 name 的精确匹配条件（name = '<name>'）
                 // .likeIfPresent(KmcKnowledgeRecallLogDO::getName, reqVO.getName())

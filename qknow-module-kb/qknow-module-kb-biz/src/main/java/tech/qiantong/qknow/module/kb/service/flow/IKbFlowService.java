@@ -91,6 +91,8 @@ public interface IKbFlowService {
      */
     KbRuntimeRespVO executeFlow(KbFlowVO flowVO, JSONObject input);
 
+    KbRuntimeRespVO executeFlow(KbFlowVO flowVO, JSONObject input, Long creatorId, String createBy);
+
     /**
      * 正式执行流程(流式输出)
      *

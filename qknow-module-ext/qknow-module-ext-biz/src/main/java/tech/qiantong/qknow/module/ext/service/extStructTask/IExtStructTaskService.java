@@ -109,6 +109,10 @@ public interface IExtStructTaskService extends IService<ExtStructTaskDO> {
      */
     int updateExtStructTask(ExtStructTaskSaveReqVO updateReqVO) throws SchedulerException;
 
+    int updateScheduleStatus(Long taskId, Integer updateStatus);
+
+    void runScheduledExtraction(Long taskId);
+
     /**
      * 删除结构化抽取任务
      *

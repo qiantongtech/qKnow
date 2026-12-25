@@ -37,6 +37,8 @@ public class ExtStructTask extends BaseEntity {
 
     private Long workspaceId;
     private Long taskId;// 任务id,修改的时候传
+    private Long responsibleUserId;
+    private String responsiblePersonName;
     private String taskName;// 任务名称
     private String remark;// 任务备注
     private Long dataSourceId;// 数据库id

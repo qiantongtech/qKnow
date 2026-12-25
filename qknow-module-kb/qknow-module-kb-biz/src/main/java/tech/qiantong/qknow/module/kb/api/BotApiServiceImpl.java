@@ -56,11 +56,17 @@ public class BotApiServiceImpl implements IBotApiService {
      */
     @Override
     public KbRuntimeRespDTO executeFlow(Long botId, Long workspaceId, Map<String, String> paramMap) {
+        return executeFlow(botId, workspaceId, paramMap, null, null);
+    }
+
+    @Override
+    public KbRuntimeRespDTO executeFlow(Long botId, Long workspaceId, Map<String, String> paramMap,
+                                      Long creatorId, String createBy) {
         KbFlowVO kbFlowVO = new KbFlowVO();
         kbFlowVO.setBotId(botId);
         kbFlowVO.setWorkspaceId(workspaceId);
         JSONObject input = JSONObject.from(paramMap);
-        KbRuntimeRespVO kbRuntimeRespVO = flowService.executeFlow(kbFlowVO, input);
+        KbRuntimeRespVO kbRuntimeRespVO = flowService.executeFlow(kbFlowVO, input, creatorId, createBy);
         return BeanUtils.toBean(kbRuntimeRespVO, KbRuntimeRespDTO.class);
     }
 

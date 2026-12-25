@@ -28,6 +28,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONException;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -40,15 +41,17 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.tika.exception.TikaException;
-import org.springframework.ai.converter.BeanOutputConverter;
+import org.springframework.ai.converter.MarkdownCodeBlockCleaner;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tech.qiantong.qknow.common.core.domain.AjaxResult;
 import tech.qiantong.qknow.common.core.page.PageResult;
 import tech.qiantong.qknow.common.exception.ServiceException;
 import tech.qiantong.qknow.common.utils.DateUtils;
 import tech.qiantong.qknow.common.utils.FileReader;
 import tech.qiantong.qknow.common.utils.StringUtils;
+import tech.qiantong.qknow.common.utils.SecurityUtils;
 import tech.qiantong.qknow.common.utils.object.BeanUtils;
 import tech.qiantong.qknow.module.ai.api.enums.AiWorkflowIdEnums;
 import tech.qiantong.qknow.module.app.enums.ReleaseStatus;
@@ -67,6 +70,7 @@ import tech.qiantong.qknow.module.ext.dal.dataobject.extraction.ExtExtractionDO;
 import tech.qiantong.qknow.module.ext.dal.dataobject.unstructTaskRelation.ExtUnstructTaskRelationDO;
 import tech.qiantong.qknow.module.ext.dal.mapper.extUnstructTask.ExtUnstructTaskMapper;
 import tech.qiantong.qknow.module.ext.dal.mapper.extUnstructTaskText.ExtUnstructTaskTextMapper;
+import tech.qiantong.qknow.module.ext.dal.dataobject.extTaskLog.ExtTaskLogDO;
 import tech.qiantong.qknow.module.ext.extEnum.*;
 import tech.qiantong.qknow.module.ext.service.deepke.DeepkeExtractionService;
 import tech.qiantong.qknow.module.ext.service.extSchema.IExtSchemaService;
@@ -132,6 +136,9 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
     private IRedisService redisService;
     @Resource
     private IExtTaskLogService extTaskLogService;
+
+    private static final int WORKFLOW_SUCCESS_STATUS = 1;
+    private static final MarkdownCodeBlockCleaner MARKDOWN_CLEANER = new MarkdownCodeBlockCleaner();
     @Resource
     private ISysConfigService configService;
     @Resource
@@ -189,7 +196,9 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
         extUnstructTaskMapper.updateExtUnstructTask(unstructTaskDO);
 
         // 放入redis队列中, 按顺序 一个一个执行
-        redisService.leftPush("ext_unstruck", String.valueOf(taskId));
+        JSONObject actor = JSONObject.of("userId", SecurityUtils.getCurrentUserId(),
+                "name", SecurityUtils.getCurrentUserDisplayName());
+        redisService.leftPush("ext_unstruck", JSONObject.of("taskId", taskId, "actor", actor).toJSONString());
         return AjaxResult.success("操作成功，已放入队列中，当前队列排队数：" + redisService.getListSize("ext_unstruck"));
     }
 
@@ -209,14 +218,20 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
 
         while (totalThreadNum < threadNum) {
             // 取出队列中的任务id
-            String taskId = redisService.leftPop("ext_unstruck");
+            String queueValue = redisService.leftPop("ext_unstruck");
 
             // 判断队列是否为空
-            if (StringUtils.isEmpty(taskId)) {
+            if (StringUtils.isEmpty(queueValue)) {
                 log.info("队列中没有等待抽取的任务");
                 break;
             }
-            executeTask(taskId, getOrRebuildExecutor(threadNum));
+            // 旧队列只保存任务 ID。
+            JSONObject entry = queueValue.startsWith("{") ? JSONObject.parseObject(queueValue)
+                    : JSONObject.of("taskId", Long.valueOf(queueValue));
+            JSONObject actor = entry.getJSONObject("actor");
+            executeTask(entry.getLong("taskId"), getOrRebuildExecutor(threadNum),
+                    actor == null ? null : actor.getLong("userId"),
+                    actor == null ? "未记录" : actor.getString("name"));
             totalThreadNum = getCurrentConcurrentCount();
         }
     }
@@ -237,6 +252,7 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
         Map<Long, KgKnowledgeDocumentRespDTO> documentMap = kgDocumentList.stream()
                 .collect(Collectors.toMap(KgKnowledgeDocumentRespDTO::getId, e -> e));
 
+        String extractionError = null;
         // 遍历任务关联的文件
         for (ExtUnstructTaskDocRelDO extUnstructTaskDocRelDO : taskDocRelDOList) {
             KgKnowledgeDocumentRespDTO kgDocument = documentMap.get(extUnstructTaskDocRelDO.getDocId());
@@ -331,15 +347,15 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
                     }
                 } else {
                     log.error("============>抽取任务失败: {}", ajaxResult);
-                    unstructTaskDO.setStatus(ExtTaskStatus.ERROR.getValue());
-                    extUnstructTaskMapper.updateExtUnstructTask(unstructTaskDO);
+                    extractionError = Objects.toString(ajaxResult.get(AjaxResult.MSG_TAG), "DeepKE 抽取失败");
                 }
             }
         }
 
-        // 处理任务完成后的状态更新
-        unstructTaskDO.setStatus(ExtTaskStatus.EXECUTED.getValue());
+        boolean succeeded = extractionError == null;
+        unstructTaskDO.setStatus(succeeded ? ExtTaskStatus.EXECUTED.getValue() : ExtTaskStatus.ERROR.getValue());
         extUnstructTaskMapper.updateExtUnstructTask(unstructTaskDO);
+        extTaskLogService.endInvoke(logId, succeeded ? ExtLogStatusEnum.SUCCESS : ExtLogStatusEnum.FAIL, extractionError);
         log.info("---------- 执行抽取任务结束 -------------");
     }
 
@@ -352,7 +368,10 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
      * @date 2025/06/10 16:25
      */
     @SuppressWarnings("unchecked")
-    private void execTaskByModel(ExtUnstructTaskDO unStructTaskDO, List<ExtUnstructTaskDocRelDO> taskDocRelDOList, Long logId, ExecutorService executor) throws TikaException, IOException {
+    private void execTaskByModel(ExtUnstructTaskDO unStructTaskDO,
+                                List<ExtUnstructTaskDocRelDO> taskDocRelDOList, Long logId,
+                                ExecutorService executor, Long creatorId, String createBy)
+            throws TikaException, IOException {
         // 获取任务关联的所有文件
         List<Long> docIdList = taskDocRelDOList.stream().map(ExtUnstructTaskDocRelDO::getDocId).collect(Collectors.toList());
         List<KgKnowledgeDocumentRespDTO> documentList = kgKnowledgeApiService.getKgDocumentListByIds(docIdList);
@@ -396,15 +415,14 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
                         continue;
                     }
                     CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
-                        ServiceException serviceException = new ServiceException();
                         int partIndex = segments.indexOf(segment);
                         String logText = "开始抽取第" + (fileIndex + 1) + "个文件的第" + (partIndex + 1) + "个分段";
                         try {
                             extTaskLogService.recordStep(logId, logText);
-                            KbRuntimeRespDTO executeFlow = botApiService.executeFlow(AiWorkflowIdEnums.TRIPLE_EXTRACTION.getId()
-                                    , unStructTaskDO.getWorkspaceId()
-                                    , entityMap);
-                            String output = executeFlow.getOutput();
+                            KbRuntimeRespDTO runtime = botApiService.executeFlow(
+                                    AiWorkflowIdEnums.TRIPLE_EXTRACTION.getId(),
+                                    unStructTaskDO.getWorkspaceId(), entityMap, creatorId, createBy);
+                            String output = requireWorkflowOutput(runtime);
                             Map<String, Object> map = resultUnstruct2(output, unStructTaskDO, documentDO.getId(), callWord);
                             //实体数据
                             if (map.get("entityList") != null) {
@@ -418,23 +436,17 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
                             if (map.get("typeMap") != null) {
                                 typeMap.putAll((Map<String, String>) map.get("typeMap"));
                             }
+                            extTaskLogService.recordStep(logId, logText + "，调用大模型抽取完成");
+                            List<DynamicEntity> graphEntityList = mergeEntitiesByName(list, unStructTaskDO.getId());
+                            graphEntityAll.addAll(graphEntityList);
                         } catch (Exception e) {
-                            log.error("结果解析异常:", e.getMessage());
-                            serviceException.setMessage("结果解析异常：" + e.getMessage());
-                        }
-
-                        if (StringUtils.isNotEmpty(serviceException.getMessage())) {
+                            log.error("分段抽取失败，任务 ID: {}，日志 ID: {}，文件 ID: {}，分段: {}",
+                                    unStructTaskDO.getId(), logId, documentDO.getId(), partIndex + 1, e);
+                            throw new ServiceException(logText + "失败：" + e.getMessage());
+                        } finally {
                             String count = String.valueOf(getCurrentConcurrentCount() - 1);
                             redisService.set("ext_run_model_count", count);
-                            throw serviceException;
                         }
-
-                        extTaskLogService.recordStep(logId, logText + ",调用大模型抽取完成");
-                        // 合并多分段相同name的实体
-                        List<DynamicEntity> graphEntityList = mergeEntitiesByName(list, unStructTaskDO.getId());
-                        graphEntityAll.addAll(graphEntityList);
-                        String count = String.valueOf(getCurrentConcurrentCount() - 1);
-                        redisService.set("ext_run_model_count", count);
                     }, executor);
                     futures.add(future);
                 }
@@ -457,8 +469,10 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
             } catch (Exception e) {
                 unStructTaskDO.setStatus(ExtTaskStatus.ERROR.getValue());
                 extUnstructTaskMapper.updateExtUnstructTask(unStructTaskDO);
-                extTaskLogService.recordStep(logId, e.getMessage());
-                extTaskLogService.endInvoke(logId, ExtLogStatusEnum.FAIL, e.getMessage());
+                Throwable failure = e instanceof CompletionException && e.getCause() != null ? e.getCause() : e;
+                String message = Objects.toString(failure.getMessage(), "非结构化抽取失败，请查看服务日志");
+                extTaskLogService.endInvoke(logId, ExtLogStatusEnum.FAIL, message);
+                extTaskLogService.recordStep(logId, message);
             } finally {
                 if (getCurrentConcurrentCount() <= 0) {
                     executor.shutdown();
@@ -649,6 +663,41 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
         return map;
     }
 
+    private String requireWorkflowOutput(KbRuntimeRespDTO runtime) {
+        if (runtime == null) {
+            throw new ServiceException("三元组抽取工作流未返回执行记录");
+        }
+        if (!Objects.equals(WORKFLOW_SUCCESS_STATUS, runtime.getStatus())) {
+            String reason = StrUtil.blankToDefault(runtime.getOutput(), "工作流未返回错误详情");
+            throw new ServiceException("三元组抽取工作流执行失败（执行编号 " + runtime.getId() + "）：" + reason);
+        }
+        if (StrUtil.isBlank(runtime.getOutput())) {
+            throw new ServiceException("三元组抽取工作流输出为空，请检查回复节点的 text 输出");
+        }
+        return runtime.getOutput();
+    }
+
+    private JSONObject parseExtractionOutput(String output) {
+        JSONObject result;
+        try {
+            result = JSONObject.parseObject(MARKDOWN_CLEANER.clean(output));
+            if (result != null && result.containsKey("text")) {
+                String text = result.getString("text");
+                if (StrUtil.isBlank(text)) {
+                    throw new ServiceException("三元组抽取工作流的 text 输出为空");
+                }
+                result = JSONObject.parseObject(MARKDOWN_CLEANER.clean(text));
+            }
+        } catch (JSONException e) {
+            throw new ServiceException("工作流输出无法解析为三元组 JSON，请检查回复节点配置");
+        }
+        if (result == null || !(result.get("entities") instanceof List)
+                || !(result.get("relations") instanceof List)) {
+            throw new ServiceException("工作流输出须包含 entities 和 relations 数组");
+        }
+        return result;
+    }
+
     /**
      * 结果处理
      *
@@ -665,9 +714,7 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
         Map<String, List<ExtUnstructTaskTextDO>> textMap = Maps.newHashMap();
         Map<String, String> typeMap = Maps.newHashMap();
         Map<String, DynamicEntity> entityMap = Maps.newHashMap();
-        BeanOutputConverter<JSONObject> beanOutputConverter = new BeanOutputConverter<>(JSONObject.class);
-        result = JSONObject.parseObject(result).getString("text");
-        JSONObject jsonObject = beanOutputConverter.convert(result);
+        JSONObject jsonObject = parseExtractionOutput(result);
         // 实体
         JSONArray entities = jsonObject.getJSONArray("entities");
         for (JSONObject entity : entities.toList(JSONObject.class)) {
@@ -961,7 +1008,23 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
 
     @Override
     public PageResult<ExtUnstructTaskDO> getExtUnstructTaskPage(ExtUnstructTaskPageReqVO pageReqVO) {
-        return extUnstructTaskMapper.selectPage(pageReqVO);
+        PageResult<ExtUnstructTaskDO> page = extUnstructTaskMapper.selectPage(pageReqVO);
+        fillLatestExecution(page.getList());
+        return page;
+    }
+
+    private void fillLatestExecution(List<ExtUnstructTaskDO> tasks) {
+        List<Long> taskIds = tasks.stream().map(ExtUnstructTaskDO::getId).toList();
+        Map<Long, ExtTaskLogDO> latestLogs = extTaskLogService.getLatestTaskLogs(ExtTaskTypeEnum.UN_STRUCT, taskIds);
+        for (ExtUnstructTaskDO task : tasks) {
+            ExtTaskLogDO latestLog = latestLogs.get(task.getId());
+            if (latestLog != null) {
+                task.setLastExecuteTime(latestLog.getStartTime());
+                if (!ExtTaskStatus.INPROGRESS.getValue().equals(task.getStatus())) {
+                    task.setExecuteDuration(latestLog.getExecuteDuration());
+                }
+            }
+        }
     }
 
     @Override
@@ -1051,7 +1114,11 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
 
     @Override
     public ExtUnstructTaskDO getExtUnstructTaskById(Long id) {
-        return extUnstructTaskMapper.selectById(id);
+        ExtUnstructTaskDO task = extUnstructTaskMapper.selectById(id);
+        if (task != null) {
+            fillLatestExecution(List.of(task));
+        }
+        return task;
     }
 
     /**
@@ -1061,10 +1128,9 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
      * @return
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public AjaxResult releaseByTaskId(ExtUnstructTaskDO unstructTaskDO) {
-        extUnstructTaskMapper.updateById(unstructTaskDO);
-        extNeo4jService.updateByTaskIdAndExtractType(unstructTaskDO.getId(), ExtractType.UNSTRUCTURED.getValue(), ReleaseStatus.PUBLISHED.getValue());
-        return AjaxResult.success("发布成功");
+        return savePublishStatus(unstructTaskDO, ReleaseStatus.PUBLISHED.getValue(), "发布成功");
     }
 
     /**
@@ -1074,10 +1140,21 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
      * @return
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public AjaxResult cancelReleaseByTaskId(ExtUnstructTaskDO unstructTaskDO) {
-        extUnstructTaskMapper.updateById(unstructTaskDO);
-        extNeo4jService.updateByTaskIdAndExtractType(unstructTaskDO.getId(), ExtractType.UNSTRUCTURED.getValue(), ReleaseStatus.UNPUBLISHED.getValue());
-        return AjaxResult.success("取消发布成功");
+        return savePublishStatus(unstructTaskDO, ReleaseStatus.UNPUBLISHED.getValue(), "取消发布成功");
+    }
+
+    private AjaxResult savePublishStatus(ExtUnstructTaskDO task, Integer status, String message) {
+        AjaxResult graphResult = extNeo4jService.updateByTaskIdAndExtractType(
+                task.getId(), ExtractType.UNSTRUCTURED.getValue(), status);
+        if (!graphResult.isSuccess()) {
+            return graphResult;
+        }
+        if (extUnstructTaskMapper.updateById(task) == 0) {
+            throw new IllegalStateException("任务不存在，请刷新列表");
+        }
+        return AjaxResult.success(message);
     }
 
     /**
@@ -1152,18 +1229,19 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
     /**
      * 执行单个任务
      *
-     * @param taskId 任务ID
-     * @return void
+     * @param taskId 抽取任务 ID
+     * @param executor 分段抽取线程池
+     * @param creatorId 发起人 ID
+     * @param createBy 发起人名称
      */
-    private void executeTask(String taskId, ExecutorService executor) {
-        // 获取抽取任务
+    private void executeTask(Long taskId, ExecutorService executor, Long creatorId, String createBy) {
         ExtUnstructTaskDO unstructTaskDO = extUnstructTaskMapper.selectById(taskId);
         // 更新任务状态
         unstructTaskDO.setStatus(ExtTaskStatus.INPROGRESS.getValue());
         baseMapper.updateById(unstructTaskDO);
         // 开始抽取
         Long logId = extTaskLogService.startInvoke(unstructTaskDO.getWorkspaceId(),
-                unstructTaskDO.getId(), unstructTaskDO.getName(), ExtTaskTypeEnum.UN_STRUCT);
+                unstructTaskDO.getId(), unstructTaskDO.getName(), ExtTaskTypeEnum.UN_STRUCT, creatorId, createBy);
         extTaskLogService.recordStep(logId, "非结构化抽取任务开始");
 
         try {
@@ -1175,7 +1253,7 @@ public class ExtUnstructTaskServiceImpl extends ServiceImpl<ExtUnstructTaskMappe
             // 根据配置文件判断使用哪种方式进行抽取
             if (UnstructTypeEnums.MODEL.eq(unstructType)) {
                 // 使用大模型进行抽取
-                this.execTaskByModel(unstructTaskDO, taskDocRelDOList, logId, executor);
+                this.execTaskByModel(unstructTaskDO, taskDocRelDOList, logId, executor, creatorId, createBy);
             } else {
                 // 使用DeepKE进行抽取
                 this.execTaskByDeepKe(unstructTaskDO, taskDocRelDOList, logId);

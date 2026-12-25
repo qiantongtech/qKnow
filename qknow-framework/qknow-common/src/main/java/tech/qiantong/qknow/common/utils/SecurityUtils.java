@@ -113,6 +113,34 @@ public class SecurityUtils
         return SecurityContextHolder.getContext().getAuthentication();
     }
 
+    public static Long getCurrentUserId()
+    {
+        LoginUser user = getCurrentLoginUser();
+        return user == null ? null : user.getUserId();
+    }
+
+    public static String getCurrentUserDisplayName()
+    {
+        LoginUser user = getCurrentLoginUser();
+        if (user == null)
+        {
+            return "系统";
+        }
+        String nickName = user.getUser().getNickName();
+        return StringUtils.isBlank(nickName) ? user.getUsername() : nickName;
+    }
+
+    private static LoginUser getCurrentLoginUser()
+    {
+        Authentication authentication = getAuthentication();
+        if (authentication != null && authentication.getPrincipal() instanceof LoginUser user
+                && user.getUser() != null)
+        {
+            return user;
+        }
+        return null;
+    }
+
     /**
      * 生成BCryptPasswordEncoder密码
      *

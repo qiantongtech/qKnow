@@ -91,6 +91,15 @@
             >
               数据同步
             </el-button>
+            <div v-if="isDemo" class="hint-style">
+          <el-icon class="icon">
+            <info-filled />
+          </el-icon>
+          <span class="text">
+            当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
+            Key）来开启使用。
+          </span>
+        </div>
           </template>
           <qt-table
             ref="tableRef"
@@ -224,8 +233,10 @@ import {
 import { filePreview } from "@/utils/kkFileView";
 import { getFileIcon } from "@/utils/fileIcon";
 import SegmentExportDialog from "@/views/kmc/knowledgeSegment/selection/segmentExportDialog.vue";
+import useDemoMode from "@/composables/useDemoMode";
 
 const { proxy } = getCurrentInstance();
+const isDemo = useDemoMode();
 const { document_sync_status, kmc_file_type } = proxy.useDict(
   "document_sync_status",
   "kmc_file_type"
@@ -325,12 +336,12 @@ const columns = ref([
   { label: "操作", slot: "operation", width: 260, minWidth: 260, fixed: "right", align: "center" },
 ]);
 const detailFields = computed(() => [
-  { key: "categoryName", label: "分类", category: true },
-  { key: "fileType", label: "文件类型", options: kmc_file_type.value },
-  { key: "parseResultCount", label: "解析结果数量" },
-  { key: "syncStatus", label: "解析状态", options: document_sync_status.value },
-  { key: "path", label: "附件", multiline: true },
   { key: "name", label: "文件名称" },
+  { key: "categoryName", label: "文件分类", category: true },
+  { key: "fileType", label: "文件类型", options: kmc_file_type.value },
+  { key: "syncStatus", label: "解析状态", options: document_sync_status.value },
+  { key: "parseResultCount", label: "解析结果数量" },
+  { key: "path", label: "附件", multiline: true },
   { key: "description", label: "文件描述", multiline: true },
 ]);
 const { deleting, removeRows } = useRecordDelete({

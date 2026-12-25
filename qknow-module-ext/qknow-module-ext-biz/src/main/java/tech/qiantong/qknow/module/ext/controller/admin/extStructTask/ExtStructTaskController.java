@@ -113,19 +113,25 @@ public class ExtStructTaskController extends BaseController {
      */
     @PostMapping("updateStructTaskPublishStatus")
     public AjaxResult updateStructTaskPublishStatus(@RequestBody ExtStructTaskSaveReqVO extStructTask) {
-        ExtStructTaskDO taskById = extStructTaskService.getExtStructTaskById(extStructTask.getId());
-        taskById.setPublishStatus(extStructTask.getPublishStatus());
-        if(extStructTask.getPublishStatus().equals(ExtReleaseStatus.PUBLISHED.getStatus())){
+        Long taskId = extStructTask.getId();
+        Integer status = extStructTask.getPublishStatus();
+        boolean publishing = ExtReleaseStatus.PUBLISHED.getStatus().equals(status);
+        if (taskId == null || taskId <= 0 || (!publishing && !ExtReleaseStatus.UNPUBLISHED.getStatus().equals(status))) {
+            return AjaxResult.error("任务编号或发布状态无效");
+        }
+        if (extStructTaskService.getById(taskId) == null) {
+            return AjaxResult.error("任务不存在，请刷新列表");
+        }
+        ExtStructTaskDO taskById = new ExtStructTaskDO();
+        taskById.setId(taskId);
+        taskById.setPublishStatus(status);
+        if (publishing) {
             taskById.setPublishBy(getNickName());
             taskById.setPublisherId(getUserId());
             taskById.setPublishTime(new Date());
+            return extStructTaskService.releaseByTaskId(taskById);
         }
-        boolean updateById = extStructTaskService.updateById(taskById);
-        if (updateById) {
-            return AjaxResult.success("操作成功");
-        } else {
-            return AjaxResult.error("操作失败");
-        }
+        return extStructTaskService.cancelReleaseByTaskId(taskById);
     }
 
 //    /**
@@ -291,6 +297,15 @@ public class ExtStructTaskController extends BaseController {
     @PutMapping
     public CommonResult<Integer> edit(@Valid @RequestBody ExtStructTaskSaveReqVO extStructTask)  throws SchedulerException {
         return CommonResult.toAjax(extStructTaskService.updateExtStructTask(extStructTask));
+    }
+
+    @Operation(summary = "修改结构化抽取任务调度状态")
+    @PreAuthorize("@ss.hasPermi('ext:extStructTask:struct:edit')")
+    @Log(title = "结构化抽取任务调度", businessType = BusinessType.UPDATE)
+    @PutMapping("/schedule")
+    public CommonResult<Integer> updateScheduleStatus(@RequestParam("id") Long id,
+            @RequestParam("updateStatus") Integer updateStatus) {
+        return CommonResult.toAjax(extStructTaskService.updateScheduleStatus(id, updateStatus));
     }
 
     @Operation(summary = "查询结构化抽取任务列表")

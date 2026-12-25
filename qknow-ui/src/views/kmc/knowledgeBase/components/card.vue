@@ -101,7 +101,7 @@
                                     />
                                 </el-tooltip>
                                 <span class="card-bottom-text-name">
-                                    {{ parseTime(item.createTime, '{y}-{m}-{d} {h}:{i}') }}
+                                    {{ parseTime(item.createTime, '{y}-{m}-{d}') }}
                                 </span>
                             </div>
                             <div v-if="isColumnVisible(columns, 'createBy')" class="card-bottom-text">

@@ -652,8 +652,8 @@
             if (taskInfo.value.pageType == '0') {
                 releaseStatus.value = false;
             } else {
-                releaseStatus.value =
-                    nodes.value.length && nodes.value[0].releaseStatus === 1 ? true : false;
+                releaseStatus.value = nodes.value.length > 0 &&
+                    nodes.value.every((node) => Number(node.releaseStatus) === 1);
             }
             //设置画布
             setGraph(graphData.value);
@@ -1442,11 +1442,17 @@
             } catch {
                 return;
             }
-            await updateReleaseStatus(params);
-            if (String(current.pageType) === '1') await updateStructTaskPublishStatus(params);
-            if (String(current.pageType) === '2') await updateUnStructTaskPublishStatus(params);
-            if (current.id === taskInfo.value.id) {
+            const taskParams = { id: current.id, publishStatus: status };
+            if (String(current.pageType) === '1') {
+                await updateStructTaskPublishStatus(taskParams);
+            } else if (String(current.pageType) === '2') {
+                await updateUnStructTaskPublishStatus(taskParams);
+            } else {
+                await updateReleaseStatus(params);
+            }
+            if (current.id === taskInfo.value.id && current.pageType === taskInfo.value.pageType) {
                 releaseStatus.value = !!status;
+                handleRefresh();
             }
             proxy.$modal.msgSuccess(status ? '发布成功' : '取消发布成功');
         } catch {

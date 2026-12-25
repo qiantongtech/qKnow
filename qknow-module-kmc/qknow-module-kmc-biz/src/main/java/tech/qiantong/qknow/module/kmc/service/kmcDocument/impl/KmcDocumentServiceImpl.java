@@ -300,6 +300,15 @@ public class KmcDocumentServiceImpl  extends ServiceImpl<KmcDocumentMapper, KmcD
     @Override
     public List<KmcDocumentDO> selectList(KmcDocumentPageReqVO kmcDocument) {
         QueryWrapper<KmcDocumentDO> queryWrapper = new QueryWrapper<>();
+        if (kmcDocument.getId() != null) {
+            queryWrapper.lambda()
+                    .eq(KmcDocumentDO::getId, kmcDocument.getId())
+                    .eq(kmcDocument.getKnowledgeBaseId() != null, KmcDocumentDO::getKnowledgeBaseId,
+                            kmcDocument.getKnowledgeBaseId());
+            List<KmcDocumentDO> documents = kmcDocumentMapper.selectList(queryWrapper);
+            fillParseResultCounts(documents);
+            return documents;
+        }
 
         // 如果传入的 orderByColumn 有值，则根据该字段进行排序
         if (kmcDocument.getOrderByColumn() != null && kmcDocument.getIsAsc() != null) {

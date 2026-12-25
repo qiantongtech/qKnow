@@ -24,11 +24,16 @@
 
 package tech.qiantong.qknow.module.system.controller.admin.monitor;
 
+import com.alibaba.fastjson2.JSONException;
+import com.alibaba.fastjson2.JSONObject;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.serializer.SerializationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -52,14 +57,15 @@ import tech.qiantong.qknow.module.system.service.ISysUserOnlineService;
  *
  * @author qknow
  */
+@Slf4j
 @RestController
 @RequestMapping("/monitor/online")
 public class SysUserOnlineController extends BaseController
 {
-    @Autowired
+    @Resource
     private ISysUserOnlineService userOnlineService;
 
-    @Autowired
+    @Resource
     private RedisCache redisCache;
 
     @PreAuthorize("@ss.hasPermi('monitor:online:list')")
@@ -70,7 +76,10 @@ public class SysUserOnlineController extends BaseController
         List<SysUserOnline> userOnlineList = new ArrayList<SysUserOnline>();
         for (String key : keys)
         {
-            LoginUser user = redisCache.getCacheObject(key);
+            LoginUser user = readOnlineUser(key);
+            if (user == null) {
+                continue;
+            }
             if (StringUtils.isNotEmpty(ipaddr) && StringUtils.isNotEmpty(userName))
             {
                 userOnlineList.add(userOnlineService.selectOnlineByInfo(ipaddr, userName, user));
@@ -91,6 +100,28 @@ public class SysUserOnlineController extends BaseController
         Collections.reverse(userOnlineList);
         userOnlineList.removeAll(Collections.singleton(null));
         return getDataTable(userOnlineList);
+    }
+
+    /** 兼容只还原为 JSON 对象的旧缓存，用于监控展示。 */
+    private LoginUser readOnlineUser(String key) {
+        try {
+            Object cached = redisCache.getCacheObject(key);
+            LoginUser user;
+            if (cached instanceof LoginUser loginUser) {
+                user = loginUser;
+            } else if (cached instanceof JSONObject json) {
+                user = json.toJavaObject(LoginUser.class);
+            } else {
+                return null;
+            }
+            if (user != null && user.getUser() != null && StringUtils.isNotEmpty(user.getToken())
+                    && key.equals(CacheConstants.LOGIN_TOKEN_KEY + user.getToken())) {
+                return user;
+            }
+        } catch (JSONException | SerializationException e) {
+            log.warn("在线会话缓存内容无法读取，已跳过");
+        }
+        return null;
     }
 
     /**

@@ -37,7 +37,7 @@
         <div class="border-item module-1">
           <div class="border-item-head">
             <span class="head-title">召回测试</span>
-            <div class="hint-style">
+            <div v-if="isDemo" class="hint-style">
               <el-icon class="icon">
                 <info-filled />
               </el-icon>
@@ -678,11 +678,13 @@ import tet from "@/assets/modules/ai/images/office/text-document.png";
 import { getKnowledgeBase, getRerank, recallTest } from "@/api/kmc/knowledgeBase/knowledgeBase.js";
 import { getFileFormat } from "@/utils/app/chat/chat.js";
 import { listLog } from "@/api/kmc/knowledgeBase/log.js";
+import useDemoMode from "@/composables/useDemoMode";
 
 import "highlight.js/styles/xcode.min.css";
 import "@/assets/modules/ai/styles/dify-table-2.css";
 
 const { proxy } = getCurrentInstance();
+const isDemo = useDemoMode();
 const userStore = useUserStore();
 
 const defaultSort = ref({ prop: "createTime", order: "descending" });

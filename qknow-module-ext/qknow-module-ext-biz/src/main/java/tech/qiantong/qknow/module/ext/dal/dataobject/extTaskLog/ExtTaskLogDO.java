@@ -29,6 +29,7 @@ import lombok.*;
 import tech.qiantong.qknow.common.core.domain.BaseEntity;
 
 import java.util.Date;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 抽取任务执行日志 DO 对象 ext_task_log
@@ -80,6 +81,14 @@ public class ExtTaskLogDO extends BaseEntity {
     /** 删除标志 */
     @TableLogic
     private Boolean delFlag;
+
+    /** 计算已结束执行的耗时，单位为秒。 */
+    public Long getExecuteDuration() {
+        if (startTime == null || endTime == null || endTime.before(startTime)) {
+            return null;
+        }
+        return TimeUnit.MILLISECONDS.toSeconds(endTime.getTime() - startTime.getTime());
+    }
 
 
 }

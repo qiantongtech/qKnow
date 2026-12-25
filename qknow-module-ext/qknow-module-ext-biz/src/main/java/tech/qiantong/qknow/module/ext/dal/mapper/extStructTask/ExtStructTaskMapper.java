@@ -64,6 +64,7 @@ public interface ExtStructTaskMapper extends BaseMapperX<ExtStructTaskDO> {
                 .eqIfPresent(ExtStructTaskDO::getDatasourceId, reqVO.getDatasourceId())
                 .likeIfPresent(ExtStructTaskDO::getDatasourceName, reqVO.getDatasourceName())
                 .eqIfPresent(ExtStructTaskDO::getCreateTime, reqVO.getCreateTime())
+                .betweenIfPresent(ExtStructTaskDO::getCreateTime, reqVO.getBeginCreateTime(), reqVO.getEndCreateTime())
                 .betweenIfPresent(ExtStructTaskDO::getCreateTime, reqVO.getParamByKey("beginCreateTime"), reqVO.getParamByKey("endCreateTime"))
                 // 如果 reqVO.getName() 不为空，则添加 name 的精确匹配条件（name = '<name>'）
                 // .likeIfPresent(ExtStructTaskDO::getName, reqVO.getName())

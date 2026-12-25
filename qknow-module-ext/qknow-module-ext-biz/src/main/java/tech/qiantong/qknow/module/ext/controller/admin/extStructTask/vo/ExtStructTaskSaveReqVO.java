@@ -82,6 +82,12 @@ public class ExtStructTaskSaveReqVO extends BaseEntity {
     @Size(max = 256, message = "发布人长度不能超过256个字符")
     private String publishBy;
 
+    @Schema(description = "负责人用户 ID")
+    private Long responsibleUserId;
+
+    @Schema(description = "负责人姓名")
+    private String responsiblePersonName;
+
     @Schema(description = "更新类型", example = "")
     @NotNull(message = "更新类型不能为空")
     private Integer updateType;

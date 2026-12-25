@@ -376,19 +376,26 @@ public class ExtNeo4jServiceImpl implements ExtNeo4jService {
      */
     @Override
     public AjaxResult updateByTaskIdAndExtractType(Long taskId, Integer extractType, Integer releaseStatus) {
-        ConcurrentHashMap<String, Object> paramMap = new ConcurrentHashMap<>();
-        paramMap.put("task_id", taskId.toString());
-        paramMap.put("entity_type", extractType.toString());
-        ConcurrentHashMap<String, Object> updateMap = new ConcurrentHashMap<>();
-        updateMap.put("release_status", releaseStatus.toString());
-
-        switch (extractType) {
-            case 1:
-                dynamicRepository.updateQuery(new Neo4jBuildWrapper<>(DynamicEntity.class), Neo4jLabelEnum.STRUCTURED.getLabel(), paramMap, updateMap);
-                break;
-            case 2:
-                dynamicRepository.updateQuery(new Neo4jBuildWrapper<>(DynamicEntity.class), Neo4jLabelEnum.UNSTRUCTURED.getLabel(), paramMap, updateMap);
-                break;
+        String label;
+        if (ExtractType.STRUCTURED.getValue().equals(extractType)) {
+            label = Neo4jLabelEnum.STRUCTURED.getLabel();
+        } else if (ExtractType.UNSTRUCTURED.getValue().equals(extractType)) {
+            label = Neo4jLabelEnum.UNSTRUCTURED.getLabel();
+        } else {
+            return AjaxResult.error("无效的抽取类型");
+        }
+        // 历史节点的任务编号可能以字符串保存，图谱探索仍使用动态发布属性筛选。
+        long matched = neo4jClient.query("""
+                MATCH (n:%s)
+                WHERE n.dynamic_properties_task_id IN [$taskId, $legacyTaskId]
+                SET n.release_status = $releaseStatus,
+                    n.dynamic_properties_release_status = $releaseStatus
+                RETURN count(n) AS matched
+                """.formatted(label))
+                .bindAll(Map.of("taskId", taskId, "legacyTaskId", taskId.toString(), "releaseStatus", releaseStatus))
+                .fetchAs(Long.class).one().orElse(0L);
+        if (matched == 0 && ReleaseStatus.PUBLISHED.getValue().equals(releaseStatus)) {
+            return AjaxResult.error("该任务暂无可发布的抽取结果");
         }
         return AjaxResult.success("操作成功");
     }
@@ -481,7 +488,8 @@ public class ExtNeo4jServiceImpl implements ExtNeo4jService {
     @Override
     public AjaxResult getExtractionAllData() {
         Neo4jQueryWrapper<DynamicEntity> build = new Neo4jQueryWrapper<>(DynamicEntity.class);
-        build.eq("release_status", ReleaseStatus.PUBLISHED.getValue().toString()); //发布状态
+        build.in("release_status", List.of(ReleaseStatus.PUBLISHED.getValue(),
+                ReleaseStatus.PUBLISHED.getValue().toString()));
         //获取实体
         Set<String> labelSet = new HashSet<>();
         labelSet.add(Neo4jLabelEnum.UNSTRUCTURED.getLabel());

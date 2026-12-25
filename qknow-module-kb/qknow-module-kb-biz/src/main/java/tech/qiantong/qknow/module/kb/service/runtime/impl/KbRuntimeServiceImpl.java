@@ -31,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tech.qiantong.qknow.common.core.page.PageResult;
+import tech.qiantong.qknow.common.utils.SecurityUtils;
 import tech.qiantong.qknow.module.kb.dal.dataobject.runtime.KbRuntimeNodeDO;
 import tech.qiantong.qknow.module.kb.dal.enums.RuntimeStatusEnums;
 import tech.qiantong.qknow.module.kb.controller.admin.runtime.vo.KbRuntimePageReqVO;
@@ -104,6 +105,13 @@ public class KbRuntimeServiceImpl extends ServiceImpl<KbRuntimeMapper, KbRuntime
         runtimeDO.setBotId(flowBO.getBotId());
         runtimeDO.setInput(input.toJSONString());
         runtimeDO.setStatus(RuntimeStatusEnums.RUNNING.getCode());
+        if (flowBO.getCreatorId() == null && flowBO.getCreateBy() == null) {
+            runtimeDO.setCreatorId(SecurityUtils.getCurrentUserId());
+            runtimeDO.setCreateBy(SecurityUtils.getCurrentUserDisplayName());
+        } else {
+            runtimeDO.setCreatorId(flowBO.getCreatorId());
+            runtimeDO.setCreateBy(flowBO.getCreateBy());
+        }
         baseMapper.insert(runtimeDO);
 
         return new RuntimeContextBO(runtimeDO, input);

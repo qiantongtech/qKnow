@@ -545,7 +545,14 @@ function mappingClick(row) {
  * @param row
  */
 function tableDataDeleteClick(row) {
-  tableData.value = tableData.value.filter((e) => e.tableName != row.tableName);
+  tableData.value = tableData.value.filter((table) => table.tableName !== row.tableName);
+  tableData.value.forEach((table) => {
+    if (table.mappingData?.relationshipList) {
+      table.mappingData.relationshipList = table.mappingData.relationshipList.filter(
+        (relation) => relation.relationTable !== row.tableName
+      );
+    }
+  });
 }
 
 /**
@@ -574,34 +581,40 @@ async function getRealtionMappingList() {
   try {
     const relationList = [];
     const tableFieldRequests = []; // 存储所有需要查询的表
+    const mappedTables = tableData.value.filter((table) => table.status === 1);
+    const mappedTableNames = new Set(mappedTables.map((table) => table.tableName));
+    const relationsByConcept = new Map();
+    const loadConceptRelations = (concept) => {
+      if (!relationsByConcept.has(concept)) {
+        relationsByConcept.set(concept, getConceptList(concept));
+      }
+      return relationsByConcept.get(concept);
+    };
 
     // 第一步：收集所有需要查询的表
-    for (const tableItem of tableData.value) {
-      if (!tableItem.mappingData.concept) {
+    for (const tableItem of mappedTables) {
+      const concept = tableItem.mappingData?.concept;
+      if (!concept) {
         continue;
       }
 
-      // 关系数据判断，如果 relationshipList 为 null 或 undefined，说明是新增需要查询数据。
-      let relationshipList = tableItem.mappingData.relationshipList || [];
-      if (relationshipList.length === 0) {
-        relationshipList = await getConceptList(tableItem.mappingData.concept);
-        // 若仍为空，跳过
-        if (relationshipList.length === 0) continue;
-      }
-
-      for (const relationItem of relationshipList) {
+      const relationships = form.value.id
+        ? (tableItem.mappingData.relationshipList || [])
+            .filter((relation) => mappedTableNames.has(relation.relationTable))
+        : await loadConceptRelations(concept);
+      for (const relationItem of relationships) {
         tableFieldRequests.push({
           tableName: tableItem.tableName,
           relationTable: relationItem.relationTable,
           relationItem: relationItem,
-          tableItem: tableItem,
-          concept: tableItem.mappingData.concept,
+          concept,
         });
       }
     }
 
     if (tableFieldRequests.length === 0) {
       relationForm.value.dataList = [];
+      await getTableName(form.value.dataSourceId);
       return;
     }
 
@@ -649,7 +662,7 @@ async function getRealtionMappingList() {
       const sourceFields = tableFieldsMap.get(request.tableName) || [];
       const targetFields = tableFieldsMap.get(request.relationTable) || [];
 
-      const relationshipList = await getConceptList(request.concept);
+      const relationshipList = await loadConceptRelations(request.concept);
 
       relationList.push({
         type:
@@ -698,6 +711,7 @@ async function getConceptList(startSchemaId) {
   //根据对象类型获取对应关系
   const result = await listRelation({
     startSchemaId: startSchemaId,
+    pageSize: -1,
   });
   if (result && result.code == 200) {
     result.data.list.forEach((e) => {
@@ -991,7 +1005,7 @@ async function submitForm() {
       updateFrequency: form.value.updateFrequency, responsibleUserId: form.value.responsibleUserId,
       responsiblePersonName: form.value.responsiblePersonName, relationData: formatRelationData(),
       tableData: JSON.parse(JSON.stringify(form.value.id ? tableData.value.filter(item => item.status == 1) : tableData.value)) };
-    if (payload.relationData.length) payload.tableData.forEach(item => {
+    payload.tableData.forEach(item => {
       item.mappingData.relationshipList = payload.relationData.filter(relation => relation.tableName === item.tableName);
     });
     await (form.value.id ? updateExtStructDataMapping(payload) : addExtStructDataMapping(payload));

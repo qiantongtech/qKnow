@@ -162,6 +162,14 @@ export function updateExtStruct(data) {
     });
 }
 
+export function updateStructTaskSchedule(id, updateStatus) {
+    return request({
+        url: '/ext/extStruct/schedule',
+        method: 'put',
+        params: { id, updateStatus }
+    });
+}
+
 // 删除结构化抽取任务
 export function delExtStruct(id) {
     return request({

@@ -30,10 +30,12 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import tech.qiantong.qknow.module.kb.dal.dataobject.flow.KbFlowEdgeDO;
 import tech.qiantong.qknow.module.kb.dal.dataobject.flow.KbFlowNodeDO;
 import tech.qiantong.qknow.module.kb.dal.enums.RuntimeStatusEnums;
 
+import java.net.SocketTimeoutException;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -152,8 +154,9 @@ public abstract class BaseNodeBO {
 
         } catch (Exception e) {
             log.error("节点执行失败：{}", nodeDefinition.getName(), e);
-//            long duration = System.currentTimeMillis() - startTime;
-            return NodeRunResultBO.failure(nodeDefinition.getUuid(), nodeDefinition.getName(), e.getMessage());
+            String message = ExceptionUtils.indexOfType(e, SocketTimeoutException.class) >= 0
+                    ? "节点响应超时" : e.getMessage();
+            return NodeRunResultBO.failure(nodeDefinition.getUuid(), nodeDefinition.getName(), message);
         }
     }
 

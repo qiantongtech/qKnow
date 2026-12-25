@@ -785,10 +785,10 @@ const selectedRows = ref([]);
 const recordDetailRef = ref(null);
 
 const detailFields = computed(() => [
+  { key: "name", label: "文件名称" },
   { key: "categoryName", label: "文件分类", category: true },
   { key: "fileType", label: "文件类型", options: kmc_file_type.value },
   { key: "path", label: "附件", multiline: true },
-  { key: "name", label: "文件名称" },
   { key: "description", label: "文件描述", multiline: true },
   { key: "remark", label: "备注", multiline: true },
 ]);

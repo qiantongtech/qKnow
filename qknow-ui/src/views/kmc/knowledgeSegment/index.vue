@@ -287,7 +287,7 @@
     const documentItems = computed(() => [
         { label: '知识分类', key: 'categoryName' },
         { label: '文件类型', key: 'fileType', dictOptions: kmc_file_type.value },
-        { label: '分段数量', key: 'segmentNum' },
+        { label: '解析结果数量', key: 'parseResultCount' },
         { label: '文件描述', key: 'description', span: 24, className: 'mt2 mb2' },
         { label: '创建人', key: 'createBy', span: 8 },
         { label: '创建时间', key: 'createTime', type: 'time', span: 8 },
@@ -318,6 +318,32 @@
             : [])
     ]);
     const columns = ref([]);
+    /**
+     * 获取当前知识库的文件及其解析结果总数。
+     * @param {string|number} knowledgeBaseId 知识库 ID
+     * @param {string|number} documentId 文件 ID
+     * @returns {Promise<object|undefined>} 文件信息
+     */
+    async function fetchDocument(knowledgeBaseId, documentId) {
+        const response = await selectList({ id: documentId, knowledgeBaseId });
+        return response.data.find(
+            (item) =>
+                String(item.id) === String(documentId) &&
+                String(item.knowledgeBaseId) === String(knowledgeBaseId)
+        );
+    }
+
+    /** 分段增删后刷新文件总数，避免将搜索结果条数用于页头。 */
+    async function refreshDocumentCount() {
+        const current = contextVersion;
+        const { id, knowledgeBaseId } = document.value;
+        if (!id) return;
+        const latest = await fetchDocument(knowledgeBaseId, id);
+        if (latest && current === contextVersion) {
+            document.value.parseResultCount = latest.parseResultCount;
+        }
+    }
+
     function setColumns() {
         const tree = model.value === 'hierarchical_model';
         columns.value = [
@@ -467,7 +493,7 @@
         getDeletedCount: (response) => response.data,
         refresh: async () => {
             selectedRows.value = [];
-            await Promise.all([getList(), loadParents()]);
+            await Promise.all([getList(), loadParents(), refreshDocumentCount()]);
         }
     });
     function rowActions(row) {
@@ -606,7 +632,7 @@
             if (current !== formVersion) return;
             proxy.$modal.msgSuccess(update ? '修改成功' : '新增成功');
             open.value = false;
-            await Promise.all([getList(), loadParents()]);
+            await Promise.all([getList(), loadParents(), refreshDocumentCount()]);
         } catch {
             // 请求失败时保留输入。
         } finally {
@@ -643,14 +669,8 @@
             if (!kbId || !documentId) return;
             documentLoading.value = true;
             try {
-                // selectList 不处理业务过滤，对完整结果按真实知识库与文件主键匹配。
-                const response = await selectList();
+                const matched = await fetchDocument(kbId, documentId);
                 if (current !== contextVersion) return;
-                const matched = response.data.find(
-                    (item) =>
-                        String(item.id) === String(documentId) &&
-                        String(item.knowledgeBaseId) === String(kbId)
-                );
                 if (!matched) {
                     proxy.$modal.msgWarning('文件不存在或不属于当前知识库');
                     return;

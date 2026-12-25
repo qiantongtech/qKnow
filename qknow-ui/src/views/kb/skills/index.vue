@@ -280,8 +280,8 @@
       permission="kb:skills:skills:query"
       :fields="[
         { key: 'name', label: 'Skills名称' },
-        { key: 'status', label: '状态', options: sys_normal_disable },
         { key: 'prompt', label: '指令', multiline: true, height: '300px' },
+        { key: 'status', label: '状态', options: sys_normal_disable },
         { key: 'description', label: '描述', multiline: true },
       ]"
     />

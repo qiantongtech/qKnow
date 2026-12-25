@@ -43,6 +43,10 @@ public class KbFlowBO {
      */
     private Long workspaceId;
 
+    private Long creatorId;
+
+    private String createBy;
+
     /**
      * 节点列表
      */

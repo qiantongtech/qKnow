@@ -52,6 +52,7 @@ public interface KbBotApikeyMapper extends BaseMapperX<KbBotApikeyDO> {
                 .eqIfPresent(KbBotApikeyDO::getApiKey, reqVO.getApiKey())
                 .eqIfPresent(KbBotApikeyDO::getBotId, reqVO.getBotId())
                 .eqIfPresent(KbBotApikeyDO::getCreateTime, reqVO.getCreateTime())
+                .betweenIfPresent(KbBotApikeyDO::getCreateTime, reqVO.getBeginCreateTime(), reqVO.getEndCreateTime())
                 // 如果 reqVO.getName() 不为空，则添加 name 的精确匹配条件（name = '<name>'）
                 // .likeIfPresent(KbBotApikeyDO::getName, reqVO.getName())
                 // 按照 createTime 字段降序排序

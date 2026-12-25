@@ -36,6 +36,7 @@ import tech.qiantong.qknow.module.ext.extEnum.ExtLogStatusEnum;
 import tech.qiantong.qknow.module.ext.extEnum.ExtTaskTypeEnum;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 抽取任务执行日志Service接口
@@ -52,6 +53,9 @@ public interface IExtTaskLogService extends IService<ExtTaskLogDO> {
      * @return 抽取任务执行日志分页列表
      */
     PageResult<ExtTaskLogDO> getExtTaskLogPage(ExtTaskLogPageReqVO pageReqVO);
+
+    /** 按任务 ID 获取指定类型任务的最近执行日志。 */
+    Map<Long, ExtTaskLogDO> getLatestTaskLogs(ExtTaskTypeEnum taskType, List<Long> taskIds);
 
     /**
      * 获得抽取任务执行日志分页列表
@@ -86,7 +90,8 @@ public interface IExtTaskLogService extends IService<ExtTaskLogDO> {
      * @param taskType    任务类型
      * @return 日志id
      */
-    Long startInvoke(Long workSpaceId, Long taskId, String taskName, ExtTaskTypeEnum taskType);
+    Long startInvoke(Long workSpaceId, Long taskId, String taskName, ExtTaskTypeEnum taskType,
+                     Long creatorId, String createBy);
 
     /**
      * 记录日志步骤

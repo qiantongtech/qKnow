@@ -78,6 +78,18 @@ public class ExtUnstructTaskRespVO implements Serializable {
     @Schema(description = "发布人", example = "")
     private String publishBy;
 
+    @Schema(description = "负责人用户 ID")
+    private Long responsibleUserId;
+
+    @Schema(description = "负责人姓名")
+    private String responsiblePersonName;
+
+    @Schema(description = "最近执行时间")
+    private Date lastExecuteTime;
+
+    @Schema(description = "最近执行耗时（秒）")
+    private Long executeDuration;
+
     @Excel(name = "是否有效")
     @Schema(description = "是否有效", example = "")
     private Boolean validFlag;

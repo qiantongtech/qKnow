@@ -607,7 +607,7 @@ const tableStore = reactive({
     {
       label: "数据源地址",
       prop: "ip",
-      width: 250,
+      width: 150,
       align: "left",
       showOverflowTooltip: { effect: "light" },
     },

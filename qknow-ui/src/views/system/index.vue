@@ -406,6 +406,7 @@ import * as echarts from "echarts";
 import useUserStore from "@/store/system/user";
 import { listNotice } from "@/api/system/system/notice.js";
 import QtWeather from "@/components/QtWeather/index.vue";
+import useDemoMode from "@/composables/useDemoMode";
 
 let { proxy } = getCurrentInstance();
 const { ext_task_status, publish_status } = proxy.useDict(
@@ -643,7 +644,7 @@ function goprofile() {
 // 认证模式
 const authType = import.meta.env.VITE_APP_AUTH_TYPE;
 // 演示模式标识
-const isDemo = import.meta.env.VITE_APP_MODE === "demo";
+const isDemo = useDemoMode();
 function logout() {
   ElMessageBox.confirm("确定注销并退出系统吗？", "提示", {
     confirmButtonText: "确定",

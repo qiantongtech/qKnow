@@ -79,6 +79,12 @@ public class ExtUnstructTaskSaveReqVO extends BaseEntity {
     @Size(max = 256, message = "发布人长度不能超过256个字符")
     private String publishBy;
 
+    @Schema(description = "负责人用户 ID")
+    private Long responsibleUserId;
+
+    @Schema(description = "负责人姓名")
+    private String responsiblePersonName;
+
     @Schema(description = "备注", example = "")
     @Size(max = 256, message = "备注长度不能超过256个字符")
     private String remark;

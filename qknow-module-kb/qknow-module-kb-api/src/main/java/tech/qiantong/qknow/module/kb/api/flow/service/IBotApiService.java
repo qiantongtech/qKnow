@@ -45,6 +45,10 @@ public interface IBotApiService {
      */
     KbRuntimeRespDTO executeFlow(Long botId, Long workspaceId, Map<String, String> paramMap);
 
+    /** 执行由后台任务调用的工作流，保留发起人。 */
+    KbRuntimeRespDTO executeFlow(Long botId, Long workspaceId, Map<String, String> paramMap,
+                               Long creatorId, String createBy);
+
     /**
      * 流式执行工作流
      *

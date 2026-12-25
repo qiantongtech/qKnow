@@ -77,6 +77,20 @@ public class ExtStructTaskDO extends BaseEntity {
     /** 发布人 */
     private String publishBy;
 
+    /** 负责人用户 ID */
+    private Long responsibleUserId;
+
+    /** 负责人姓名 */
+    private String responsiblePersonName;
+
+    @TableField(exist = false)
+    /** 最近执行时间 */
+    private Date lastExecuteTime;
+
+    @TableField(exist = false)
+    /** 最近执行耗时（秒） */
+    private Long executeDuration;
+
     /** 更新类型 */
     private Integer updateType;
 

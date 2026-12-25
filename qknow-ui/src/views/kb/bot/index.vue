@@ -65,7 +65,7 @@
           <i class="iconfont-mini icon-shanchu-huise mr5"></i>
           批量删除
         </el-button>
-        <div class="hint-style">
+        <div v-if="isDemo" class="hint-style">
           <el-icon class="icon">
             <info-filled />
           </el-icon>
@@ -317,6 +317,7 @@ import { useRoute, useRouter } from "vue-router";
 import { listBot, getBot, delBot, addBot, updateBot } from "@/api/kb/bot/bot";
 import { getToken } from "@/utils/auth.js";
 import { checkRole, checkPermi } from "@/utils/permission";
+import useDemoMode from "@/composables/useDemoMode";
 
 const saving = ref(false);
 
@@ -362,6 +363,7 @@ function rowActions(row) {
 }
 
 const { proxy } = getCurrentInstance();
+const isDemo = useDemoMode();
 const { kg_bot_type, sys_is_or_not } = proxy.useDict("kg_bot_type", "sys_is_or_not");
 const router = useRouter();
 const tableRef = ref(null);

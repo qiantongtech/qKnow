@@ -67,7 +67,7 @@
                     {{ getLabelByValue(row.endSchemaId) || '-' }}
                 </template>
                 <template #inverseFlag="{ row }">
-                    {{ row.inverseFlag === 1 ? '是' : row.inverseFlag === 0 ? '否' : '-' }}
+                    <qt-dict-tag :options="inverseOptions" :value="row.inverseFlag" />
                 </template>
             </qt-table>
         </qt-wrap>
@@ -87,6 +87,13 @@
     import { getExtSchemaAllList } from '@/api/ext/extSchema/schema';
     defineProps({ appendTo: { type: [Object, String], default: undefined } });
     const { proxy } = getCurrentInstance();
+    const { sys_yes_no } = proxy.useDict('sys_yes_no');
+    // 关系接口使用 1/0，系统是否字典使用 Y/N。
+    const inverseOptions = computed(() =>
+        sys_yes_no.value
+            .filter(({ value }) => value === 'Y' || value === 'N')
+            .map((option) => ({ ...option, value: option.value === 'Y' ? 1 : 0 }))
+    );
 
     const data = reactive({
         queryParams: {
@@ -121,10 +128,7 @@
                 prop: 'inverseFlag',
                 component: {
                     is: 'select',
-                    options: [
-                        { label: '是', value: 1 },
-                        { label: '否', value: 0 }
-                    ]
+                    options: inverseOptions.value
                 }
             }
         ]

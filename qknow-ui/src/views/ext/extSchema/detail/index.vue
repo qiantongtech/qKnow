@@ -184,13 +184,10 @@
                                         prop="requireFlag"
                                     >
                                         <template #default="scope">
-                                            {{
-                                                scope.row.requireFlag === 1
-                                                    ? '是'
-                                                    : scope.row.requireFlag === 0
-                                                        ? '否'
-                                                        : '-'
-                                            }}
+                                            <qt-dict-tag
+                                                :options="requireOptions"
+                                                :value="scope.row.requireFlag"
+                                            />
                                         </template>
                                     </el-table-column>
                                     <el-table-column
@@ -202,7 +199,7 @@
                                     >
                                         <template #default="scope">
                                             <qt-dict-tag
-                                                :options="ext_data_type"
+                                                :options="dataTypeTagOptions"
                                                 :value="scope.row.dataType"
                                             />
                                         </template>
@@ -214,13 +211,10 @@
                                         prop="multipleFlag"
                                     >
                                         <template #default="scope">
-                                            {{
-                                                scope.row.multipleFlag === 1
-                                                    ? '多值'
-                                                    : scope.row.multipleFlag === 0
-                                                        ? '单值'
-                                                        : '-'
-                                            }}
+                                            <qt-dict-tag
+                                                :options="ext_attribute_multiple"
+                                                :value="scope.row.multipleFlag"
+                                            />
                                         </template>
                                     </el-table-column>
                                     <el-table-column
@@ -232,14 +226,9 @@
                                     >
                                         <template #default="scope">
                                             <qt-dict-tag
-                                                v-if="
-                                                    scope.row.validateType != null &&
-                                                    scope.row.validateType !== ''
-                                                "
-                                                :options="ext_data_check"
+                                                :options="validateTypeTagOptions"
                                                 :value="scope.row.validateType"
                                             />
-                                            <span v-else>-</span>
                                         </template>
                                     </el-table-column>
                                     <el-table-column
@@ -382,8 +371,11 @@
                     <el-col :span="24">
                         <el-form-item label="是否必填" prop="requireFlag">
                             <el-radio-group v-model="form.requireFlag">
-                                <el-radio :label="1">是</el-radio>
-                                <el-radio :label="0">否</el-radio>
+                                <el-radio
+                                    v-for="option in requireOptions"
+                                    :key="option.value"
+                                    :value="option.value"
+                                >{{ option.label }}</el-radio>
                             </el-radio-group>
                         </el-form-item>
                     </el-col>
@@ -410,8 +402,11 @@
                     <el-col :span="24">
                         <el-form-item label="单/多值" prop="multipleFlag">
                             <el-radio-group v-model="form.multipleFlag">
-                                <el-radio :label="0">单值</el-radio>
-                                <el-radio :label="1">多值</el-radio>
+                                <el-radio
+                                    v-for="option in ext_attribute_multiple"
+                                    :key="option.value"
+                                    :value="Number(option.value)"
+                                >{{ option.label }}</el-radio>
                             </el-radio-group>
                         </el-form-item>
                     </el-col>
@@ -575,7 +570,29 @@
     import { getToken } from '@/utils/auth.js';
 
     const { proxy } = getCurrentInstance();
-    const { ext_data_type, ext_data_check } = proxy.useDict('ext_data_type', 'ext_data_check');
+    const { sys_yes_no, ext_data_type, ext_data_check, ext_attribute_multiple } = proxy.useDict(
+        'sys_yes_no', 'ext_data_type', 'ext_data_check', 'ext_attribute_multiple'
+    );
+    // 概念属性以标签展示，为尚未配置样式的字典项使用主题色。
+    function withDefaultTagColor(options) {
+        return options.map((option) => {
+            const { elTagType, elTagClass } = option;
+            if (elTagClass || (elTagType && elTagType !== 'default')) {
+                return option;
+            }
+            return { ...option, elTagType: 'primary' };
+        });
+    }
+
+    const dataTypeTagOptions = computed(() => withDefaultTagColor(ext_data_type.value));
+    const validateTypeTagOptions = computed(() => withDefaultTagColor(ext_data_check.value));
+
+    // 属性接口使用 1/0，系统是否字典使用 Y/N。
+    const requireOptions = computed(() =>
+        sys_yes_no.value
+            .filter(({ value }) => value === 'Y' || value === 'N')
+            .map((option) => ({ ...option, value: option.value === 'Y' ? 1 : 0 }))
+    );
     const tableRef = ref(null);
     const searchStore = reactive({
         items: [
@@ -986,18 +1003,10 @@
     const detailFields = computed(() => [
         { key: 'name', label: '属性名称' },
         { key: 'nameCode', label: '属性代码' },
-        {
-            key: 'requireFlag',
-            label: '是否必填',
-            format: (value) => (value == null ? '-' : Number(value) === 1 ? '是' : '否')
-        },
-        { key: 'dataType', label: '数据类型', options: ext_data_type.value },
-        {
-            key: 'multipleFlag',
-            label: '单/多值',
-            format: (value) => (value == null ? '-' : Number(value) === 1 ? '多值' : '单值')
-        },
-        { key: 'validateType', label: '校验方式', options: ext_data_check.value },
+        { key: 'requireFlag', label: '是否必填', options: requireOptions.value },
+        { key: 'dataType', label: '数据类型', options: dataTypeTagOptions.value },
+        { key: 'multipleFlag', label: '单/多值', options: ext_attribute_multiple.value },
+        { key: 'validateType', label: '校验方式', options: validateTypeTagOptions.value },
         { key: 'minValue', label: '最小值' },
         { key: 'maxValue', label: '最大值' },
         { key: 'description', label: '描述', multiline: true },

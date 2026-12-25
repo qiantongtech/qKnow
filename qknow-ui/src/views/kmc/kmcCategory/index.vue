@@ -122,7 +122,12 @@
                     <el-input v-model="form.name" maxlength="256" placeholder="请输入知识分类名称" />
                 </el-form-item>
                 <el-form-item label="显示顺序" prop="orderNum">
-                    <el-input-number v-model="form.orderNum" :min="0" controls-position="right" />
+                    <el-input-number
+                        v-model="form.orderNum"
+                        :min="0"
+                        controls-position="right"
+                        class="category-order-input"
+                    />
                 </el-form-item>
                 <el-form-item label="备注" prop="remark">
                     <el-input
@@ -538,3 +543,9 @@
         { immediate: true }
     );
 </script>
+
+<style scoped>
+.category-order-input {
+  width: 100%;
+}
+</style>

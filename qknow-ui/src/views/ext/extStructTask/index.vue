@@ -63,6 +63,15 @@
         >
           <i class="iconfont-mini icon-shanchu-huise mr5"></i>批量删除
         </el-button>
+         <div v-if="isDemo" class="hint-style">
+          <el-icon class="icon">
+            <info-filled />
+          </el-icon>
+          <span class="text">
+            当前模型资源紧张，该功能暂不可用。建议您进行本地部署并自行配置模型密钥（API
+            Key）来开启使用。
+          </span>
+        </div>
       </template>
 
       <qt-table v-bind="tableStore" ref="tableRef">
@@ -225,17 +234,18 @@ import {
   listExtStruct,
   delExtStruct,
   runStructTask,
-  updateExtStruct,
-  strutCancelReleaseByTaskId,
-  strutReleaseByTaskId,
+  updateStructTaskSchedule,
+  updateStructTaskPublishStatus,
 } from "@/api/ext/extStructTask/extStruct";
 import { useSystemUsers } from "@/composables/useSystemUsers";
 import { cronToZh } from "@/utils/cronUtils";
 import { Clock } from "@element-plus/icons-vue";
 import TaskLogDialog from "@/views/ext/extTaskLog/taskLogDialog.vue";
 import structuredTaskIcon from "@/assets/modules/ext/icons/structured-extraction.svg";
+import useDemoMode from "@/composables/useDemoMode";
 
 const { proxy } = getCurrentInstance();
+const isDemo = useDemoMode();
 const { creatorPhones } = useSystemUsers();
 const { ext_task_status, publish_status, app_update_type } = proxy.useDict(
   "ext_task_status",
@@ -416,16 +426,19 @@ function handleSelectionChange(selection) {
 async function handleStatusChange(row, value) {
   const previous = value === 0 ? 1 : 0;
   const key = String(row.id);
-  if (!checkPermi(['ext:extStructTask:struct:edit']) || schedulingIds.value.has(key)) { row.schedulingStatus = previous; return; }
-  if (row.publishStatus !== 1) {
+  if (!checkPermi(['ext:extStructTask:struct:edit']) || schedulingIds.value.has(key)) {
     row.schedulingStatus = previous;
-    proxy.$modal.msgWarning('请先开启任务状态');
+    return;
+  }
+  if (value === 0 && row.publishStatus !== 1) {
+    row.schedulingStatus = previous;
+    proxy.$modal.msgWarning('请先发布任务，再开启调度');
     return;
   }
   schedulingIds.value.add(key);
   try {
     await proxy.$modal.confirm(value === 0 ? '是否确认开启调度？' : '是否确认关闭调度？');
-    await updateExtStruct({ ...row, updateStatus: value, schedulingStatus: value });
+    await updateStructTaskSchedule(row.id, value);
     row.updateStatus = value;
     proxy.$modal.msgSuccess('操作成功');
     tableRef.value?.getList();
@@ -444,12 +457,15 @@ async function handleEnableChange(row, value) {
     row.publishStatus = previous;
     return;
   }
+  if (value === 0 && row.updateStatus === 0) {
+    row.publishStatus = previous;
+    proxy.$modal.msgWarning('请先关闭调度，再取消发布');
+    return;
+  }
   publishingIds.value.add(key);
   try {
     await proxy.$modal.confirm(value === 1 ? '是否确认发布？' : '是否确认取消发布？');
-    await (value === 1
-      ? strutReleaseByTaskId({ taskId: row.id })
-      : strutCancelReleaseByTaskId({ taskId: row.id }));
+    await updateStructTaskPublishStatus({ id: row.id, publishStatus: value });
     proxy.$modal.msgSuccess(value === 1 ? '发布成功' : '取消发布成功');
     tableRef.value?.getList();
   } catch {
@@ -586,5 +602,18 @@ const { deleting, removeRows } = useRecordDelete({
   width: 100%;
   margin-left: 0;
   justify-content: center;
+}
+.hint-style {
+  display: flex;
+  align-items: center;
+  .icon {
+    color: #efbd47;
+    cursor: pointer;
+  }
+  .text {
+    color: #efbd47;
+    cursor: pointer;
+    font-size: 12px;
+  }
 }
 </style>

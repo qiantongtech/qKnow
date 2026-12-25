@@ -113,19 +113,25 @@ public class ExtUnstructTaskController extends BaseController {
      */
     @PostMapping("updateUnStructTaskPublishStatus")
     public AjaxResult updateUnStructTaskPublishStatus(@RequestBody ExtUnstructTaskSaveReqVO taskSaveReqVO) {
-        ExtUnstructTaskDO taskById = extUnstructTaskService.getExtUnstructTaskById(taskSaveReqVO.getId());
-        taskById.setPublishStatus(taskSaveReqVO.getPublishStatus());
-        if(taskSaveReqVO.getPublishStatus().equals(ExtReleaseStatus.PUBLISHED.getStatus())){
+        Long taskId = taskSaveReqVO.getId();
+        Integer status = taskSaveReqVO.getPublishStatus();
+        boolean publishing = ExtReleaseStatus.PUBLISHED.getStatus().equals(status);
+        if (taskId == null || taskId <= 0 || (!publishing && !ExtReleaseStatus.UNPUBLISHED.getStatus().equals(status))) {
+            return AjaxResult.error("任务编号或发布状态无效");
+        }
+        if (extUnstructTaskService.getById(taskId) == null) {
+            return AjaxResult.error("任务不存在，请刷新列表");
+        }
+        ExtUnstructTaskDO taskById = new ExtUnstructTaskDO();
+        taskById.setId(taskId);
+        taskById.setPublishStatus(status);
+        if (publishing) {
             taskById.setPublishBy(getNickName());
             taskById.setPublisherId(getUserId());
             taskById.setPublishTime(new Date());
+            return extUnstructTaskService.releaseByTaskId(taskById);
         }
-        boolean updateById = extUnstructTaskService.updateById(taskById);
-        if (updateById) {
-            return AjaxResult.success("操作成功");
-        } else {
-            return AjaxResult.error("操作失败");
-        }
+        return extUnstructTaskService.cancelReleaseByTaskId(taskById);
     }
 
     /**
@@ -167,9 +173,16 @@ public class ExtUnstructTaskController extends BaseController {
      */
     @PostMapping("releaseByTaskId")
     public AjaxResult releaseByTaskId(@RequestBody JSONObject jsonObject) {
-        Long taskId = jsonObject.getLong("taskId");
-        ExtUnstructTaskDO structTaskDO = extUnstructTaskService.getExtUnstructTaskById(taskId);
-        structTaskDO.setPublishStatus(1);
+        Long taskId = readPublishTaskId(jsonObject);
+        if (taskId == null || taskId <= 0) {
+            return AjaxResult.error("请提供有效的任务编号");
+        }
+        if (extUnstructTaskService.getById(taskId) == null) {
+            return AjaxResult.error("任务不存在，请刷新列表");
+        }
+        ExtUnstructTaskDO structTaskDO = new ExtUnstructTaskDO();
+        structTaskDO.setId(taskId);
+        structTaskDO.setPublishStatus(ExtReleaseStatus.PUBLISHED.getStatus());
         structTaskDO.setPublishTime(new Date());
         structTaskDO.setPublisherId(getUserId());
         structTaskDO.setPublishBy(getNickName());
@@ -187,9 +200,16 @@ public class ExtUnstructTaskController extends BaseController {
      */
     @PostMapping("cancelReleaseByTaskId")
     public AjaxResult cancelReleaseByTaskId(@RequestBody JSONObject jsonObject) {
-        Long taskId = jsonObject.getLong("taskId");
-        ExtUnstructTaskDO unstructTaskById = extUnstructTaskService.getExtUnstructTaskById(taskId);
-        unstructTaskById.setPublishStatus(0);
+        Long taskId = readPublishTaskId(jsonObject);
+        if (taskId == null || taskId <= 0) {
+            return AjaxResult.error("请提供有效的任务编号");
+        }
+        if (extUnstructTaskService.getById(taskId) == null) {
+            return AjaxResult.error("任务不存在，请刷新列表");
+        }
+        ExtUnstructTaskDO unstructTaskById = new ExtUnstructTaskDO();
+        unstructTaskById.setId(taskId);
+        unstructTaskById.setPublishStatus(ExtReleaseStatus.UNPUBLISHED.getStatus());
         unstructTaskById.setPublishTime(new Date());
         unstructTaskById.setPublisherId(getUserId());
         unstructTaskById.setPublishBy(getNickName());
@@ -197,6 +217,12 @@ public class ExtUnstructTaskController extends BaseController {
         unstructTaskById.setUpdaterId(getUserId());
         unstructTaskById.setUpdateBy(getNickName());
         return extUnstructTaskService.cancelReleaseByTaskId(unstructTaskById);
+    }
+
+    private Long readPublishTaskId(JSONObject request) {
+        Long taskId = request.getLong("taskId");
+        // 兼容旧页面发送的 id 字段。
+        return taskId != null ? taskId : request.getLong("id");
     }
 
     /**

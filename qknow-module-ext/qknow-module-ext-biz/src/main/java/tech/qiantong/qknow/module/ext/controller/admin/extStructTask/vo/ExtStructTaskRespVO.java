@@ -80,6 +80,18 @@ public class ExtStructTaskRespVO implements Serializable {
     @Schema(description = "发布人", example = "")
     private String publishBy;
 
+    @Schema(description = "负责人用户 ID")
+    private Long responsibleUserId;
+
+    @Schema(description = "负责人姓名")
+    private String responsiblePersonName;
+
+    @Schema(description = "最近执行时间")
+    private Date lastExecuteTime;
+
+    @Schema(description = "最近执行耗时（秒）")
+    private Long executeDuration;
+
     @Excel(name = "更新类型")
     @Schema(description = "更新类型", example = "")
     private Integer updateType;

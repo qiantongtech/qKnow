@@ -192,7 +192,14 @@ public class KbFlowServiceImpl implements IKbFlowService {
      */
     @Override
     public KbRuntimeRespVO executeFlow(KbFlowVO flowVO, JSONObject input) {
+        return executeFlow(flowVO, input, null, null);
+    }
+
+    @Override
+    public KbRuntimeRespVO executeFlow(KbFlowVO flowVO, JSONObject input, Long creatorId, String createBy) {
         KbFlowBO kbFlowBO = KbFlowConvert.toFlowBO(flowVO);
+        kbFlowBO.setCreatorId(creatorId);
+        kbFlowBO.setCreateBy(createBy);
         kbFlowBO.setNodeList(flowNodeService.listByBotId(flowVO.getBotId()));
         kbFlowBO.setEdgeList(flowEdgeService.listByBotId(flowVO.getBotId()));
         RuntimeContextBO runtimeContext = runtimeService.createSaveRuntimeContext(kbFlowBO, input);
@@ -302,7 +309,8 @@ public class KbFlowServiceImpl implements IKbFlowService {
             // 如果执行失败，终止工作流
             if (Objects.equals(RuntimeStatusEnums.ERROR.getCode(), nodeResult.getStatus())) {
                 log.error("节点执行失败：{}, 错误：{}", currentNodeDef.getName(), nodeResult.getErrorMessage());
-                // 更新运行状态
+                // 保留失败原因供日志和调用方使用。
+                runtimeContext.getRuntimeDO().setOutput(nodeResult.getErrorMessage());
                 runtimeService.saveRunError(runtimeContext.getRuntimeDO());
                 return BeanUtils.toBean(runtimeContext.getRuntimeDO(), KbRuntimeRespVO.class);
             }

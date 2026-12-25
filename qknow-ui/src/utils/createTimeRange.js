@@ -18,12 +18,9 @@ export function createTimeSearchItem() {
 /** 将选择的日期转换为接口的创建时间上下限，清空时移除旧范围。 */
 export function formatCreateTimeRange({ createTime, ...query }) {
   const [begin, end] = Array.isArray(createTime) ? createTime : [];
-  const filters = { ...query.params };
-  delete filters.beginCreateTime;
-  delete filters.endCreateTime;
-  if (begin && end) {
-    filters.beginCreateTime = begin + ' 00:00:00';
-    filters.endCreateTime = end + ' 23:59:59';
-  }
-  return { ...query, params: filters };
+  return {
+    ...query,
+    beginCreateTime: begin && end ? begin + ' 00:00:00' : undefined,
+    endCreateTime: begin && end ? end + ' 23:59:59' : undefined
+  };
 }

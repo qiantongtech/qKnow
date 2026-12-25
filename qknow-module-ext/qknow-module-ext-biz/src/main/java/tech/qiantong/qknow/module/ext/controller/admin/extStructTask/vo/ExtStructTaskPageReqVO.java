@@ -26,6 +26,7 @@ package tech.qiantong.qknow.module.ext.controller.admin.extStructTask.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
 import tech.qiantong.qknow.common.annotation.Excel;
 import tech.qiantong.qknow.common.core.page.PageParam;
 
@@ -42,6 +43,14 @@ import java.util.Date;
 public class ExtStructTaskPageReqVO extends PageParam {
 
     private static final long serialVersionUID = 1L;
+
+    @Schema(description = "创建时间下限（含）")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date beginCreateTime;
+
+    @Schema(description = "创建时间上限（含）")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date endCreateTime;
     @Schema(description = "ID", example = "")
     private Long id;
     @Schema(description = "工作区id", example = "")

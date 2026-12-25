@@ -24,6 +24,8 @@
 
 package tech.qiantong.qknow.module.ext.dal.mapper.extTaskLog;
 
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import tech.qiantong.qknow.common.core.page.PageResult;
 import tech.qiantong.qknow.module.ext.controller.admin.extTaskLog.vo.ExtTaskLogPageReqVO;
 import tech.qiantong.qknow.module.ext.dal.dataobject.extTaskLog.ExtTaskLogDO;
@@ -32,6 +34,7 @@ import tech.qiantong.qknow.mybatis.core.query.LambdaQueryWrapperX;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -42,9 +45,28 @@ import java.util.Set;
  */
 public interface ExtTaskLogMapper extends BaseMapperX<ExtTaskLogDO> {
 
+    @Select("""
+            <script>
+            SELECT task_id AS taskId, start_time AS startTime, end_time AS endTime
+            FROM ext_task_log
+            WHERE id IN (
+                SELECT MAX(id)
+                FROM ext_task_log
+                WHERE task_type = #{taskType} AND del_flag = 0
+                  AND task_id IN
+                  <foreach collection="taskIds" item="taskId" open="(" separator="," close=")">
+                      #{taskId}
+                  </foreach>
+                GROUP BY task_id
+            )
+            </script>
+            """)
+    List<ExtTaskLogDO> selectLatestByTaskIds(@Param("taskType") Integer taskType,
+                                            @Param("taskIds") List<Long> taskIds);
+
     default PageResult<ExtTaskLogDO> selectPage(ExtTaskLogPageReqVO reqVO) {
         // 定义排序的字段（防止 SQL 注入，与数据库字段名称一致）
-        Set<String> allowedColumns = new HashSet<>(Arrays.asList("id", "start_time", "end_time"));
+        Set<String> allowedColumns = new HashSet<>(Arrays.asList("id", "start_time", "end_time", "create_time"));
 
         // 构造动态查询条件
         return selectPage(reqVO, new LambdaQueryWrapperX<ExtTaskLogDO>()

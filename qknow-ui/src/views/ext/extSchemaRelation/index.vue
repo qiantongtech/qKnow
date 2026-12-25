@@ -190,13 +190,10 @@
                             prop="inverseFlag"
                         >
                             <template #default="scope">
-                                {{
-                                    scope.row.inverseFlag === 1
-                                        ? '是'
-                                        : scope.row.inverseFlag === 0
-                                          ? '否'
-                                          : '-'
-                                }}
+                                <qt-dict-tag
+                                    :options="inverseOptions"
+                                    :value="scope.row.inverseFlag"
+                                />
                             </template>
                         </el-table-column>
                         <el-table-column
@@ -328,8 +325,11 @@
                     <el-col :span="24">
                         <el-form-item label="是否可逆" prop="inverseFlag">
                             <el-radio-group v-model="form.inverseFlag">
-                                <el-radio :label="1">是</el-radio>
-                                <el-radio :label="0">否</el-radio>
+                                <el-radio
+                                    v-for="option in inverseOptions"
+                                    :key="option.value"
+                                    :value="option.value"
+                                >{{ option.label }}</el-radio>
                             </el-radio-group>
                         </el-form-item>
                     </el-col>
@@ -458,6 +458,13 @@
     import { getToken } from '@/utils/auth.js';
 
     const { proxy } = getCurrentInstance();
+    const { sys_yes_no } = proxy.useDict('sys_yes_no');
+    // 关系接口使用 1/0，系统是否字典使用 Y/N。
+    const inverseOptions = computed(() =>
+        sys_yes_no.value
+            .filter(({ value }) => value === 'Y' || value === 'N')
+            .map((option) => ({ ...option, value: option.value === 'Y' ? 1 : 0 }))
+    );
 
     const tableRef = ref(null);
 
@@ -832,18 +839,18 @@
         }
     });
 
-    const detailFields = [
+    const detailFields = computed(() => [
         { key: 'startSchemaId', label: '起点', format: getLabelByValue },
         { key: 'relation', label: '关系' },
         { key: 'endSchemaId', label: '终点', format: getLabelByValue },
         {
             key: 'inverseFlag',
             label: '是否可逆',
-            format: (value) => (value == null ? '-' : Number(value) === 1 ? '是' : '否')
+            options: inverseOptions.value
         },
         { key: 'description', label: '描述', multiline: true },
         { key: 'remark', label: '备注', multiline: true }
-    ];
+    ]);
     function rowActions(row) {
         return [
             {
