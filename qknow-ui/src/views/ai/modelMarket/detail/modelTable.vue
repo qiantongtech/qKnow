@@ -132,8 +132,8 @@
 </template>
 
 <script setup>
-    import { modelTags } from '../modelOptions';
     import { changeModelEnable, getModelPage } from '@/api/ai/myModel/myModel';
+    import { getModelTypeTags } from '@/views/ai/modelMarket/modelOptions';
 
     const loading = ref(true);
     const data = reactive({
@@ -158,7 +158,7 @@
     const { proxy } = getCurrentInstance();
     const { ai_model_tag } = proxy.useDict('ai_model_tag');
 
-    const tags = computed(() => modelTags(ai_model_tag.value));
+    const tags = computed(() => getModelTypeTags(ai_model_tag.value));
     const { modelList } = toRefs(data);
     const total = ref(0);
     const { queryParams, form, rules } = toRefs(data);

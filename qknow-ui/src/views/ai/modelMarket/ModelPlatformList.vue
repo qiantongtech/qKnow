@@ -42,7 +42,13 @@
         </div>
 
         <div v-loading="loading" class="platform-content">
-            <card v-if="keyList.length" :data="keyList" :tags="tags" @handleUpdate="handleUpdate" @routeTo="routeTo" />
+            <card
+                v-if="keyList.length"
+                :data="keyList"
+                :tags="modelTypeTags"
+                @handleUpdate="handleUpdate"
+                @routeTo="routeTo"
+            />
             <div v-else-if="!loading" class="platform-empty">
                 <img src="@/assets/common/images/empty-state/no-data.png" alt="" />
                 <p>暂无记录</p>
@@ -153,12 +159,13 @@
 <script setup>
     import { listByPlatform, listKey, myModelPage, submitBatch } from '@/api/ai/modelMarket/key';
     import Card from './card.vue';
-    import { modelPlatforms, modelTags, statusOptions } from './modelOptions';
+    import { getModelTypeTags, modelPlatforms, modelTags, statusOptions } from './modelOptions';
 
     const props = defineProps({ mine: Boolean });
     const { proxy } = getCurrentInstance();
     const { ai_model_platform, ai_model_tag } = proxy.useDict('ai_model_platform', 'ai_model_tag');
     const tags = computed(() => modelTags(ai_model_tag.value));
+    const modelTypeTags = computed(() => getModelTypeTags(ai_model_tag.value));
     const searchItems = computed(() => {
         const items = [
             { label: '模型名称', prop: 'name', component: { is: 'input' } },

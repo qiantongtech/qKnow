@@ -37,18 +37,39 @@ export function modelPlatforms(options) {
     ];
 }
 
+const MODEL_TYPES = [
+    { code: '1', value: 'CHAT', label: '对话', elTagType: 'primary' },
+    { code: '2', value: 'IMAGE', label: '图片', elTagType: 'success' },
+    { code: '3', value: 'VOICE', label: '语音', elTagType: 'warning' },
+    { code: '4', value: 'VIDEO', label: '视频', elTagType: 'danger' },
+    { code: '5', value: 'EMBEDDING', label: '向量', elTagType: 'info' },
+    { code: '6', value: 'RERANK', label: '重排序', elTagType: 'success' }
+];
+
 export function modelTags(options) {
-    const defaults = [
-        { label: '对话', value: 'CHAT' },
-        { label: '图片', value: 'IMAGE' },
-        { label: '语音', value: 'VOICE' },
-        { label: '视频', value: 'VIDEO' },
-        { label: '向量', value: 'EMBEDDING' },
-        { label: '重排序', value: 'RERANK' }
-    ];
+    const defaults = MODEL_TYPES.map(({ label, value }) => ({ label, value }));
     if (!options?.length) return defaults;
     return options.map(option => {
         const fallback = defaults.find(item => item.value === option.value);
         return fallback && (!option.label || option.label === option.value) ? { ...option, label: fallback.label } : option;
     });
+}
+
+export function getModelTypeTags(options) {
+    const tagsByValue = new Map(options.map((option) => [String(option.value), option]));
+
+    for (const { code, value, label, elTagType } of MODEL_TYPES) {
+        const option = tagsByValue.get(code) ?? tagsByValue.get(value);
+        const tag = {
+            ...option,
+            label: option?.label && option.label !== value ? option.label : label,
+            elTagType: option?.elTagClass || (option?.elTagType && option.elTagType !== 'default')
+                ? option.elTagType
+                : elTagType
+        };
+        tagsByValue.set(code, { ...tag, value: code });
+        tagsByValue.set(value, { ...tag, value });
+    }
+
+    return [...tagsByValue.values()];
 }

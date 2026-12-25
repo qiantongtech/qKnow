@@ -48,21 +48,17 @@
                             <el-tooltip
                               effect="light"
                               placement="top"
-                              :content="
-                                    getTags(item)
-                                        .map((tag) => tag)
-                                        .join(' ｜ ')
-                                "
+                              :content="getTagLabels(item)"
                               popper-class="no-border-tooltip"
                             >
                                 <div class="card-title-tags">
-                                    <el-tag
-                                      v-for="tag in getTags(item)"
-                                      :key="tag"
-                                      class="card-tag"
-                                    >
-                                        {{ tag }}
-                                    </el-tag>
+                                    <qt-dict-tag
+                                        v-for="tag in getTagValues(item)"
+                                        :key="tag"
+                                        :options="tags"
+                                        :value="tag"
+                                        class="card-tag"
+                                    />
                                 </div>
                             </el-tooltip>
                         </div>
@@ -190,22 +186,18 @@
         return platformImage[row.platform];
     }
 
-    function getTags(row) {
-        // 兼容：字段为空/undefined/null的情况，返回空数组，防止报错
-        if (!row?.platformTag) {
-            return [];
-        }
-        // 逗号拆分字符串 → 去空值 → 去重，返回纯字符串数组
-        const keyArray = row.platformTag
+    function getTagValues(row) {
+        const values = (row.platformTag || '')
             .split(',')
-            .map((tag) => tag.trim())
-            .filter((tag) => tag)
-            .filter((item, idx, arr) => arr.indexOf(item) === idx); // 去重
+            .map((value) => value.trim())
+            .filter(Boolean);
+        return [...new Set(values)];
+    }
 
-        return keyArray.map((key) => {
-            const dictItem = props.tags.find((t) => t.value === key);
-            return dictItem ? dictItem.label : key;
-        });
+    function getTagLabels(row) {
+        return getTagValues(row)
+            .map((value) => props.tags.find((tag) => String(tag.value) === value)?.label ?? value)
+            .join(' ｜ ');
     }
 
     function handleUpdate(row) {
