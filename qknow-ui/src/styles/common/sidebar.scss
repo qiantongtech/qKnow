@@ -277,8 +277,8 @@
 }
 
 // Share menu colors with collapsed submenus teleported outside the sidebar.
-.el-menu.qdata-sidebar-menu-dark,
-.qdata-sidebar-menu-dark .el-menu {
+.el-menu.qknow-sidebar-menu-dark,
+.qknow-sidebar-menu-dark .el-menu {
   --el-menu-bg-color: var(--qt-sidebar-menu-background);
   --el-menu-text-color: var(--qt-sidebar-menu-text);
   --el-menu-hover-text-color: var(--qt-sidebar-menu-text);
@@ -286,8 +286,8 @@
   --el-menu-active-color: var(--qt-text-inverse);
 }
 
-.el-menu.qdata-sidebar-menu-light,
-.qdata-sidebar-menu-light .el-menu {
+.el-menu.qknow-sidebar-menu-light,
+.qknow-sidebar-menu-light .el-menu {
   --el-menu-bg-color: var(--qt-sidebar-menu-light-background);
   --el-menu-text-color: var(--qt-sidebar-menu-light-text);
   --el-menu-hover-text-color: var(--qt-sidebar-menu-light-text);
