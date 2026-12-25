@@ -170,8 +170,8 @@ import usePermissionStore from '@/store/system/permission';
 </script>
 
 <style lang="scss" scoped>
-    @import '@/styles/system/mixin.scss';
-    @import '@/styles/system/variables.module.scss';
+    @import '@/styles/mixin.scss';
+    @import '@/styles/common/variables.module.scss';
 
     .app-wrapper {
         @include clearfix;

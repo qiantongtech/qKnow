@@ -39,7 +39,7 @@ import { Selection } from '@antv/x6-plugin-selection';
 
 import { baseConfig, cuPort } from '@/utils/graph';
 
-import '@/styles/system/global.scss';
+import '@/styles/common/global.scss';
 /**
  * 插件使用
  */

@@ -22,7 +22,464 @@
  * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
-@import './_shared.scss';
-@import './system/index.scss';
-@import './common/record-detail.scss';
-@import './common/form-dialog.scss';
+@import '@/styles/variables.scss';
+@import '@/styles/mixin.scss';
+@import '@/styles/transition.scss';
+@import '@/styles/common/element-ui.scss';
+@import '@/styles/common/sidebar.scss';
+@import '@/styles/common/btn.scss';
+@import '@/styles/qdata.scss';
+@import '@/styles/common/table-style-optimized.scss';
+@import '@/styles/common/list-layout.scss';
+/*
+ * 系统公共组件契约。
+ *
+ * 这里属于系统层，而不是主题包。应用主题在 :root 发布普通 Element Plus 主色阶。
+ * 表格、弹框表面和标签是明确的例外：它们在所有主题下都保持产品原有蓝色。
+ * 不要在这里添加页面或业务选择器；主题包只发布令牌和必要的包级定制样式。
+ */
+body {
+  background-color: var(--qt-page-background);
+  color: var(--qt-text-primary);
+}
+
+/*
+ * 让固定的 Element Plus 主色阶同时应用于 Teleport 传送的组件和应用根节点内的组件。
+ *
+ * !important 标记是有意设置的。applyTheme() 会将当前（可能是紫色）的色阶写入
+ * <html>，这些后代元素必须覆盖继承值，同时不能改变其他 Element Plus 组件使用的
+ * 根节点契约。
+ */
+.el-table,
+.el-dialog,
+.el-message-box,
+.el-drawer,
+.el-tag {
+  --el-color-primary: var(--qt-element-fixed-primary) !important;
+  --el-color-primary-rgb: var(--qt-element-fixed-primary-rgb) !important;
+  --el-color-primary-light-3: var(--qt-element-fixed-primary-light-3) !important;
+  --el-color-primary-light-5: var(--qt-element-fixed-primary-light-5) !important;
+  --el-color-primary-light-7: var(--qt-element-fixed-primary-light-7) !important;
+  --el-color-primary-light-8: var(--qt-element-fixed-primary-light-8) !important;
+  --el-color-primary-light-9: var(--qt-element-fixed-primary-light-9) !important;
+  --el-color-primary-dark-2: var(--qt-element-fixed-primary-dark-2) !important;
+}
+
+.el-table {
+  --el-table-header-bg-color: var(--qt-element-fixed-table-header-background) !important;
+  --el-table-header-text-color: var(--qt-element-fixed-table-header-text) !important;
+  --el-table-row-hover-bg-color: var(--qt-table-row-hover-background) !important;
+  --el-table-current-row-bg-color: var(--qt-table-row-current-background) !important;
+  --el-table-border-color: var(--qt-element-fixed-table-border) !important;
+  --el-table-text-color: var(--qt-element-fixed-table-text) !important;
+  --el-table-bg-color: var(--qt-element-fixed-table-background) !important;
+}
+
+/* Loading 遮罩可能位于固定蓝色的表格或弹层内部，始终使用当前主题色。 */
+.el-loading-mask {
+  --el-color-primary: var(--qt-primary) !important;
+  --el-color-primary-rgb: var(--qt-primary-rgb) !important;
+}
+
+/* 表格、弹框和抽屉表面保持固定蓝色；其中的业务主操作控件仍跟随当前主题。 */
+.el-button--primary,
+.el-table .el-link--primary,
+.el-table .caret-wrapper,
+.el-switch,
+.el-radio,
+.el-radio-button,
+.el-checkbox,
+.el-checkbox-button,
+.el-input,
+.el-select,
+.el-textarea,
+.el-pagination {
+  --el-color-primary: var(--qt-primary) !important;
+  --el-color-primary-rgb: var(--qt-primary-rgb) !important;
+  --el-color-primary-light-3: var(--qt-primary-hover) !important;
+  --el-color-primary-light-5: var(--qt-primary-disabled) !important;
+  --el-color-primary-light-7: var(--qt-primary-light) !important;
+  --el-color-primary-light-8: var(--qt-primary-light) !important;
+  --el-color-primary-light-9: var(--qt-primary-light) !important;
+  --el-button-hover-link-text-color: var(--qt-primary-hover) !important;
+  --el-button-disabled-text-color: var(--qt-text-inverse) !important;
+  --el-color-primary-dark-2: var(--qt-primary-active) !important;
+  --el-switch-on-color: var(--qt-primary) !important;
+  --el-switch-off-color: var(--qt-border-color) !important;
+}
+
+/*
+ * Input 和 Textarea 会直接读取根节点的 --el-disabled-*；Select 的禁用背景在
+ * Element Plus 内部固定读取 --el-fill-color-light，因此在这里显式改用主题禁用背景。
+ */
+.el-select__wrapper.is-disabled {
+  background-color: var(--el-disabled-bg-color) !important;
+}
+
+/* 弹层中的普通按钮保持默认表面，仅交互状态跟随当前主题。 */
+.el-dialog
+  .el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger):not(.el-button--info),
+.el-message-box
+  .el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger):not(.el-button--info),
+.el-drawer
+  .el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger):not(.el-button--info) {
+  --el-button-hover-text-color: var(--qt-primary) !important;
+  --el-button-hover-bg-color: var(--qt-primary-light) !important;
+  --el-button-hover-border-color: var(--qt-primary) !important;
+  --el-button-active-text-color: var(--qt-text-inverse) !important;
+  --el-button-active-bg-color: var(--qt-primary-active) !important;
+  --el-button-active-border-color: var(--qt-primary-active) !important;
+  --el-button-outline-color: var(--qt-primary-light) !important;
+}
+
+.el-dialog,
+.el-message-box,
+.el-drawer {
+  --el-bg-color: var(--qt-element-fixed-dialog-background) !important;
+  --el-bg-color-overlay: var(--qt-element-fixed-dialog-background) !important;
+  --el-border-color: var(--qt-element-fixed-dialog-border) !important;
+}
+
+/* MessageBox 默认宽度改为 440px（Element Plus 默认为 420px，宽度由该变量驱动）。 */
+.el-message-box {
+  --el-messagebox-width: 440px !important;
+}
+@import '@/styles/common/table-picker.scss';
+
+@font-face {
+  font-family: PingFang SC;
+  src: url(@/assets/common/fonts/ping-fang-sc-regular.ttf) format("truetype");
+}
+
+@font-face {
+  font-family: Sharp;
+  src: url(@/assets/common/fonts/sharp.ttf) format("truetype");
+}
+
+@font-face {
+  font-family: HYk2gj;
+  src: url(@/assets/common/fonts/hyk2gj.ttf) format("truetype");
+}
+
+@font-face {
+  font-family: PangMenZhengDao;
+  src: url(@/assets/common/fonts/pang-men-zheng-dao.ttf) format("truetype");
+}
+
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@for $i from 1 through 20 {
+  .ellipsis-#{$i} {
+    // Under vue, single-line and multi-line display of ellipses need to be processed separately.
+    @if $i == "1" {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    } @else {
+      display: -webkit-box !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      word-break: break-all;
+      -webkit-line-clamp: $i;
+      -webkit-box-orient: vertical !important;
+    }
+  }
+}
+
+body {
+  height: 100%;
+  margin: 0;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-family: var(--qt-font-family);
+}
+
+label {
+  font-weight: var(--qt-font-weight-bold);
+}
+
+html {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.app-root {
+  height: 100%;
+}
+
+*,
+*:before,
+*:after {
+  box-sizing: inherit;
+}
+
+.no-padding {
+  padding: 0px !important;
+}
+
+.padding-content {
+  padding: var(--qt-space-1) 0;
+}
+
+a:focus,
+a:active {
+  outline: none;
+}
+
+a,
+a:focus,
+a:hover {
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+}
+
+div:focus {
+  outline: none;
+}
+
+.fr {
+  float: right;
+}
+
+.fl {
+  float: left;
+}
+
+.pr-5 {
+  padding-right: 5px;
+}
+
+.pl-5 {
+  padding-left: 5px;
+}
+
+.block {
+  display: block;
+}
+
+.pointer {
+  cursor: pointer;
+}
+
+.inline-block {
+  display: block;
+}
+
+.clearfix {
+  &:after {
+    visibility: hidden;
+    display: block;
+    font-size: 0;
+    content: " ";
+    clear: both;
+    height: 0;
+  }
+}
+
+// aside {
+//   background: #eef1f6;
+//   padding: 8px 24px;
+//   margin-bottom: 20px;
+//   border-radius: 2px;
+//   display: block;
+//   line-height: 32px;
+//   font-size: 16px;
+//   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+//   color: #2c3e50;
+//   -webkit-font-smoothing: antialiased;
+//   -moz-osx-font-smoothing: grayscale;
+
+//   a {
+//     color: #337ab7;
+//     cursor: pointer;
+
+//     &:hover {
+//       color: rgb(32, 160, 255);
+//     }
+//   }
+// }
+
+//main-container global style
+// .app-container {
+//   // padding: 15px;
+//   margin: 15px;
+//   padding: 0px;
+//   // background-color: #FFFFFF;
+//   background-color: #f0f2f5;
+//   // min-height: 86vh;
+//   min-height: calc(87vh - 7px);
+// }
+
+.components-container {
+  margin: 30px 50px;
+  position: relative;
+}
+
+.pagination-container {
+  margin-top: var(--qt-space-5);
+}
+
+.text-center {
+  text-align: center
+}
+
+.sub-navbar {
+  height: 50px;
+  line-height: 50px;
+  position: relative;
+  width: 100%;
+  text-align: right;
+  padding-right: var(--qt-space-5);
+  transition: 600ms ease position;
+  background: linear-gradient(90deg, rgba(32, 182, 249, 1) 0%, rgba(32, 182, 249, 1) 0%, rgba(33, 120, 241, 1) 100%, rgba(33, 120, 241, 1) 100%);
+
+  .subtitle {
+    font-size: 20px;
+    color: var(--qt-text-inverse);
+  }
+
+  &.draft {
+    background: #d0d0d0;
+  }
+
+  &.deleted {
+    background: #d0d0d0;
+  }
+}
+
+.link-type,
+.link-type:focus {
+  color: #337ab7;
+  cursor: pointer;
+
+  &:hover {
+    color: rgb(32, 160, 255);
+  }
+}
+
+.filter-container {
+  padding-bottom: 10px;
+
+  .filter-item {
+    display: inline-block;
+    vertical-align: middle;
+    margin-bottom: 10px;
+  }
+}
+
+.inline-block {
+  display: block;
+}
+
+/* 状态操作按钮: 与状态标签共用同一套语义色, 避免 Element Plus 默认色与标签色不一致 */
+.el-button.is-link.el-button--success {
+  --el-button-text-color: var(--qt-status-success);
+  --el-button-hover-link-text-color: var(--qt-status-success);
+}
+
+.el-button.is-link.el-button--warning {
+  --el-button-text-color: var(--qt-status-warning);
+  --el-button-hover-link-text-color: var(--qt-status-warning);
+}
+
+.el-button.is-link.el-button--danger {
+  --el-button-text-color: var(--qt-status-danger);
+  --el-button-hover-link-text-color: var(--qt-status-danger);
+}
+
+.el-button.is-link.el-button--info {
+  --el-button-text-color: var(--qt-status-info);
+  --el-button-hover-link-text-color: var(--qt-status-info);
+}
+
+/* 覆盖 ElMessageBox 确认按钮的默认焦点样式，去除黑框 */
+.el-message-box__btns .el-button:focus,
+.el-message-box__btns .el-button:focus-visible,
+.el-message-box__btns .el-button--primary:focus,
+.el-message-box__btns .el-button--primary:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* ElMessageBox 全局样式: 多行文案时图标顶对齐与第一行垂直居中, 文案支持 \n 换行 */
+.el-message-box .el-message-box__container {
+  align-items: flex-start;
+}
+
+/* 图标高度与首行行高(24px)一致, 顶对齐后即与第一行垂直居中 */
+.el-message-box .el-message-box__status {
+  height: 24px;
+  line-height: 24px;
+}
+
+/* 让文案中的 \n 生效: 问句单独一行并与说明段落空一行, 其余内容仍按宽度自然换行 */
+.el-message-box .el-message-box__message p {
+  white-space: pre-line;
+}
+
+/* 仅弹窗和下拉框等悬浮组件的滚动条样式 */
+.el-overlay,
+.el-dialog,
+.el-drawer,
+.el-message-box,
+.el-popover,
+.el-select-dropdown,
+.el-dropdown-menu,
+.el-picker-panel,
+.el-cascader__dropdown,
+.el-autocomplete-suggestion {
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-track-piece {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 78px;
+  }
+}
+
+/* 覆盖弹窗内 Element Plus 组件的滚动条样式 */
+.el-overlay .el-scrollbar__bar.is-vertical,
+.el-dialog .el-scrollbar__bar.is-vertical,
+.el-drawer .el-scrollbar__bar.is-vertical,
+.el-message-box .el-scrollbar__bar.is-vertical,
+.el-select-dropdown .el-scrollbar__bar.is-vertical,
+.el-picker-panel .el-scrollbar__bar.is-vertical,
+.el-cascader__dropdown .el-scrollbar__bar.is-vertical {
+  width: 4px !important;
+}
+
+.el-overlay .el-scrollbar__bar.is-horizontal,
+.el-dialog .el-scrollbar__bar.is-horizontal,
+.el-drawer .el-scrollbar__bar.is-horizontal,
+.el-message-box .el-scrollbar__bar.is-horizontal,
+.el-select-dropdown .el-scrollbar__bar.is-horizontal,
+.el-picker-panel .el-scrollbar__bar.is-horizontal,
+.el-cascader__dropdown .el-scrollbar__bar.is-horizontal {
+  height: 4px !important;
+}
+
+.el-overlay .el-scrollbar__thumb,
+.el-dialog .el-scrollbar__thumb,
+.el-drawer .el-scrollbar__thumb,
+.el-message-box .el-scrollbar__thumb,
+.el-select-dropdown .el-scrollbar__thumb,
+.el-picker-panel .el-scrollbar__thumb,
+.el-cascader__dropdown .el-scrollbar__thumb {
+  background: rgba(0, 0, 0, 0.1) !important;
+  border-radius: 78px !important;
+}
+
+// 保持系统样式在公共样式之后加载。
+@import '@/styles/common/system-components.scss';

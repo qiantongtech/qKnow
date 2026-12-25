@@ -1,5 +1,5 @@
 <!--
-  This file is part of qData.
+  This file is part of qKnow.
 
   Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
 
@@ -7,7 +7,7 @@
   subject to the terms of the LICENSE file in the project root directory.
 
   For both commercial and non-commercial use, you must comply with the
-  requirements in LICENSE to retain the qData logo, copyright notices,
+  requirements in LICENSE to retain the qKnow logo, copyright notices,
   license notices, and attribution information. Any removal, concealment,
   obscuring, replacement, or modification of such marks or notices requires
   a separate commercial license obtained in advance from
@@ -19,7 +19,7 @@
   This notice is a summary of the license terms. The LICENSE file governs
   the specific rights and obligations.
 
-  Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
+  Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
 -->
 
 <!--

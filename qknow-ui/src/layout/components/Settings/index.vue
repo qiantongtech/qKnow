@@ -160,7 +160,7 @@ import useSettingsStore from '@/store/system/settings';
 import usePermissionStore from '@/store/system/permission';
 import { handleThemeStyle } from '@/utils/theme';
 
-import variables from '@/styles/system/variables.module.scss';
+import variables from '@/styles/common/variables.module.scss';
 
     const { proxy } = getCurrentInstance();
     const appStore = useAppStore();

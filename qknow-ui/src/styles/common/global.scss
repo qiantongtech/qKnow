@@ -1,5 +1,5 @@
 /*
- * This file is part of qData.
+ * This file is part of qKnow.
  *
  * Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
  *
@@ -7,7 +7,7 @@
  * subject to the terms of the LICENSE file in the project root directory.
  *
  * For both commercial and non-commercial use, you must comply with the
- * requirements in LICENSE to retain the qData logo, copyright notices,
+ * requirements in LICENSE to retain the qKnow logo, copyright notices,
  * license notices, and attribution information. Any removal, concealment,
  * obscuring, replacement, or modification of such marks or notices requires
  * a separate commercial license obtained in advance from
@@ -19,10 +19,11 @@
  * This notice is a summary of the license terms. The LICENSE file governs
  * the specific rights and obligations.
  *
- * Commercial licensing inquiries: https://docs.qdata.tech/business/policy.html
+ * Commercial licensing inquiries: https://docs.qknow.tech/business/policy.html
  */
 
 :root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: var(--qt-font-weight-regular);
   // color-scheme: light dark;
@@ -108,38 +109,41 @@ button:focus-visible {
 }
 
 .cu-html-container {
-  display: flex; /* Arrange horizontally */
-  flex-direction: row; /* Picture on the left, text on the right */
-  align-items: center; /* vertical center alignment */
+  display: flex; /* 水平排列 */
+  flex-direction: row; /* 图片在左，文字在右 */
+  align-items: center; /* 垂直居中对齐 */
   justify-content: flex-start;
   background: var(--qt-surface-background);
-  border: 1px solid #ddd; /* Add border */
-  border-radius: var(--qt-radius-small); /* rounded corners */
+  border: 1px solid #ddd; /* 添加边框 */
+  border-radius: 8px; /* 圆角 */
   padding: var(--qt-space-2);
-  height: 50px; /* fixed height */
-  box-shadow: 0 5px 8px rgba(128, 145, 165, 0.1);
+  min-width: 150px; /* 设置最小宽度，防止太窄 */
+  max-width: 100%; /* 最大宽度自适应 */
+  height: 50px; /* 高度固定 */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   overflow: hidden;
 }
 
-/* Picture on the left */
+/* 左侧图片 */
 .cu-html-top {
-  width: 30px; /* Image size */
-  height: 30px;
-  margin-right: 10px; /* Image and text spacing */
+  width: 40px; /* 图片大小 */
+  height: 40px;
+  border-radius: 50%;
+  margin-right: 10px; /* 图片和文字间距 */
 }
 
-/* Right text area */
+/* 右侧文字区域 */
 .cu-html-text {
   display: flex;
   flex-direction: row;
   align-items: center;
-  flex: 1; /* Take up remaining space */
-  white-space: nowrap; /* Prevent line breaks */
+  flex: 1; /* 占满剩余空间 */
+  white-space: nowrap; /* 防止换行 */
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Title */
+/* 标题 */
 .cu-html-title {
   font-size: var(--qt-font-size-base);
   font-weight: var(--qt-font-weight-medium);
@@ -149,20 +153,14 @@ button:focus-visible {
   text-overflow: ellipsis;
 }
 
-.cu-html-tag {
-  position: absolute;
-  top: 0px;
-  right: 5px;
-  width: 50px;
-  height: 20px;
-  line-height: 20px;
-  text-align: center;
-  font-size: 12px;
-  font-weight: var(--qt-font-weight-bold);
-  color: var(--qt-text-inverse);
-  transform: skewX(-20deg);
-  border-radius: var(--qt-radius-medium);
+/* 自增编号 */
+.cu-html-index {
+  font-size: var(--qt-font-size-base);
+  font-weight: var(--qt-font-weight-regular);
+  color: #666;
+  margin-left: 5px;
 }
+
 
 /* 1111 */
 .div-menu-container {
@@ -173,7 +171,6 @@ button:focus-visible {
   border-radius: var(--qt-radius-small);
   overflow: hidden;
 }
-
 .div-menu-item {
   font-size: var(--qt-font-size-base);
   font-weight: var(--qt-font-weight-regular);
@@ -183,7 +180,6 @@ button:focus-visible {
   cursor: pointer;
   padding: var(--qt-space-2) 10px;
 }
-
 .div-menu-item:hover {
   color: var(--qt-text-inverse);
   background-color: rgba(64, 158, 255, 0.8);

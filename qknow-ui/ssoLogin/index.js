@@ -39,7 +39,7 @@ import App from './index.vue';
 
 import 'element-plus/dist/index.css';
 import './index.scss';
-import '@/styles/system/anivia.scss';
+import '@/styles/common/anivia.scss';
 
 const app = createApp(App);
 

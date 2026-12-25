@@ -120,7 +120,7 @@ import useSettingsStore from '@/store/system/settings';
 import usePermissionStore from '@/store/system/permission';
 import defaultSettings from '@/settings';
 
-import variables from '@/styles/system/variables.module.scss';
+import variables from '@/styles/common/variables.module.scss';
 
     const route = useRoute();
     const appStore = useAppStore();

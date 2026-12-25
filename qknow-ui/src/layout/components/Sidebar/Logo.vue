@@ -81,7 +81,7 @@ import defaultSettings from '@/settings';
 import { getContent } from '@/api/system/system/content';
 import { normalizeResourceUrl } from '@/utils/resource';
 
-import variables from '@/styles/system/variables.module.scss';
+import variables from '@/styles/common/variables.module.scss';
     const route = useRoute();
     // 使用 ref 来创建响应式的 logo
     const refLogo = ref(null); // 初始化 logo 为 simpLogo.png
