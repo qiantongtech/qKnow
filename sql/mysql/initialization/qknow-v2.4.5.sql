@@ -226,7 +226,7 @@ CREATE TABLE `dm_datasource`  (
 -- ----------------------------
 -- Records of dm_datasource
 -- ----------------------------
-INSERT INTO `dm_datasource` VALUES (1, '本地数据库', 'MySql', '{\"username\":\"root\",\"password\":\"lJ7gP0cA5dD2dA1hA3bJ\",\"dbname\":\"qknow_demo\"}', 'mysql57', 23306, NULL, NULL, NULL, '本地开发环境主库，用于日常功能调试与单元测试', 0, 0, '吴同', 2, '2026-04-20 09:32:55', '吴同', 2, '2026-06-22 16:13:23', '开发人员本地自测专用');
+INSERT INTO `dm_datasource` VALUES (1, '本地数据库', 'MySql', '{\"username\":\"root\",\"password\":\"lJ7gP0cA5dD2dA1hA3bJ\",\"dbname\":\"qknow_demo\"}', 'mysql57', 3306, NULL, NULL, NULL, '本地开发环境主库，用于日常功能调试与单元测试', 0, 0, '吴同', 2, '2026-04-20 09:32:55', '吴同', 2, '2026-06-22 16:13:23', '开发人员本地自测专用');
 INSERT INTO `dm_datasource` VALUES (2, 'orcale', 'Oracle', '{\"username\":\"system\",\"password\":\"InC3tmU4bijT4vkl2\",\"dbname\":\"ANIVIA_PLUS_DEV\",\"sid\":\"helowin\"}', 'env.qiantong.tech', 40002, NULL, NULL, NULL, 'ANIVIA项目线上测试环境，承载集成测试业务数据', 0, 0, '吴同', 2, '2026-05-09 16:20:19', '吴同', 2, '2026-05-14 16:36:30', '因服务器迁移暂时停用，等待网络组重新分配IP');
 INSERT INTO `dm_datasource` VALUES (3, '日志分析库', 'MySql', '{\"username\":\"log_user\",\"password\":\"Log@2026\",\"dbname\":\"log_db\"}', '192.168.10.60', 3306, NULL, NULL, NULL, '系统运行日志与审计日志存储库', 1, 0, '吴同', 2, '2026-05-10 10:00:00', '吴同', 2, '2026-05-10 10:00:00', '日志查询专用，定期归档');
 INSERT INTO `dm_datasource` VALUES (4, '历史归档库', 'Oracle', '{\"username\":\"admin\",\"password\":\"Hist0ry!\",\"dbname\":\"ARCHIVE\",\"sid\":\"ORCL\"}', '172.16.0.9', 1521, NULL, NULL, NULL, '历史归档库，配置定时任务抽取2025年前的冷数据至Hadoop平台', 1, 0, '吴同', 2, '2026-05-12 09:10:00', '吴同', 2, '2026-05-15 15:10:00', '只读权限账号，抽取任务需避开每日14:00的备份窗口');

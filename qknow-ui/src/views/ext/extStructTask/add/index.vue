@@ -75,7 +75,7 @@
             :form-data="form"
             :rules="rules"
             :data-source-list="dataSourceList"
-            :update-type-options="app_update_type"
+            :update-type-options="ext_update_type"
             :disabled="!!route.query.info || formLoading || loadingOptions.loading || !formReady"
             :connection-success="connectionSuccess"
             :connection-error="connectionError"
@@ -193,9 +193,9 @@ import ImportTable from "../importTable.vue";
 import Mapping from "../mapping.vue";
 
 const { proxy } = getCurrentInstance();
-const { ext_mapping_status, app_update_type } = proxy.useDict(
+const { ext_mapping_status, ext_update_type } = proxy.useDict(
   "ext_mapping_status",
-  "app_update_type"
+  "ext_update_type"
 );
 const route = useRoute();
 const appContainer = ref();

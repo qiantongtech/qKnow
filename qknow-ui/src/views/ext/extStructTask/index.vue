@@ -146,7 +146,7 @@
         <template #updateStrategy="{ row }">
           <div class="flex-column fz14">
             <div class="flex-center">
-              <qt-dict-tag :options="app_update_type" :value="row.updateType" />
+              <qt-dict-tag :options="ext_update_type" :value="row.updateType" />
             </div>
             <div class="flex-center mt7">
               <el-icon class="mr5 struct-task__clock"><Clock /></el-icon>
@@ -247,10 +247,10 @@ import useDemoMode from "@/composables/useDemoMode";
 const { proxy } = getCurrentInstance();
 const isDemo = useDemoMode();
 const { creatorPhones } = useSystemUsers();
-const { ext_task_status, publish_status, app_update_type } = proxy.useDict(
+const { ext_task_status, publish_status, ext_update_type } = proxy.useDict(
   "ext_task_status",
   "publish_status",
-  "app_update_type"
+  "ext_update_type"
 );
 
 const tableRef = ref();

@@ -1,17 +1,17 @@
 /*
  Navicat Premium Data Transfer
 
- Source Server         : qknow开源版100-镜像数据库
+ Source Server         : 123
  Source Server Type    : MySQL
  Source Server Version : 50744
- Source Host           : 192.168.0.100:23306
+ Source Host           : localhost:23306
  Source Schema         : qknow_demo
 
  Target Server Type    : MySQL
  Target Server Version : 50744
  File Encoding         : 65001
 
- Date: 03/11/2026 15:20:47
+ Date: 25/12/2026 16:04:24
 */
 
 SET NAMES utf8mb4;
@@ -81,6 +81,7 @@ CREATE TABLE `ai_model`  (
 -- ----------------------------
 -- Records of ai_model
 -- ----------------------------
+
 -- ----------------------------
 -- Table structure for ai_node_prompt
 -- ----------------------------
@@ -226,7 +227,7 @@ CREATE TABLE `dm_datasource`  (
 -- ----------------------------
 -- Records of dm_datasource
 -- ----------------------------
-INSERT INTO `dm_datasource` VALUES (1, '本地数据库', 'MySql', '{\"username\":\"root\",\"password\":\"lJ7gP0cA5dD2dA1hA3bJ\",\"dbname\":\"qknow_demo\"}', 'mysql57', 23306, NULL, NULL, NULL, '本地开发环境主库，用于日常功能调试与单元测试', 0, 0, '吴同', 2, '2026-04-20 09:32:55', '吴同', 2, '2026-06-22 16:13:23', '开发人员本地自测专用');
+INSERT INTO `dm_datasource` VALUES (1, '本地数据库', 'MySql', '{\"username\":\"root\",\"password\":\"lJ7gP0cA5dD2dA1hA3bJ\",\"dbname\":\"qknow_demo\"}', 'mysql57', 3306, NULL, NULL, NULL, '本地开发环境主库，用于日常功能调试与单元测试', 0, 0, '吴同', 2, '2026-04-20 09:32:55', '吴同', 2, '2026-06-22 16:13:23', '开发人员本地自测专用');
 INSERT INTO `dm_datasource` VALUES (2, 'orcale', 'Oracle', '{\"username\":\"system\",\"password\":\"InC3tmU4bijT4vkl2\",\"dbname\":\"ANIVIA_PLUS_DEV\",\"sid\":\"helowin\"}', 'env.qiantong.tech', 40002, NULL, NULL, NULL, 'ANIVIA项目线上测试环境，承载集成测试业务数据', 0, 0, '吴同', 2, '2026-05-09 16:20:19', '吴同', 2, '2026-05-14 16:36:30', '因服务器迁移暂时停用，等待网络组重新分配IP');
 INSERT INTO `dm_datasource` VALUES (3, '日志分析库', 'MySql', '{\"username\":\"log_user\",\"password\":\"Log@2026\",\"dbname\":\"log_db\"}', '192.168.10.60', 3306, NULL, NULL, NULL, '系统运行日志与审计日志存储库', 1, 0, '吴同', 2, '2026-05-10 10:00:00', '吴同', 2, '2026-05-10 10:00:00', '日志查询专用，定期归档');
 INSERT INTO `dm_datasource` VALUES (4, '历史归档库', 'Oracle', '{\"username\":\"admin\",\"password\":\"Hist0ry!\",\"dbname\":\"ARCHIVE\",\"sid\":\"ORCL\"}', '172.16.0.9', 1521, NULL, NULL, NULL, '历史归档库，配置定时任务抽取2025年前的冷数据至Hadoop平台', 1, 0, '吴同', 2, '2026-05-12 09:10:00', '吴同', 2, '2026-05-15 15:10:00', '只读权限账号，抽取任务需避开每日14:00的备份窗口');
@@ -657,23 +658,25 @@ CREATE TABLE `ext_struct_task`  (
   `updater_id` bigint(20) NULL DEFAULT NULL COMMENT '更新人id',
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间',
   `remark` varchar(512) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '备注',
+  `responsible_user_id` bigint(20) NULL DEFAULT NULL COMMENT '负责人用户ID',
+  `responsible_person_name` varchar(128) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '负责人姓名',
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 13 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '结构化抽取任务' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of ext_struct_task
 -- ----------------------------
-INSERT INTO `ext_struct_task` VALUES (1, 1001, '泵站维护人员抽取', 2, 0, NULL, NULL, NULL, 0, '0 0/5 * * * ?', 1, 1, '本地数据库', '抽取泵站运维人员岗位、技能资质及排班值守相关人员信息数据。', 0, 0, '吴同', 2, '2026-06-02 17:27:12', '吴同', 2, '2026-06-02 17:29:00', '');
-INSERT INTO `ext_struct_task` VALUES (3, 1001, '主机组组成抽取', 2, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '解析泵站主机组结构层级，抽取各核心设备、组件构成及装配关系。', 0, 0, '吴同', 2, '2026-05-15 16:11:09', '吴同', 2, '2026-06-02 17:28:02', '');
-INSERT INTO `ext_struct_task` VALUES (4, 1001, '电气柜控制抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '抽取电气柜控制逻辑、启停策略、保护配置及联动控制规则信息。', 0, 0, '吴同', 2, '2026-05-15 16:11:55', '吴同', 2, '2026-05-15 16:11:55', NULL);
-INSERT INTO `ext_struct_task` VALUES (5, 1001, '阀门管件连接抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '识别管路拓扑结构，抽取阀门、管件的连接关系、安装位置与流向信息。', 0, 0, '吴同', 2, '2026-05-15 16:12:33', '吴同', 2, '2026-05-15 16:12:33', NULL);
-INSERT INTO `ext_struct_task` VALUES (6, 1001, '传感器采集抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '梳理设备测点分布，抽取传感器采集参数、采集频率及对应监测点位。', 0, 0, '吴同', 2, '2026-05-15 16:13:54', '吴同', 2, '2026-05-15 16:13:54', NULL);
-INSERT INTO `ext_struct_task` VALUES (7, 1001, '故障现象导致抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '根据设备异常表现，抽取故障现象对应的诱因、表征及衍生异常情况。', 0, 0, '吴同', 2, '2026-05-15 16:14:44', '吴同', 2, '2026-05-15 16:14:44', NULL);
-INSERT INTO `ext_struct_task` VALUES (8, 1001, '维修策略需求抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '结合设备工况与故障特征，抽取适配的保养、检修及故障维修策略需求。', 0, 0, '吴同', 2, '2026-05-15 16:15:20', '吴同', 2, '2026-05-15 16:15:20', NULL);
-INSERT INTO `ext_struct_task` VALUES (9, 1001, '技术资料描述抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '读取设备台账、说明书资料，结构化抽取设备参数与技术说明信息。', 0, 0, '吴同', 2, '2026-05-15 16:15:59', '吴同', 2, '2026-05-15 16:15:59', NULL);
-INSERT INTO `ext_struct_task` VALUES (10, 1001, '运行工况影响抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '抽取设备故障与异常工况，分析对机组运行、产能及设备稳定性的影响。', 0, 0, '吴同', 2, '2026-05-15 16:16:29', '吴同', 2, '2026-05-15 16:16:29', NULL);
-INSERT INTO `ext_struct_task` VALUES (11, 1001, '机械部件所属抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '识别各机械部件归属关系，抽取部件所属设备、层级与装配从属关系。', 0, 0, '吴同', 2, '2026-05-15 16:17:07', '吴同', 2, '2026-05-15 16:17:07', NULL);
-INSERT INTO `ext_struct_task` VALUES (12, 1001, '备品备件用途抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '梳理各类备品备件适配设备，抽取备件用途、替换场景与适用工况信息。', 0, 0, '吴同', 2, '2026-05-15 16:17:49', '吴同', 2, '2026-05-15 16:17:49', NULL);
+INSERT INTO `ext_struct_task` VALUES (1, 1001, '泵站维护人员抽取', 2, 0, NULL, NULL, NULL, 0, '0 0/5 * * * ?', 1, 1, '本地数据库', '抽取泵站运维人员岗位、技能资质及排班值守相关人员信息数据。', 0, 0, '吴同', 2, '2026-06-02 17:27:12', '吴同', 2, '2026-06-02 17:29:00', '', 2, '吴同');
+INSERT INTO `ext_struct_task` VALUES (3, 1001, '主机组组成抽取', 2, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '解析泵站主机组结构层级，抽取各核心设备、组件构成及装配关系。', 0, 0, '吴同', 2, '2026-05-15 16:11:09', '吴同', 2, '2026-06-02 17:28:02', '', 2, '吴同');
+INSERT INTO `ext_struct_task` VALUES (4, 1001, '电气柜控制抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '抽取电气柜控制逻辑、启停策略、保护配置及联动控制规则信息。', 0, 0, '吴同', 2, '2026-05-15 16:11:55', '吴同', 2, '2026-05-15 16:11:55', NULL, 2, '吴同');
+INSERT INTO `ext_struct_task` VALUES (5, 1001, '阀门管件连接抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '识别管路拓扑结构，抽取阀门、管件的连接关系、安装位置与流向信息。', 0, 0, '吴同', 2, '2026-05-15 16:12:33', '吴同', 2, '2026-05-15 16:12:33', NULL, 2, '吴同');
+INSERT INTO `ext_struct_task` VALUES (6, 1001, '传感器采集抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '梳理设备测点分布，抽取传感器采集参数、采集频率及对应监测点位。', 0, 0, '吴同', 2, '2026-05-15 16:13:54', '吴同', 2, '2026-05-15 16:13:54', NULL, 2, '吴同');
+INSERT INTO `ext_struct_task` VALUES (7, 1001, '故障现象导致抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '根据设备异常表现，抽取故障现象对应的诱因、表征及衍生异常情况。', 0, 0, '吴同', 2, '2026-05-15 16:14:44', '吴同', 2, '2026-05-15 16:14:44', NULL, 2, '吴同');
+INSERT INTO `ext_struct_task` VALUES (8, 1001, '维修策略需求抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '结合设备工况与故障特征，抽取适配的保养、检修及故障维修策略需求。', 0, 0, '吴同', 2, '2026-05-15 16:15:20', '吴同', 2, '2026-05-15 16:15:20', NULL, 2, '吴同');
+INSERT INTO `ext_struct_task` VALUES (9, 1001, '技术资料描述抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '读取设备台账、说明书资料，结构化抽取设备参数与技术说明信息。', 0, 0, '吴同', 2, '2026-05-15 16:15:59', '吴同', 2, '2026-05-15 16:15:59', NULL, 2, '吴同');
+INSERT INTO `ext_struct_task` VALUES (10, 1001, '运行工况影响抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '抽取设备故障与异常工况，分析对机组运行、产能及设备稳定性的影响。', 0, 0, '吴同', 2, '2026-05-15 16:16:29', '吴同', 2, '2026-05-15 16:16:29', NULL, 2, '吴同');
+INSERT INTO `ext_struct_task` VALUES (11, 1001, '机械部件所属抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '识别各机械部件归属关系，抽取部件所属设备、层级与装配从属关系。', 0, 0, '吴同', 2, '2026-05-15 16:17:07', '吴同', 2, '2026-05-15 16:17:07', NULL, 2, '吴同');
+INSERT INTO `ext_struct_task` VALUES (12, 1001, '备品备件用途抽取', 0, 0, NULL, NULL, NULL, 0, '* * * * * ?', 1, 1, '本地数据库', '梳理各类备品备件适配设备，抽取备件用途、替换场景与适用工况信息。', 0, 0, '吴同', 2, '2026-05-15 16:17:49', '吴同', 2, '2026-05-15 16:17:49', NULL, 2, '吴同');
 
 -- ----------------------------
 -- Table structure for ext_struct_temp_pump
@@ -868,23 +871,25 @@ CREATE TABLE `ext_unstruct_task`  (
   `updater_id` bigint(20) NULL DEFAULT NULL COMMENT '更新人id',
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间',
   `remark` varchar(512) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '备注',
+  `responsible_user_id` bigint(20) NULL DEFAULT NULL COMMENT '负责人用户ID',
+  `responsible_person_name` varchar(128) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '负责人姓名',
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 35 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '非结构化抽取任务' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of ext_unstruct_task
 -- ----------------------------
-INSERT INTO `ext_unstruct_task` VALUES (24, 1001, '运维人员和维修策略抽取', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-12 15:30:08', '吴同', 2, '2026-06-02 15:30:08', '梳理运维人员资质排班，依据检修案例提炼各类设备维修策略。');
-INSERT INTO `ext_unstruct_task` VALUES (25, 1001, '故障现象分析', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-22 16:33:54', '吴同', 2, '2026-06-02 16:33:54', '归集设备报警、参数异常等信息，完整记录故障全过程各类异常表现。');
-INSERT INTO `ext_unstruct_task` VALUES (26, 1001, '设备部件清单', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-15 16:22:14', '吴同', 2, '2026-06-02 16:22:14', '拆分整机零部件，标注型号参数，分类梳理关键件与易损配件信息。');
-INSERT INTO `ext_unstruct_task` VALUES (27, 1001, '故障原因报告', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-18 16:08:02', '吴同', 2, '2026-06-01 16:08:02', '结合检测与运行数据，多维度溯源故障诱因，汇总成因与佐证资料。');
-INSERT INTO `ext_unstruct_task` VALUES (28, 1001, '运行工况影响', 2, 1, '2026-06-02 16:38:00', 1, '吴同', 1, 0, '吴同', 2, '2026-06-02 16:38:00', '吴同', 2, '2026-06-02 16:38:00', '对比故障前后运行参数，分析故障对产能、机组及上下游设备影响。');
-INSERT INTO `ext_unstruct_task` VALUES (29, 1001, '震动分析报告', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-02 15:55:04', '吴同', 2, '2026-05-02 15:55:04', '采集测点振动数据对标标准，排查震源，给出设备减振整改意见。');
-INSERT INTO `ext_unstruct_task` VALUES (30, 1001, '电机检修规范', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-01 15:45:04', '吴同', 2, '2026-06-01 15:45:04', '规范电机拆解、点检、保养流程，明确检修项目、验收标准与周期要求。');
-INSERT INTO `ext_unstruct_task` VALUES (31, 1001, '气蚀特征识别', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-02 15:45:06', '吴同', 2, '2026-05-02 15:45:06', '依托部件外观与介质数据，辨识气蚀形貌，划定易发气蚀设备部位。');
-INSERT INTO `ext_unstruct_task` VALUES (32, 1001, '故障原因分析', 2, 1, '2026-06-02 16:37:22', 1, '吴同', 1, 0, '吴同', 2, '2026-06-01 16:37:22', '吴同', 2, '2026-06-01 16:37:22', '结合拆机与日志，分层查找故障根源，梳理故障连锁传导路径。');
-INSERT INTO `ext_unstruct_task` VALUES (33, 1001, '故障抢修预案', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-10 16:01:06', '吴同', 2, '2026-05-10 16:01:06', '划定故障抢修分工与操作步骤，明确备品工具、分级应急处置方案。');
-INSERT INTO `ext_unstruct_task` VALUES (34, 1001, '备件采购规范', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-04-02 16:00:04', '吴同', 2, '2026-04-02 16:00:04', '按损耗速率划分备件类型，明确采购选型、库存标准与审批规则。');
+INSERT INTO `ext_unstruct_task` VALUES (24, 1001, '运维人员和维修策略抽取', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-12 15:30:08', '吴同', 2, '2026-06-02 15:30:08', '梳理运维人员资质排班，依据检修案例提炼各类设备维修策略。', 2, '吴同');
+INSERT INTO `ext_unstruct_task` VALUES (25, 1001, '故障现象分析', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-22 16:33:54', '吴同', 2, '2026-06-02 16:33:54', '归集设备报警、参数异常等信息，完整记录故障全过程各类异常表现。', 2, '吴同');
+INSERT INTO `ext_unstruct_task` VALUES (26, 1001, '设备部件清单', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-15 16:22:14', '吴同', 2, '2026-06-02 16:22:14', '拆分整机零部件，标注型号参数，分类梳理关键件与易损配件信息。', 2, '吴同');
+INSERT INTO `ext_unstruct_task` VALUES (27, 1001, '故障原因报告', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-18 16:08:02', '吴同', 2, '2026-06-01 16:08:02', '结合检测与运行数据，多维度溯源故障诱因，汇总成因与佐证资料。', 2, '吴同');
+INSERT INTO `ext_unstruct_task` VALUES (28, 1001, '运行工况影响', 2, 1, '2026-06-02 16:38:00', 1, '吴同', 1, 0, '吴同', 2, '2026-06-02 16:38:00', '吴同', 2, '2026-06-02 16:38:00', '对比故障前后运行参数，分析故障对产能、机组及上下游设备影响。', 2, '吴同');
+INSERT INTO `ext_unstruct_task` VALUES (29, 1001, '震动分析报告', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-02 15:55:04', '吴同', 2, '2026-05-02 15:55:04', '采集测点振动数据对标标准，排查震源，给出设备减振整改意见。', 2, '吴同');
+INSERT INTO `ext_unstruct_task` VALUES (30, 1001, '电机检修规范', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-01 15:45:04', '吴同', 2, '2026-06-01 15:45:04', '规范电机拆解、点检、保养流程，明确检修项目、验收标准与周期要求。', 2, '吴同');
+INSERT INTO `ext_unstruct_task` VALUES (31, 1001, '气蚀特征识别', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-02 15:45:06', '吴同', 2, '2026-05-02 15:45:06', '依托部件外观与介质数据，辨识气蚀形貌，划定易发气蚀设备部位。', 2, '吴同');
+INSERT INTO `ext_unstruct_task` VALUES (32, 1001, '故障原因分析', 2, 1, '2026-06-02 16:37:22', 1, '吴同', 1, 0, '吴同', 2, '2026-06-01 16:37:22', '吴同', 2, '2026-06-01 16:37:22', '结合拆机与日志，分层查找故障根源，梳理故障连锁传导路径。', 2, '吴同');
+INSERT INTO `ext_unstruct_task` VALUES (33, 1001, '故障抢修预案', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-05-10 16:01:06', '吴同', 2, '2026-05-10 16:01:06', '划定故障抢修分工与操作步骤，明确备品工具、分级应急处置方案。', 2, '吴同');
+INSERT INTO `ext_unstruct_task` VALUES (34, 1001, '备件采购规范', 2, 0, NULL, NULL, NULL, 1, 0, '吴同', 2, '2026-04-02 16:00:04', '吴同', 2, '2026-04-02 16:00:04', '按损耗速率划分备件类型，明确采购选型、库存标准与审批规则。', 2, '吴同');
 
 -- ----------------------------
 -- Table structure for ext_unstruct_task_doc_rel
@@ -2525,11 +2530,12 @@ CREATE TABLE `message`  (
   `updater_id` bigint(20) NULL DEFAULT NULL COMMENT '更新人id',
   `remark` varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '消息' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '消息' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of message
 -- ----------------------------
+INSERT INTO `message` VALUES (1, NULL, NULL, '测试', '测试内容', 0, 0, 0, NULL, NULL, NULL, 0, 0, 1, 0, '超级管理员', 1, '2026-12-25 16:02:28', '超级管理员', '2026-12-25 16:02:28', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for qrtz_blob_triggers
@@ -2764,7 +2770,7 @@ CREATE TABLE `system_config`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`config_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 100 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '参数配置表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '参数配置表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of system_config
@@ -2776,6 +2782,7 @@ INSERT INTO `system_config` VALUES (4, '账号自助-验证码开关', 'sys.acco
 INSERT INTO `system_config` VALUES (5, '账号自助-是否开启用户注册功能', 'sys.account.registerUser', 'false', 'Y', '吴同', '2026-04-20 09:32:54', '', NULL, '是否开启注册用户功能（true开启，false关闭）');
 INSERT INTO `system_config` VALUES (6, '用户登录-黑名单列表', 'sys.login.blackIPList', '', 'Y', '吴同', '2026-04-20 09:32:54', '', NULL, '设置登录IP黑名单限制，多个匹配项以;分隔，支持匹配（*通配、网段）');
 INSERT INTO `system_config` VALUES (7, '非结构化抽取线程数量', 'ext.thread.concurrency', '3', 'Y', '吴同', '2026-04-20 09:36:58', '', NULL, '最大50');
+INSERT INTO `system_config` VALUES (8, '演示模式-是否开启演示模式功能', 'sys.login.demoModel', 'true', 'Y', '吴同', '2026-05-12 09:39:05', '吴同', '2026-09-03 19:06:19', '不开启演示模式查的就是接口返回的数据，开启演示模式查的就是定义的数据。');
 
 -- ----------------------------
 -- Table structure for system_content
@@ -2859,7 +2866,7 @@ CREATE TABLE `system_dict_data`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`dict_code`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 189 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '字典数据表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 194 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '字典数据表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of system_dict_data
@@ -2921,28 +2928,28 @@ INSERT INTO `system_dict_data` VALUES (93, 0, '待解析', '0', 'document_sync_s
 INSERT INTO `system_dict_data` VALUES (94, 0, '解析中', '1', 'document_sync_status', NULL, 'warning', 'N', '0', '吴同', '2026-04-21 13:57:05', '', NULL, NULL);
 INSERT INTO `system_dict_data` VALUES (95, 0, '解析成功', '2', 'document_sync_status', NULL, 'success', 'N', '0', '吴同', '2026-04-21 13:57:05', '', NULL, NULL);
 INSERT INTO `system_dict_data` VALUES (96, 0, '解析失败', '3', 'document_sync_status', NULL, 'danger', 'N', '0', '吴同', '2026-04-21 13:57:05', '', NULL, NULL);
-INSERT INTO `system_dict_data` VALUES (97, 0, '高质量', 'high_quality', 'kmc_know_index', 'high_quality', 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
-INSERT INTO `system_dict_data` VALUES (98, 1, '经济', 'economy', 'kmc_know_index', 'economy', 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
+INSERT INTO `system_dict_data` VALUES (97, 0, '高质量', 'high_quality', 'kmc_know_index', '', 'primary', 'N', '0', '吴同', '2026-04-24 10:01:38', '超级管理员', '2026-12-25 10:45:27', NULL);
+INSERT INTO `system_dict_data` VALUES (98, 1, '经济', 'economy', 'kmc_know_index', '', 'primary', 'N', '0', '吴同', '2026-04-24 10:01:38', '超级管理员', '2026-12-25 10:45:32', NULL);
 INSERT INTO `system_dict_data` VALUES (99, 0, '禁用', 'false', 'kmc_know_valid', 'disabled', 'default', 'N', '0', '吴同', '2026-04-21 13:57:05', '', NULL, NULL);
 INSERT INTO `system_dict_data` VALUES (117, 1, '否', '0', 'sys_is_or_not', NULL, 'primary', 'N', '0', '吴同', '2026-04-24 10:01:38', '吴同', '2026-06-08 11:58:57', NULL);
 INSERT INTO `system_dict_data` VALUES (118, 0, '是', '1', 'sys_is_or_not', NULL, 'danger', 'Y', '0', '吴同', '2026-04-24 10:01:38', '吴同', '2026-06-08 11:59:08', NULL);
-INSERT INTO `system_dict_data` VALUES (122, 2, '全量更新', '0', 'ext_update_type', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
-INSERT INTO `system_dict_data` VALUES (123, 2, '增量更新', '1', 'ext_update_type', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
+INSERT INTO `system_dict_data` VALUES (122, 2, '全量更新', '0', 'ext_update_type', NULL, 'primary', 'N', '0', '吴同', '2026-04-24 10:01:38', '超级管理员', '2026-12-25 10:44:36', NULL);
+INSERT INTO `system_dict_data` VALUES (123, 2, '增量更新', '1', 'ext_update_type', NULL, 'primary', 'N', '0', '吴同', '2026-04-24 10:01:38', '超级管理员', '2026-12-25 10:44:39', NULL);
 INSERT INTO `system_dict_data` VALUES (151, 1, '本地部署', '1', 'ai_deploy_type', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
 INSERT INTO `system_dict_data` VALUES (152, 2, 'API接入（开放平台）', '2', 'ai_deploy_type', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
-INSERT INTO `system_dict_data` VALUES (153, 1, 'DeepSeek', 'DeepSeek', 'ai_model_platform', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
-INSERT INTO `system_dict_data` VALUES (154, 1, 'CHAT', '1', 'ai_model_tag', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
-INSERT INTO `system_dict_data` VALUES (155, 2, 'IMAGE', '2', 'ai_model_tag', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
-INSERT INTO `system_dict_data` VALUES (156, 3, 'VOICE', '3', 'ai_model_tag', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
-INSERT INTO `system_dict_data` VALUES (157, 4, 'VIDEO', '4', 'ai_model_tag', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
-INSERT INTO `system_dict_data` VALUES (158, 5, 'EMBEDDING', '5', 'ai_model_tag', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
-INSERT INTO `system_dict_data` VALUES (159, 6, 'RERANK', '6', 'ai_model_tag', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
+INSERT INTO `system_dict_data` VALUES (153, 1, 'DeepSeek', 'DeepSeek', 'ai_model_platform', NULL, 'primary', 'N', '0', '吴同', '2026-04-24 10:01:38', '超级管理员', '2026-12-25 11:50:30', NULL);
+INSERT INTO `system_dict_data` VALUES (154, 1, '对话', '1', 'ai_model_tag', NULL, 'primary', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
+INSERT INTO `system_dict_data` VALUES (155, 2, '图片', '2', 'ai_model_tag', NULL, 'success', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
+INSERT INTO `system_dict_data` VALUES (156, 3, '语音', '3', 'ai_model_tag', NULL, 'warning', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
+INSERT INTO `system_dict_data` VALUES (157, 4, '视频', '4', 'ai_model_tag', NULL, 'danger', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
+INSERT INTO `system_dict_data` VALUES (158, 5, '向量', '5', 'ai_model_tag', NULL, 'info', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
+INSERT INTO `system_dict_data` VALUES (159, 6, '重排序', '6', 'ai_model_tag', NULL, 'success', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
 INSERT INTO `system_dict_data` VALUES (160, 1, '未配置', '0', 'ai_apikey_status', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
 INSERT INTO `system_dict_data` VALUES (161, 2, '已配置', '1', 'ai_apikey_status', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '', NULL, NULL);
-INSERT INTO `system_dict_data` VALUES (162, 3, '通义千问', 'TongYi', 'ai_model_platform', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '吴同', '2026-04-24 10:01:38', NULL);
-INSERT INTO `system_dict_data` VALUES (163, 2, 'Ollama', 'Ollama', 'ai_model_platform', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '吴同', '2026-04-24 10:01:38', NULL);
+INSERT INTO `system_dict_data` VALUES (162, 3, '通义千问', 'TongYi', 'ai_model_platform', NULL, 'primary', 'N', '0', '吴同', '2026-04-24 10:01:38', '超级管理员', '2026-12-25 11:50:33', NULL);
+INSERT INTO `system_dict_data` VALUES (163, 2, 'Ollama', 'Ollama', 'ai_model_platform', NULL, 'primary', 'N', '0', '吴同', '2026-04-24 10:01:38', '超级管理员', '2026-12-25 11:50:36', NULL);
 INSERT INTO `system_dict_data` VALUES (164, 3, '已配置', '2', 'ai_apikey_status', NULL, 'default', 'N', '0', '吴同', '2026-04-24 10:01:38', '吴同', '2026-04-24 10:01:38', NULL);
-INSERT INTO `system_dict_data` VALUES (172, 4, 'OpenAI', 'OpenAI', 'ai_model_platform', NULL, 'default', 'N', '0', '吴同', '2026-04-21 13:57:05', '吴同', '2026-04-21 13:57:05', NULL);
+INSERT INTO `system_dict_data` VALUES (172, 4, 'OpenAI', 'OpenAI', 'ai_model_platform', NULL, 'primary', 'N', '0', '吴同', '2026-04-21 13:57:05', '超级管理员', '2026-12-25 11:50:40', NULL);
 INSERT INTO `system_dict_data` VALUES (173, 1, '启用', 'true', 'kmc_know_valid', 'enabled', 'default', 'N', '0', '吴同', '2026-04-21 13:57:05', '吴同', '2026-05-07 14:14:41', NULL);
 INSERT INTO `system_dict_data` VALUES (175, 1, '工作流', '0', 'kg_bot_type', NULL, 'primary', 'N', '0', '吴同', '2026-05-07 16:47:34', '', NULL, NULL);
 INSERT INTO `system_dict_data` VALUES (176, 2, 'Chatflow', '1', 'kg_bot_type', NULL, 'primary', 'N', '0', '吴同', '2026-05-07 16:47:34', '', NULL, NULL);
@@ -2958,6 +2965,11 @@ INSERT INTO `system_dict_data` VALUES (185, 1, '未启动', '0', 'bot_mcp_status
 INSERT INTO `system_dict_data` VALUES (186, 2, '已启动', '1', 'bot_mcp_status', NULL, 'success', 'N', '0', '吴同', '2026-07-30 14:11:38', '', NULL, '');
 INSERT INTO `system_dict_data` VALUES (187, 1, '非结构化文件', 'text', 'kmc_file_type', NULL, 'primary', 'N', '0', '吴同', '2026-07-15 10:21:39', '吴同', '2026-07-15 10:32:33', NULL);
 INSERT INTO `system_dict_data` VALUES (188, 2, '半结构化文件', 'json', 'kmc_file_type', NULL, 'info', 'N', '0', '吴同', '2026-07-15 10:21:55', '吴同', '2026-07-15 10:32:40', NULL);
+INSERT INTO `system_dict_data` VALUES (189, 1, '运行中', '0', 'bot_run_status', NULL, 'primary', 'N', '0', '吴同', '2026-04-24 11:22:29', '', NULL, NULL);
+INSERT INTO `system_dict_data` VALUES (190, 2, '成功', '1', 'bot_run_status', NULL, 'success', 'N', '0', '吴同', '2026-04-24 11:22:48', '', NULL, NULL);
+INSERT INTO `system_dict_data` VALUES (191, 3, '失败', '2', 'bot_run_status', NULL, 'danger', 'N', '0', '吴同', '2026-04-24 11:23:06', '', NULL, NULL);
+INSERT INTO `system_dict_data` VALUES (192, 1, '单值', '0', 'ext_attribute_multiple', NULL, 'primary', 'Y', '0', '吴同', '2026-12-25 10:41:52', '', NULL, NULL);
+INSERT INTO `system_dict_data` VALUES (193, 2, '多值', '1', 'ext_attribute_multiple', NULL, 'success', 'N', '0', '吴同', '2026-12-25 10:41:52', '', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for system_dict_type
@@ -2975,7 +2987,7 @@ CREATE TABLE `system_dict_type`  (
   `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`dict_id`) USING BTREE,
   UNIQUE INDEX `dict_type`(`dict_type`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 104 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '字典类型表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 107 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '字典类型表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of system_dict_type
@@ -3013,6 +3025,8 @@ INSERT INTO `system_dict_type` VALUES (100, '抽取日志类型', 'ext_task_log_
 INSERT INTO `system_dict_type` VALUES (101, 'mcp 类型', 'bot_mcp_type', '0', 'admin', '2026-07-30 14:10:56', '', NULL, NULL);
 INSERT INTO `system_dict_type` VALUES (102, 'mcp 状态', 'bot_mcp_status', '0', 'admin', '2026-07-30 14:10:56', '', NULL, NULL);
 INSERT INTO `system_dict_type` VALUES (103, '文件类型', 'kmc_file_type', '0', '吴同', '2026-07-15 10:20:21', '吴同', '2026-07-15 10:21:24', '知识库文档文件类型');
+INSERT INTO `system_dict_type` VALUES (105, 'Bot 运行状态', 'bot_run_status', '0', '吴同', '2026-04-24 11:21:45', '吴同', '2026-04-24 11:21:57', NULL);
+INSERT INTO `system_dict_type` VALUES (106, '属性单/多值', 'ext_attribute_multiple', '0', '吴同', '2026-12-25 10:41:52', '吴同', '2026-04-24 11:21:57', NULL);
 
 -- ----------------------------
 -- Table structure for system_job
@@ -3059,7 +3073,7 @@ CREATE TABLE `system_job_log`  (
   `exception_info` varchar(2000) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '' COMMENT '异常信息',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
   PRIMARY KEY (`job_log_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 25 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '定时任务调度日志表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 48 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '定时任务调度日志表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of system_job_log
@@ -3088,6 +3102,29 @@ INSERT INTO `system_job_log` VALUES (21, '结构化任务抽取', 'DEFAULT', 'ex
 INSERT INTO `system_job_log` VALUES (22, '非结构化任务抽取', 'DEFAULT', 'extUnstructTaskServiceImpl.consumeQueue()', '非结构化任务抽取 总共耗时：7毫秒', '0', '', '2026-11-03 15:20:00');
 INSERT INTO `system_job_log` VALUES (23, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：10毫秒', '0', '', '2026-11-03 15:20:00');
 INSERT INTO `system_job_log` VALUES (24, '文件同步状态更新', 'DEFAULT', 'kmcSyncServiceImpl.updateResult()', '文件同步状态更新 总共耗时：14毫秒', '0', '', '2026-11-03 15:20:00');
+INSERT INTO `system_job_log` VALUES (25, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：213毫秒', '0', '', '2026-12-25 15:48:00');
+INSERT INTO `system_job_log` VALUES (26, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：9毫秒', '0', '', '2026-12-25 15:49:00');
+INSERT INTO `system_job_log` VALUES (27, '非结构化任务抽取', 'DEFAULT', 'extUnstructTaskServiceImpl.consumeQueue()', '非结构化任务抽取 总共耗时：8毫秒', '0', '', '2026-12-25 15:50:00');
+INSERT INTO `system_job_log` VALUES (28, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：14毫秒', '0', '', '2026-12-25 15:50:00');
+INSERT INTO `system_job_log` VALUES (29, '文件同步状态更新', 'DEFAULT', 'kmcSyncServiceImpl.updateResult()', '文件同步状态更新 总共耗时：23毫秒', '0', '', '2026-12-25 15:50:00');
+INSERT INTO `system_job_log` VALUES (30, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：9毫秒', '0', '', '2026-12-25 15:51:00');
+INSERT INTO `system_job_log` VALUES (31, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：8毫秒', '0', '', '2026-12-25 15:52:00');
+INSERT INTO `system_job_log` VALUES (32, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：7毫秒', '0', '', '2026-12-25 15:53:00');
+INSERT INTO `system_job_log` VALUES (33, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：6毫秒', '0', '', '2026-12-25 15:54:00');
+INSERT INTO `system_job_log` VALUES (34, '非结构化任务抽取', 'DEFAULT', 'extUnstructTaskServiceImpl.consumeQueue()', '非结构化任务抽取 总共耗时：2毫秒', '0', '', '2026-12-25 15:55:00');
+INSERT INTO `system_job_log` VALUES (35, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：7毫秒', '0', '', '2026-12-25 15:55:00');
+INSERT INTO `system_job_log` VALUES (36, '文件同步状态更新', 'DEFAULT', 'kmcSyncServiceImpl.updateResult()', '文件同步状态更新 总共耗时：11毫秒', '0', '', '2026-12-25 15:55:00');
+INSERT INTO `system_job_log` VALUES (37, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：5毫秒', '0', '', '2026-12-25 15:56:00');
+INSERT INTO `system_job_log` VALUES (38, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：8毫秒', '0', '', '2026-12-25 15:57:00');
+INSERT INTO `system_job_log` VALUES (39, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：6毫秒', '0', '', '2026-12-25 15:58:00');
+INSERT INTO `system_job_log` VALUES (40, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：6毫秒', '0', '', '2026-12-25 15:59:00');
+INSERT INTO `system_job_log` VALUES (41, '非结构化任务抽取', 'DEFAULT', 'extUnstructTaskServiceImpl.consumeQueue()', '非结构化任务抽取 总共耗时：6毫秒', '0', '', '2026-12-25 16:00:00');
+INSERT INTO `system_job_log` VALUES (42, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：12毫秒', '0', '', '2026-12-25 16:00:00');
+INSERT INTO `system_job_log` VALUES (43, '文件同步状态更新', 'DEFAULT', 'kmcSyncServiceImpl.updateResult()', '文件同步状态更新 总共耗时：19毫秒', '0', '', '2026-12-25 16:00:00');
+INSERT INTO `system_job_log` VALUES (44, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：7毫秒', '0', '', '2026-12-25 16:01:00');
+INSERT INTO `system_job_log` VALUES (45, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：7毫秒', '0', '', '2026-12-25 16:02:00');
+INSERT INTO `system_job_log` VALUES (46, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：13毫秒', '0', '', '2026-12-25 16:03:00');
+INSERT INTO `system_job_log` VALUES (47, '结构化任务抽取', 'DEFAULT', 'extStructTaskServiceImpl.consumeQueue()', '结构化任务抽取 总共耗时：10毫秒', '0', '', '2026-12-25 16:04:00');
 
 -- ----------------------------
 -- Table structure for system_logininfor
@@ -3106,7 +3143,7 @@ CREATE TABLE `system_logininfor`  (
   PRIMARY KEY (`info_id`) USING BTREE,
   INDEX `idx_system_logininfor_s`(`status`) USING BTREE,
   INDEX `idx_system_logininfor_lt`(`login_time`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '系统访问记录' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 18 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '系统访问记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of system_logininfor
@@ -3125,6 +3162,9 @@ INSERT INTO `system_logininfor` VALUES (11, 'admin', '127.0.0.1', '内网IP', 'C
 INSERT INTO `system_logininfor` VALUES (12, 'admin', '127.0.0.1', '内网IP', 'Chrome 15', 'Windows 10', '0', '退出成功', '2026-09-11 15:50:45');
 INSERT INTO `system_logininfor` VALUES (13, 'admin', '127.0.0.1', '内网IP', 'Chrome 15', 'Windows 10', '0', '登录成功', '2026-09-11 15:50:49');
 INSERT INTO `system_logininfor` VALUES (14, 'qKnow', '192.168.0.72', '内网IP', 'Chrome 15', 'Windows 10', '0', '登录成功', '2026-11-03 15:15:00');
+INSERT INTO `system_logininfor` VALUES (15, 'qKnow', '172.19.0.1', '内网IP', 'Chrome 15', 'Windows 10', '0', '登录成功', '2026-12-25 15:48:16');
+INSERT INTO `system_logininfor` VALUES (16, 'qKnow', '172.19.0.1', '内网IP', 'Chrome 15', 'Windows 10', '0', '退出成功', '2026-12-25 16:00:46');
+INSERT INTO `system_logininfor` VALUES (17, 'admin', '172.19.0.1', '内网IP', 'Chrome 15', 'Windows 10', '0', '登录成功', '2026-12-25 16:01:43');
 
 -- ----------------------------
 -- Table structure for system_menu
@@ -3157,7 +3197,7 @@ CREATE TABLE `system_menu`  (
 -- ----------------------------
 -- Records of system_menu
 -- ----------------------------
-INSERT INTO `system_menu` VALUES (1, '系统管理', 0, 6, 'system', NULL, '', '', 1, 0, 'M', '0', '0', '', '系统中心', '吴同', '2026-04-20 09:32:53', '吴同', '2026-05-14 10:50:01', '系统管理目录');
+INSERT INTO `system_menu` VALUES (1, '系统管理', 0, 6, 'system', NULL, '', '', 1, 0, 'M', '0', '0', '', 'system-center', '吴同', '2026-04-20 09:32:53', '吴同', '2026-05-14 10:50:01', '系统管理目录');
 INSERT INTO `system_menu` VALUES (2, '系统监控', 0, 7, 'monitor', NULL, '', '', 1, 0, 'M', '0', '0', '', 'airplay-line', '吴同', '2026-04-20 09:32:53', '吴同', '2026-05-15 11:05:08', '系统监控目录');
 INSERT INTO `system_menu` VALUES (3, '系统工具', 0, 8, 'tool', NULL, '', '', 1, 0, 'M', '0', '0', '', 'centos-line', '吴同', '2026-04-20 09:32:53', '吴同', '2026-05-15 10:57:19', '系统工具目录');
 INSERT INTO `system_menu` VALUES (100, '用户管理', 1, 1, 'user', 'system/system/user/index', '', '', 1, 0, 'C', '0', '0', 'system:user:list', 'user-line', '吴同', '2026-04-20 09:32:53', '吴同', '2026-05-14 11:08:39', '用户管理菜单');
@@ -3239,7 +3279,7 @@ INSERT INTO `system_menu` VALUES (1057, '生成删除', 114, 3, '#', '', '', '',
 INSERT INTO `system_menu` VALUES (1058, '导入代码', 114, 4, '#', '', '', '', 1, 0, 'F', '0', '0', 'tool:gen:import', '#', '吴同', '2026-04-20 09:32:54', '', NULL, '');
 INSERT INTO `system_menu` VALUES (1059, '预览代码', 114, 5, '#', '', '', '', 1, 0, 'F', '0', '0', 'tool:gen:preview', '#', '吴同', '2026-04-20 09:32:54', '', NULL, '');
 INSERT INTO `system_menu` VALUES (1060, '生成代码', 114, 6, '#', '', '', '', 1, 0, 'F', '0', '0', 'tool:gen:code', '#', '吴同', '2026-04-20 09:32:54', '', NULL, '');
-INSERT INTO `system_menu` VALUES (2000, '知识库', 0, 4, 'kmc', NULL, NULL, NULL, 1, 0, 'M', '0', '0', '', '知识库', '吴同', '2026-04-20 09:32:54', '吴同', '2026-05-14 10:41:35', '');
+INSERT INTO `system_menu` VALUES (2000, '知识库', 0, 4, 'kmc', NULL, NULL, NULL, 1, 0, 'M', '0', '0', '', 'knowledge-base', '吴同', '2026-04-20 09:32:54', '吴同', '2026-05-14 10:41:35', '');
 INSERT INTO `system_menu` VALUES (2001, '知识分类', 2000, 2, ':kbId/kmcCategory', 'kmc/kmcCategory/index', '', NULL, 1, 0, 'C', '0', '0', 'kmc:kmcCategory:kmcCategory:list', 'menu-search-line', '吴同', '2026-04-20 09:32:54', '吴同', '2026-05-15 17:02:36', '');
 INSERT INTO `system_menu` VALUES (2002, '知识分类导出', 2001, 1, '', NULL, NULL, NULL, 1, 0, 'F', '0', '0', 'kmc:kmcCategory:kmcCategory:export', '#', '吴同', '2026-04-20 09:32:54', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2003, '知识分类导入', 2001, 2, '', NULL, NULL, NULL, 1, 0, 'F', '0', '0', 'kmc:kmcCategory:kmcCategory:import', '#', '吴同', '2026-04-20 09:32:54', '', NULL, '');
@@ -3283,7 +3323,7 @@ INSERT INTO `system_menu` VALUES (2040, '结构化抽取任务修改', 2037, 3, 
 INSERT INTO `system_menu` VALUES (2041, '结构化抽取任务删除', 2037, 4, '#', '', NULL, NULL, 1, 0, 'F', '0', '0', 'ext:extStructTask:struct:remove', '#', '吴同', '2026-04-20 09:32:54', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2042, '结构化抽取任务导出', 2037, 5, '#', '', NULL, NULL, 1, 0, 'F', '0', '0', 'ext:extStructTask:struct:export', '#', '吴同', '2026-04-20 09:32:54', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2043, '结构化抽取任务导入', 2037, 6, '#', '', NULL, NULL, 1, 0, 'F', '0', '0', 'ext:extStructTask:struct:import', '#', '吴同', '2026-04-20 09:32:54', '', NULL, '');
-INSERT INTO `system_menu` VALUES (2044, '知识应用', 2058, 3, 'app', NULL, NULL, NULL, 1, 0, 'M', '0', '0', '', '知识应用', '吴同', '2026-04-20 09:32:54', '吴同', '2026-04-20 17:24:35', '');
+INSERT INTO `system_menu` VALUES (2044, '知识应用', 2058, 3, 'app', NULL, NULL, NULL, 1, 0, 'M', '0', '0', '', 'knowledge-application', '吴同', '2026-04-20 09:32:54', '吴同', '2026-04-20 17:24:35', '');
 INSERT INTO `system_menu` VALUES (2045, '图谱探索', 2044, 0, 'graphExploration', 'app/graphExploration/index', NULL, NULL, 1, 0, 'C', '0', '0', 'app:graphExploration:graphExploration:list', '#', '吴同', '2026-04-20 09:32:54', '吴同', '2026-06-05 13:55:45', '');
 INSERT INTO `system_menu` VALUES (2046, '数据管理', 2058, 4, 'dm', NULL, NULL, NULL, 1, 0, 'M', '0', '0', '', 'database-2-line', '吴同', '2026-04-20 09:32:54', '吴同', '2026-05-15 10:24:52', '');
 INSERT INTO `system_menu` VALUES (2047, '数据源', 2046, 4, 'dmDatasource', 'dm/dmDatasource/index', NULL, NULL, 1, 0, 'C', '0', '0', 'dm:datasource:datasource:list', '#', '吴同', '2026-04-20 09:32:54', '', NULL, '');
@@ -3295,12 +3335,12 @@ INSERT INTO `system_menu` VALUES (2052, '数据源导出', 2047, 5, '', NULL, NU
 INSERT INTO `system_menu` VALUES (2053, '数据源导入', 2047, 6, '', NULL, NULL, NULL, 1, 0, 'F', '0', '0', 'dm:datasource:datasource:import', '#', '吴同', '2026-04-20 09:32:54', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2054, '非结构化抽取任务日志', 2030, 8, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'ext:extUnstructTask:unstructtask:taskLog', '#', '吴同', '2026-04-20 09:36:58', '吴同', '2026-04-20 09:36:58', '');
 INSERT INTO `system_menu` VALUES (2055, '抽取日志', 2015, 5, 'extTaskLog', 'ext/extTaskLog/index', NULL, '', 1, 0, 'C', '0', '0', 'ext:extTasklog:tasklog:list', '#', '吴同', '2026-04-20 09:36:58', '吴同', '2026-04-20 09:36:58', '');
-INSERT INTO `system_menu` VALUES (2057, 'AI工作台', 0, 1, 'kb', NULL, NULL, '', 1, 0, 'M', '0', '0', '', 'ai工作台', '吴同', '2026-04-20 17:22:18', '吴同', '2026-05-14 09:52:28', '');
-INSERT INTO `system_menu` VALUES (2058, '知识图谱', 0, 3, 'kg', NULL, NULL, '', 1, 0, 'M', '0', '0', '', '知识图谱', '吴同', '2026-04-20 17:23:39', '吴同', '2026-05-14 10:48:03', '');
-INSERT INTO `system_menu` VALUES (2061, '首页', 0, 0, 'kd', NULL, NULL, '', 1, 0, 'M', '0', '0', '', '首页', '吴同', '2026-04-21 11:19:30', '吴同', '2026-04-27 15:37:39', '');
-INSERT INTO `system_menu` VALUES (2062, '首页', 2061, 0, 'integrated', 'system/index', NULL, '', 1, 0, 'C', '0', '0', '', '首页', '吴同', '2026-04-21 11:20:52', '吴同', '2026-04-27 15:37:54', '');
-INSERT INTO `system_menu` VALUES (2063, '应用中心', 0, 2, 'kac', NULL, NULL, '', 1, 0, 'M', '0', '0', '', '应用中心', '吴同', '2026-04-27 09:35:56', '吴同', '2026-05-14 10:33:49', '');
-INSERT INTO `system_menu` VALUES (2064, '插件中心', 0, 5, 'plugin', NULL, NULL, '', 1, 0, 'M', '0', '0', '', '插件', '吴同', '2026-04-27 09:37:31', '吴同', '2026-05-14 10:46:47', '');
+INSERT INTO `system_menu` VALUES (2057, 'AI工作台', 0, 1, 'kb', NULL, NULL, '', 1, 0, 'M', '0', '0', '', 'ai-workbench', '吴同', '2026-04-20 17:22:18', '吴同', '2026-05-14 09:52:28', '');
+INSERT INTO `system_menu` VALUES (2058, '知识图谱', 0, 3, 'kg', NULL, NULL, '', 1, 0, 'M', '0', '0', '', 'knowledge-graph', '吴同', '2026-04-20 17:23:39', '吴同', '2026-05-14 10:48:03', '');
+INSERT INTO `system_menu` VALUES (2061, '首页', 0, 0, 'kd', NULL, NULL, '', 1, 0, 'M', '0', '0', '', 'home', '吴同', '2026-04-21 11:19:30', '吴同', '2026-04-27 15:37:39', '');
+INSERT INTO `system_menu` VALUES (2062, '首页', 2061, 0, 'integrated', 'system/index', NULL, '', 1, 0, 'C', '0', '0', '', 'home', '吴同', '2026-04-21 11:20:52', '吴同', '2026-04-27 15:37:54', '');
+INSERT INTO `system_menu` VALUES (2063, '应用中心', 0, 2, 'kac', NULL, NULL, '', 1, 0, 'M', '0', '0', '', 'application-center', '吴同', '2026-04-27 09:35:56', '吴同', '2026-05-14 10:33:49', '');
+INSERT INTO `system_menu` VALUES (2064, '插件中心', 0, 5, 'plugin', NULL, NULL, '', 1, 0, 'M', '0', '0', '', 'plugin', '吴同', '2026-04-27 09:37:31', '吴同', '2026-05-14 10:46:47', '');
 INSERT INTO `system_menu` VALUES (2079, '产品动态', 2061, 1, 'dynamic', 'system/developing/index', NULL, '', 1, 0, 'C', '1', '0', '', 'education', '吴同', '2026-04-27 15:43:52', '吴同', '2026-05-13 11:47:42', '');
 INSERT INTO `system_menu` VALUES (2080, '模型市场', 1, 11, 'ai', NULL, NULL, '', 1, 0, 'M', '0', '0', '', 'brain-ai-3-line', '吴同', '2026-04-21 13:57:04', '吴同', '2026-05-14 11:15:56', '');
 INSERT INTO `system_menu` VALUES (2123, '非结构化抽取结果', 2030, 7, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'ext:extUnstructTask:unstructtask:extractResults', '#', '吴同', '2025-06-18 08:45:45', '', NULL, '');
@@ -3327,7 +3367,7 @@ INSERT INTO `system_menu` VALUES (2234, '知识文件修改', 2231, 3, '#', '', 
 INSERT INTO `system_menu` VALUES (2235, '知识文件删除', 2231, 4, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'kg:knowledge:document:remove', '#', '吴同', '2025-10-20 09:51:05', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2236, '知识文件导出', 2231, 5, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'kg:knowledge:document:export', '#', '吴同', '2025-10-20 09:51:05', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2237, '知识文件导入', 2231, 6, '#', '', NULL, '', 1, 0, 'F', '0', '0', 'kg:knowledge:document:import', '#', '吴同', '2025-10-20 09:51:05', '', NULL, '');
-INSERT INTO `system_menu` VALUES (2262, '知识库设置', 2000, 4, ':kbId/knowledgeBase', NULL, NULL, '', 1, 0, 'M', '0', '0', '', '知识库', '吴同', '2025-11-05 16:10:31', '吴同', '2026-05-14 11:06:28', '');
+INSERT INTO `system_menu` VALUES (2262, '知识库设置', 2000, 4, ':kbId/knowledgeBase', NULL, NULL, '', 1, 0, 'M', '0', '0', '', 'knowledge-base', '吴同', '2025-11-05 16:10:31', '吴同', '2026-05-14 11:06:28', '');
 INSERT INTO `system_menu` VALUES (2315, '基础设置', 2262, 0, 'kmcBasic', 'kmc/knowledgeBase/components/settings', NULL, '', 1, 0, 'C', '0', '0', '', '#', '吴同', '2026-04-21 13:57:04', '吴同', '2026-04-21 13:57:04', '');
 INSERT INTO `system_menu` VALUES (2316, '权限设置', 2262, 1, 'roles', 'kmc/knowledgeBase/components/roleTable', NULL, '', 1, 0, 'C', '0', '0', 'kmc:knowledgeBase:role:list', '#', '吴同', '2026-04-21 13:57:04', '吴同', '2026-06-04 14:30:21', '');
 INSERT INTO `system_menu` VALUES (2317, '检索设置', 2262, 2, 'querySet', 'kmc/knowledgeBase/components/querySet', NULL, '', 1, 0, 'C', '0', '0', '', '#', '吴同', '2026-04-21 13:57:04', '吴同', '2026-04-21 13:57:04', '');
@@ -3336,7 +3376,7 @@ INSERT INTO `system_menu` VALUES (2322, '模型市场', 2080, 1, 'modelMarket', 
 INSERT INTO `system_menu` VALUES (2323, '我的模型', 2080, 2, 'myModel', 'ai/myModel/index', NULL, '', 1, 0, 'C', '0', '0', 'ai:modelMarket:key:list', '#', '吴同', '2026-04-21 13:57:04', '吴同', '2026-04-21 13:57:04', '');
 INSERT INTO `system_menu` VALUES (2324, 'api密钥配置', 2080, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'ai:modelMarket:key:edit', '#', '吴同', '2026-04-21 13:57:04', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2325, 'api密钥查看', 2080, 0, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'ai:modelMarket:key:query', '#', '吴同', '2026-04-21 13:57:04', '', NULL, '');
-INSERT INTO `system_menu` VALUES (2335, 'Bot 管理', 2057, 1, 'bot', 'Bot 管理', '', '', 1, 0, 'M', '0', '0', 'kb:bot:bot:list', 'bot管理', '吴同', '2026-04-13 10:38:02', '吴同', '2026-05-13 17:20:53', '');
+INSERT INTO `system_menu` VALUES (2335, 'Bot 管理', 2057, 1, 'bot', 'Bot 管理', '', '', 1, 0, 'M', '0', '0', 'kb:bot:bot:list', 'bot-management', '吴同', '2026-04-13 10:38:02', '吴同', '2026-05-13 17:20:53', '');
 INSERT INTO `system_menu` VALUES (2336, '新增 Bot', 2335, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'kb:bot:bot:add', '#', '吴同', '2026-04-21 13:58:59', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2337, '修改 Bot', 2335, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'kb:bot:bot:edit', '#', '吴同', '2026-04-21 13:58:59', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2338, '删除 Bot', 2335, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'kb:bot:bot:remove', '#', '吴同', '2026-04-21 13:58:59', '', NULL, '');
@@ -3351,11 +3391,11 @@ INSERT INTO `system_menu` VALUES (2401, '工具管理导入', 2395, 6, '#', '', 
 INSERT INTO `system_menu` VALUES (2402, '知识资产看板', 2061, 3, 'knowledgeAsset', 'kd/knowledgeAsset/index', NULL, '', 1, 0, 'C', '0', '0', '', 'trello-line', '吴同', '2026-05-13 10:34:41', '吴同', '2026-05-15 09:59:22', '');
 INSERT INTO `system_menu` VALUES (2403, 'Bot运营看板', 2061, 4, 'botOperation', 'kd/botOperation/index', NULL, '', 1, 0, 'C', '0', '0', '', 'slideshow-line', '吴同', '2026-05-13 10:43:41', '吴同', '2026-05-15 09:44:19', '');
 INSERT INTO `system_menu` VALUES (2404, '应用运营看板', 2061, 5, 'appOperations', 'kd/appOperations/index', NULL, '', 1, 0, 'C', '0', '0', '', 'bar-chart-box-ai-line', '吴同', '2026-05-13 10:44:06', '吴同', '2026-05-15 09:42:48', '');
-INSERT INTO `system_menu` VALUES (2405, '概览', 2063, 0, 'overview', 'kac/overview/index', NULL, '', 1, 0, 'C', '0', '0', 'kac:overview:overview:list', '概览', '吴同', '2026-05-13 13:42:03', '吴同', '2026-06-05 13:53:33', '');
-INSERT INTO `system_menu` VALUES (2407, '横向通用应用', 2063, 2, 'horizontal', 'kac/horizontal/index', NULL, '', 1, 0, 'C', '0', '0', '', '横向', '吴同', '2026-05-13 13:42:58', '吴同', '2026-05-15 16:58:51', '');
-INSERT INTO `system_menu` VALUES (2408, '纵向行业应用', 2063, 3, 'vertical', 'kac/vertical/index', NULL, '', 1, 0, 'C', '0', '0', '', '纵向', '吴同', '2026-05-13 13:43:26', '吴同', '2026-05-15 16:59:01', '');
-INSERT INTO `system_menu` VALUES (2410, '我的应用', 2063, 5, 'myApp', 'kac/myApp/index', NULL, '', 1, 0, 'C', '0', '0', '', '我的应用', '吴同', '2026-05-13 13:44:26', '吴同', '2026-05-15 16:59:12', '');
-INSERT INTO `system_menu` VALUES (2411, '插件管理', 2064, 0, 'plugin', 'kac/plugin/index', NULL, '', 1, 0, 'C', '0', '0', 'kac:plugin:plugin:list', '插件管理', '吴同', '2026-05-13 13:45:32', '吴同', '2026-06-05 13:54:18', '');
+INSERT INTO `system_menu` VALUES (2405, '概览', 2063, 0, 'overview', 'kac/overview/index', NULL, '', 1, 0, 'C', '0', '0', 'kac:overview:overview:list', 'overview', '吴同', '2026-05-13 13:42:03', '吴同', '2026-06-05 13:53:33', '');
+INSERT INTO `system_menu` VALUES (2407, '横向通用应用', 2063, 2, 'horizontal', 'kac/horizontal/index', NULL, '', 1, 0, 'C', '0', '0', '', 'horizontal', '吴同', '2026-05-13 13:42:58', '吴同', '2026-05-15 16:58:51', '');
+INSERT INTO `system_menu` VALUES (2408, '纵向行业应用', 2063, 3, 'vertical', 'kac/vertical/index', NULL, '', 1, 0, 'C', '0', '0', '', 'vertical', '吴同', '2026-05-13 13:43:26', '吴同', '2026-05-15 16:59:01', '');
+INSERT INTO `system_menu` VALUES (2410, '我的应用', 2063, 5, 'myApp', 'kac/myApp/index', NULL, '', 1, 0, 'C', '0', '0', '', 'my-applications', '吴同', '2026-05-13 13:44:26', '吴同', '2026-05-15 16:59:12', '');
+INSERT INTO `system_menu` VALUES (2411, '插件管理', 2064, 0, 'plugin', 'kac/plugin/index', NULL, '', 1, 0, 'C', '0', '0', 'kac:plugin:plugin:list', 'plugin-management', '吴同', '2026-05-13 13:45:32', '吴同', '2026-06-05 13:54:18', '');
 INSERT INTO `system_menu` VALUES (2412, '工作流', 2335, 1, 'workflow', 'kb/bot/index', '{\"botType\":0}', '', 1, 0, 'C', '0', '0', '', '#', '吴同', '2026-05-13 17:22:28', '吴同', '2026-05-14 14:10:12', '');
 INSERT INTO `system_menu` VALUES (2413, 'Chatflow', 2335, 2, 'chatflow', 'kb/bot/index', '{\"botType\":1}', '', 1, 0, 'C', '0', '0', '', '#', '吴同', '2026-05-14 09:22:25', '吴同', '2026-05-14 09:26:26', '');
 INSERT INTO `system_menu` VALUES (2414, 'Agent', 2335, 3, 'agent', 'kb/bot/index', '{\"botType\":2}', '', 1, 0, 'C', '0', '0', '', '#', '吴同', '2026-05-14 09:22:48', '吴同', '2026-05-14 09:31:26', '');
@@ -3369,7 +3409,7 @@ INSERT INTO `system_menu` VALUES (2468, '修改 MCP', 2452, 3, '', NULL, NULL, '
 INSERT INTO `system_menu` VALUES (2469, '删除 MCP', 2452, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'kb:mcp:mcpconfig:remove', '#', '超级管理员', '2026-06-16 16:15:22', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2470, '获取 MCP', 2452, 0, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'kb:mcp:mcpconfig:query', '#', '超级管理员', '2026-06-16 16:15:45', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2471, '工具分类', 2472, 1, 'toolCategory', 'kb/toolCategory/index', NULL, 'toolCategory', 1, 0, 'C', '0', '0', NULL, '#', '吴同', '2026-06-24 17:19:01', '', NULL, '');
-INSERT INTO `system_menu` VALUES (2472, '工具管理', 2057, 12, 'tool', NULL, NULL, '', 1, 0, 'M', '0', '0', '', 'tool_new_icon', '吴同', '2026-06-24 17:48:09', '吴同', '2026-07-07 10:56:24', '');
+INSERT INTO `system_menu` VALUES (2472, '工具管理', 2057, 12, 'tool', NULL, NULL, '', 1, 0, 'M', '0', '0', '', 'tool-new-icon', '吴同', '2026-06-24 17:48:09', '吴同', '2026-07-07 10:56:24', '');
 INSERT INTO `system_menu` VALUES (2473, 'Skills', 2057, 14, 'skills', 'kb/skills/index', NULL, '', 1, 0, 'C', '0', '0', 'kb:skills:skills:list', 'skill', '吴同', '2026-07-27 10:09:22', '吴同', '2026-07-27 10:09:45', '');
 INSERT INTO `system_menu` VALUES (2474, 'skills查询', 2473, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'kb:skills:skills:query', '#', '吴同', '2026-07-27 10:10:05', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2475, 'skills新增', 2473, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'kb:skills:skills:add', '#', '吴同', '2026-07-27 10:10:17', '', NULL, '');
@@ -3384,7 +3424,7 @@ INSERT INTO `system_menu` VALUES (2483, '文件分段修改', 2480, 3, '', NULL,
 INSERT INTO `system_menu` VALUES (2484, '文件分段删除', 2480, 4, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'kmc:knowledgeSegment:knowledgesegment:remove', '#', '超级管理员', '2026-08-19 10:22:24', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2485, '文件分段导出', 2480, 5, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'kmc:knowledgeSegment:knowledgesegment:export', '#', '超级管理员', '2026-08-19 10:22:46', '', NULL, '');
 INSERT INTO `system_menu` VALUES (2486, '文件分段导入', 2480, 6, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'kmc:knowledgeSegment:knowledgesegment:import', '#', '超级管理员', '2026-08-19 10:23:07', '', NULL, '');
-INSERT INTO `system_menu` VALUES (2487, '系统配置', 1, 12, 'content', 'system/system/content/index', NULL, '', 1, 0, 'C', '0', '0', '', '系统设置', 'system', '2026-12-02 16:11:19', '', NULL, '系统配置菜单');
+INSERT INTO `system_menu` VALUES (2487, '系统配置', 1, 12, 'content', 'system/system/content/index', NULL, '', 1, 0, 'C', '0', '0', '', 'system-settings', 'system', '2026-12-02 16:11:19', '', NULL, '系统配置菜单');
 INSERT INTO `system_menu` VALUES (2488, '系统配置修改', 2487, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'system:system:content:edit', '#', 'system', '2026-12-02 16:11:19', '', NULL, '系统配置保存权限');
 
 -- ----------------------------
@@ -3403,7 +3443,7 @@ CREATE TABLE `system_notice`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`notice_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 24 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '通知公告表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 25 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '通知公告表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of system_notice
@@ -3430,6 +3470,7 @@ INSERT INTO `system_notice` VALUES (20, 'qKnow 2.4.2 正式发布', '2', 0x3C703
 INSERT INTO `system_notice` VALUES (21, 'qKnow 2.4.3 正式发布', '2', 0x3C68313E3C7374726F6E673EF09F9A8020714B6E6F7720E5BC80E6BA90E789882076322E342E3320E69BB4E696B0E697A5E5BF973C2F7374726F6E673E3C2F68313E3C68323E3C7374726F6E673EF09FA7AD20E78988E69CACE6A682E8BFB03C2F7374726F6E673E3C2F68323E3C703EE69CACE6ACA1E78988E69CACE8819AE784A63C7374726F6E673EE695B0E68DAEE68EA5E585A5E38081E79FA5E8AF86E8BE93E587BAE38081E69687E6A1A3E8A7A3E69E903C2F7374726F6E673EE4B889E5A4A7E6A0B8E5BF83E4BDBFE794A8E59CBAE699AFE5AE8CE68890E883BDE58A9BE8BFADE4BBA3EFBC8CE585A8E99DA2E58D87E7BAA7E7BB93E69E84E58C96E38081E58D8AE7BB93E69E84E58C96E695B0E68DAEE5A484E79086E883BDE58A9BEFBC8CE68993E9809A4A534F4E2F4A534F4E4CE695B0E68DAEE5AFBCE585A5E5AFBCE587BAE585A8E993BEE8B7AFEFBC8CE5908CE697B6E5BC80E694BEE69687E6A1A3E8A7A3E69E90E887AAE5AE9AE4B989E69D83E99990EFBC8CE4BC98E58C96E79FA5E8AF86E8B584E4BAA7E4BB8EE5AFBCE585A5E38081E58AA0E5B7A5E588B0E5AFBCE587BAE79A84E585A8E6B581E7A88BE4BDBFE794A8E4BD93E9AA8CE380823C2F703E3C68323E3C7374726F6E673EE4B8BBE8A681E69BB4E696B0E58685E5AEB93C2F7374726F6E673E3C2F68323E3C703E3C7374726F6E673E31EFB88FE283A320E585A8E99DA2E58D87E7BAA7204A534F4E2F4A534F4E4C20E7BB93E69E84E58C96E695B0E68DAEE68EA5E585A5E883BDE58A9B3C2F7374726F6E673E3C2F703E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223EE2978F203C2F7370616E3EE79FA5E8AF86E59BBEE8B0B1E696B0E5A29E4A534F4EE380814A534F4E4CE69687E4BBB6E4B893E5B19EE4B88AE4BCA0E9809AE98193EFBC8CE694AFE68C81E5A4A7E689B9E9878FE59BBEE8B0B1E695B0E68DAEE4B880E994AEE689B9E9878FE5AFBCE585A5EFBC8CE5A4A7E5B985E68F90E58D87E79FA5E8AF86E59BBEE8B0B1E8A784E6A8A1E58C96E690ADE5BBBAE69588E78E873C2F703E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223EE2978F203C2F7370616E3EE79FA5E8AF86E5BA93E5908CE6ADA5E98082E9858D4A534F4EE380814A534F4E4CE6A0BCE5BC8FE69687E4BBB6E5AFBCE585A5EFBC8CE7B3BBE7BB9FE58FAFE699BAE883BDE8AF86E588ABE38081E58CBAE58886E7BB93E69E84E58C96E4B88EE58D8AE7BB93E69E84E58C96E695B0E68DAEE6BA90EFBC8CE98082E9858DE5A49AE6A0B7E58C96E58E9FE5A78BE695B0E68DAEE68EA5E585A5E59CBAE699AF3C2F703E3C703E3C7374726F6E673E32EFB88FE283A320E696B0E5A29EE79FA5E8AF86E5BA93E997AEE7AD94E5AFB9E689B9E9878FE5AFBCE587BAE883BDE58A9B3C2F7374726F6E673E3C2F703E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223EE2978F203C2F7370616E3EE694AFE68C81E79FA5E8AF86E5BA93E997AEE7AD94E5AFB9E4B880E994AEE5AFBCE587BAE4B8BA4A534F4EE380814A534F4E4CE6A0BCE5BC8FE69687E4BBB6EFBC8CE4BEBFE68DB7E5AE8CE68890E695B0E68DAEE99B86E69CACE59CB0E58C96E79599E5AD983C2F703E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223EE2978F203C2F7370616E3EE5AFBCE587BAE695B0E68DAEE58FAFE794A8E4BA8EE5A496E983A8E4BA8CE6ACA1E58AA0E5B7A5E38081E5BEAEE8B083E8AEADE7BB83E38081E695B0E68DAEE99B86E5A48DE794A8E6B581E8BDACEFBC8CE69C89E69588E68B93E5B195E79FA5E8AF86E5BA93E79A84E5A48DE794A8E59CBAE699AFE4B88EE4BBB7E580BC3C2F703E3C703E3C7374726F6E673E33EFB88FE283A320E5BC80E694BEE69687E6A1A3E8A7A3E69E90E887AAE5AE9AE4B989E9858DE7BDAEE883BDE58A9B3C2F7374726F6E673E3C2F703E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223EE2978F203C2F7370616E3EE69687E4BBB6E8A7A3E69E90E78EAFE88A82E585A8E99DA2E5BC80E694BEE6A8A1E59E8BE98089E68BA9E4B88EE68F90E7A4BAE8AF8DE887AAE5AE9AE4B989E69D83E99990EFBC8CE5918AE588ABE59BBAE5AE9AE8A7A3E69E90E980BBE8BE91E99990E588B63C2F703E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223EE2978F203C2F7370616E3EE794A8E688B7E58FAFE6A0B9E68DAEE69687E6A1A3E7B1BBE59E8BE38081E4B89AE58AA1E99C80E6B182E887AAE4B8BBE8B083E695B4E8A7A3E69E90E7949FE68890E8A784E58899EFBC8CE7B2BEE58786E98082E9858DE4B88DE5908CE59CBAE699AFE79A84E69687E6A1A3E8A7A3E69E90E8AF89E6B182EFBC8CE68F90E58D87E58685E5AEB9E8A7A3E69E90E58786E7A1AEE78E87E4B88EE98082E9858DE680A73C2F703E3C68323E3C7374726F6E673EF09F938C20E78988E69CACE680BBE7BB933C2F7374726F6E673E3C2F68323E3C703E714B6E6F7720E5BC80E6BA90E789882076322E342E3320E9878DE782B9E5AE8CE59684E7BB93E69E84E58C96E38081E58D8AE7BB93E69E84E58C96E695B0E68DAEE5A484E79086E585A8E6B581E7A88BEFBC8CE5AE9EE78EB0E79FA5E8AF86E59BBEE8B0B1E38081E79FA5E8AF86E5BA93E689B9E9878FE695B0E68DAEE5BFABE9809FE5AFBCE585A5EFBC8CE997AEE7AD94E695B0E68DAEE99B86E781B5E6B4BBE5AFBCE587BAE38082E5908CE697B6E8A7A3E99481E69687E6A1A3E8A7A3E69E90E887AAE5AE9AE4B989E883BDE58A9BEFBC8CE585A8E696B9E4BD8DE4BC98E58C96E79FA5E8AF86E8B584E4BAA7E5AFBCE585A5E38081E58AA0E5B7A5E38081E5AFBCE587BAE585A8E993BEE8B7AFE6938DE4BD9CE4BD93E9AA8CEFBC8CE8AEA9E5BC80E6BA90E78988E79FA5E8AF86E5BA93E690ADE5BBBAE38081E695B0E68DAEE5A48DE794A8E38081E69687E6A1A3E8A7A3E69E90E79A84E5AE9EE6938DE69588E78E87E5A4A7E5B985E68F90E58D87E380823C2F703E, '0', '超级管理员', '2026-11-03 16:31:51', '', NULL, NULL);
 INSERT INTO `system_notice` VALUES (22, 'qKnow 2.4.4 正式发布', '2', 0x3C68313E3C7374726F6E673EF09F9A80714B6E6F7720E5BC80E6BA90E789882076322E342E3420E69BB4E696B0E697A5E5BF973C2F7374726F6E673E3C2F68313E3C68323E3C7374726F6E673EF09FA7AD20E78988E69CACE6A682E8BFB03C2F7374726F6E673E3C2F68323E3C703EE69CACE6ACA1E78988E69CACE59BB4E7BB95E699BAE883BD204167656E7420E7BC96E68E92E5BC80E58F91E585A8E993BEE8B7AFEFBC8CE8A1A5E9BD90204167656E7420E995BFE69C9FE8AEB0E5BF86E7AEA1E68EA7E883BDE58A9BEFBC8CE694AFE68C81E5AFB9E8AF9DE58E86E58FB2E4B88EE8AEB0E5BF86E5BC80E585B3E9858DE7BDAEEFBC9BE696B0E5A29E204167656E7420E68EA8E79086E6809DE88083E8BF87E7A88BE698BEE99A90E68EA7E588B6EFBC8CE98082E9858DE8B083E8AF95E68E92E69FA5E4B88EE5AFB9E5A496E6BC94E7A4BAE59CBAE699AFEFBC9BE4B88AE7BABF204167656E74E38081E5B7A5E4BD9CE6B581E7BC96E68E92E8B584E4BAA7E5AFBCE585A5E5A48DE794A8E883BDE58A9BEFBC8CE5908CE697B6E4BFAEE5A48D204D4350E38081E5B7A5E585B7E38081536B696C6C7320E5AFBCE585A5E5908EE79A84E4BDBFE794A8E5BC82E5B8B8E997AEE9A298EFBC9BE68C81E7BBADE68993E7A3A8E699BAE883BDE4BD93E5889BE5BBBAE38081E8B083E8AF95E38081E7BC96E68E92E585A8E993BEE8B7AFE4BAA4E4BA92E4BD93E9AA8CEFBC8CE9998DE4BD8EE5BC80E6BA90E5BC80E58F91E88085E4B88AE6898BE68890E69CACEFBC8CE68F90E58D87E8BDBBE9878FE58C96E699BAE883BDE5BA94E794A8E690ADE5BBBAE4B88EE8B584E4BAA7E6B581E8BDACE5A48DE794A8E69588E78E87E380823C2F703E3C68323E3C7374726F6E673EE29CA820E696B0E5A29EE58A9FE883BD3C2F7374726F6E673E3C2F68323E3C68333E3C7374726F6E673E31EFB88FE283A3204167656E7420E995BFE69C9FE8AEB0E5BF86E883BDE58A9BE8A1A5E9BD903C2F7374726F6E673E3C2F68333E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223EE2978F203C2F7370616E3EE696B0E5A29EE5AFB9E8AF9DE58E86E58FB2E38081E995BFE69C9FE8AEB0E5BF86E5BC80E585B3EFBC8CE694AFE68C81E887AAE4B8BBE68EA7E588B6E8AEB0E5BF86E590AFE5819CEFBC8CE5AE9EE78EB0E8B7A8E4BC9AE8AF9DE4B88AE4B88BE69687E689BFE68EA5EFBC8CE68F90E58D87E995BFE5AFB9E8AF9DE8BF9EE7BBADE680A7E380823C2F703E3C68333E3C7374726F6E673E32EFB88FE283A3204167656E7420E68EA8E79086E8BF87E7A88BE5B195E7A4BAE9858DE7BDAE3C2F7374726F6E673E3C2F68333E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223EE2978F203C2F7370616E3EE694AFE68C81E5BC80E590AF2FE585B3E997ADE6809DE88083E8BF87E7A88BE5B195E7A4BAEFBC9BE8B083E8AF95E697B6E69FA5E79C8BE5AE8CE695B4E68EA8E79086E993BEE8B7AFE5AE9AE4BD8DE997AEE9A298EFBC8CE5AFB9E5A496E6BC94E7A4BAE59CBAE699AFE58FAFE99A90E8978FE68EA8E79086E7BB86E88A82EFBC8CE8BE93E587BAE5B9B2E58780E7AE80E6B481E79A84E5AFB9E8AF9DE7BB93E69E9CE380823C2F703E3C68333E3C7374726F6E673E33EFB88FE283A320E7BC96E68E92E8B584E6BA90E5AFBCE585A5E5A48DE794A8E883BDE58A9B3C2F7374726F6E673E3C2F68333E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223EE2978F203C2F7370616E3EE694AFE68C81204167656E74E38081E5B7A5E4BD9CE6B581E7BC96E68E92E8B584E4BAA7E5AFBCE585A5EFBC8CE69CACE59CB0E8B083E8AF95E5AE8CE68890E79A84E7BC96E68E92E6B581E7A88BE8B584E4BAA7E58FAFE4B880E994AEE5AFBCE585A5E5B9B3E58FB0EFBC8CE5858DE58EBBE9878DE5A48DE9858DE7BDAEE38081E9878DE5A48DE690ADE5BBBAE79A84E5B7A5E4BD9CE9878FEFBC8CE68F90E58D87E7BC96E68E92E8B584E4BAA7E6B581E8BDACE69588E78E87E380823C2F703E3C68323E3C7374726F6E673EF09F9BA0EFB88F20E997AEE9A298E4BFAEE5A48D3C2F7374726F6E673E3C2F68323E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223E312E266E6273703B3C2F7370616E3E20E4BFAEE5A48D204D4350E38081E5B7A5E585B7E38081536B696C6C7320E5AFBCE585A5E5908EE79A84E4BDBFE794A8E5BC82E5B8B8E997AEE9A298EFBC8CE4BF9DE99A9CE5AFBCE585A5E8B584E4BAA7E58FAFE6ADA3E5B8B8E58AA0E8BDBDE38081E8B083E794A8E689A7E8A18CE380823C2F703E3C68323E3C7374726F6E673EF09F938C20E78988E69CACE680BBE7BB933C2F7374726F6E673E3C2F68323E3C703E714B6E6F7720E5BC80E6BA90E789882076322E342E3420E9878DE782B9E5A29EE5BCBA204167656E7420E5AFB9E8AF9DE8AEB0E5BF86E4B88EE68EA8E79086E8B083E8AF95E883BDE58A9BEFBC8CE696B0E5A29EE7BC96E68E92E8B584E4BAA7E5AFBCE585A5E5A48DE794A8E883BDE58A9BEFBC8CE4BFAEE5A48D204D4350E38081E5B7A5E585B7E38081536B696C6C7320E5AFBCE585A5E4BDBFE794A8E997AEE9A298EFBC8CE68C81E7BBADE68993E7A3A8E699BAE883BDE4BD93E5889BE5BBBAE38081E8B083E8AF95E38081E7BC96E68E92E585A8E993BEE8B7AFE4BAA4E4BA92E4BD93E9AA8CEFBC8CE8A7A3E586B3E8B7A8E4BC9AE8AF9DE4B88AE4B88BE69687E696ADE8A382E38081E68EA8E79086E5B195E7A4BAE697A0E6B395E781B5E6B4BBE68EA7E588B6E38081E7BC96E68E92E8B584E4BAA7E8BF81E7A7BBE5A48DE794A8E99ABEE7AD89E7979BE782B9EFBC8CE8B58BE883BDE5BC80E6BA90E5BC80E58F91E88085E69BB4E9AB98E69588E59CB0E5AE8CE68890E699BAE883BD204167656E7420E7BC96E68E92E5BC80E58F91E38081E8B584E4BAA7E6B289E6B780E4B88EE8BDBBE9878FE58C96E699BAE883BDE5BA94E794A8E890BDE59CB0E380823C2F703E, '0', '超级管理员', '2026-11-03 16:32:26', '', NULL, NULL);
 INSERT INTO `system_notice` VALUES (23, 'qKnow 2.4.5 正式发布', '2', 0x3C68313E3C7374726F6E673E714B6E6F7720E5BC80E6BA90E789882076322E342E3520E69BB4E696B0E697A5E5BF973C2F7374726F6E673E3C2F68313E3C68313E3C7374726F6E673EF09F9A8020714B6E6F7720E5BC80E6BA90E789882076322E342E3520E69BB4E696B0E697A5E5BF973C2F7374726F6E673E3C2F68313E3C68323E3C7374726F6E673EF09FA7AD20E78988E69CACE6A682E8BFB03C2F7374726F6E673E3C2F68323E3C703EE69CACE6ACA1E78988E69CACE8819AE784A6E7A781E69C89E58C96E983A8E7BDB2E59381E7898CE5AE9AE588B6E883BDE58A9BE5BBBAE8AEBEEFBC8CE4B88AE7BABFE58FAFE8A786E58C96E7B3BBE7BB9FE9858DE7BDAEE7AEA1E79086E9A1B5E99DA2EFBC8CE7AEA1E79086E59198E697A0E99C80E694B9E4BBA3E7A081E58DB3E58FAFE59CA8E7BABFE5AE8CE68890E7AB99E782B9E59FBAE7A180E4BFA1E681AFE38081E59381E7898CE7B4A0E69D90E887AAE5AE9AE4B989E69BBFE68DA2EFBC9BE5908CE6ADA5E4BC98E58C96E5A4B4E983A8E58D8FE8AEAEE3808152454144E883BDE58A9BE6A682E8A788E38081E9A1B9E79BAE524541444D45E69687E6A1A3E58685E5AEB9EFBC8CE5AE8CE59684E5AFB9E5A496E5B195E7A4BAE4BFA1E681AFEFBC8CE69BB4E5A5BDE98082E9858DE7A781E69C89E58C96E9A1B9E79BAEE59381E7898CE890BDE59CB0E4B88EE5BC80E6BA90E69687E6A1A3E4BAA4E4BB98E59CBAE699AFE380823C2F703E3C68323E3C7374726F6E673EE29CA820E696B0E5A29EE58A9FE883BD3C2F7374726F6E673E3C2F68323E3C68333E3C7374726F6E673E3120E58FAFE8A786E58C96E7B3BBE7BB9FE9858DE7BDAEE9A1B5E99DA23C2F7374726F6E673E3C2F68333E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223EE2978F203C2F7370616E3EE7AEA1E79086E59198E59CA8E7BABFE7BBB4E68AA4E7AB99E782B9E59FBAE7A180E4BFA1E681AFE4B88EE799BBE5BD95E9A1B5E59381E7898CE8B584E6BA90EFBC8CE99BB6E4BBA3E7A081E5AE9EE78EB0E59381E7898CE887AAE5AE9AE4B989E380823C2F703E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223EE2978F203C2F7370616E3EE694AFE68C81E9858DE7BDAEE6B58FE8A788E599A8E6A087E9A298E38081E78988E69D83E696B9E4BFA1E681AFE38081E78988E69D83E7BD91E59D80E38081494350E5A487E6A188E58FB7E7AD89E7AB99E782B9E5A487E6A188E4BFA1E681AFE380823C2F703E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223EE2978F203C2F7370616E3EE694AFE68C81E4B88AE4BCA0E799BBE5BD95E9A1B562616E6E6572E38081E799BBE5BD95E9A1B56C6F676FE38081E5B195E5BC80E68081E7B3BBE7BB9F4C6F676FE38081E694B6E8B5B7E68081E7B3BBE7BB9F4C6F676FE38081E6B58FE8A788E599A869636FE59BBEE6A087EFBC8CE6BBA1E8B6B3E7A781E69C89E58C96E983A8E7BDB2E59381E7898CE69BBFE68DA2E99C80E6B182E380823C2F703E3C68323E3C7374726F6E673EF09F9BA0EFB88F20E4BC98E58C96E8B083E695B43C2F7374726F6E673E3C2F68323E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223E312E266E6273703B3C2F7370616E3E20E69BB4E696B0E7B3BBE7BB9FE5A4B4E983A8E58D8FE8AEAEE5B195E7A4BAE58685E5AEB93C2F703E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223E322E266E6273703B3C2F7370616E3E20E4BC98E58C9652454144E883BDE58A9BE6A682E8A788E4BB8BE7BB8DE69687E6A1883C2F703E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223E332E266E6273703B3C2F7370616E3E20E69BB4E696B0E9A1B9E79BAE524541444D45E69687E6A1A3E58685E5AEB93C2F703E3C68323E3C7374726F6E673EF09F938C20E78988E69CACE680BBE7BB933C2F7374726F6E673E3C2F68323E3C703E714B6E6F7720E5BC80E6BA90E789882076322E342E3520E9878DE782B9E696B0E5A29EE58FAFE8A786E58C96E59381E7898CE9858DE7BDAEE883BDE58A9BEFBC8CE8A7A3E586B3E7A781E69C89E58C96E983A8E7BDB2E59CBAE699AFE59381E7898CE5AE9AE588B6E99C80E8A681E4BFAEE694B9E4BBA3E7A081E79A84E7979BE782B9EFBC8CE5BFABE9809FE5AE8CE68890E7AB99E782B9E5A487E6A188E4BFA1E681AFE38081E59084E7B1BB4C6F676FE38081E59BBEE6A087E38081E799BBE5BD95E9A1B5E7B4A0E69D90E9858DE7BDAEEFBC9BE5908CE6ADA5E8BFADE4BBA3E58D8FE8AEAEE38081E883BDE58A9BE6A682E8A788E38081524541444D45E69687E6A1A3E58685E5AEB9EFBC8CE4BC98E58C96E5AFB9E5A496E4BFA1E681AFE5B195E7A4BAEFBC8CE68F90E58D87E7A781E69C89E58C96E4BAA4E4BB98E69588E78E87E4B88EE5BC80E6BA90E9A1B9E79BAEE69687E6A1A3E58F8BE5A5BDE5BAA6E380823C2F703E, '0', '超级管理员', '2026-12-07 18:33:36', '', NULL, NULL);
+INSERT INTO `system_notice` VALUES (24, 'qKnow 2.4.6 正式发布', '2', 0x3C68313E3C7374726F6E673EF09F9A8020714B6E6F7720E5BC80E6BA90E789882076322E342E3620E69BB4E696B0E697A5E5BF973C2F7374726F6E673E3C2F68313E3C68323E3C7374726F6E673EF09FA7AD20E78988E69CACE6A682E8BFB03C2F7374726F6E673E3C2F68323E3C703EE69CACE6ACA1E78988E69CACE9878DE782B9E68EA8E8BF9BE5898DE7ABAFE69EB6E69E84E9878DE69E84E4B88EE585A8E9A1B5E99DA2E6A087E58786E58C96E7BB9FE4B880EFBC8CE5AE8CE68890E7BB84E4BBB6E58C96E694B9E980A0EFBC8CE7BB9FE4B880E4BBA3E7A081E8A784E88C83E4B88EE9A1B5E99DA2E4BAA4E4BA92E8A786E8A789EFBC9BE5908CE697B6E689B9E9878FE4BFAEE5A48DE5A49AE5A484E695B0E68DAEE59B9EE698BEE38081E7BB9FE8AEA1E8AEA1E695B0E997AEE9A298EFBC8CE8A1A5E9BD90E68ABDE58F96E4BBBBE58AA1E8B49FE8B4A3E4BABAE38081E8B083E5BAA6E689A7E8A18CE697A5E5BF97E7AD89E4B89AE58AA1E4BFA1E681AFEFBC8CE696B0E5A29EE6BC94E7A4BAE6A8A1E5BC8FE58F82E695B0E5BC80E585B3E68EA7E588B6E68F90E7A4BAE5B195E7A4BAE980BBE8BE91EFBC8CE4BC98E58C96E5A49AE5A484E9A1B5E99DA2E5B883E5B180EFBC8CE8BF9BE4B880E6ADA5E68F90E58D87E7B3BBE7BB9FE4B880E887B4E680A7E38081E7A8B3E5AE9AE680A7E4B88EE5908EE7BBADE8BFADE4BBA3E58FAFE7BBB4E68AA4E680A7E380823C2F703E3C68323E3C7374726F6E673EE29CA820E696B0E5A29EE58A9FE883BD3C2F7374726F6E673E3C2F68323E3C68333E3C7374726F6E673E31EFB88FE283A320E5898DE7ABAFE7BB84E4BBB6E58C96E9878DE69E843C2F7374726F6E673E3C2F68333E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223EE2978F203C2F7370616E3EE6A2B3E79086E694B6E6959BE4BBA3E7A081E7BB93E69E84EFBC8CE7BB9FE4B880E69687E4BBB6E79BAEE5BD95E38081E591BDE5908DE8A784E88C83E38081E8B584E6BA90E5BC95E585A5E696B9E5BC8FEFBC8CE5BBBAE7AB8BE6A087E58786E58C96E7BB84E4BBB6E5A48DE794A8E69CBAE588B6EFBC8CE5878FE5B091E9878DE5A48DE5BC80E58F91EFBC8CE9998DE4BD8EE78988E69CACE8BFADE4BBA3E7BBB4E68AA4E68890E69CACE380823C2F703E3C68333E3C7374726F6E673E32EFB88FE283A320E68ABDE58F96E4BBBBE58AA1E696B0E5A29EE8B49FE8B4A3E4BABAE5AD97E6AEB53C2F7374726F6E673E3C2F68333E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223EE2978F203C2F7370616E3EE8A1A5E58585E68ABDE58F96E4BBBBE58AA1E8B49FE8B4A3E4BABAE4BFA1E681AFEFBC8CE5AE8CE59684E5AE9AE697B6E8B083E5BAA6E38081E58F91E5B883E78AB6E68081E38081E689A7E8A18CE6ADA5E9AAA4E697A5E5BF97E8AEB0E5BD95EFBC8CE4BBBBE58AA1E993BEE8B7AFE4BFA1E681AFE69BB4E5AE8CE695B4EFBC8CE4BEBFE4BA8EE8BFBDE6BAAFE68E92E69FA5E380823C2F703E3C68333E3C7374726F6E673E33EFB88FE283A320E696B0E5A29EE6BC94E7A4BAE6A8A1E5BC8FE58F82E695B0E9858DE7BDAE3C2F7374726F6E673E3C2F68333E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223EE2978F203C2F7370616E3EE59CA8E58F82E695B0E8AEBEE7BDAEE4B8ADE5A29EE58AA0E6BC94E7A4BAE6A8A1E5BC8FE5BC80E585B3EFBC8CE5BC80E590AFE5908EE5B195E7A4BAE5AFB9E5BA94E68F90E7A4BAEFBC8CE585B3E997ADE58899E99A90E8978FE68F90E7A4BAEFBC8CE68F90E7A4BAE5B195E7A4BAE58FAFE781B5E6B4BBE7AEA1E68EA7E380823C2F703E3C68323E3C7374726F6E673EF09F9BA0EFB88F20E4BC98E58C96E8B083E695B43C2F7374726F6E673E3C2F68323E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223E312E266E6273703B3C2F7370616E3E20E585A8E7B3BBE7BB9FE9A1B5E99DA2E6A087E58786E58C96E5AFB9E9BD90EFBC9AE7BB9FE4B880E8BE93E585A5E6A186E5AD97E7ACA6E6A0A1E9AA8CE38081E58897E8A1A8E5AD97E6AEB5E5B195E7A4BAE4B88EE58897E5AEBDE38081E5BCB9E7AA97E38081E8AFA6E68385E9A1B5E38081E68C89E992AEE38081E6938DE4BD9CE58897E38081E6A091E5BDA2E58897E8A1A8E79A84E4BAA4E4BA92E980BBE8BE91E4B88EE8A786E8A789E6A0B7E5BC8FE380823C2F703E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223E322E266E6273703B3C2F7370616E3E20E4BC98E58C96E6A682E5BFB5E5B19EE680A7E38081E585B3E7B3BBE5AD97E585B8E6A087E7ADBEE5B195E7A4BAEFBC8CE8B083E695B420536B696C6C7320E99DA2E69DBFE38081E79FA5E8AF86E69687E4BBB6E8AFA6E68385E9A1B5E99DA2E5B883E5B180E380823C2F703E3C68323E3C7374726F6E673EF09FA9B920E997AEE9A298E4BFAEE5A48D3C2F7374726F6E673E3C2F68323E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223E312E266E6273703B3C2F7370616E3E20E4BFAEE5A48DE5B7A5E4BD9CE6B581E88A82E782B9E695B0E38081E5AF86E992A5E695B0E59B9EE698BEE5BC82E5B8B8E997AEE9A298E380823C2F703E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223E322E266E6273703B3C2F7370616E3E20E4BFAEE5A48DE79FA5E8AF86E59BBEE8B0B1E79FA5E8AF86E69687E4BBB6E5A4A7E5B08FE59B9EE698BEE5BC82E5B8B8E997AEE9A298E380823C2F703E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223E332E266E6273703B3C2F7370616E3E20E4BFAEE5A48DE79FA5E8AF86E5BA93E79FA5E8AF86E69687E4BBB6E8A7A3E69E90E7BB93E69E9CE695B0E9878FE59B9EE698BEE5BC82E5B8B8E997AEE9A298E380823C2F703E3C703E3C7370616E207374796C653D22636F6C6F723A207267622835312C2035312C203531293B223E342E266E6273703B3C2F7370616E3E20E4BFAEE5A48DE79FA5E8AF86E69687E4BBB6E8A7A3E69E90E8AEA1E695B0E99499E8AFAFE38081E5889BE5BBBAE697B6E997B4E7AD9BE98089E5BC82E5B8B8E997AEE9A298E380823C2F703E3C68323E3C7374726F6E673EF09F938C20E78988E69CACE680BBE7BB933C2F7374726F6E673E3C2F68323E3C703E714B6E6F7720E5BC80E6BA90E789882076322E342E3620E4BBA5E5898DE7ABAFE8A784E88C83E58C96E5BBBAE8AEBEE4B8BAE4B8BBE7BABFEFBC8CE9809AE8BF87E7BB84E4BBB6E58C96E694B9E980A0E5A4AFE5AE9EE5898DE7ABAFE5BA95E5BAA7EFBC8CE7BB9FE4B880E585A8E7AB99E4BAA4E4BA92E4B88EE8A786E8A789E6A087E58786EFBC9BE696B0E5A29EE6BC94E7A4BAE6A8A1E5BC8FE58F82E695B0E5BC80E585B3EFBC8CE68C89E99C80E68EA7E588B6E68F90E7A4BAE5B195E7A4BAEFBC9BE5908CE6ADA5E8A1A5E9BD90E68ABDE58F96E4BBBBE58AA1E8B49FE8B4A3E4BABAE4B88EE8B083E5BAA6E689A7E8A18CE697A5E5BF97EFBC8CE689B9E9878FE4BFAEE5A48DE59084E7B1BBE695B0E9878FE38081E69687E4BBB6E5A4A7E5B08FE59B9EE698BEE38081E7BB9FE8AEA1E8AEA1E695B0E38081E7AD9BE98089E79BB8E585B3E7BCBAE999B7EFBC8CE4BC98E58C96E5A49AE5A484E9A1B5E99DA2E5B883E5B180EFBC8CE8AEA9E4BAA7E59381E4BAA4E4BA92E69BB4E7BB9FE4B880E38081E997AEE9A298E5AE9AE4BD8DE69BB4E4BEBFE68DB7EFBC8CE4B8BAE5908EE7BBADE58A9FE883BDE8BFADE4BBA3E68993E4B88BE7A8B3E5AE9AE8A784E88C83E79A84E59FBAE7A180E380823C2F703E, '0', '超级管理员', '2026-12-25 16:02:18', '超级管理员', '2026-12-25 16:02:28', NULL);
 
 -- ----------------------------
 -- Table structure for system_oper_log
@@ -3457,7 +3498,7 @@ CREATE TABLE `system_oper_log`  (
   INDEX `idx_system_oper_log_bt`(`business_type`) USING BTREE,
   INDEX `idx_system_oper_log_s`(`status`) USING BTREE,
   INDEX `idx_system_oper_log_ot`(`oper_time`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '操作日志记录' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '操作日志记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of system_oper_log
@@ -3473,6 +3514,8 @@ INSERT INTO `system_oper_log` VALUES (8, '菜单管理', 2, 'tech.qiantong.qknow
 INSERT INTO `system_oper_log` VALUES (9, '菜单管理', 2, 'tech.qiantong.qknow.module.system.controller.admin.system.SysMenuController.edit()', 'PUT', 1, 'qKnow', '研发部门', '/system/menu', '127.0.0.1', '内网IP', '{\"children\":[],\"createTime\":\"2026-04-20 17:23:39\",\"icon\":\"知识中心\",\"isCache\":\"0\",\"isFrame\":\"1\",\"menuId\":2058,\"menuName\":\"知识图谱\",\"menuType\":\"M\",\"orderNum\":3,\"params\":{},\"parentId\":2058,\"path\":\"kg\",\"perms\":\"\",\"routeName\":\"\",\"status\":\"0\",\"visible\":\"0\"}', '{\"msg\":\"修改菜单\'知识图谱\'失败，上级菜单不能选择自己\",\"code\":500}', 0, NULL, '2026-04-20 17:24:45', 3);
 INSERT INTO `system_oper_log` VALUES (10, '菜单管理', 2, 'tech.qiantong.qknow.module.system.controller.admin.system.SysMenuController.edit()', 'PUT', 1, 'qKnow', '研发部门', '/system/menu', '127.0.0.1', '内网IP', '{\"children\":[],\"createTime\":\"2026-04-20 09:32:54\",\"icon\":\"数据管理\",\"isCache\":\"0\",\"isFrame\":\"1\",\"menuId\":2046,\"menuName\":\"数据管理\",\"menuType\":\"M\",\"orderNum\":4,\"params\":{},\"parentId\":2058,\"path\":\"dm\",\"perms\":\"\",\"status\":\"0\",\"updateBy\":\"吴同\",\"visible\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-04-20 17:24:59', 26);
 INSERT INTO `system_oper_log` VALUES (11, '菜单管理', 1, 'tech.qiantong.qknow.module.system.controller.admin.system.SysMenuController.add()', 'POST', 1, 'qKnow', '研发部门', '/system/menu', '127.0.0.1', '内网IP', '{\"children\":[],\"createBy\":\"吴同\",\"isCache\":\"0\",\"isFrame\":\"1\",\"menuName\":\"综合看板\",\"menuType\":\"M\",\"orderNum\":0,\"params\":{},\"parentId\":2056,\"path\":\"index\",\"status\":\"0\",\"visible\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-04-20 17:40:46', 30);
+INSERT INTO `system_oper_log` VALUES (12, '通知公告', 1, 'tech.qiantong.qknow.module.system.controller.admin.system.SysNoticeController.add()', 'POST', 1, 'admin', '千桐科技', '/system/notice', '172.19.0.1', '内网IP', '{\"createBy\":\"超级管理员\",\"noticeContent\":\"<h1><strong>🚀 qKnow 开源版 v2.4.6 更新日志</strong></h1><h2><strong>🧭 版本概述</strong></h2><p>本次版本重点推进前端架构重构与全页面标准化统一，完成组件化改造，统一代码规范与页面交互视觉；同时批量修复多处数据回显、统计计数问题，补齐抽取任务负责人、调度执行日志等业务信息，新增演示模式参数开关控制提示展示逻辑，优化多处页面布局，进一步提升系统一致性、稳定性与后续迭代可维护性。</p><h2><strong>✨ 新增功能</strong></h2><h3><strong>1️⃣ 前端组件化重构</strong></h3><p><span style=\\\"color: rgb(51, 51, 51);\\\">● </span>梳理收敛代码结构，统一文件目录、命名规范、资源引入方式，建立标准化组件复用机制，减少重复开发，降低版本迭代维护成本。</p><h3><strong>2️⃣ 抽取任务新增负责人字段</strong></h3><p><span style=\\\"color: rgb(51, 51, 51);\\\">● </span>补充抽取任务负责人信息，完善定时调度、发布状态、执行步骤日志记录，任务链路信息更完整，便于追溯排查。</p><h3><strong>3️⃣ 新增演示模式参数配置</strong></h3><p><span style=\\\"color: rgb(51, 51, 51);\\\">● </span>在参数设置中增加演示模式开关，开启后展示对应提示，关闭则隐藏提示，提示展示可灵活管控。</p><h2><strong>🛠️ 优化调整</strong></h2><p><span style=\\\"color: rgb(51, 51, 51);\\\">1.&nbsp;</span> 全系统页面标准化对齐：统一输入框字符校验、列表字段展示与列宽、弹窗、详情页、按钮、操作列、树形列表的交互逻辑与视觉样式。</p><p><span style=\\\"color: rgb(51, 51, 51);\\\">2.&nbsp;</span> 优化概念属性、关系字典标签展示，调整 Skills 面板、知识文件详情页面布局。</p><h2><strong>🩹 问题修复</strong></h2><p><span style=\\\"color: rgb(51, 51, 51);\\\">1.&nbsp;</span> 修复工作流节点数、密钥数回显异常问题。</p><p><span style=\\\"color: rgb(51, 51, 51);\\\">2.&nbsp;</span> 修复知识图谱知识文件大小回显异常问题。</p><p><span style=\\\"color: rgb(51, 51, 51);\\\">3.&nbsp;</span> 修复知识库知识文件解析结果数量回显异常问题。</p><p><span style=\\\"color: rgb(51, 51, 51);\\\">4.&nbsp;</span> 修复知识文件解析计数错误、创建时间筛选异常问题。</p><h2><strong>📌 版本总结</strong></h2><p>qKnow 开源版 v2.4.6 以前端规范化建设为主线，通过组件化改造夯实前端底座，统一全站交互与视觉标准；新增演示模式参数开关，按需控制提示展示；同步补齐抽取任务负责人与调度执行日志，批量修复各类数量、文件大小回显、统计计数、筛选相关缺陷，优化多处页面布局，让产品交互更统一、问题定位更便捷，为后续功能迭代打下稳定规范的基础。</p>\",\"noticeTitle\":\"qKnow 2.4.5 正式发布\",\"noticeType\":\"2\",\"params\":{},\"status\":\"0\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-12-25 16:02:18', 20);
+INSERT INTO `system_oper_log` VALUES (13, '通知公告', 2, 'tech.qiantong.qknow.module.system.controller.admin.system.SysNoticeController.edit()', 'PUT', 1, 'admin', '千桐科技', '/system/notice', '172.19.0.1', '内网IP', '{\"createBy\":\"超级管理员\",\"createTime\":\"2026-12-25 16:02:18\",\"noticeContent\":\"<h1><strong>🚀 qKnow 开源版 v2.4.6 更新日志</strong></h1><h2><strong>🧭 版本概述</strong></h2><p>本次版本重点推进前端架构重构与全页面标准化统一，完成组件化改造，统一代码规范与页面交互视觉；同时批量修复多处数据回显、统计计数问题，补齐抽取任务负责人、调度执行日志等业务信息，新增演示模式参数开关控制提示展示逻辑，优化多处页面布局，进一步提升系统一致性、稳定性与后续迭代可维护性。</p><h2><strong>✨ 新增功能</strong></h2><h3><strong>1️⃣ 前端组件化重构</strong></h3><p><span style=\\\"color: rgb(51, 51, 51);\\\">● </span>梳理收敛代码结构，统一文件目录、命名规范、资源引入方式，建立标准化组件复用机制，减少重复开发，降低版本迭代维护成本。</p><h3><strong>2️⃣ 抽取任务新增负责人字段</strong></h3><p><span style=\\\"color: rgb(51, 51, 51);\\\">● </span>补充抽取任务负责人信息，完善定时调度、发布状态、执行步骤日志记录，任务链路信息更完整，便于追溯排查。</p><h3><strong>3️⃣ 新增演示模式参数配置</strong></h3><p><span style=\\\"color: rgb(51, 51, 51);\\\">● </span>在参数设置中增加演示模式开关，开启后展示对应提示，关闭则隐藏提示，提示展示可灵活管控。</p><h2><strong>🛠️ 优化调整</strong></h2><p><span style=\\\"color: rgb(51, 51, 51);\\\">1.&nbsp;</span> 全系统页面标准化对齐：统一输入框字符校验、列表字段展示与列宽、弹窗、详情页、按钮、操作列、树形列表的交互逻辑与视觉样式。</p><p><span style=\\\"color: rgb(51, 51, 51);\\\">2.&nbsp;</span> 优化概念属性、关系字典标签展示，调整 Skills 面板、知识文件详情页面布局。</p><h2><strong>🩹 问题修复</strong></h2><p><span style=\\\"color: rgb(51, 51, 51);\\\">1.&nbsp;</span> 修复工作流节点数、密钥数回显异常问题。</p><p><span style=\\\"color: rgb(51, 51, 51);\\\">2.&nbsp;</span> 修复知识图谱知识文件大小回显异常问题。</p><p><span style=\\\"color: rgb(51, 51, 51);\\\">3.&nbsp;</span> 修复知识库知识文件解析结果数量回显异常问题。</p><p><span style=\\\"color: rgb(51, 51, 51);\\\">4.&nbsp;</span> 修复知识文件解析计数错误、创建时间筛选异常问题。</p><h2><strong>📌 版本总结</strong></h2><p>qKnow 开源版 v2.4.6 以前端规范化建设为主线，通过组件化改造夯实前端底座，统一全站交互与视觉标准；新增演示模式参数开关，按需控制提示展示；同步补齐抽取任务负责人与调度执行日志，批量修复各类数量、文件大小回显、统计计数、筛选相关缺陷，优化多处页面布局，让产品交互更统一、问题定位更便捷，为后续功能迭代打下稳定规范的基础。</p>\",\"noticeId\":24,\"noticeTitle\":\"qKnow 2.4.6 正式发布\",\"noticeType\":\"2\",\"params\":{},\"status\":\"0\",\"updateBy\":\"超级管理员\"}', '{\"msg\":\"操作成功\",\"code\":200}', 0, NULL, '2026-12-25 16:02:28', 18);
 
 -- ----------------------------
 -- Table structure for system_post
@@ -3900,8 +3943,8 @@ CREATE TABLE `system_user`  (
 -- ----------------------------
 -- Records of system_user
 -- ----------------------------
-INSERT INTO `system_user` VALUES (1, 100, 'admin', '超级管理员', '00', 'support@qiantong.tech', '15888888888', '0', '', '$2a$10$QTX16TRIbQ00ssEAZ1RB7Ov7jhhogF3IkBDVQqLSarC0c5e5MU0Wm', '0', '0', '127.0.0.1', '2026-09-11 15:50:49', '吴同', '2026-04-20 09:32:53', '吴同', '2026-09-11 15:50:49', '管理员');
-INSERT INTO `system_user` VALUES (2, 100, 'qKnow', '吴同', '00', '', '18888888888', '0', '', '$2a$10$TXvMO3ea1uL69EMAX2WszenDhXlsMkfBkOGyOBvPK8jd3IInCbdLu', '0', '0', '192.168.0.72', '2026-11-03 15:15:00', '吴同', '2026-06-03 14:48:53', '吴同', '2026-11-03 15:15:00', NULL);
+INSERT INTO `system_user` VALUES (1, 100, 'admin', '超级管理员', '00', 'support@qiantong.tech', '15888888888', '0', '', '$2a$10$QTX16TRIbQ00ssEAZ1RB7Ov7jhhogF3IkBDVQqLSarC0c5e5MU0Wm', '0', '0', '172.19.0.1', '2026-12-25 16:01:44', '吴同', '2026-04-20 09:32:53', '吴同', '2026-12-25 16:01:43', '管理员');
+INSERT INTO `system_user` VALUES (2, 100, 'qKnow', '吴同', '00', '', '18888888888', '0', '', '$2a$10$TXvMO3ea1uL69EMAX2WszenDhXlsMkfBkOGyOBvPK8jd3IInCbdLu', '0', '0', '172.19.0.1', '2026-12-25 15:48:16', '吴同', '2026-06-03 14:48:53', '吴同', '2026-12-25 15:48:16', NULL);
 
 -- ----------------------------
 -- Table structure for system_user_post

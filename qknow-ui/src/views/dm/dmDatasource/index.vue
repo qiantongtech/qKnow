@@ -353,14 +353,6 @@
           </el-col>
         </el-row>
       </el-form>
-      <!-- 保留当前配置的测试结果，修改参数后自动清空。 -->
-      <el-alert
-        v-if="testResult"
-        :title="testResult.message"
-        :type="testResult.success ? 'success' : 'error'"
-        :closable="false"
-        show-icon
-      />
       <template #footer>
         <div class="dialog-footer">
           <el-button

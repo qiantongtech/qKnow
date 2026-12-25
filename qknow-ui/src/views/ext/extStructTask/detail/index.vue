@@ -17,7 +17,7 @@
       time-format="{y}-{m}-{d} {h}:{i}"
       @back="goBack"
     >
-      <template #updateType><qt-dict-tag :options="app_update_type" :value="task.updateType"/></template>
+      <template #updateType><qt-dict-tag :options="ext_update_type" :value="task.updateType"/></template>
     </qt-detail-info>
 
     <div class="pagecont-bottom">
@@ -96,8 +96,8 @@ const taskId = computed(() => {
   return Array.isArray(value) ? value[0] : value;
 });
 const { creatorPhones } = useSystemUsers();
-const { app_update_type, publish_status, ext_log_status } = proxy.useDict(
-  "app_update_type",
+const { ext_update_type, publish_status, ext_log_status } = proxy.useDict(
+  "ext_update_type",
   "publish_status",
   "ext_log_status"
 );
