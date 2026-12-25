@@ -160,7 +160,7 @@
                           :empty-text="lowActivityEmptyText"
                           class="operation-table"
                         >
-                            <el-table-column align="left" prop="name" label="应用名称" width="300" />
+                            <el-table-column align="left" prop="name" label="应用名称" min-width="300" />
 
                             <el-table-column
                               prop="visits7d"
